@@ -29,9 +29,9 @@
 
 **SaoCheck AI** est une plateforme numérique dédiée à la lutte contre la désinformation et à la promotion d'une information fiable.
 
-Le projet est développé dans le cadre de la **fellowship Code for Africa × WenakLabs**, avec une orientation particulière vers les réalités informationnelles de l'Afrique Centrale.
+Le projet est développé dans le cadre de la **Code for Africa × WenakLabs Fellowship**, avec une orientation particulière vers les réalités informationnelles de l'Afrique Centrale.
 
-La plateforme vise à combiner :
+La plateforme combine progressivement :
 
 * 🤖 **Intelligence artificielle**
 * 🔎 **Fact-checking humain**
@@ -41,6 +41,7 @@ La plateforme vise à combiner :
 * 🧑🏽‍💻 **Workflow d'investigation**
 * 🌐 **Portail public de vérification**
 * 📈 **Tableaux de bord analytiques**
+* 🔐 **Authentification et gestion des utilisateurs**
 
 L'objectif n'est pas de remplacer le travail du fact-checker, mais de **l'assister, accélérer l'analyse et structurer le processus de vérification**.
 
@@ -82,7 +83,8 @@ flowchart TB
     FRONT["💻 Frontend<br/>React + TypeScript + Tailwind"]
     API["⚡ API<br/>FastAPI"]
 
-    AUTH["🔐 Authentification"]
+    AUTH["🔐 Authentication"]
+    USERS["👥 Users"]
     CLAIM["🔎 Claims"]
     CONTENT["📰 Contents"]
     SOURCE["📚 Sources"]
@@ -102,6 +104,7 @@ flowchart TB
     FRONT --> API
 
     API --> AUTH
+    API --> USERS
     API --> CLAIM
     API --> CONTENT
     API --> SOURCE
@@ -116,6 +119,7 @@ flowchart TB
     AI --> ML
 
     AUTH --> DB
+    USERS --> DB
     CLAIM --> DB
     CONTENT --> DB
     SOURCE --> DB
@@ -157,22 +161,22 @@ flowchart LR
 
 # 🧩 Modules de la plateforme
 
-| Module              | Description                     | État |
-| ------------------- | ------------------------------- | ---- |
-| 🌐 Portail public   | Consultation des vérifications  | ✅    |
-| 🔎 Vérifications    | Liste et détail des fact-checks | ✅    |
-| 👤 Authentification | Connexion / inscription         | ✅    |
-| 📊 Dashboard        | Vue synthétique de l'activité   | ✅    |
-| 🧪 Investigations   | Gestion des enquêtes            | 🚧   |
-| 📚 Sources          | Gestion des sources             | 🚧   |
-| 📰 Contents         | Gestion des contenus            | 🚧   |
-| 🔎 Claims           | Gestion des affirmations        | 🚧   |
-| 🔗 Liaison source   | Association contenu/source      | 🚧   |
-| 👁️ Veille          | Surveillance informationnelle   | 🚧   |
-| ⚙️ Administration   | Gestion de la plateforme        | 🚧   |
-| 🤖 Analyse IA       | Analyse automatique             | 🚧   |
-| 🚨 Alertes          | Détection et notification       | 🚧   |
-| 📈 Analytics        | Statistiques avancées           | 🚧   |
+| Module                         | Description                     | État |
+| ------------------------------ | ------------------------------- | ---- |
+| 🌐 Portail public              | Consultation des vérifications  | ✅    |
+| 🔎 Vérifications               | Liste et détail des fact-checks | ✅    |
+| 🔐 Authentification            | Connexion, inscription, JWT     | ✅    |
+| 👥 Administration utilisateurs | CRUD et gestion des comptes     | ✅    |
+| 📊 Dashboard                   | Vue synthétique de l'activité   | 🚧   |
+| 🧪 Investigations              | Gestion des enquêtes            | 🚧   |
+| 📚 Sources                     | Gestion des sources             | 🚧   |
+| 📰 Contents                    | Gestion des contenus            | 🚧   |
+| 🔎 Claims                      | Gestion des affirmations        | 🚧   |
+| 🔗 Liaison source              | Association contenu/source      | 🚧   |
+| 👁️ Veille                     | Surveillance informationnelle   | 🚧   |
+| 🤖 Analyse IA                  | Analyse automatique             | 🚧   |
+| 🚨 Alertes                     | Détection et notification       | 🚧   |
+| 📈 Analytics                   | Statistiques avancées           | 🚧   |
 
 ---
 
@@ -181,23 +185,24 @@ flowchart LR
 ## Vue d'ensemble
 
 ```text
-Frontend          ████████████████████░░  ~85%
-Backend           ███████████████░░░░░░  ~70%
-Base de données   ████████████████░░░░  ~80%
-Authentification  ██████████████░░░░░░  ~65%
+Frontend          █████████████████░░░  ~85%
+Backend           ████████████████░░░░  ~75%
+Base de données   █████████████████░░░  ~85%
+Authentification  ████████████████████  100%
+Users CRUD        ████████████████████  100%
 Fact-checking IA  ██████░░░░░░░░░░░░░░  ~30%
-Tests             ██████░░░░░░░░░░░░░░  ~30%
+Tests             ████████░░░░░░░░░░░░  ~40%
 Déploiement       ███░░░░░░░░░░░░░░░░░  ~15%
 Monitoring        ██░░░░░░░░░░░░░░░░░░  ~10%
 ```
 
-> Les pourcentages sont des indicateurs de progression du développement et non des métriques de couverture de code.
+> Les pourcentages sont des indicateurs de progression globale du développement et non des métriques de couverture de code.
 
 ---
 
-## 💻 Frontend
+# 💻 Frontend
 
-**Technologies**
+## Technologies
 
 * React
 * TypeScript
@@ -207,26 +212,31 @@ Monitoring        ██░░░░░░░░░░░░░░░░░░  
 * Material Symbols
 * Design System SaoCheck
 
-### État actuel
+## État actuel
 
-Le frontend comprend actuellement **13 écrans/pages intégrés** à partir des maquettes Stitch, avec :
+Le frontend comprend actuellement **13 écrans/pages intégrés** à partir des maquettes Stitch.
 
-* routing React configuré ;
+Les principaux éléments déjà intégrés comprennent :
+
+* routing React ;
 * layout public partagé ;
 * header public partagé ;
 * footer public partagé ;
+* portail public ;
+* pages de vérifications ;
+* pages de détail des vérifications ;
 * authentification ;
 * espace dashboard ;
 * pages d'investigation ;
 * gestion des sources ;
 * soumission de faits ;
-* portail public ;
-* pages de vérifications ;
-* pages de contact et présentation ;
+* administration ;
 * paramètres ;
-* administration.
+* page de création d'utilisateur.
 
-### Architecture frontend
+Le frontend est progressivement connecté aux API du backend.
+
+## Architecture frontend
 
 ```text
 frontend/src/
@@ -261,75 +271,249 @@ frontend/src/
 
 # ⚡ Backend
 
-Le backend est développé avec **Python + FastAPI + SQLAlchemy + Alembic**.
+Le backend est développé avec :
 
-### Modules actuellement structurés
+* **Python**
+* **FastAPI**
+* **SQLAlchemy**
+* **Alembic**
+* **PostgreSQL**
+* **Pydantic**
+* **JWT**
+* **bcrypt**
+
+## Architecture backend
 
 ```text
-backend/app/
+backend/
 │
-├── api/
-│   ├── deps.py
-│   ├── router.py
-│   └── endpoints/
-│       ├── auth.py
-│       ├── claims.py
-│       ├── contents.py
-│       ├── dashboard.py
-│       ├── health.py
-│       ├── investigations.py
-│       └── sources.py
+├── app/
+│   │
+│   ├── api/
+│   │   ├── deps.py
+│   │   ├── router.py
+│   │   └── endpoints/
+│   │       ├── auth.py
+│   │       ├── users.py
+│   │       ├── claims.py
+│   │       ├── contents.py
+│   │       ├── dashboard.py
+│   │       ├── health.py
+│   │       ├── investigations.py
+│   │       └── sources.py
+│   │
+│   ├── core/
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   └── security.py
+│   │
+│   ├── models/
+│   │   ├── user.py
+│   │   ├── source.py
+│   │   ├── content.py
+│   │   ├── claim.py
+│   │   ├── investigation.py
+│   │   ├── evidence.py
+│   │   ├── fact_check.py
+│   │   ├── ai_analysis.py
+│   │   └── alert.py
+│   │
+│   ├── schemas/
+│   │   ├── auth.py
+│   │   ├── user.py
+│   │   ├── source.py
+│   │   ├── content.py
+│   │   ├── claim.py
+│   │   └── investigation.py
+│   │
+│   ├── services/
+│   │
+│   └── main.py
 │
-├── core/
-│   ├── config.py
-│   ├── database.py
-│   └── security.py
-│
-├── models/
-│   ├── user.py
-│   ├── source.py
-│   ├── content.py
-│   ├── claim.py
-│   ├── investigation.py
-│   ├── evidence.py
-│   ├── fact_check.py
-│   ├── ai_analysis.py
-│   └── alert.py
-│
-├── schemas/
-│   ├── auth.py
-│   ├── source.py
-│   ├── content.py
-│   ├── claim.py
-│   └── investigation.py
-│
-├── services/
-│
-└── main.py
+├── alembic/
+├── tests/
+├── requirements.txt
+└── .env.example
 ```
 
-### État
+---
 
-* ✅ FastAPI opérationnel
-* ✅ Structure API versionnée
-* ✅ Configuration centralisée
-* ✅ Connexion base de données
-* ✅ SQLAlchemy
-* ✅ Alembic
-* ✅ Modèles principaux
-* ✅ Schémas Pydantic
-* ✅ Sécurité / authentification en cours d'intégration
-* 🚧 Finalisation des workflows métier
-* 🚧 Connexion complète frontend ↔ API
-* 🚧 Intégration du moteur IA
+# 🔐 Authentification & sécurité
+
+Le système d'authentification est actuellement opérationnel.
+
+## Fonctionnalités validées
+
+* ✅ Inscription utilisateur
+* ✅ Connexion utilisateur
+* ✅ Hashage des mots de passe
+* ✅ Vérification des mots de passe
+* ✅ Génération de JWT
+* ✅ Authentification Bearer
+* ✅ Récupération de l'utilisateur courant
+* ✅ Gestion des rôles
+* ✅ Protection des routes administratives
+* ✅ Gestion du statut utilisateur
+* ✅ Désactivation des comptes
+
+## Endpoints
+
+```text
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+GET  /api/v1/auth/me
+```
+
+## Flux d'authentification
+
+```text
+Email + Password
+       ↓
+POST /api/v1/auth/login
+       ↓
+Vérification du mot de passe
+       ↓
+JWT Access Token
+       ↓
+Authorization: Bearer <token>
+       ↓
+get_current_user()
+       ↓
+Utilisateur authentifié
+```
+
+---
+
+# 👥 Administration des utilisateurs
+
+Le CRUD administratif des utilisateurs est **entièrement fonctionnel et testé**.
+
+## Endpoints
+
+```text
+GET    /api/v1/users
+POST   /api/v1/users
+GET    /api/v1/users/{user_id}
+PATCH  /api/v1/users/{user_id}
+DELETE /api/v1/users/{user_id}
+```
+
+## Fonctionnalités
+
+### Liste des utilisateurs
+
+```text
+GET /api/v1/users
+```
+
+Permet aux administrateurs de consulter les utilisateurs enregistrés.
+
+### Création
+
+```text
+POST /api/v1/users
+```
+
+Permet à un administrateur de créer un utilisateur avec :
+
+* nom complet ;
+* adresse email ;
+* mot de passe ;
+* rôle ;
+* statut.
+
+### Consultation
+
+```text
+GET /api/v1/users/{user_id}
+```
+
+Permet de récupérer les informations d'un utilisateur.
+
+### Modification
+
+```text
+PATCH /api/v1/users/{user_id}
+```
+
+Permet de modifier les informations administratives d'un utilisateur.
+
+### Désactivation
+
+```text
+DELETE /api/v1/users/{user_id}
+```
+
+La suppression est actuellement implémentée comme une **désactivation logique**.
+
+```text
+status = "disabled"
+```
+
+Les données historiques de l'utilisateur sont ainsi conservées.
+
+## Tests validés
+
+```text
+✅ Création utilisateur
+✅ Consultation utilisateur
+✅ Modification utilisateur
+✅ Liste utilisateurs
+✅ Désactivation utilisateur
+✅ Protection administrateur
+```
 
 ---
 
 # 🐘 Base de données
 
-SaoCheck AI utilise **PostgreSQL** avec **SQLAlchemy** et **Alembic** pour la gestion du schéma.
+SaoCheck AI utilise **PostgreSQL** avec **SQLAlchemy** et **Alembic**.
 
-### Modèle conceptuel
+## Connexion validée
+
+```text
+PostgreSQL
+     ↓
+SQLAlchemy
+     ↓
+FastAPI
+```
+
+La connexion PostgreSQL a été vérifiée avec succès.
+
+## Tables actuellement présentes
+
+```text
+alembic_version
+sources
+contents
+claims
+users
+investigations
+evidence
+ai_analyses
+alerts
+fact_checks
+```
+
+## Modèle User
+
+```text
+users
+│
+├── id
+├── full_name
+├── email
+├── password_hash
+├── role
+├── status
+├── created_at
+└── updated_at
+```
+
+---
+
+# 🗃️ Modèle conceptuel
 
 ```mermaid
 erDiagram
@@ -345,7 +529,7 @@ erDiagram
 
     USER {
         uuid id
-        string name
+        string full_name
         string email
         string password_hash
         string role
@@ -410,12 +594,21 @@ erDiagram
     }
 ```
 
-### Migration
+---
 
-La première migration Alembic est déjà présente :
+# 🛠️ Migrations
+
+Les migrations de base de données sont gérées avec **Alembic**.
+
+La migration initiale permet de mettre en place les principales tables du système.
 
 ```text
-alembic/versions/0001_initial.py
+backend/alembic/
+│
+├── versions/
+│   └── 0001_initial.py
+│
+└── ...
 ```
 
 ---
@@ -444,7 +637,7 @@ L'architecture est conçue pour permettre l'utilisation de plusieurs modèles :
         Raisonnement      NLP / ML       Ollama
 ```
 
-### Pistes technologiques
+## Technologies envisagées
 
 * Gemini
 * Hugging Face Transformers
@@ -452,11 +645,11 @@ L'architecture est conçue pour permettre l'utilisation de plusieurs modèles :
 * mDeBERTa
 * modèles locaux via Ollama
 
-### État actuel
+## État actuel
 
 🚧 **Intégration du moteur IA en cours.**
 
-L'objectif est de produire notamment :
+Les fonctionnalités prévues comprennent notamment :
 
 * classification des affirmations ;
 * estimation du niveau de risque ;
@@ -474,7 +667,7 @@ L'objectif est de produire notamment :
 
 Le design de SaoCheck AI repose sur une identité visuelle claire, institutionnelle et orientée confiance.
 
-### Palette principale
+## Palette principale
 
 | Couleur   | Usage                       |
 | --------- | --------------------------- |
@@ -488,14 +681,46 @@ Le design de SaoCheck AI repose sur une identité visuelle claire, institutionne
 | `#191C1D` | Texte principal             |
 | `#5B403D` | Texte secondaire            |
 
-### Typographie
+## Typographie
 
 * **Montserrat** — titres et éléments de marque
 * **Inter** — interface et contenu
 
 ---
 
-# 🗂️ Structure du repository
+# 🐳 Docker
+
+L'environnement Docker a été configuré et validé pour le projet.
+
+## Versions utilisées pendant le développement
+
+```text
+Docker       29.8.0
+Docker Compose 5.5.1
+```
+
+Le conteneur PostgreSQL est utilisé comme environnement de base de données du projet.
+
+## Lancer les services
+
+Depuis la racine :
+
+```bash
+docker compose up --build
+```
+
+Services prévus :
+
+| Service    | URL                        |
+| ---------- | -------------------------- |
+| Frontend   | http://localhost:5173      |
+| Backend    | http://localhost:8000      |
+| API Docs   | http://localhost:8000/docs |
+| PostgreSQL | localhost:5432             |
+
+---
+
+# 📁 Structure du repository
 
 ```text
 saocheck-ai/
@@ -506,7 +731,8 @@ saocheck-ai/
 │   ├── app/
 │   ├── alembic/
 │   ├── tests/
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── .env.example
 │
 ├── data/                      # Données et notebooks
 │   ├── raw/
@@ -519,6 +745,8 @@ saocheck-ai/
 │
 ├── deployment/                # Déploiement
 │   └── docker/
+│
+├── pictures/                  # Ressources graphiques
 │
 ├── docker-compose.yml
 ├── .env.example
@@ -537,38 +765,11 @@ saocheck-ai/
 * npm
 * Python 3.11+
 * PostgreSQL 14+
-* Docker *(optionnel)*
+* Docker
 
 ---
 
-## 🐳 Option 1 — Docker
-
-Copier la configuration :
-
-```bash
-cp .env.example .env
-```
-
-Puis lancer :
-
-```bash
-docker compose up --build
-```
-
-Services prévus :
-
-| Service    | URL                        |
-| ---------- | -------------------------- |
-| Frontend   | http://localhost:5173      |
-| Backend    | http://localhost:8000      |
-| API Docs   | http://localhost:8000/docs |
-| PostgreSQL | localhost:5432             |
-
----
-
-# 💻 Option 2 — Installation locale
-
-## Frontend
+## 💻 Frontend
 
 ```bash
 cd frontend
@@ -584,7 +785,7 @@ http://localhost:5173
 
 ---
 
-## Backend
+## ⚡ Backend
 
 Depuis le dossier `backend` :
 
@@ -593,7 +794,8 @@ Depuis le dossier `backend` :
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 Puis :
@@ -616,6 +818,38 @@ http://127.0.0.1:8000/docs
 
 ---
 
+# 🔐 Variables d'environnement
+
+Créer les fichiers `.env` à partir des modèles :
+
+```text
+.env.example
+backend/.env.example
+```
+
+La configuration backend comprend notamment :
+
+```text
+APP_NAME
+APP_ENV
+DEBUG
+API_V1_PREFIX
+
+SECRET_KEY
+ALGORITHM
+ACCESS_TOKEN_EXPIRE_MINUTES
+
+POSTGRES_SERVER
+POSTGRES_PORT
+POSTGRES_DB
+POSTGRES_USER
+POSTGRES_PASSWORD
+```
+
+⚠️ **Les secrets, mots de passe et clés privées ne doivent jamais être commités dans Git.**
+
+---
+
 # 🧪 Tests
 
 Les tests backend sont organisés dans :
@@ -624,29 +858,31 @@ Les tests backend sont organisés dans :
 backend/tests/
 ```
 
-Exécuter les tests avec :
+Lancer la suite de tests :
 
 ```bash
 pytest
 ```
 
----
+## Tests manuels déjà validés
 
-# 🔐 Variables d'environnement
-
-Créer un fichier `.env` à partir de :
+Le développement a également permis de valider manuellement :
 
 ```text
-.env.example
+✅ Import FastAPI
+✅ Chargement des routes
+✅ Connexion PostgreSQL
+✅ Présence des tables
+✅ Hashage des mots de passe
+✅ Création administrateur
+✅ Login JWT
+✅ /auth/me
+✅ Authorization Bearer
+✅ Protection administrator
+✅ CRUD administratif Users
 ```
 
-Le backend possède également sa propre configuration :
-
-```text
-backend/.env.example
-```
-
-Les secrets et informations sensibles ne doivent jamais être commités dans Git.
+La prochaine étape consiste à renforcer ces validations avec des **tests automatisés API et d'intégration**.
 
 ---
 
@@ -662,11 +898,14 @@ timeline
         : Design System
         : Initialisation Git
         : Structure frontend/backend
+        : PostgreSQL
+        : Alembic
 
     Phase 2 : MVP
         : Interfaces publiques
         : Authentification
-        : Base PostgreSQL
+        : JWT
+        : Administration utilisateurs
         : API FastAPI
         : Gestion sources / contenus / claims
 
@@ -706,25 +945,28 @@ timeline
 | Architecture  |        🟢 80% | Stabilisation                 |
 | UI/UX         |        🟢 85% | Tests utilisateurs            |
 | Frontend      |        🟢 85% | Connexion API complète        |
-| Backend       |        🟡 70% | Finalisation des workflows    |
-| Database      |        🟢 80% | Seed / données de test        |
-| Auth          |        🟡 65% | Sécurisation complète         |
+| Backend       |        🟢 75% | Finalisation des workflows    |
+| Database      |        🟢 85% | Seed / données de test        |
+| Auth          |       🟢 100% | Renforcement sécurité         |
+| Users CRUD    |       🟢 100% | Intégration frontend          |
 | Fact-checking |        🟡 55% | Workflow end-to-end           |
 | IA            |        🟠 30% | AI Service                    |
-| Tests         |        🟠 30% | Tests API + intégration       |
+| Tests         |        🟠 40% | Tests API + intégration       |
 | CI/CD         |        🔴 15% | GitHub Actions                |
-| Monitoring    |        🔴 10% | Sentry / Prometheus / Grafana |
+| Monitoring    |        🔴 10% | Observabilité                 |
 | Production    |        🔴 10% | Infrastructure de déploiement |
+
+> Ces niveaux représentent une estimation de l'avancement fonctionnel global et ne constituent pas des métriques de couverture de code.
 
 ---
 
 # 🛡️ Principes du projet
 
-### 1. Human-in-the-loop
+## 1. Human-in-the-loop
 
 L'intelligence artificielle assiste le fact-checker mais ne constitue pas l'autorité éditoriale finale.
 
-### 2. Traçabilité
+## 2. Traçabilité
 
 Chaque décision de vérification doit pouvoir être associée à :
 
@@ -742,11 +984,11 @@ Décision
 Verdict
 ```
 
-### 3. Transparence
+## 3. Transparence
 
 Les résultats doivent être accompagnés d'éléments permettant au lecteur de comprendre pourquoi une information a été classifiée.
 
-### 4. Adaptation au contexte africain
+## 4. Adaptation au contexte africain
 
 Le système est pensé pour prendre en compte :
 
@@ -783,7 +1025,7 @@ Le système est pensé pour prendre en compte :
           │                   │                   │
           │            ┌──────┼──────┐            │
           │            │      │      │            │
-          │          Gemini   HF   Ollama        │
+          │          Gemini   HF   Ollama         │
           │                                      │
           └──────────────────────────────────────┘
                               │
@@ -849,7 +1091,7 @@ git commit -m "feat: description de la fonctionnalité"
 git push origin feature/nom-de-la-fonctionnalite
 ```
 
-### Convention de commits
+## Convention de commits
 
 ```text
 feat: nouvelle fonctionnalité
@@ -879,7 +1121,7 @@ main
 🟢 Active Development
 ```
 
-Le dépôt contient actuellement les fondations complètes du produit :
+## Fondations actuellement opérationnelles
 
 ```text
 Frontend React
@@ -888,7 +1130,11 @@ Backend FastAPI
        +
 PostgreSQL / Alembic
        +
-Authentication
+Authentication JWT
+       +
+Password Hashing
+       +
+User Administration
        +
 Claims / Contents / Sources
        +
@@ -902,6 +1148,8 @@ Public Portal
        ↓
    Production
 ```
+
+Les fondations techniques du système d'authentification et de l'administration des utilisateurs sont désormais fonctionnelles et validées. Le développement se poursuit avec les modules métier et leur intégration complète avec le frontend.
 
 ---
 
