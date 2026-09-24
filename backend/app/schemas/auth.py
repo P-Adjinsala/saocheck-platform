@@ -1,11 +1,31 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
+UserRole = Literal[
+    "administrator",
+    "seniorFactChecker",
+    "mediaEditor",
+    "analyst",
+]
+
+
 class UserCreate(BaseModel):
-    full_name: str = Field(min_length=2, max_length=150)
+    full_name: str = Field(
+        min_length=2,
+        max_length=150,
+    )
+
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
-    role: str = Field(default="analyst", pattern="^(analyst|public)$")
+
+    password: str = Field(
+        min_length=8,
+        max_length=72,
+    )
+
+    # L'inscription publique crée uniquement un analyste.
+    role: Literal["analyst"] = "analyst"
 
 
 class UserOut(BaseModel):
@@ -14,7 +34,7 @@ class UserOut(BaseModel):
     id: str
     full_name: str
     email: EmailStr
-    role: str
+    role: UserRole
     is_active: bool
 
 
