@@ -1,237 +1,468 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
+import type { ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
-import VerificationCard from "../../components/public/VerificationCard";
-import { verifications } from "../../data/verifications";
+import {
+  ROUTES,
+  VERDICTS,
+  VERDICTS_BY_KEY,
+  THEMATIQUES,
+  THEMATIQUES_BY_KEY,
+} from "../../constants/editorial";
+import { factChecks, type FactCheck } from "../../data/factChecks";
+import { formatDate } from "../../utils/formatDate";
+
+const PAGE_SIZE = 6;
+
+const PERIODS = [
+  { key: "all", label: "Toutes les dates" },
+  { key: "today", label: "Aujourd'hui" },
+  { key: "week", label: "Cette semaine" },
+  { key: "month", label: "Ce mois" },
+  { key: "year", label: "Cette année" },
+  { key: "custom", label: "Personnalisé" },
+];
+
+const pillField =
+  "rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+
+// Recherche insensible à la casse et aux accents.
+function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function isoDaysAgo(days: number) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+
+function getPageNumbers(total: number, current: number): (number | "…")[] {
+  const pages = new Set<number>([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
+  const result: (number | "…")[] = [];
+  sorted.forEach((page, index) => {
+    if (index > 0 && page - sorted[index - 1] > 1) result.push("…");
+    result.push(page);
+  });
+  return result;
+}
+
+const href = (item: FactCheck) => `${ROUTES.verifications}/${item.slug}`;
+
+function VerdictPill({ item }: { item: FactCheck }) {
+  const verdict = VERDICTS_BY_KEY[item.verdict];
+  if (!verdict) return null;
+  return (
+    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${verdict.className}`}>
+      {verdict.label}
+    </span>
+  );
+}
+
+function Arrow({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {direction === "left" ? <path d="M19 12H5M11 6l-6 6 6 6" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
+    </svg>
+  );
+}
+
+function RoundButton({
+  label,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-gray-800 transition-colors hover:border-gray-900 hover:bg-gray-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-gray-200 disabled:hover:bg-transparent disabled:hover:text-gray-800"
+    >
+      {children}
+    </button>
+  );
+}
 
 export default function VerificationsPage() {
-const [query, setQuery] = useState("");
-const [verdict, setVerdict] = useState("all");
-const [category, setCategory] = useState("all");
+  // Les filtres vivent dans l'URL : les liens (ex. ?verdict=faux depuis l'accueil) fonctionnent
+  // et une recherche peut être partagée.
+  const [searchParams, setSearchParams] = useSearchParams();
 
-const categories = useMemo(
-() => [
-"all",
-...Array.from(new Set(verifications.map((item) => item.category))),
-],
-[]
-);
+  const query = searchParams.get("q") ?? "";
+  const verdict = searchParams.get("verdict") ?? "all";
+  const thematique = searchParams.get("thematique") ?? "all";
+  const period = searchParams.get("periode") ?? "all";
+  const from = searchParams.get("du") ?? "";
+  const to = searchParams.get("au") ?? "";
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
-const results = useMemo(() => {
-const normalizedQuery = query.toLowerCase().trim();
+  const setParam = (key: string, value: string, defaultValue = "") => {
+    const next = new URLSearchParams(searchParams);
+    if (value === defaultValue) next.delete(key);
+    else next.set(key, value);
+    if (key !== "page") next.delete("page");
+    if (key === "periode" && value !== "custom") {
+      next.delete("du");
+      next.delete("au");
+    }
+    setSearchParams(next);
+  };
 
-return verifications.filter((item) => {
-  const haystack = `
-    ${item.title}
-    ${item.summary}
-    ${item.reference}
-    ${item.category}
-    ${item.verdict}
-  `.toLowerCase();
+  const hasFilters = Boolean(
+    query || verdict !== "all" || thematique !== "all" || period !== "all",
+  );
 
-  const matchesQuery =
-    !normalizedQuery || haystack.includes(normalizedQuery);
+  const results = useMemo(() => {
+    const search = normalize(query.trim());
+    const today = new Date().toISOString().slice(0, 10);
+    const weekStart = isoDaysAgo(7);
 
-  const matchesVerdict =
-    verdict === "all" || item.verdict === verdict;
+    return [...factChecks]
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .filter((item) => {
+        const haystack = normalize(
+          [
+            item.title,
+            item.excerpt,
+            item.claim,
+            item.context,
+            item.conclusion,
+            item.verifiedBy,
+            VERDICTS_BY_KEY[item.verdict]?.label,
+            THEMATIQUES_BY_KEY[item.thematique]?.label,
+          ].join(" "),
+        );
 
-  const matchesCategory =
-    category === "all" || item.category === category;
+        const matchesQuery = !search || haystack.includes(search);
+        const matchesVerdict = verdict === "all" || item.verdict === verdict;
+        const matchesThematique =
+          thematique === "all" ||
+          item.thematique === thematique ||
+          item.secondaryThematiques?.includes(thematique);
 
-  return matchesQuery && matchesVerdict && matchesCategory;
-});
+        const date = item.publishedAt;
+        const matchesPeriod =
+          period === "all" ||
+          (period === "today" && date === today) ||
+          (period === "week" && date >= weekStart) ||
+          (period === "month" && date.slice(0, 7) === today.slice(0, 7)) ||
+          (period === "year" && date.slice(0, 4) === today.slice(0, 4)) ||
+          (period === "custom" && (!from || date >= from) && (!to || date <= to));
 
-}, [query, verdict, category]);
+        return matchesQuery && matchesVerdict && matchesThematique && matchesPeriod;
+      });
+  }, [query, verdict, thematique, period, from, to]);
 
-const resetFilters = () => {
-setQuery("");
-setVerdict("all");
-setCategory("all");
-};
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageItems = results.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
 
-return ( <PublicLayout> <main className="min-h-screen bg-[#f8f9fa] text-[#191c1d]"> <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [currentPage]);
 
-```
-      {/* En-tête */}
-      <section>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#191c1d] sm:text-4xl">
-          Toutes les vérifications
-        </h1>
+  const resetFilters = () => setSearchParams(new URLSearchParams());
+  const goTo = (target: number) => setParam("page", String(target), "1");
 
-        <p className="mt-3 max-w-3xl text-base leading-7 text-[#5b403d]">
-          Parcourez notre base de données complète d'analyses et de
-          vérifications de faits. Utilisez les filtres ci-dessous pour
-          affiner votre recherche par sujet, verdict ou mot-clé.
-        </p>
-      </section>
+  // Bloc « à la une » : seulement sans filtre et sur la première page.
+  const showFront = !hasFilters && currentPage === 1 && results.length > 0;
+  const featured = results[0];
+  const latest = results.slice(1, 5);
 
-      {/* Barre de filtres */}
-      <section className="relative z-10 flex flex-col gap-4 rounded-lg border border-[#e4beba] bg-white p-4 shadow-sm md:flex-row md:items-center">
+  return (
+    <PublicLayout>
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+          {/* Titre et filtres */}
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Vérifications
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">
+                Parcourez nos vérifications et filtrez-les par verdict,
+                thématique ou date.
+              </p>
+            </div>
 
-        {/* Recherche */}
-        <div className="relative flex-1">
-          <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[21px] text-gray-500">
-            search
-          </span>
+            <form
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+              aria-label="Filtrer les vérifications"
+              className="flex flex-wrap items-center gap-2"
+            >
+              <label htmlFor="q" className="sr-only">Recherche</label>
+              <input
+                id="q"
+                type="search"
+                value={query}
+                onChange={(event) => setParam("q", event.target.value)}
+                placeholder="Rechercher..."
+                className={`${pillField} w-full sm:w-56`}
+              />
 
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Mots-clés..."
-            className="w-full rounded-md border border-gray-300 bg-white py-3 pl-11 pr-4 text-sm text-gray-900 outline-none transition focus:border-[#af101a] focus:ring-1 focus:ring-[#af101a]"
-          />
+              <label htmlFor="verdict" className="sr-only">Verdict</label>
+              <select
+                id="verdict"
+                value={verdict}
+                onChange={(event) => setParam("verdict", event.target.value, "all")}
+                className={pillField}
+              >
+                <option value="all">Tous les verdicts</option>
+                {VERDICTS.map((item) => (
+                  <option key={item.key} value={item.key}>{item.label}</option>
+                ))}
+              </select>
+
+              <label htmlFor="thematique" className="sr-only">Thématique</label>
+              <select
+                id="thematique"
+                value={thematique}
+                onChange={(event) => setParam("thematique", event.target.value, "all")}
+                className={pillField}
+              >
+                <option value="all">Toutes les thématiques</option>
+                {THEMATIQUES.map((item) => (
+                  <option key={item.key} value={item.key}>{item.label}</option>
+                ))}
+              </select>
+
+              <label htmlFor="periode" className="sr-only">Date</label>
+              <select
+                id="periode"
+                value={period}
+                onChange={(event) => setParam("periode", event.target.value, "all")}
+                className={pillField}
+              >
+                {PERIODS.map((item) => (
+                  <option key={item.key} value={item.key}>{item.label}</option>
+                ))}
+              </select>
+
+              {period === "custom" && (
+                <>
+                  <label htmlFor="du" className="sr-only">Du</label>
+                  <input id="du" type="date" value={from} onChange={(event) => setParam("du", event.target.value)} className={pillField} />
+                  <label htmlFor="au" className="sr-only">Au</label>
+                  <input id="au" type="date" value={to} onChange={(event) => setParam("au", event.target.value)} className={pillField} />
+                </>
+              )}
+
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-2 text-sm font-semibold text-brand-red hover:underline"
+                >
+                  Réinitialiser
+                </button>
+              )}
+            </form>
+          </div>
+
+          {/* À la une et dernières vérifications */}
+          {showFront && featured && (
+            <section className="mt-10 grid gap-8 lg:grid-cols-[1.75fr_1fr]" aria-label="À la une">
+              <Link
+                to={href(featured)}
+                className="group relative flex min-h-[340px] items-end overflow-hidden rounded-3xl bg-gray-900 lg:min-h-[430px]"
+              >
+                {featured.image && (
+                  <img
+                    src={featured.image}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                )}
+                <span className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/45 to-gray-900/10" />
+                <span className="relative block p-6 sm:p-8">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <VerdictPill item={featured} />
+                    <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-gray-800">
+                      {THEMATIQUES_BY_KEY[featured.thematique]?.label}
+                    </span>
+                  </span>
+                  <span className="mt-4 block max-w-2xl font-display text-xl font-semibold leading-snug text-white sm:text-3xl">
+                    {featured.title}
+                  </span>
+                  <span className="mt-3 block text-xs text-white/75">
+                    {formatDate(featured.publishedAt)}
+                  </span>
+                </span>
+              </Link>
+
+              <div>
+                <h2 className="font-display text-2xl font-bold text-gray-900">
+                  Dernières vérifications
+                </h2>
+                <ul className="mt-5 space-y-5">
+                  {latest.map((item) => (
+                    <li key={item.slug}>
+                      <Link to={href(item)} className="group flex items-start gap-4">
+                        <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-light">
+                          {item.image && (
+                            <img
+                              src={item.image}
+                              alt=""
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                          )}
+                        </span>
+                        <span className="block">
+                          <span className="line-clamp-3 text-sm font-semibold leading-5 text-gray-900 group-hover:text-brand-red">
+                            {item.title}
+                          </span>
+                          <span className="mt-2 block text-xs text-gray-500">
+                            {formatDate(item.publishedAt)} · {VERDICTS_BY_KEY[item.verdict]?.label}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
+
+          {/* Toutes les vérifications */}
+          <section className={`${showFront ? "mt-12 border-t border-gray-200 pt-10" : "mt-10"}`} aria-label="Toutes les vérifications">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-display text-2xl font-bold text-gray-900">
+                {hasFilters ? "Résultats" : "Toutes les vérifications"}
+                <span className="ml-3 text-sm font-normal text-gray-500" aria-live="polite">
+                  {results.length} résultat{results.length > 1 ? "s" : ""}
+                </span>
+              </h2>
+
+              {totalPages > 1 && (
+                <div className="flex items-center gap-2">
+                  <RoundButton label="Page précédente" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
+                    <Arrow direction="left" />
+                  </RoundButton>
+                  <RoundButton label="Page suivante" disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)}>
+                    <Arrow direction="right" />
+                  </RoundButton>
+                </div>
+              )}
+            </div>
+
+            {pageItems.length > 0 ? (
+              <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {pageItems.map((item) => (
+                  <li key={item.slug}>
+                    <Link
+                      to={href(item)}
+                      className="group flex h-full flex-col rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                    >
+                      <span className="block aspect-[16/9] overflow-hidden rounded-xl bg-brand-light">
+                        {item.image && (
+                          <img
+                            src={item.image}
+                            alt={item.imageAlt}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        )}
+                      </span>
+                      <span className="flex flex-1 flex-col px-2 pb-3 pt-4">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <VerdictPill item={item} />
+                          <span className="text-xs text-gray-500">
+                            {THEMATIQUES_BY_KEY[item.thematique]?.label}
+                          </span>
+                        </span>
+                        <span className="mt-3 line-clamp-2 font-display text-lg font-bold leading-6 text-gray-900 group-hover:text-brand-red">
+                          {item.title}
+                        </span>
+                        <span className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">
+                          {item.excerpt}
+                        </span>
+                        <span className="mt-auto pt-4 text-xs text-gray-500">
+                          {formatDate(item.publishedAt)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-8 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+                <h3 className="font-display text-xl font-bold text-gray-800">
+                  Aucune vérification trouvée
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
+                  Aucune vérification ne correspond à ces critères. Modifiez vos
+                  filtres ou essayez un autre mot-clé.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-5 rounded-full bg-brand-red px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+                >
+                  Réinitialiser les filtres
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <nav
+              aria-label="Pagination"
+              className="mt-10 flex items-center justify-between gap-4 border-t border-gray-200 pt-6"
+            >
+              <RoundButton label="Page précédente" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
+                <Arrow direction="left" />
+              </RoundButton>
+
+              <ul className="flex items-center gap-2">
+                {getPageNumbers(totalPages, currentPage).map((item, index) =>
+                  item === "…" ? (
+                    <li key={`gap-${index}`} className="px-1 text-sm text-gray-400" aria-hidden="true">
+                      …
+                    </li>
+                  ) : (
+                    <li key={item}>
+                      <button
+                        type="button"
+                        onClick={() => goTo(item)}
+                        aria-current={item === currentPage ? "page" : undefined}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium transition-colors ${
+                          item === currentPage
+                            ? "bg-gray-900 text-white"
+                            : "text-gray-600 hover:bg-gray-100"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ul>
+
+              <RoundButton label="Page suivante" disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)}>
+                <Arrow direction="right" />
+              </RoundButton>
+            </nav>
+          )}
         </div>
-
-        {/* Verdict */}
-        <div className="relative w-full md:w-56">
-          <select
-            value={verdict}
-            onChange={(e) => setVerdict(e.target.value)}
-            className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none transition focus:border-[#af101a] focus:ring-1 focus:ring-[#af101a]"
-          >
-            <option value="all">Tous les verdicts</option>
-            <option value="verified">Vrai</option>
-            <option value="false">Faux</option>
-            <option value="partial">Partiel</option>
-            <option value="pending">En cours</option>
-          </select>
-
-          <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[20px] text-gray-500">
-            expand_more
-          </span>
-        </div>
-
-        {/* Catégorie */}
-        <div className="relative w-full md:w-56">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="w-full appearance-none rounded-md border border-gray-300 bg-white px-4 py-3 pr-10 text-sm text-gray-900 outline-none transition focus:border-[#af101a] focus:ring-1 focus:ring-[#af101a]"
-          >
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item === "all" ? "Toutes catégories" : item}
-              </option>
-            ))}
-          </select>
-
-          <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[20px] text-gray-500">
-            expand_more
-          </span>
-        </div>
-      </section>
-
-      {/* Résultats */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
-          {results.length} résultat{results.length > 1 ? "s" : ""}
-        </p>
-
-        {(query || verdict !== "all" || category !== "all") && (
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="text-sm font-semibold text-[#af101a] transition hover:underline"
-          >
-            Réinitialiser
-          </button>
-        )}
-      </div>
-
-      {/* Grille des vérifications */}
-      {results.length > 0 ? (
-        <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {results.map((item) => (
-            <VerificationCard key={item.id} item={item} />
-          ))}
-        </section>
-      ) : (
-        <section className="rounded-lg border border-dashed border-gray-300 bg-white p-12 text-center">
-          <span className="material-symbols-outlined text-4xl text-gray-400">
-            search_off
-          </span>
-
-          <h2 className="mt-4 font-display text-xl font-bold text-gray-800">
-            Aucune vérification trouvée
-          </h2>
-
-          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
-            Aucune vérification ne correspond aux critères de recherche
-            sélectionnés.
-          </p>
-
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-5 rounded-md bg-[#af101a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#93000a]"
-          >
-            Réinitialiser les filtres
-          </button>
-        </section>
-      )}
-
-      {/* Pagination */}
-      <nav
-        className="flex items-center justify-center gap-1 pt-4"
-        aria-label="Pagination"
-      >
-        <button
-          type="button"
-          disabled
-          className="flex h-10 w-10 items-center justify-center rounded-md text-gray-300"
-          aria-label="Page précédente"
-        >
-          <span className="material-symbols-outlined text-[20px]">
-            chevron_left
-          </span>
-        </button>
-
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-md bg-[#af101a] text-sm font-bold text-white"
-          aria-current="page"
-        >
-          1
-        </button>
-
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-md text-sm font-medium text-gray-600 transition hover:bg-gray-100"
-        >
-          2
-        </button>
-
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-md text-sm font-medium text-gray-600 transition hover:bg-gray-100"
-        >
-          3
-        </button>
-
-        <span className="flex h-10 w-10 items-center justify-center text-sm text-gray-500">
-          ...
-        </span>
-
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-md text-sm font-medium text-gray-600 transition hover:bg-gray-100"
-        >
-          12
-        </button>
-
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-md text-gray-600 transition hover:bg-gray-100"
-          aria-label="Page suivante"
-        >
-          <span className="material-symbols-outlined text-[20px]">
-            chevron_right
-          </span>
-        </button>
-      </nav>
-    </div>
-  </main>
-</PublicLayout>
-
-);
+      </main>
+    </PublicLayout>
+  );
 }

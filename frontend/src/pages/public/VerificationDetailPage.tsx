@@ -1,43 +1,98 @@
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
-import { verificationDetail, verifications } from "../../data/verifications";
+import {
+  ROUTES,
+  VERDICTS_BY_KEY,
+  THEMATIQUES_BY_KEY,
+} from "../../constants/editorial";
+import { factChecks, getFactCheckBySlug } from "../../data/factChecks";
+import { formatDate } from "../../utils/formatDate";
+
+const SOURCE_TYPE_LABELS = {
+  primaire: "Source primaire",
+  secondaire: "Source secondaire",
+  expert: "Avis d'expert",
+} as const;
+
+const card =
+  "rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:shadow-md";
+
+function Heading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div id={id} data-toc="true" className="scroll-mt-28">
+      <h2 className="font-display text-2xl font-bold tracking-tight text-gray-900 sm:text-[1.7rem]">
+        {children}
+      </h2>
+      <span aria-hidden="true" className="mt-2 block h-0.5 w-12 bg-brand-red" />
+    </div>
+  );
+}
+
+function ExternalIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  );
+}
 
 export default function VerificationDetailPage() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
+  const factCheck = getFactCheckBySlug(id);
+  const verdict = factCheck ? VERDICTS_BY_KEY[factCheck.verdict] : undefined;
 
-  const item = verifications.find(
-    (verification) => verification.id === id
-  );
+  const [progress, setProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState("");
 
-  /*
-   * Vérification introuvable
-   */
-  if (!item) {
+  // Titre de l'onglet : le verdict n'est jamais modifié pour attirer des clics (cahier, section 46).
+  useEffect(() => {
+    if (factCheck) document.title = `${factCheck.title} | SaoCheck`;
+    window.scrollTo({ top: 0 });
+  }, [factCheck]);
+
+  // Barre de progression de lecture
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [factCheck]);
+
+  // Section active du sommaire
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-toc]"));
+    if (targets.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length > 0) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-15% 0px -70% 0px" },
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [factCheck]);
+
+  if (!factCheck || !verdict) {
     return (
       <PublicLayout>
-        <main className="min-h-[70vh] bg-gray-50 px-4 py-24">
+        <main className="min-h-[70vh] bg-gray-100 px-4 py-24">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
-              <span className="material-symbols-outlined text-3xl text-brand-red">
-                search_off
-              </span>
-            </div>
-
-            <h1 className="mt-6 font-display text-3xl font-bold text-gray-900">
+            <h1 className="font-display text-3xl font-bold text-gray-900">
               Vérification introuvable
             </h1>
-
             <p className="mx-auto mt-3 max-w-lg text-gray-600">
-              Cette analyse n'existe pas ou n'est plus disponible.
+              Cette vérification n'existe pas ou n'est plus disponible.
             </p>
-
             <Link
-              to="/verifications"
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand-red px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+              to={ROUTES.verifications}
+              className="mt-7 inline-flex items-center rounded-full bg-brand-red px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
-              <span className="material-symbols-outlined text-[18px]">
-                arrow_back
-              </span>
               Retour aux vérifications
             </Link>
           </div>
@@ -46,513 +101,509 @@ export default function VerificationDetailPage() {
     );
   }
 
-  /*
-   * Données détaillées
-   */
-  const detailed =
-    item.id === verificationDetail.id ? verificationDetail : null;
+  // Autres vérifications : même thématique d'abord, puis les plus récentes.
+  const others = factChecks
+    .filter((item) => item.slug !== factCheck.slug)
+    .sort((a, b) => {
+      const sameA = a.thematique === factCheck.thematique ? 1 : 0;
+      const sameB = b.thematique === factCheck.thematique ? 1 : 0;
+      return sameB - sameA || b.publishedAt.localeCompare(a.publishedAt);
+    })
+    .slice(0, 4);
 
-  const context = detailed?.context ?? item.summary;
+  const pageUrl = typeof window !== "undefined" ? window.location.href : "";
+  const encodedUrl = encodeURIComponent(pageUrl);
+  const encodedTitle = encodeURIComponent(factCheck.title);
 
-  const analysis: string[] = detailed?.analysis ?? [item.summary];
+  const shareLinks = [
+    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+    { label: "X", href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}` },
+    { label: "WhatsApp", href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}` },
+    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+  ];
 
-  const verdictText =
-    detailed?.verdictText ??
-    "Cette information a été classée comme vérifiée par SaoCheck.ai.";
+  // Données structurées ClaimReview (cahier, section 39).
+  const claimReview = {
+    "@context": "https://schema.org",
+    "@type": "ClaimReview",
+    url: pageUrl,
+    datePublished: factCheck.publishedAt,
+    claimReviewed: factCheck.claim,
+    author: { "@type": "Organization", name: "SaoCheck" },
+    reviewRating: { "@type": "Rating", alternateName: verdict.label },
+  };
+
+  const thematique = THEMATIQUES_BY_KEY[factCheck.thematique];
+  const post = factCheck.originalPost;
+
+  const words = [
+    factCheck.claim,
+    factCheck.context,
+    factCheck.conclusion,
+    ...factCheck.process,
+  ]
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(words / 200));
+
+  // Sommaire
+  const toc = [
+    { id: "affirmation", label: "Ce qui est affirmé" },
+    { id: "contexte", label: "Le contexte" },
+    { id: "verification", label: "Comment nous avons vérifié" },
+    ...(factCheck.evidence && factCheck.evidence.length > 0 ? [{ id: "preuves", label: "Les preuves" }] : []),
+    ...(factCheck.contact ? [{ id: "reponse", label: "Réponse de la personne concernée" }] : []),
+    { id: "sources", label: "Sources utilisées" },
+    { id: "conclusion", label: "Conclusion" },
+  ];
+
+  const team = [
+    { role: "Vérifié par", name: factCheck.verifiedBy },
+    { role: "Édité par", name: factCheck.editedBy },
+    { role: "Validé par", name: factCheck.approvedBy },
+  ];
 
   return (
     <PublicLayout>
-      <main className="min-h-screen bg-gray-50">
-        {/* =========================================================
-            MAIN CONTAINER
-        ========================================================== */}
-        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Barre de progression de lecture */}
+      <div aria-hidden="true" className="fixed left-0 top-0 z-[60] h-1 w-full bg-transparent">
+        <div className="h-full bg-brand-red transition-[width] duration-150" style={{ width: `${progress}%` }} />
+      </div>
 
-          {/* =======================================================
-              BREADCRUMB
-          ======================================================== */}
-          <nav
-            aria-label="Fil d'Ariane"
-            className="mb-7 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
-          >
-            <Link
-              to="/"
-              className="transition-colors hover:text-brand-red"
-            >
-              Accueil
-            </Link>
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(claimReview) }}
+        />
 
-            <span className="material-symbols-outlined text-[16px]">
-              chevron_right
-            </span>
-
-            <Link
-              to="/verifications"
-              className="transition-colors hover:text-brand-red"
-            >
-              Dernières vérifications
-            </Link>
-
-            <span className="material-symbols-outlined text-[16px]">
-              chevron_right
-            </span>
-
-            <span className="max-w-[280px] truncate text-gray-800 sm:max-w-none">
-              {item.title}
-            </span>
+        <article className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+          {/* Fil d'Ariane */}
+          <nav aria-label="Fil d'Ariane" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+            <Link to={ROUTES.home} className="hover:text-brand-red">Accueil</Link>
+            <span aria-hidden="true">/</span>
+            <Link to={ROUTES.verifications} className="hover:text-brand-red">Vérifications</Link>
           </nav>
 
-          {/* =======================================================
-              PAGE HEADER
-          ======================================================== */}
-          <header className="mb-8">
-            <div className="flex flex-wrap items-center gap-3">
-
-              {/* Verdict */}
-              <span className="inline-flex items-center gap-2 rounded-full bg-green-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-green-800">
-                <span
-                  className="material-symbols-outlined text-[17px]"
-                  style={{
-                    fontVariationSettings: "'FILL' 1",
-                  }}
+          {/* En-tête : texte à gauche, image à droite */}
+          <header className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to={ROUTES.verdicts}
+                  title="Comprendre nos verdicts"
+                  className={`inline-flex rounded-full px-3.5 py-1 text-xs font-bold transition hover:opacity-80 ${verdict.className}`}
                 >
-                  check_circle
-                </span>
-                Vérifié
-              </span>
+                  Verdict : {verdict.label}
+                </Link>
+                {thematique && (
+                  <Link
+                    to={`${ROUTES.verifications}?thematique=${factCheck.thematique}`}
+                    className="inline-flex rounded-full bg-gray-100 px-3.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-900 hover:text-white"
+                  >
+                    {thematique.label}
+                  </Link>
+                )}
+              </div>
 
-              {/* Reference */}
-              <span className="rounded-full bg-gray-100 px-3 py-1.5 font-mono text-xs text-gray-600">
-                {item.reference}
-              </span>
+              <h1 className="mt-5 font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-[2.7rem] lg:leading-[1.12]">
+                {factCheck.title}
+              </h1>
+              <p className="mt-4 max-w-2xl text-lg leading-8 text-gray-600">
+                {factCheck.excerpt}
+              </p>
 
-              {/* Date */}
-              <span className="text-xs text-gray-500">
-                {item.date}
-              </span>
+              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
+                <span>Par <span className="font-semibold text-gray-800">{factCheck.verifiedBy}</span></span>
+                <span aria-hidden="true">•</span>
+                <time dateTime={factCheck.publishedAt}>{formatDate(factCheck.publishedAt)}</time>
+                {factCheck.updatedAt && (
+                  <>
+                    <span aria-hidden="true">•</span>
+                    <span>
+                      Mis à jour le <time dateTime={factCheck.updatedAt}>{formatDate(factCheck.updatedAt)}</time>
+                    </span>
+                  </>
+                )}
+                <span aria-hidden="true">•</span>
+                <span>{readingMinutes} min de lecture</span>
+              </p>
             </div>
 
-            <h1 className="mt-5 max-w-5xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
-              {item.title}
-            </h1>
-
-            <p className="mt-5 max-w-4xl text-base leading-8 text-gray-600 sm:text-lg">
-              {item.summary}
-            </p>
+            {factCheck.image && (
+              <figure>
+                <div className="overflow-hidden rounded-3xl bg-brand-light shadow-lg ring-1 ring-gray-200">
+                  <img
+                    src={factCheck.image}
+                    alt={factCheck.imageAlt}
+                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105"
+                  />
+                </div>
+                {(factCheck.imageCaption || factCheck.imageCredit) && (
+                  <figcaption className="mt-2 text-xs text-gray-500">
+                    {factCheck.imageCaption}
+                    {factCheck.imageCredit && ` — Crédit : ${factCheck.imageCredit}`}
+                  </figcaption>
+                )}
+              </figure>
+            )}
           </header>
 
-          {/* =======================================================
-              CONTENT GRID
-          ======================================================== */}
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          {/* Corrections (cahier, sections 24 et 28) : visibles en haut de l'article */}
+          {factCheck.corrections?.map((correction) => (
+            <section
+              key={correction.date}
+              role="note"
+              className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-5"
+            >
+              <h2 className="text-sm font-bold text-amber-900">
+                {correction.kind === "mise-a-jour" ? "MISE À JOUR" : "CORRECTION"} —{" "}
+                {formatDate(correction.date)}
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-amber-900">{correction.text}</p>
+              <Link
+                to={ROUTES.politiqueCorrection}
+                className="mt-2 inline-block text-sm font-semibold text-amber-900 underline"
+              >
+                Notre politique de correction
+              </Link>
+            </section>
+          ))}
 
-            {/* =====================================================
-                ARTICLE
-            ====================================================== */}
-            <article className="min-w-0">
+          {/* En bref */}
+          <section
+            aria-label="En bref"
+            className="relative mt-10 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-6 text-white sm:p-8"
+          >
+            <span aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[24px] border-white/10" />
+            <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-center md:gap-10">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Ce qui est affirmé</p>
+                <p className="mt-2 text-sm leading-6 text-white/95">{factCheck.claim}</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Ce que montrent les preuves</p>
+                <p className="mt-2 text-sm leading-6 text-white/95">{factCheck.conclusion}</p>
+              </div>
+              <div className="md:text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Verdict</p>
+                <span className={`mt-2 inline-flex rounded-full px-5 py-2 text-base font-bold shadow-lg ${verdict.className}`}>
+                  {verdict.label}
+                </span>
+              </div>
+            </div>
+          </section>
 
-              {/* ===================================================
-                  FEATURED IMAGE
-              ==================================================== */}
-              <section className="mb-8 overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <div className="relative">
-                  <img
-                    src={item.image}
-                    alt={`Illustration de la vérification : ${item.title}`}
-                    className="max-h-[520px] w-full object-cover"
-                  />
+          {/* Corps : article et colonne latérale */}
+          <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-12">
+            <div className="min-w-0 space-y-12">
+              {/* Ce qui est affirmé */}
+              <section>
+                <Heading id="affirmation">Ce qui est affirmé</Heading>
+                <div className="relative mt-6 overflow-hidden rounded-3xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
+                  <span aria-hidden="true" className="absolute -top-6 right-6 select-none font-serif text-[9rem] leading-none text-brand-red/10">
+                    “
+                  </span>
+                  <p className="relative font-display text-xl font-medium leading-8 text-gray-900">
+                    {factCheck.claim}
+                  </p>
 
-                  {/* Image label */}
-                  <div className="absolute bottom-4 left-4">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-black/70 px-3 py-2 text-xs font-semibold text-white backdrop-blur-sm">
-                      <span className="material-symbols-outlined text-[16px]">
-                        image
-                      </span>
-                      Document analysé
-                    </span>
-                  </div>
+                  {post && (
+                    <ul className="relative mt-6 flex flex-wrap gap-2 text-xs">
+                      <li className="rounded-full bg-white px-3 py-1.5 font-medium text-gray-700 ring-1 ring-gray-200">
+                        {post.platform}
+                      </li>
+                      {post.author && (
+                        <li className="rounded-full bg-white px-3 py-1.5 text-gray-700 ring-1 ring-gray-200">
+                          {post.author}
+                        </li>
+                      )}
+                      {post.publishedAt && (
+                        <li className="rounded-full bg-white px-3 py-1.5 text-gray-700 ring-1 ring-gray-200">
+                          {formatDate(post.publishedAt)}
+                        </li>
+                      )}
+                      {post.deleted && (
+                        <li className="rounded-full bg-amber-100 px-3 py-1.5 font-medium text-amber-900">
+                          Publication supprimée
+                        </li>
+                      )}
+                      {post.url && !post.deleted && (
+                        <li>
+                          <a href={post.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1.5 font-semibold text-white transition hover:bg-brand-red">
+                            Voir la publication <ExternalIcon />
+                          </a>
+                        </li>
+                      )}
+                      {post.archiveUrl && (
+                        <li>
+                          <a href={post.archiveUrl} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand-red ring-1 ring-brand-red/40 transition hover:bg-brand-red hover:text-white">
+                            Archive{post.archivedAt ? ` du ${formatDate(post.archivedAt)}` : ""} <ExternalIcon />
+                          </a>
+                        </li>
+                      )}
+                    </ul>
+                  )}
                 </div>
               </section>
 
-              {/* ===================================================
-                  VERDICT CARD
-              ==================================================== */}
-              <section className="mb-8 flex flex-col gap-5 rounded-xl border border-green-200 bg-green-50 p-6 sm:flex-row sm:items-start sm:p-7">
+              {/* Contexte */}
+              <section>
+                <Heading id="contexte">Le contexte</Heading>
+                <p className="mt-5 text-base leading-8 text-gray-700 first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.85] first-letter:text-brand-red">
+                  {factCheck.context}
+                </p>
+              </section>
 
-                <div className="flex shrink-0">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-green-700 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
-                    <span
-                      className="material-symbols-outlined text-[18px]"
-                      style={{
-                        fontVariationSettings: "'FILL' 1",
-                      }}
-                    >
-                      check_circle
+              {/* Démarche de vérification */}
+              <section>
+                <Heading id="verification">Comment nous avons vérifié</Heading>
+                <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {factCheck.process.map((step, index) => (
+                    <li key={step} className={`group ${card} hover:-translate-y-1 hover:bg-white hover:shadow-lg`}>
+                      <span className="font-display text-4xl font-extrabold text-gray-300 transition-colors duration-300 group-hover:text-brand-red">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <p className="mt-2 text-sm leading-6 text-gray-700">{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              {/* Preuves */}
+              {factCheck.evidence && factCheck.evidence.length > 0 && (
+                <section>
+                  <Heading id="preuves">Les preuves</Heading>
+                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                    {factCheck.evidence.map((item) => (
+                      <figure key={item.caption} className="group overflow-hidden rounded-2xl bg-gray-50 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                        {item.image && (
+                          <img src={item.image} alt={item.alt} className="aspect-video w-full object-cover" loading="lazy" />
+                        )}
+                        <figcaption className="p-4 text-xs leading-5 text-gray-600">
+                          <span className="font-semibold text-gray-900">{item.caption}</span>
+                          <span className="block">Source : {item.source}</span>
+                          {item.credit && <span className="block">Crédit : {item.credit}</span>}
+                          {item.date && <span className="block">{formatDate(item.date)}</span>}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Contact avec l'auteur de l'affirmation (cahier, section 22) */}
+              {factCheck.contact && (
+                <section>
+                  <Heading id="reponse">Réponse de la personne concernée</Heading>
+                  <p className={`mt-6 text-sm leading-7 text-gray-700 ${card}`}>
+                    {factCheck.contact.response
+                      ? `${factCheck.contact.party} nous a répondu que ${factCheck.contact.response}`
+                      : `SaoCheck a sollicité ${factCheck.contact.party}${
+                          factCheck.contact.contactedAt
+                            ? ` le ${formatDate(factCheck.contact.contactedAt)}`
+                            : ""
+                        }, mais n'a pas reçu de réponse au moment de la publication.`}
+                  </p>
+                </section>
+              )}
+
+              {/* Sources utilisées */}
+              <section>
+                <Heading id="sources">Sources utilisées</Heading>
+                <ul className="mt-6 divide-y divide-gray-200 overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200">
+                  {factCheck.sources.map((source) => {
+                    const content = (
+                      <>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-gray-900 group-hover:text-brand-red">
+                            {source.label}
+                          </span>
+                          {source.interest && (
+                            <span className="mt-0.5 block text-xs text-gray-500">
+                              Intérêt à signaler : {source.interest}
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-3 text-xs text-gray-500">
+                          {source.type && (
+                            <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-700">
+                              {SOURCE_TYPE_LABELS[source.type]}
+                            </span>
+                          )}
+                          {source.url && <ExternalIcon />}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={source.label}>
+                        {source.url ? (
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-gray-50"
+                          >
+                            {content}
+                          </a>
+                        ) : (
+                          <div className="group flex items-center justify-between gap-4 px-5 py-4">{content}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <Link to={ROUTES.sources} className="mt-4 inline-block text-sm font-semibold text-brand-red hover:underline">
+                  Comment nous choisissons nos sources
+                </Link>
+              </section>
+
+              {/* Conclusion */}
+              <section>
+                <Heading id="conclusion">Conclusion</Heading>
+                <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-red-900 p-7 text-white shadow-lg sm:p-9">
+                  <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[22px] border-white/10" />
+                  <p className="relative text-lg leading-8 text-white/95">{factCheck.conclusion}</p>
+                  <p className="relative mt-6 flex flex-wrap items-center gap-3">
+                    <span className={`inline-flex rounded-full px-5 py-2 text-sm font-bold ${verdict.className}`}>
+                      Verdict : {verdict.label}
                     </span>
-                    Vérifié &amp; authentique
-                  </span>
-                </div>
-
-                <div>
-                  <h2 className="font-display text-xl font-bold text-gray-900">
-                    Conclusion de l'analyse
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-7 text-gray-700">
-                    {verdictText}
+                    <Link to={ROUTES.verdicts} className="text-sm font-semibold text-white underline underline-offset-4 hover:opacity-80">
+                      Comprendre nos verdicts
+                    </Link>
                   </p>
                 </div>
               </section>
+            </div>
 
-              {/* ===================================================
-                  CONTEXTE
-              ==================================================== */}
-              <section className="mb-8 rounded-xl border border-gray-200 bg-white p-6 sm:p-8">
-                <h2 className="border-b border-gray-200 pb-3 font-display text-2xl font-bold text-gray-900">
-                  Le contexte
-                </h2>
+            {/* Colonne latérale */}
+            <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label="Informations complémentaires">
+              <div className={card}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Verdict</p>
+                <span className={`mt-3 inline-flex rounded-full px-5 py-2 text-base font-bold ${verdict.className}`}>
+                  {verdict.label}
+                </span>
+                <p className="mt-3 text-sm leading-6 text-gray-600">{verdict.description}</p>
+              </div>
 
-                <p className="mt-5 text-sm leading-8 text-gray-600 sm:text-base">
-                  {context}
-                </p>
-              </section>
-
-              {/* ===================================================
-                  ANALYSE
-              ==================================================== */}
-              <section className="mb-8 rounded-xl border border-gray-200 bg-white p-6 sm:p-8">
-                <h2 className="border-b border-gray-200 pb-3 font-display text-2xl font-bold text-gray-900">
-                  Notre analyse
-                </h2>
-
-                <p className="mt-5 text-sm leading-7 text-gray-600">
-                  L'équipe de SaoCheck a soumis les éléments disponibles à
-                  une série de vérifications. Voici les principaux résultats :
-                </p>
-
-                <ul className="mt-6 space-y-5">
-                  {analysis.map((text, index) => (
-                    <li
-                      key={`${text}-${index}`}
-                      className="flex gap-4 text-sm leading-7 text-gray-600"
-                    >
-                      <span className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-50 text-brand-red">
-                        <span className="material-symbols-outlined text-[16px]">
-                          check
-                        </span>
-                      </span>
-
-                      <span>{text}</span>
+              <nav className={card} aria-label="Sommaire">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Sommaire</p>
+                <ul className="mt-3 space-y-1">
+                  {toc.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        className={`block rounded-lg px-3 py-2 text-sm transition-all duration-200 ${
+                          activeSection === item.id
+                            ? "bg-white font-semibold text-brand-red shadow-sm"
+                            : "text-gray-600 hover:bg-white hover:text-gray-900"
+                        }`}
+                      >
+                        {item.label}
+                      </a>
                     </li>
                   ))}
                 </ul>
-              </section>
+              </nav>
 
-              {/* ===================================================
-                  QUOTE / METHODOLOGY
-              ==================================================== */}
-              <section className="my-8 border-l-4 border-brand-red bg-gray-100 p-5 sm:p-6">
-                <div className="flex gap-3">
-                  <span className="material-symbols-outlined shrink-0 text-brand-red">
-                    format_quote
-                  </span>
-
-                  <p className="text-sm italic leading-7 text-gray-600">
-                    La vérification de l'information repose sur
-                    l'examen des preuves disponibles, la confrontation des
-                    sources et une analyse méthodologique rigoureuse.
-                  </p>
-                </div>
-              </section>
-
-              {/* ===================================================
-                  FINAL VERDICT
-              ==================================================== */}
-              <section className="mb-8 rounded-xl border border-green-200 bg-green-50 p-6 sm:p-8">
-                <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-2xl text-green-700">
-                    verified
-                  </span>
-
-                  <h2 className="font-display text-2xl font-bold text-green-900">
-                    Verdict final
-                  </h2>
-                </div>
-
-                <p className="mt-5 text-sm leading-8 text-green-900 sm:text-base">
-                  {verdictText}
-                </p>
-              </section>
-
-              {/* ===================================================
-                  ACTIONS
-              ==================================================== */}
-              <div className="flex flex-col gap-3 border-t border-gray-200 pt-6 sm:flex-row">
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (navigator.share) {
-                      navigator.share({
-                        title: item.title,
-                        text: item.summary,
-                        url: window.location.href,
-                      });
-                    }
-                  }}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-                >
-                  <span className="material-symbols-outlined text-[19px]">
-                    share
-                  </span>
-                  Partager le rapport
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-                >
-                  <span className="material-symbols-outlined text-[19px]">
-                    download
-                  </span>
-                  Télécharger PDF
-                </button>
+              <div className={card}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">L'équipe de cette vérification</p>
+                <dl className="mt-3 space-y-3">
+                  {team.map((member) => (
+                    <div key={member.role} className="flex items-center justify-between gap-3 text-sm">
+                      <dt className="text-gray-500">{member.role}</dt>
+                      <dd className="font-semibold text-gray-900">{member.name}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Link to={ROUTES.equipe} className="mt-4 inline-block text-sm font-semibold text-brand-red hover:underline">
+                  Voir l'équipe éditoriale
+                </Link>
               </div>
-            </article>
 
-            {/* =====================================================
-                SIDEBAR
-            ====================================================== */}
-            <aside className="flex flex-col gap-6">
-
-              {/* ===================================================
-                  ANALYST
-              ==================================================== */}
-              <section className="rounded-xl border border-gray-200 bg-white p-6">
-                <h2 className="font-display text-lg font-bold text-gray-900">
-                  À propos de l'analyste
-                </h2>
-
-                <div className="mt-5 flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-lg font-bold text-gray-700">
-                    JD
-                  </div>
-
-                  <div>
-                    <p className="font-bold text-gray-900">
-                      Jules Dupont
-                    </p>
-
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                      Analyste Senior OSINT
-                    </p>
-                  </div>
+              <div className={card}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">Partager</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {shareLinks.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full bg-white px-3 py-2 text-center text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition hover:-translate-y-0.5 hover:bg-gray-900 hover:text-white hover:shadow-md"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
                 </div>
+              </div>
 
-                <p className="mt-4 text-sm leading-6 text-gray-600">
-                  Spécialiste en forensique numérique et vérification de
-                  sources ouvertes.
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-red to-red-900 p-5 text-white shadow-md">
+                <span aria-hidden="true" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />
+                <p className="relative font-display text-lg font-semibold leading-6">Une erreur dans cet article ?</p>
+                <p className="relative mt-2 text-sm leading-6 text-white/85">
+                  Signalez-la-nous, avec des sources vérifiables.
                 </p>
-              </section>
-
-              {/* ===================================================
-                  RELATED ARTICLES
-              ==================================================== */}
-              <section className="rounded-xl border border-gray-200 bg-white p-6">
-                <h2 className="border-b border-gray-200 pb-3 font-display text-lg font-bold text-gray-900">
-                  Articles similaires
-                </h2>
-
-                <div className="mt-5 space-y-5">
-
-                  <Link
-                    to="/verifications"
-                    className="group block"
-                  >
-                    <p className="text-xs font-bold uppercase tracking-wide text-brand-red">
-                      Politique
-                    </p>
-
-                    <h3 className="mt-1 text-sm font-bold leading-6 text-gray-900 transition-colors group-hover:text-brand-red">
-                      Déconstruction d'un réseau de bots automatisés sur les
-                      élections
-                    </h3>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Il y a 2 jours
-                    </p>
-                  </Link>
-
-                  <Link
-                    to="/verifications"
-                    className="group block"
-                  >
-                    <p className="text-xs font-bold uppercase tracking-wide text-red-600">
-                      Santé publique
-                    </p>
-
-                    <h3 className="mt-1 text-sm font-bold leading-6 text-gray-900 transition-colors group-hover:text-brand-red">
-                      Faux document officiel circulant sur les nouvelles
-                      directives
-                    </h3>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Il y a 5 jours
-                    </p>
-                  </Link>
-
-                  <Link
-                    to="/verifications"
-                    className="group block"
-                  >
-                    <p className="text-xs font-bold uppercase tracking-wide text-blue-600">
-                      Technologie
-                    </p>
-
-                    <h3 className="mt-1 text-sm font-bold leading-6 text-gray-900 transition-colors group-hover:text-brand-red">
-                      Comment identifier les deepfakes audio de dernière
-                      génération
-                    </h3>
-
-                    <p className="mt-1 text-xs text-gray-500">
-                      Il y a 1 semaine
-                    </p>
-                  </Link>
-
-                </div>
-              </section>
-
-              {/* ===================================================
-                  SUBMIT CTA
-              ==================================================== */}
-              <section className="rounded-xl border border-blue-200 bg-blue-50 p-6 text-center">
-
-                <span className="material-symbols-outlined text-3xl text-blue-700">
-                  flag
-                </span>
-
-                <h2 className="mt-3 font-display text-lg font-bold text-gray-900">
-                  Une information suspecte ?
-                </h2>
-
-                <p className="mt-2 text-sm leading-6 text-gray-600">
-                  Aidez-nous à lutter contre la désinformation. Soumettez
-                  un lien ou un fichier pour analyse.
-                </p>
-
                 <Link
-                  to="/soumettre"
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-800"
+                  to={`${ROUTES.signalerErreur}?url=${encodedUrl}`}
+                  className="relative mt-4 inline-flex rounded-full bg-white px-5 py-2 text-sm font-semibold text-brand-red transition hover:opacity-90"
                 >
-                  Soumettre un fait
-                  <span className="material-symbols-outlined text-[18px]">
-                    arrow_forward
-                  </span>
+                  Signaler une erreur
                 </Link>
-              </section>
-
-              {/* ===================================================
-                  ENGAGEMENT
-              ==================================================== */}
-              <section className="rounded-xl border border-gray-200 bg-white p-6">
-
-                <div className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-brand-red">
-                    verified_user
-                  </span>
-
-                  <h2 className="font-display text-lg font-bold text-gray-900">
-                    Notre engagement
-                  </h2>
-                </div>
-
-                <ul className="mt-5 space-y-4">
-
-                  <li className="flex items-start gap-3 text-sm text-gray-600">
-                    <span className="material-symbols-outlined mt-0.5 text-[18px] text-green-600">
-                      check_circle
-                    </span>
-                    <span>Transparence totale des sources</span>
-                  </li>
-
-                  <li className="flex items-start gap-3 text-sm text-gray-600">
-                    <span className="material-symbols-outlined mt-0.5 text-[18px] text-green-600">
-                      check_circle
-                    </span>
-                    <span>Double vérification par des experts</span>
-                  </li>
-
-                  <li className="flex items-start gap-3 text-sm text-gray-600">
-                    <span className="material-symbols-outlined mt-0.5 text-[18px] text-green-600">
-                      check_circle
-                    </span>
-                    <span>Neutralité éditoriale stricte</span>
-                  </li>
-
-                </ul>
-
-                <Link
-                  to="/a-propos"
-                  className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-brand-red transition hover:underline"
-                >
-                  Consulter notre méthodologie
-                  <span className="material-symbols-outlined text-[16px]">
-                    arrow_forward
-                  </span>
-                </Link>
-              </section>
-
-              {/* ===================================================
-                  SOCIAL
-              ==================================================== */}
-              <section className="rounded-xl border border-gray-200 bg-white p-6">
-
-                <h2 className="font-display text-lg font-bold text-gray-900">
-                  Suivez-nous
-                </h2>
-
-                <p className="mt-2 text-sm leading-6 text-gray-600">
-                  Restez informé des dernières vérifications.
-                </p>
-
-                <div className="mt-5 flex gap-3">
-
-                  <a
-                    href="#"
-                    aria-label="Site web"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-red-50 hover:text-brand-red"
-                  >
-                    <span className="material-symbols-outlined">
-                      public
-                    </span>
-                  </a>
-
-                  <a
-                    href="#"
-                    aria-label="Réseaux sociaux"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-red-50 hover:text-brand-red"
-                  >
-                    <span className="material-symbols-outlined">
-                      share
-                    </span>
-                  </a>
-
-                  <a
-                    href="mailto:"
-                    aria-label="Email"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-red-50 hover:text-brand-red"
-                  >
-                    <span className="material-symbols-outlined">
-                      mail
-                    </span>
-                  </a>
-
-                </div>
-              </section>
+              </div>
             </aside>
           </div>
-        </div>
+
+          {/* Autres vérifications */}
+          {others.length > 0 && (
+            <section className="mt-16 border-t border-gray-200 pt-10" aria-label="Lire les autres vérifications">
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="font-display text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+                  Lire les autres vérifications
+                </h2>
+                <Link to={ROUTES.verifications} className="text-sm font-semibold text-brand-red hover:underline">
+                  Toutes les vérifications
+                </Link>
+              </div>
+
+              <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {others.map((item) => {
+                  const itemVerdict = VERDICTS_BY_KEY[item.verdict];
+                  return (
+                    <li key={item.slug}>
+                      <Link
+                        to={`${ROUTES.verifications}/${item.slug}`}
+                        className="group flex h-full flex-col rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                      >
+                        <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-brand-light">
+                          {item.image && (
+                            <img
+                              src={item.image}
+                              alt=""
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          )}
+                          {itemVerdict && (
+                            <span className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${itemVerdict.className}`}>
+                              {itemVerdict.label}
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-3 line-clamp-2 px-1 font-display text-base font-bold leading-6 text-gray-900 group-hover:text-brand-red">
+                          {item.title}
+                        </span>
+                        <span className="mt-auto px-1 pb-1 pt-2 text-xs text-gray-500">
+                          {formatDate(item.publishedAt)}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </article>
       </main>
     </PublicLayout>
   );

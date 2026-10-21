@@ -1,350 +1,367 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
+import { ROUTES } from "../../constants/editorial";
+import { activeSocials, contactInfo } from "../../data/contactInfo";
 import { api } from "../../services/api";
 
+type ContactStatus = "idle" | "sending" | "success" | "error";
+
+// Catégories de demande (cahier, section 43) : le formulaire oriente vers la bonne équipe.
+const CATEGORIES = [
+  { key: "editorial", label: "Contact éditorial" },
+  { key: "institutionnel", label: "Contact institutionnel" },
+  { key: "partenariat", label: "Partenariat" },
+  { key: "formation", label: "Formation" },
+  { key: "signalement", label: "Signaler une information douteuse" },
+  { key: "correction", label: "Signaler une erreur dans une vérification" },
+] as const;
+
+interface ContactForm {
+  name: string;
+  email: string;
+  category: string;
+  subject: string;
+  message: string;
+  website: string; // champ piège anti-spam : doit rester vide
+}
+
+const initialForm: ContactForm = {
+  name: "",
+  email: "",
+  category: "",
+  subject: "",
+  message: "",
+  website: "",
+};
+
+const fieldClass =
+  "w-full rounded-md border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+
+/* Icônes blanches en SVG pour la carte rouge */
+function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="mt-0.5 h-5 w-5 shrink-0 text-white"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+const PinIcon = () => (
+  <Icon>
+    <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" />
+    <circle cx="12" cy="10" r="2.5" />
+  </Icon>
+);
+const MailIcon = () => (
+  <Icon>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m3 7 9 6 9-6" />
+  </Icon>
+);
+const PhoneIcon = () => (
+  <Icon>
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+  </Icon>
+);
+const ChatIcon = () => (
+  <Icon>
+    <path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12Z" />
+  </Icon>
+);
+
 export default function ContactPage() {
-const [form, setForm] = useState({
-name: "",
-email: "",
-subject: "",
-message: "",
-});
-
-const [status, setStatus] = useState<
-"idle" | "sending" | "success" | "error"
-
-> ("idle");
-
-async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-event.preventDefault();
-setStatus("sending");
-
-```
-try {
-  await api.post("/contact", form);
-
-  setStatus("success");
-  setForm({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
+  // Les liens du type /contact?motif=partenariat préchoisissent le motif de la demande.
+  const [searchParams] = useSearchParams();
+  const motif = searchParams.get("motif") ?? "";
+  const [form, setForm] = useState<ContactForm>({
+    ...initialForm,
+    category: CATEGORIES.some((item) => item.key === motif) ? motif : "",
   });
-} catch {
-  setStatus("error");
-}
-```
+  const [status, setStatus] = useState<ContactStatus>("idle");
 
-}
+  function updateField<K extends keyof ContactForm>(
+    field: K,
+    value: ContactForm[K],
+  ) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
 
-return ( <PublicLayout> <main className="min-h-screen bg-[#f8f9fa] text-[#191c1d]"> <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-```
-      {/* Hero */}
-      <section className="mb-16 text-center">
-        <h1 className="font-display text-[32px] font-bold leading-tight tracking-tight text-[#191c1d]">
-          Contactez-nous
-        </h1>
+    // Un robot a rempli le champ piège : on feint le succès sans rien envoyer.
+    if (form.website) {
+      setStatus("success");
+      setForm(initialForm);
+      return;
+    }
 
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-[1.6] text-[#5b403d]">
-          Vous avez une question, une suggestion ou un fait à nous
-          soumettre pour vérification ? N'hésitez pas à nous contacter via
-          le formulaire ci-dessous ou nos autres canaux.
-        </p>
-      </section>
+    setStatus("sending");
 
-      {/* Contact Grid */}
-      <section className="mb-16 grid grid-cols-1 gap-6 lg:grid-cols-2">
+    try {
+      const { website: _website, ...payload } = form;
+      await api.post("/contact", payload);
+      setStatus("success");
+      setForm(initialForm);
+    } catch (error) {
+      console.error("Erreur lors de l'envoi du message :", error);
+      setStatus("error");
+    }
+  }
 
-        {/* Formulaire */}
-        <section className="rounded-lg border border-[#e1e3e4] bg-white p-8 shadow-sm">
-          <h2 className="font-display text-2xl font-semibold leading-[1.3] text-[#191c1d]">
-            Envoyer un message
-          </h2>
+  return (
+    <PublicLayout>
+      <main className="bg-gray-100 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        <div className="relative mx-auto max-w-4xl">
+          {/* Carte rouge : coordonnées, en léger décalage sur la carte du formulaire */}
+          <aside className="relative z-10 bg-brand-red p-8 text-white shadow-xl lg:absolute lg:-left-12 lg:top-10 lg:w-72">
+            <h1 className="font-display text-2xl font-bold tracking-tight">
+              Nous contacter
+            </h1>
 
-          {/* Success */}
-          {status === "success" && (
-            <div className="mt-5 flex items-start gap-3 rounded-lg bg-green-50 p-4 text-sm text-green-800">
-              <span className="material-symbols-outlined text-[20px]">
-                check_circle
-              </span>
-
-              <span>
-                Votre message a bien été envoyé.
-              </span>
-            </div>
-          )}
-
-          {/* Error */}
-          {status === "error" && (
-            <div className="mt-5 flex items-start gap-3 rounded-lg bg-red-50 p-4 text-sm text-red-800">
-              <span className="material-symbols-outlined text-[20px]">
-                error
-              </span>
-
-              <span>
-                Le serveur n'est pas disponible. Vérifiez que le backend
-                FastAPI est démarré puis réessayez.
-              </span>
-            </div>
-          )}
-
-          <form
-            onSubmit={handleSubmit}
-            className="mt-7 space-y-6"
-          >
-
-            {/* Nom */}
-            <div>
-              <label
-                htmlFor="name"
-                className="mb-2 block text-xs font-semibold tracking-[0.05em] text-[#191c1d]"
-              >
-                Nom complet
-              </label>
-
-              <input
-                id="name"
-                name="name"
-                type="text"
-                placeholder="Votre nom"
-                required
-                value={form.name}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    name: e.target.value,
-                  })
-                }
-                className="w-full rounded border border-[#e4beba] bg-[#f3f4f5] px-4 py-2.5 text-sm text-[#191c1d] outline-none transition-shadow placeholder:text-gray-500 focus:border-[#2b5bb5] focus:ring-2 focus:ring-[#2b5bb5]"
-              />
-            </div>
-
-            {/* Email */}
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-xs font-semibold tracking-[0.05em] text-[#191c1d]"
-              >
-                Adresse email
-              </label>
-
-              <input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="votre.email@exemple.com"
-                required
-                value={form.email}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    email: e.target.value,
-                  })
-                }
-                className="w-full rounded border border-[#e4beba] bg-[#f3f4f5] px-4 py-2.5 text-sm text-[#191c1d] outline-none transition-shadow placeholder:text-gray-500 focus:border-[#2b5bb5] focus:ring-2 focus:ring-[#2b5bb5]"
-              />
-            </div>
-
-            {/* Sujet */}
-            <div>
-              <label
-                htmlFor="subject"
-                className="mb-2 block text-xs font-semibold tracking-[0.05em] text-[#191c1d]"
-              >
-                Sujet
-              </label>
-
-              <input
-                id="subject"
-                name="subject"
-                type="text"
-                placeholder="Sujet de votre message"
-                required
-                value={form.subject}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    subject: e.target.value,
-                  })
-                }
-                className="w-full rounded border border-[#e4beba] bg-[#f3f4f5] px-4 py-2.5 text-sm text-[#191c1d] outline-none transition-shadow placeholder:text-gray-500 focus:border-[#2b5bb5] focus:ring-2 focus:ring-[#2b5bb5]"
-              />
-            </div>
-
-            {/* Message */}
-            <div>
-              <label
-                htmlFor="message"
-                className="mb-2 block text-xs font-semibold tracking-[0.05em] text-[#191c1d]"
-              >
-                Message
-              </label>
-
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                placeholder="Votre message détaillé..."
-                required
-                value={form.message}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    message: e.target.value,
-                  })
-                }
-                className="w-full resize-none rounded border border-[#e4beba] bg-[#f3f4f5] px-4 py-2.5 text-sm text-[#191c1d] outline-none transition-shadow placeholder:text-gray-500 focus:border-[#2b5bb5] focus:ring-2 focus:ring-[#2b5bb5]"
-              />
-            </div>
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="flex w-full items-center justify-center gap-2 rounded bg-[#d32f2f] py-3 text-xs font-semibold tracking-[0.05em] text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span>
-                {status === "sending"
-                  ? "Envoi en cours…"
-                  : "Envoyer le message"}
-              </span>
-
-              {status === "sending" ? (
-                <span className="material-symbols-outlined animate-spin text-[18px]">
-                  progress_activity
-                </span>
-              ) : (
-                <span className="material-symbols-outlined text-[18px]">
-                  send
-                </span>
-              )}
-            </button>
-          </form>
-        </section>
-
-        {/* Informations de contact */}
-        <aside className="flex flex-col">
-          <div className="flex h-full flex-col justify-center rounded-lg border border-[#e1e3e4] bg-white p-8 shadow-sm">
-
-            <h2 className="font-display text-2xl font-semibold leading-[1.3] text-[#191c1d]">
-              Informations de contact
-            </h2>
-
-            <ul className="mt-8 space-y-6">
-
-              {/* Adresse */}
-              <li className="flex items-start gap-4">
-                <div className="flex shrink-0 items-center justify-center rounded-full bg-[#f3f4f5] p-3">
-                  <span className="material-symbols-outlined text-[#af101a]">
-                    location_on
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-semibold leading-[1.4] text-[#191c1d]">
-                    Adresse
-                  </h3>
-
-                  <p className="mt-1 text-sm leading-[1.6] text-[#5b403d]">
-                    Avenue Maldom Bada,
-                    <br />
-                    N'Djamena, Tchad
-                  </p>
-                </div>
+            <ul className="mt-8 space-y-5 text-sm leading-6">
+              <li className="flex items-start gap-3">
+                <PinIcon />
+                <span>{contactInfo.address.join(" ")}</span>
               </li>
-
-              {/* Email */}
-              <li className="flex items-start gap-4">
-                <div className="flex shrink-0 items-center justify-center rounded-full bg-[#f3f4f5] p-3">
-                  <span className="material-symbols-outlined text-[#af101a]">
-                    mail
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="text-lg font-semibold leading-[1.4] text-[#191c1d]">
-                    Email
-                  </h3>
-
-                  <a
-                    href="mailto:contact@wenaklabs.org"
-                    className="mt-1 block text-sm text-[#2b5bb5] hover:underline"
-                  >
-                    contact@wenaklabs.org
+              <li className="flex items-start gap-3">
+                <MailIcon />
+                <a href={`mailto:${contactInfo.email}`} className="break-all hover:underline">
+                  {contactInfo.email}
+                </a>
+              </li>
+              {contactInfo.phone && (
+                <li className="flex items-start gap-3">
+                  <PhoneIcon />
+                  <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="hover:underline">
+                    {contactInfo.phone}
                   </a>
-                </div>
-              </li>
+                </li>
+              )}
+              {contactInfo.whatsapp && (
+                <li className="flex items-start gap-3">
+                  <ChatIcon />
+                  <a
+                    href={contactInfo.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    WhatsApp
+                  </a>
+                </li>
+              )}
             </ul>
 
-            {/* Réseaux sociaux */}
-            <div className="mt-10 border-t border-[#e1e3e4] pt-8">
-              <h3 className="text-lg font-semibold leading-[1.4] text-[#191c1d]">
-                Suivez-nous
-              </h3>
+            {activeSocials.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+                {activeSocials.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      {social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-              <div className="mt-4 flex gap-4">
-                <a
-                  href="#"
-                  aria-label="Facebook"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f4f5] text-xs font-bold text-[#5b403d] transition-colors hover:bg-[#edeeef]"
-                >
-                  FB
-                </a>
-
-                <a
-                  href="#"
-                  aria-label="Twitter"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f4f5] text-xs font-bold text-[#5b403d] transition-colors hover:bg-[#edeeef]"
-                >
-                  TW
-                </a>
-
-                <a
-                  href="#"
-                  aria-label="Instagram"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f4f5] text-xs font-bold text-[#5b403d] transition-colors hover:bg-[#edeeef]"
-                >
-                  IG
-                </a>
-              </div>
+            <div className="mt-8 border-t border-white/30 pt-5 text-sm leading-6">
+              <p className="font-semibold">Une information à vérifier ?</p>
+              <Link
+                to={ROUTES.soumettre}
+                className="mt-1 inline-block underline underline-offset-2 hover:opacity-90"
+              >
+                Soumettre une information
+              </Link>
             </div>
+          </aside>
 
-            {/* Soumission */}
-            <div className="mt-10 rounded-xl bg-[#eaf4ee] p-6">
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#af101a]">
-                  fact_check
-                </span>
+          {/* Carte blanche : formulaire */}
+          <section
+            aria-labelledby="contact-form-title"
+            className="bg-white px-6 py-10 shadow-lg sm:px-10 lg:min-h-[560px] lg:pl-[19rem] lg:pr-12"
+          >
+            <h2
+              id="contact-form-title"
+              className="font-display text-2xl font-bold tracking-tight text-gray-900"
+            >
+              Écrivez-nous
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              N'hésitez pas à nous écrire via le formulaire ci-dessous, en
+              choisissant le motif de votre demande.
+            </p>
 
+            {status === "success" && (
+              <div role="status" className="mt-6 rounded-md bg-green-50 p-4 text-sm leading-6 text-green-800">
+                Merci pour votre message. L'équipe de SaoCheck l'examinera.
+              </div>
+            )}
+            {status === "error" && (
+              <div role="alert" className="mt-6 rounded-md bg-red-50 p-4 text-sm text-red-800">
+                L'envoi du message a échoué. Vérifiez votre connexion et
+                réessayez.
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="font-display font-bold text-[#191c1d]">
-                    Une information suspecte ?
-                  </p>
-
-                  <p className="mt-2 text-sm leading-6 text-gray-600">
-                    Pour une demande de vérification, utilisez directement
-                    notre formulaire de soumission.
-                  </p>
+                  <label htmlFor="contact-name" className="sr-only">Nom complet</label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    value={form.name}
+                    onChange={(event) => updateField("name", event.target.value)}
+                    placeholder="Votre nom"
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="sr-only">Adresse e-mail</label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={form.email}
+                    onChange={(event) => updateField("email", event.target.value)}
+                    placeholder="Votre adresse e-mail"
+                    className={fieldClass}
+                  />
                 </div>
               </div>
-            </div>
-          </div>
-        </aside>
-      </section>
 
-      {/* Carte */}
-      <section className="h-80 w-full overflow-hidden rounded-lg border border-[#e1e3e4] bg-[#f3f4f5]">
-        <img
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3Qttixx8mkePIxoKr5_pB1fPhtPjAl4yu0VxpA4NaTgOb3ICSoouhldYp8RFs_3ya40yyo1dy_JwzpMysLl0yqpDY21nPIjwgPdHs1S-fz9j28d-cOeb1wSaT6ZrgFjJDk9D7iUM3JLbmlGKtRhYLitxr0zIRrjaMNVeTu0m2wIbBS1G0lrCIRtKS0JqEspY4o5t0wLJ0esjLa0CqHcWHXXZNhpNsQnuFjf5LXj7Rydy-vjsJKh_L"
-          alt="Carte de localisation de N'Djamena, Tchad"
-          className="h-full w-full object-cover"
-        />
-      </section>
-    </div>
-  </main>
-</PublicLayout>
+              <div>
+                <label htmlFor="contact-category" className="sr-only">Motif de votre demande</label>
+                <select
+                  id="contact-category"
+                  name="category"
+                  required
+                  value={form.category}
+                  onChange={(event) => updateField("category", event.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="" disabled>
+                    Motif de votre demande
+                  </option>
+                  {CATEGORIES.map((item) => (
+                    <option key={item.key} value={item.key}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
 
-);
+                {form.category === "signalement" && (
+                  <p className="mt-2 text-xs leading-5 text-gray-600">
+                    Pour transmettre une publication à vérifier, utilisez
+                    plutôt le{" "}
+                    <Link to={ROUTES.soumettre} className="font-semibold text-brand-red underline">
+                      formulaire de soumission
+                    </Link>
+                    .
+                  </p>
+                )}
+                {form.category === "correction" && (
+                  <p className="mt-2 text-xs leading-5 text-gray-600">
+                    Pour signaler une erreur dans un article, utilisez
+                    plutôt la page{" "}
+                    <Link to={ROUTES.signalerErreur} className="font-semibold text-brand-red underline">
+                      Signaler une erreur
+                    </Link>
+                    .
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="contact-subject" className="sr-only">Sujet</label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  required
+                  value={form.subject}
+                  onChange={(event) => updateField("subject", event.target.value)}
+                  placeholder="Sujet de votre message"
+                  className={fieldClass}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="sr-only">Message</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={6}
+                  required
+                  minLength={10}
+                  value={form.message}
+                  onChange={(event) => updateField("message", event.target.value)}
+                  placeholder="Écrivez votre message ici..."
+                  className={`${fieldClass} resize-y`}
+                />
+              </div>
+
+              {/* Champ piège anti-spam, invisible pour les personnes */}
+              <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                <label htmlFor="contact-website">Ne pas remplir ce champ</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={(event) => updateField("website", event.target.value)}
+                />
+              </div>
+
+              <p className="text-xs leading-5 text-gray-500">
+                Vos informations servent uniquement à traiter votre demande.{" "}
+                <Link to={ROUTES.confidentialite} className="underline">
+                  Politique de confidentialité
+                </Link>
+              </p>
+
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="rounded-full bg-brand-red px-10 py-3 text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {status === "sending" ? "Envoi en cours..." : "Envoyer"}
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <p className="mx-auto mt-10 max-w-xl text-center text-sm leading-6 text-gray-600">
+          SaoCheck est une initiative de WenakLabs.{" "}
+          <Link to={ROUTES.saocheckWenaklabs} className="font-semibold text-brand-red hover:underline">
+            En savoir plus
+          </Link>
+        </p>
+      </main>
+    </PublicLayout>
+  );
 }

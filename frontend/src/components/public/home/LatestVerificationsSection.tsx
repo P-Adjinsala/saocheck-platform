@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import SectionHeading from "./SectionHeading";
+import { ROUTES, THEMATIQUES_BY_KEY, VERDICTS, VERDICTS_BY_KEY } from "../../../constants/editorial";
+import { getLatestFactChecks, type FactCheck } from "../../../data/factChecks";
+import { formatDate } from "../../../utils/formatDate";
+
+function ArrowUpRight() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  );
+}
+
+// Carte : le bas se remplit de rouge au survol, la carte se soulève, l'image zoome.
+function VerificationCard({ item }: { item: FactCheck }) {
+  const verdict = VERDICTS_BY_KEY[item.verdict];
+
+  return (
+    <Link
+      to={`${ROUTES.verifications}/${item.slug}`}
+      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
+    >
+      <span className="relative block aspect-[16/10] overflow-hidden bg-brand-light">
+        {item.image && (
+          <img
+            src={item.image}
+            alt={item.imageAlt}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+          />
+        )}
+        {verdict && (
+          <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${verdict.className}`}>
+            {verdict.label}
+          </span>
+        )}
+      </span>
+
+      <span className="relative flex flex-1 flex-col overflow-hidden px-6 pb-5 pt-5">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 translate-y-full bg-gradient-to-br from-brand-red to-red-900 transition-transform duration-500 ease-out group-hover:translate-y-0"
+        />
+        <span className="relative text-xs font-medium text-gray-500 transition-colors duration-500 group-hover:text-white/80">
+          {THEMATIQUES_BY_KEY[item.thematique]?.label}
+        </span>
+        <span className="relative mt-2 line-clamp-2 font-display text-lg font-bold leading-6 text-gray-900 transition-colors duration-500 group-hover:text-white">
+          {item.title}
+        </span>
+        <span className="relative mt-2 line-clamp-3 text-sm leading-6 text-gray-600 transition-colors duration-500 group-hover:text-white/90">
+          {item.excerpt}
+        </span>
+        <span className="relative mt-auto flex items-center justify-between pt-5">
+          <time dateTime={item.publishedAt} className="text-xs text-gray-500 transition-colors duration-500 group-hover:text-white/80">
+            {formatDate(item.publishedAt)}
+          </time>
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-red text-white transition duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-brand-red"
+          >
+            <ArrowUpRight />
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export default function LatestVerificationsSection() {
+  const latest = getLatestFactChecks(6);
+  const [active, setActive] = useState<string>("all");
+
+  // Onglets : uniquement les verdicts présents parmi les dernières vérifications.
+  const tabs = VERDICTS.filter((verdict) => latest.some((item) => item.verdict === verdict.key));
+  const visible = active === "all" ? latest : latest.filter((item) => item.verdict === active);
+
+  return (
+    <section className="relative overflow-hidden bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <span aria-hidden="true" className="absolute -right-24 top-10 h-72 w-72 rounded-full border-[28px] border-brand-red/5" />
+
+      <div className="relative mx-auto max-w-7xl">
+        <SectionHeading
+          eyebrow="À la une"
+          title="Dernières vérifications"
+          subtitle="Les informations que nous avons examinées récemment, avec le verdict, les sources et la démarche suivie."
+        />
+
+        {latest.length > 0 && (
+          <div role="group" aria-label="Filtrer par verdict" className="mt-10 flex flex-wrap items-center justify-center gap-2">
+            {[{ key: "all", label: "Toutes", count: latest.length }, ...tabs.map((verdict) => ({
+              key: verdict.key,
+              label: verdict.label,
+              count: latest.filter((item) => item.verdict === verdict.key).length,
+            }))].map((tab) => {
+              const isActive = tab.key === active;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActive(tab.key)}
+                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition duration-300 ${
+                    isActive
+                      ? "bg-gray-900 text-white shadow-lg"
+                      : "bg-gray-100 text-gray-700 hover:-translate-y-0.5 hover:bg-gray-200"
+                  }`}
+                >
+                  {tab.label}
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] ${isActive ? "bg-white/20" : "bg-white text-gray-500"}`}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {visible.length > 0 ? (
+          <ul className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {visible.map((item) => (
+              <li key={item.slug}>
+                <VerificationCard item={item} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-12 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center text-sm text-gray-500">
+            Aucune vérification n'est encore publiée.
+          </p>
+        )}
+
+        <p className="mt-12 text-center">
+          <Link
+            to={ROUTES.verifications}
+            className="group inline-flex items-center gap-3 rounded-full bg-gray-900 py-1.5 pl-7 pr-1.5 text-sm font-semibold text-white shadow-lg transition duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+          >
+            Voir toutes les vérifications
+            <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-red transition-transform duration-300 group-hover:translate-x-1">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+}

@@ -1,119 +1,165 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthShell from "../../components/auth/AuthShell";
+import { ROUTES } from "../../constants/editorial";
+
+type Role = "public" | "analyst" | "admin";
+
+const roles: { value: Role; title: string; hint: string }[] = [
+  { value: "public", title: "Utilisateur public", hint: "Consultation" },
+  { value: "analyst", title: "Analyste média", hint: "Investigation" },
+  { value: "admin", title: "Administrateur", hint: "Gestion" },
+];
+
+const labelClass = "mb-1 block pl-5 text-xs font-semibold text-gray-600";
+const inputClass =
+  "w-full rounded-full border border-transparent bg-brand-light px-6 py-3.5 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
 export default function SignupPage() {
   const navigate = useNavigate();
+  const [role, setRole] = useState<Role>("public");
+  const [showPassword, setShowPassword] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    // TODO: brancher sur le backend d'authentification une fois prêt.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // TODO: brancher sur le backend d'authentification une fois prêt (envoyer aussi le rôle).
     navigate("/connexion");
   }
 
   return (
-    <div className="bg-background text-on-background font-body-md min-h-screen flex antialiased min-h-screen">
-<div className="hidden lg:flex w-1/2 flex-col justify-between p-container_padding bg-surface-container-highest relative overflow-hidden h-screen">
+    <AuthShell
+      panelTitle="Bienvenue !"
+      panelText="Créez votre compte pour rejoindre l'espace SaoCheck."
+      switchLabel="Se connecter"
+      switchTo="/connexion"
+    >
+      <div className="text-center">
+        <h2 className="font-display text-4xl font-extrabold tracking-tight text-brand-red">
+          Créer un compte
+        </h2>
+        <p className="mt-2 text-sm text-gray-600">
+          Remplissez les informations ci-dessous pour démarrer.
+        </p>
+      </div>
 
-<div className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat" data-alt="A clean, modern light-mode digital abstract background representing data processing and network analysis. Soft, diffuse grey and white shapes overlap with sharp geometric red lines connecting nodes. The lighting is bright and clinical, conveying a sense of authority, accuracy, and technological sophistication. Subtle grid patterns fade into a clean white gradient at the edges." style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuD6UqQtkONIHY57_w2st81dxiM4F7OUUsWmHRC8Qfs_YYWICtFGMmKwk6h9cpW-REzv5uGxYTrNDfZEBsnkGrRfr1m3wzNZg0pAMcrhZnVtx8k8GcCnW1r2MSdTb3HvWeKB7-IF8Bc7MDxGolCLbDksxFlBCAANHb_eQl62D4V6Sh59iZDFAkcrLTbFK_wBcAS8bVcj8UMtluRtapMunj20KAEU3_kjNQUqvBDYHSqttci117CXf3dV")'}}></div>
-<div className="z-10 mt-stack_lg">
-<h1 className="font-display-lg text-display-lg text-on-surface mt-stack_lg max-w-md">La plateforme d'analyse factuelle de référence.</h1>
-<p className="font-body-md text-body-md text-on-surface-variant mt-stack_md max-w-sm">Rejoignez un réseau de professionnels et d'analystes dédiés à la vérification de l'information avec des outils d'investigation avancés.</p>
-</div>
-<div className="z-10 bg-surface-container-lowest/80 backdrop-blur-sm p-stack_md rounded-lg border border-outline-variant max-w-sm shadow-sm">
-<div className="flex items-center gap-2 mb-2">
-<span className="material-symbols-outlined text-primary text-2xl" data-icon="verified_user">verified_user</span>
-<span className="font-title-lg text-title-lg text-on-surface">Données Sécurisées</span>
-</div>
-<p className="font-body-md text-body-md text-on-surface-variant">Infrastructure certifiée pour le traitement de données sensibles et d'investigation.</p>
-</div>
-</div>
+      <form className="mx-auto mt-8 w-full max-w-sm space-y-4" onSubmit={handleSubmit}>
+        {/* Rôle */}
+        <fieldset>
+          <legend className="mb-2 pl-5 text-xs font-semibold text-gray-600">
+            Votre rôle
+          </legend>
+          <div className="grid grid-cols-3 gap-2">
+            {roles.map((item) => (
+              <label key={item.value} className="cursor-pointer">
+                <input
+                  type="radio"
+                  name="role"
+                  value={item.value}
+                  checked={role === item.value}
+                  onChange={() => setRole(item.value)}
+                  className="peer sr-only"
+                />
+                <span className="flex h-full flex-col items-center rounded-2xl border border-gray-200 bg-white px-2 py-3 text-center transition peer-checked:border-brand-red peer-checked:bg-brand-light peer-focus-visible:ring-2 peer-focus-visible:ring-brand-red/40">
+                  <span className="text-xs font-semibold leading-tight text-gray-900">
+                    {item.title}
+                  </span>
+                  <span className="mt-1 text-[11px] text-gray-500">{item.hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
 
-<div className="w-full lg:w-1/2 flex flex-col justify-center px-gutter py-container_padding sm:px-12 lg:px-24 bg-surface-container-lowest overflow-y-auto py-stack_lg">
-<div className="max-w-md w-full mx-auto space-y-stack_lg">
+        <div>
+          <label htmlFor="fullname" className={labelClass}>
+            Nom complet
+          </label>
+          <input
+            id="fullname"
+            name="fullname"
+            type="text"
+            autoComplete="name"
+            required
+            placeholder="Prénom Nom"
+            className={inputClass}
+          />
+        </div>
 
-<div className="lg:hidden flex justify-center mb-stack_lg">
-<img alt="SaoCheck.ai Logo" className="h-10 w-auto" data-alt="SaoCheck.ai horizontal brand logo, icon on left, text on right, Montserrat font, primary red #d32f2f, green checkmark, 'FACT-CHECKING CHAD' subtitle." src="https://lh3.googleusercontent.com/aida/AEtjO1VdqxlSctow0obXBvuo6yhG9en-v7CnrrJHd-YsNPOEc5J43YFe-d5oFc8bGJc4oRgmsYDPf2U-uPyPR9s5yIrLI3dQiEGIWgQdfaHL4Ol4cESK4Npt_ZuCgkvOtETBM56zVbK_1XUBHDiFImoiDs7BoxBMH3flEuuWloJEvWqL_3_y-txUOWZMjHrhTIr8pNoXQKsD5L30Zj6aejzpCwzsclvETe41P_ooWkDb7pn966dESL6LcADYFCk" />
-</div>
-<div className="text-center lg:text-left">
-<h2 className="font-headline-md text-headline-md text-on-surface mb-2">Créer un compte</h2>
-<p className="font-body-md text-body-md text-on-surface-variant">Remplissez les informations ci-dessous pour démarrer.</p>
-</div>
-<form className="space-y-stack_md" onSubmit={handleSubmit}>
+        <div>
+          <label htmlFor="email" className={labelClass}>
+            Adresse e-mail
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="vous@organisation.com"
+            className={inputClass}
+          />
+        </div>
 
-<div>
-<label className="block font-label-sm text-label-sm text-on-surface-variant mb-2">SÉLECTIONNEZ VOTRE RÔLE</label>
-<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label htmlFor="password" className={labelClass}>
+            Mot de passe
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              placeholder="8 caractères minimum"
+              className={`${inputClass} pr-24`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-5 text-xs font-semibold text-gray-600 hover:text-brand-red"
+            >
+              {showPassword ? "Masquer" : "Afficher"}
+            </button>
+          </div>
+        </div>
 
-<label className="relative cursor-pointer group">
-<input checked className="peer sr-only" name="role" type="radio" value="public" />
-<div className="h-full p-3 rounded-lg border border-outline-variant bg-surface transition-all peer-checked:border-primary peer-checked:bg-primary-container/10 hover:border-outline flex-col flex items-center">
-<span className="material-symbols-outlined text-on-surface-variant peer-checked:text-primary mb-1 block text-center" data-icon="person">person</span>
-<div className="font-title-lg text-[14px] leading-tight text-on-surface text-center font-semibold">Utilisateur Public</div>
-<div className="font-body-md text-[11px] text-on-surface-variant text-center mt-1">Consultation</div>
-</div>
-<div className="absolute inset-0 border-2 border-transparent peer-checked:border-primary rounded-lg pointer-events-none flex-col flex items-center"></div>
-</label>
+        <label className="flex items-start gap-2 px-2 text-xs leading-5 text-gray-600">
+          <input
+            type="checkbox"
+            name="terms"
+            required
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-red focus:ring-brand-red"
+          />
+          <span>
+            J'accepte la{" "}
+            <Link
+              to={ROUTES.confidentialite}
+              className="font-semibold text-brand-red hover:underline"
+            >
+              politique de confidentialité
+            </Link>
+            .
+          </span>
+        </label>
 
-<label className="relative cursor-pointer group">
-<input className="peer sr-only" name="role" type="radio" value="analyst" />
-<div className="h-full p-3 rounded-lg border border-outline-variant bg-surface transition-all peer-checked:border-primary peer-checked:bg-primary-container/10 hover:border-outline flex-col flex items-center">
-<span className="material-symbols-outlined text-on-surface-variant peer-checked:text-primary mb-1 block text-center" data-icon="search">search</span>
-<div className="font-title-lg text-[14px] leading-tight text-on-surface text-center font-semibold">Analyste Média</div>
-<div className="font-body-md text-[11px] text-on-surface-variant text-center mt-1">Investigation</div>
-</div>
-<div className="absolute inset-0 border-2 border-transparent peer-checked:border-primary rounded-lg pointer-events-none flex-col flex items-center"></div>
-</label>
+        <button
+          type="submit"
+          className="mx-auto mt-2 flex w-full items-center justify-center rounded-full bg-brand-red px-10 py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 sm:w-auto"
+        >
+          Créer mon compte
+        </button>
+      </form>
 
-<label className="relative cursor-pointer group">
-<input className="peer sr-only" name="role" type="radio" value="admin" />
-<div className="h-full p-3 rounded-lg border border-outline-variant bg-surface transition-all peer-checked:border-primary peer-checked:bg-primary-container/10 hover:border-outline flex-col flex items-center">
-<span className="material-symbols-outlined text-on-surface-variant peer-checked:text-primary mb-1 block text-center" data-icon="shield">shield</span>
-<div className="font-title-lg text-[14px] leading-tight text-on-surface text-center font-semibold">Administrateur</div>
-<div className="font-body-md text-[11px] text-on-surface-variant text-center mt-1">Gestion</div>
-</div>
-<div className="absolute inset-0 border-2 border-transparent peer-checked:border-primary rounded-lg pointer-events-none flex-col flex items-center"></div>
-</label>
-</div>
-</div>
-
-<div className="space-y-4">
-<div>
-<label className="block font-label-sm text-label-sm text-on-surface-variant mb-1" htmlFor="fullname">NOM COMPLET</label>
-<input className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-md font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition-colors" id="fullname" name="fullname" placeholder="Jean Dupont" required type="text" />
-</div>
-<div>
-<label className="block font-label-sm text-label-sm text-on-surface-variant mb-1" htmlFor="email">ADRESSE EMAIL</label>
-<input className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-md font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition-colors" id="email" name="email" placeholder="jean.dupont@exemple.com" required type="email" />
-</div>
-<div>
-<label className="block font-label-sm text-label-sm text-on-surface-variant mb-1" htmlFor="password">MOT DE PASSE</label>
-<input className="w-full px-4 py-2 bg-surface-container-low border border-outline-variant rounded-md font-body-md text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary transition-colors" id="password" name="password" placeholder="••••••••" required type="password" />
-</div>
-</div>
-
-<div className="flex mt-stack_md items-center">
-<div className="flex items-center h-5">
-<input className="w-4 h-4 text-primary bg-surface-container-low border-outline-variant rounded focus:ring-primary focus:ring-2" id="terms" name="terms" required type="checkbox" />
-</div>
-<div className="ml-3 text-sm">
-<label className="font-body-md text-body-md text-on-surface-variant" htmlFor="terms">
-                            J'accepte les <a className="text-secondary hover:underline font-semibold" href="#">Conditions d'utilisation</a> et la <a className="text-secondary hover:underline font-semibold" href="#">Politique de confidentialité</a>.
-                        </label>
-</div>
-</div>
-
-<div className="pt-2">
-<button className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm font-title-lg text-title-lg text-on-primary bg-primary hover:bg-primary-container focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors" type="submit">
-                        Créer mon compte
-                    </button>
-</div>
-</form>
-<div className="text-center mt-stack_sm">
-<p className="font-body-md text-body-md text-on-surface-variant">
-                    Déjà un compte ? <Link className="text-secondary font-semibold hover:underline" to="/connexion">Se connecter</Link>
-</p>
-</div>
-</div>
-</div>
-    </div>
+      <p className="mt-6 text-center text-sm text-gray-600">
+        Déjà un compte ?{" "}
+        <Link to="/connexion" className="font-semibold text-brand-red hover:underline">
+          Se connecter
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
