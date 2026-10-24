@@ -6,10 +6,11 @@ La liste renvoie la forme SignalOut : audience du contenu, dernière analyse aut
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import selectinload
 
+from app.ai.analysis import analyze_in_background
 from app.api.deps import CurrentUser, DbSession, PageParams
 from app.core.editorial import Thematique
 from app.core.periods import Period, period_start
@@ -79,7 +80,7 @@ def _filters(
 
 
 @router.post("", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
-def create_claim(payload: ClaimCreate, db: DbSession, current_user: CurrentUser) -> Claim:
+def create_claim(payload: ClaimCreate, db: DbSession, current_user: CurrentUser, background: BackgroundTasks) -> Claim:
     """Enregistre une affirmation à vérifier (page « Soumettre un fait », veille)."""
     content = db.get(Content, payload.content_id) if payload.content_id else None
     if payload.content_id and content is None:
@@ -93,6 +94,7 @@ def create_claim(payload: ClaimCreate, db: DbSession, current_user: CurrentUser)
     db.add(claim)
     db.commit()
     db.refresh(claim)
+    background.add_task(analyze_in_background, claim.id)  # après la réponse, si l'analyse automatique est active
     return claim
 
 

@@ -56,6 +56,19 @@ class ClaimOut(BaseModel):
     updated_at: datetime
 
 
+class SignalMatch(BaseModel):
+    """Vérification existante très proche (analyse automatique) : la rumeur a sans doute déjà été traitée."""
+
+    similarity: float
+    title: str
+    reference: str | None
+    verdict: str | None
+    verdict_label: str | None
+    source: str | None
+    link: str | None
+    url: str | None
+
+
 class SignalOut(BaseModel):
     """Affirmation telle qu'affichée dans la veille : audience, analyse automatique, verdict éventuel."""
 
@@ -75,6 +88,7 @@ class SignalOut(BaseModel):
     # Dernière analyse automatique (modèle d'IA).
     confidence: float | None
     prediction: str | None
+    match: SignalMatch | None = None
     # Verdict de l'investigation ou du fact-check publié, s'il existe.
     verdict: str | None
     analyst: str | None

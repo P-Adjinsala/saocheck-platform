@@ -1,7 +1,7 @@
 """Présentation d'une affirmation dans la veille et le tableau de bord (forme SignalOut)."""
 
 from app.models.claim import Claim
-from app.schemas.claim import SignalOut
+from app.schemas.claim import SignalMatch, SignalOut
 
 TITLE_LENGTH = 140
 
@@ -11,6 +11,14 @@ def short_title(claim: Claim) -> str:
         return claim.title
     text = " ".join(claim.claim_text.split())
     return text if len(text) <= TITLE_LENGTH else f"{text[: TITLE_LENGTH - 1].rstrip()}…"
+
+
+def strong_match(details: dict | None) -> SignalMatch | None:
+    """Premier rapprochement « déjà vérifié » de l'analyse automatique, s'il y en a un."""
+    for item in (details or {}).get("matches", []):
+        if item.get("level") == "strong" and item.get("type") != "claim":
+            return SignalMatch.model_validate(item)
+    return None
 
 
 def to_signal(claim: Claim) -> SignalOut:
@@ -41,6 +49,7 @@ def to_signal(claim: Claim) -> SignalOut:
         views=content.views if content else None,
         confidence=analysis.confidence if analysis else None,
         prediction=analysis.prediction if analysis else None,
+        match=strong_match(analysis.details) if analysis else None,
         verdict=verdict,
         analyst=analyst,
         investigation_id=investigation.id if investigation else None,

@@ -1,0 +1,12 @@
+# Modèle de phrases (CamemBERT) pour l'analyse automatique — facultatif mais recommandé.
+# Sans ces bibliothèques, l'API fonctionne avec une comparaison lexicale (moins fine).
+#
+# Sur un serveur sans carte graphique, installez d'abord PyTorch en version CPU (bien plus légère) :
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# puis :
+#   pip install -r requirements-ai.txt
+#
+# Au premier démarrage, le modèle (environ 450 Mo) est téléchargé depuis Hugging Face puis gardé en cache.
+-r requirements.txt
+torch>=2.2
+sentence-transformers>=3.0,<6.0

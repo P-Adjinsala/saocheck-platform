@@ -7,10 +7,11 @@ détail, changement de statut) : les routes sont générées par une seule fabri
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 
+from app.ai.analysis import analyze_in_background
 from app.api.deps import AdminUser, DbSession, PageParams, require_roles
 from app.models.claim import Claim
 from app.models.public_inputs import (
@@ -114,7 +115,7 @@ def download_submission_file(item_id: str, file_id: str, db: DbSession, _: Edito
 
 
 @submission_router.post("/{item_id}/claim", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
-def convert_to_claim(item_id: str, db: DbSession, user: EditorialStaff) -> Claim:
+def convert_to_claim(item_id: str, db: DbSession, user: EditorialStaff, background: BackgroundTasks) -> Claim:
     """Transforme une soumission du public en affirmation à vérifier, et la marque comme traitée."""
     submission: PublicSubmission = get_or_404(db, PublicSubmission, item_id, "Soumission")
     if submission.claim_id:
@@ -137,6 +138,7 @@ def convert_to_claim(item_id: str, db: DbSession, user: EditorialStaff) -> Claim
     submission.handled_by = user.id
     db.commit()
     db.refresh(claim)
+    background.add_task(analyze_in_background, claim.id)
     return claim
 
 

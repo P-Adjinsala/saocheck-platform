@@ -1,4 +1,5 @@
 from app.models.ai_analysis import AIAnalysis
+from app.models.ai_embedding import AIEmbedding
 from app.models.alert import Alert
 from app.models.claim import Claim
 from app.models.content import Content
@@ -14,12 +15,14 @@ from app.models.public_inputs import (
     TopicSuggestion,
 )
 from app.models.publication import Publication
+from app.models.reference_claim import ReferenceClaim
 from app.models.settings import AppSetting, WatchKeyword
 from app.models.source import Source, SourceEvent
 from app.models.user import PasswordToken, User
 
 __all__ = [
     "AIAnalysis",
+    "AIEmbedding",
     "Alert",
     "AppSetting",
     "Claim",
@@ -36,6 +39,7 @@ __all__ = [
     "PasswordToken",
     "Publication",
     "PublicSubmission",
+    "ReferenceClaim",
     "Source",
     "SourceEvent",
     "SubmissionFile",

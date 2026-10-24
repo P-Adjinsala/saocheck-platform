@@ -47,6 +47,7 @@ python -m scripts.create_admin
 | Contenus collectés | `GET/POST /contents`, `POST /contents/batch` (collecteurs) |
 | Signaux (affirmations) | `GET/POST /claims` (filtres `q`, `status`, `risk`, `platform`, `origin`, `thematique`, `period`), `GET/PATCH /claims/{id}`, `GET /claims/{id}/signal` |
 | Investigations | `GET/POST /investigations`, `POST /investigations/analyses` (texte, audio, document, réseau), `GET/PATCH /investigations/{id}`, `GET /investigations/{id}/files/{file_id}` |
+| Analyse automatique | `GET /ai/status`, `POST /ai/similar` (texte libre), `GET/POST /ai/claims/{id}/analysis`, `POST /ai/reindex` et `POST /ai/analyze-pending` (admin) |
 | Alertes et veille | `GET/POST /alerts`, `PATCH /alerts/{id}`, `GET/POST /keywords`, `PATCH/DELETE /keywords/{id}`, `GET/PATCH /settings` |
 | Tableau de bord | `GET /dashboard/stats`, `GET /dashboard/overview?period=`, `GET /dashboard/monitoring?period=` |
 | Fact-checks (équipe) | `GET/POST /fact-checks`, `GET/PATCH/DELETE /fact-checks/{id}`, `POST /fact-checks/{id}/transitions`, `GET /fact-checks/{id}/events` |
@@ -62,6 +63,34 @@ Les listes sont paginées : `?limit=50&offset=0` (100 au maximum).
 
 La connexion et l'inscription sont limitées par adresse IP (mêmes réglages `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_PER_HOUR`),
 pour freiner les essais de mots de passe en série.
+
+## Analyse automatique (CamemBERT)
+
+L'analyse aide l'équipe ; elle ne décide rien et n'écrit jamais de verdict.
+
+1. **Vérifications similaires** : chaque affirmation est comparée aux claims déjà vérifiés (table `reference_claims`),
+   aux fact-checks publiés et aux autres signaux. Au-delà du seuil fort, le signal est marqué « Déjà vérifié ? ».
+2. **Type de manipulation et thématique** : classifieurs entraînés sur la base de référence ; une thématique
+   jugée fiable remplit le champ s'il est vide.
+3. **Verdict suggéré** : n'apparaît que si son classifieur a passé des seuils exigeants à l'entraînement
+   **et** que l'administration l'a activé (`ai_verdict_enabled`, désactivé par défaut).
+
+Mise en place :
+
+```bash
+# 1. Modèle de phrases (recommandé ; sans lui, comparaison lexicale seulement)
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-ai.txt
+# 2. Base de référence (classeur consolidé : onglet « Base consolidée »)
+python -m scripts.import_reference_claims Base_de_donnee_SaoCheck.AI.xlsx
+# 3. Classifieurs : écrit ai_models/classifiers.joblib, metrics.json et rapport.md
+python -m scripts.train_ai_models
+```
+
+Relire `ai_models/rapport.md` après chaque entraînement. Réentraîner après un changement de `AI_EMBEDDING_MODEL`
+ou un enrichissement important de la base, puis « Recharger » dans Administration → Configuration IA.
+L'analyse se lance à l'ouverture d'une investigation, à la création d'un signal et à la conversion d'une
+soumission du public (si l'analyse automatique est activée), ou à la demande.
 
 ## Fact-checks et circuit éditorial
 

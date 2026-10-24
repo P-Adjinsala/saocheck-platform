@@ -978,6 +978,19 @@ export default function VeillePage() {
                                 <h4 className="mt-1.5 font-semibold leading-6 text-gray-900 transition group-hover:text-brand-red">
                                   {item.title}
                                 </h4>
+                                {item.match && (
+                                  <p
+                                    className="mt-1.5 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-light px-3 py-1 text-[11px] font-semibold text-brand-red"
+                                    title={item.match.title}
+                                  >
+                                    <i className="fa-solid fa-clone" aria-hidden="true" />
+                                    <span className="truncate">
+                                      {tr("ai.alreadyVerifiedShort", "Déjà vérifié ?")} {Math.round(item.match.similarity * 100)} %
+                                      {item.match.verdict_label ? ` · ${item.match.verdict_label}` : ""}
+                                      {item.match.source ? ` · ${item.match.source}` : ""}
+                                    </span>
+                                  </p>
+                                )}
                                 <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-gray-500">
                                   {item.shares !== null && (
                                     <span>

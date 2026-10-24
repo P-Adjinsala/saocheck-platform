@@ -232,7 +232,11 @@ def test_keywords_count_matching_contents(client, admin_headers, analyst_headers
 
 
 def test_platform_settings_are_admin_only(client, admin_headers, analyst_headers):
-    assert client.get(f"{API}/settings", headers=analyst_headers).json() == {"alert_threshold": 85, "ai_enabled": True}
+    assert client.get(f"{API}/settings", headers=analyst_headers).json() == {
+        "alert_threshold": 85,
+        "ai_enabled": True,
+        "ai_verdict_enabled": False,
+    }
     assert client.patch(f"{API}/settings", json={"alert_threshold": 90}, headers=analyst_headers).status_code == 403
     assert client.patch(f"{API}/settings", json={"alert_threshold": 40}, headers=admin_headers).status_code == 422
     assert (

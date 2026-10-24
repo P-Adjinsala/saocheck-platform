@@ -11,6 +11,8 @@ os.environ.setdefault("POSTGRES_DB", "saocheck_test")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-for-the-automated-test-suite")
 os.environ.setdefault("NOTIFY_EMAILS", "")
 os.environ.setdefault("SMTP_HOST", "")
+# Comparaison lexicale : les tests ne téléchargent pas de modèle de phrases.
+os.environ.setdefault("AI_EMBEDDING_MODEL", "hashing")
 
 import pytest  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -37,6 +39,17 @@ def database():
         connection.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
     command.upgrade(Config("alembic.ini"), "head")
     yield
+
+
+@pytest.fixture(autouse=True)
+def ai_models_dir(tmp_path, monkeypatch):
+    """Chaque test part sans classifieurs entraînés (jamais ceux du dossier de travail)."""
+    from app.ai.classifiers import reset_classifiers
+
+    monkeypatch.setattr(settings, "AI_MODELS_DIR", str(tmp_path / "ai_models"))
+    reset_classifiers()
+    yield tmp_path / "ai_models"
+    reset_classifiers()
 
 
 @pytest.fixture(autouse=True)

@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.endpoints import (
+    ai,
     alerts,
     auth,
     claims,
@@ -33,6 +34,7 @@ api_router.include_router(investigations.router, prefix="/investigations", tags=
 api_router.include_router(fact_checks.router, prefix="/fact-checks", tags=["Fact-checks"])
 api_router.include_router(publications.router, prefix="/publications", tags=["Publications"])
 api_router.include_router(alerts.router, prefix="/alerts", tags=["Alerts"])
+api_router.include_router(ai.router, prefix="/ai", tags=["AI"])
 api_router.include_router(media.router, prefix="/media", tags=["Media"])
 api_router.include_router(settings.keywords_router, prefix="/keywords", tags=["Monitoring"])
 api_router.include_router(settings.settings_router, prefix="/settings", tags=["Settings"])

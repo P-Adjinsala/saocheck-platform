@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
+import AnalysisPanel, { SimilarList, useAiText } from "../../components/ai/AnalysisPanel";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
+import { aiApi, SIMILAR_MIN_LENGTH, useSimilar } from "../../services/ai";
 import { api, isApiError } from "../../services/api";
 import { investigationsApi, useInvestigations, type Claim, type Investigation } from "../../services/team";
+import { useDebouncedValue } from "../../utils/useDebouncedValue";
 import { useRelativeTime } from "./useRelativeTime";
 
 /* ================================================================== */
@@ -185,7 +188,7 @@ export default function InvestigationsPage() {
   const [content, setContent] = useState("");
 
   /* ---------- Signal de la veille à analyser (?claim=…) ---------- */
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const claimId = params.get("claim");
   const highlightedId = params.get("id");
   const [claim, setClaim] = useState<Claim | null>(null);
@@ -206,6 +209,37 @@ export default function InvestigationsPage() {
       .catch(() => setClaim(null));
     return () => controller.abort();
   }, [claimId]);
+
+  /* ---------- Analyse automatique ---------- */
+  const aiText = useAiText();
+  // Investigation affichée avec son analyse : celle qui vient d'être lancée, ou celle choisie dans l'historique.
+  const [analysed, setAnalysed] = useState<Investigation | null>(null);
+  const [reanalyzing, setReanalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState("");
+
+  useEffect(() => {
+    if (!highlightedId) return;
+    const controller = new AbortController();
+    api
+      .get<Investigation>(`/investigations/${encodeURIComponent(highlightedId)}`, { signal: controller.signal })
+      .then(setAnalysed)
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [highlightedId]);
+
+  async function reanalyze() {
+    if (!analysed || reanalyzing) return;
+    setReanalyzing(true);
+    setAnalysisError("");
+    try {
+      const analysis = await aiApi.analyze(analysed.claim_id);
+      setAnalysed((current) => (current ? { ...current, analysis } : current));
+    } catch {
+      setAnalysisError(aiText("failed", "L'analyse automatique n'a pas pu être lancée. Réessayez dans un instant."));
+    } finally {
+      setReanalyzing(false);
+    }
+  }
 
   /* ---------- Audio ---------- */
   const [audio, setAudio] = useState<MediaFile | null>(null);
@@ -445,6 +479,8 @@ export default function InvestigationsPage() {
         investigation = await investigationsApi.launch(data);
       }
       history.reload();
+      setAnalysed(investigation);
+      setAnalysisError("");
       setResult({
         tone: "success",
         title: t("investigations.analysisCompleted"),
@@ -479,6 +515,11 @@ export default function InvestigationsPage() {
   }
 
   const isUrl = URL_PATTERN.test(content.trim());
+
+  // Recherche de vérifications similaires pendant la saisie (texte seulement, pas un simple lien).
+  const typed = useDebouncedValue(content.trim(), 600);
+  const similarText = mode === "text" && typed.length >= SIMILAR_MIN_LENGTH && !URL_PATTERN.test(typed) ? typed : null;
+  const similar = useSimilar(similarText, claim?.id);
 
   const tips: Record<ModeId, string[]> = {
     text: [
@@ -674,6 +715,20 @@ export default function InvestigationsPage() {
                         {content.length} / {MAX_TEXT} {t("investigations.characters")}
                       </span>
                     </div>
+                    {/* Masquée après le lancement : les mêmes résultats figurent dans l'analyse ci-dessous. */}
+                    {similarText && result?.tone !== "success" && (
+                      <div className="mt-4" aria-live="polite">
+                        <p className="mb-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                          <i className="fa-solid fa-clone" aria-hidden="true" />
+                          {aiText("liveTitle", "Déjà vérifié ? Rumeurs proches")}
+                        </p>
+                        {similar.error ? (
+                          <p className="text-xs text-gray-500">{aiText("liveError", "Recherche indisponible pour le moment.")}</p>
+                        ) : (
+                          <SimilarList items={similar.data} loading={similar.loading || similar.stale} />
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -952,6 +1007,37 @@ export default function InvestigationsPage() {
                   </div>
                 </div>
               )}
+
+              {/* Analyse automatique de l'investigation affichée */}
+              {analysed && (
+                <div className="mt-6 border-t border-gray-100 pt-6">
+                  <p className="mb-4 text-xs font-semibold text-gray-500">
+                    {analysed.reference} · {analysed.title}
+                  </p>
+                  {analysisError && (
+                    <p role="alert" className="mb-4 rounded-2xl bg-brand-light px-4 py-3 text-sm text-brand-red">
+                      {analysisError}
+                    </p>
+                  )}
+                  {analysed.analysis ? (
+                    <AnalysisPanel analysis={analysed.analysis} onReanalyze={reanalyze} busy={reanalyzing} />
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-gray-200">
+                      <i className="fa-solid fa-brain text-gray-400" aria-hidden="true" />
+                      <span className="flex-1">{aiText("none", "Pas encore d'analyse automatique pour cette affirmation.")}</span>
+                      <button
+                        type="button"
+                        onClick={reanalyze}
+                        disabled={reanalyzing}
+                        className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-red disabled:opacity-50"
+                      >
+                        <i className={`fa-solid ${reanalyzing ? "fa-circle-notch animate-spin" : "fa-play"}`} aria-hidden="true" />
+                        {aiText("run", "Analyser")}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
 
             {/* ---------- Rumeurs fréquentes (tableau) ---------- */}
@@ -1126,7 +1212,17 @@ export default function InvestigationsPage() {
                   return (
                     <li
                       key={a.id}
-                      className={`flex items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50 ${highlightedId === a.id ? "bg-brand-light" : ""}`}
+                      onClick={() => setParams({ id: a.id })}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setParams({ id: a.id });
+                        }
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${aiText("showAnalysis", "Afficher l'analyse")} ${a.reference}`}
+                      className={`flex cursor-pointer items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50 ${highlightedId === a.id ? "bg-brand-light" : ""}`}
                     >
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm text-white ${m.tile}`}>
                         <i className={m.icon} aria-hidden="true" />

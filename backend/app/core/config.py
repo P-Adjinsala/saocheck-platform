@@ -73,6 +73,24 @@ class Settings(BaseSettings):
     SMTP_STARTTLS: bool = True
     NOTIFY_EMAILS: Annotated[list[str], NoDecode] = Field(default=[])
 
+    # Analyse automatique (étape 4c).
+    # Modèle de représentation des phrases : nom Hugging Face ou dossier local. Il faut installer
+    # requirements-ai.txt ; sans lui (ou avec « hashing »), une comparaison lexicale prend le relais.
+    AI_EMBEDDING_MODEL: str = "dangvantuan/sentence-camembert-base"
+    # Dossier des classifieurs entraînés par scripts/train_ai_models.py.
+    AI_MODELS_DIR: str = "ai_models"
+    # Seuils de similarité (0-1) : en dessous de AI_MATCH_MIN, rien n'est proposé ;
+    # au-dessus de AI_MATCH_STRONG, le claim est présenté comme « déjà vérifié ».
+    # Vides : valeurs adaptées au modèle utilisé.
+    AI_MATCH_MIN: float | None = Field(default=None, ge=0, le=1)
+    AI_MATCH_STRONG: float | None = Field(default=None, ge=0, le=1)
+
+    @field_validator("AI_MATCH_MIN", "AI_MATCH_STRONG", mode="before")
+    @classmethod
+    def empty_is_default(cls, value: object) -> object:
+        # « AI_MATCH_MIN= » dans le .env : valeur adaptée au modèle.
+        return None if isinstance(value, str) and not value.strip() else value
+
     @field_validator("CORS_ORIGINS", "NOTIFY_EMAILS", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:

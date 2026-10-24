@@ -15,7 +15,9 @@ from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from sqlalchemy import Select, func, select
 
+from app.ai.analysis import analyze_claim_safely, latest_analysis
 from app.api.deps import CurrentUser, DbSession, PageParams
+from app.api.endpoints.ai import to_out as analysis_out
 from app.core.config import settings
 from app.models.claim import Claim
 from app.models.investigation import Investigation, InvestigationFile
@@ -29,6 +31,7 @@ from app.schemas.investigation import (
     InvestigationStatus,
     InvestigationUpdate,
 )
+from app.services.platform_settings import get_platform_settings
 from app.services.signals import short_title
 from app.services.uploads import (
     AUDIO_TYPES,
@@ -64,8 +67,9 @@ def _ensure_assignee_exists(db: DbSession, user_id: str | None) -> None:
             )
 
 
-def _out(investigation: Investigation) -> InvestigationOut:
+def _out(investigation: Investigation, with_analysis: bool = False) -> InvestigationOut:
     claim = investigation.claim
+    analysis = latest_analysis(claim) if with_analysis else None
     return InvestigationOut(
         id=investigation.id,
         reference=investigation.reference,
@@ -83,7 +87,15 @@ def _out(investigation: Investigation) -> InvestigationOut:
         files=investigation.files,
         created_at=investigation.created_at,
         closed_at=investigation.closed_at,
+        analysis=analysis_out(analysis) if analysis is not None and analysis.details else None,
     )
+
+
+def _analyze(db: DbSession, investigation: Investigation) -> None:
+    """Analyse automatique de l'affirmation à l'ouverture de l'investigation (si activée)."""
+    if get_platform_settings(db).ai_enabled:
+        analyze_claim_safely(db, investigation.claim)
+        db.refresh(investigation)
 
 
 def _filters(query: Select, status_filter: str | None, mode: str | None, mine: bool, user: User) -> Select:
@@ -109,7 +121,8 @@ def create_investigation(payload: InvestigationCreate, db: DbSession, user: Curr
     db.add(investigation)
     db.commit()
     db.refresh(investigation)
-    return _out(investigation)
+    _analyze(db, investigation)
+    return _out(investigation, with_analysis=True)
 
 
 @router.post("/analyses", response_model=InvestigationOut, status_code=status.HTTP_201_CREATED)
@@ -189,7 +202,9 @@ async def launch_analysis(
             delete_stored([stored.storage_path])
         raise
     db.refresh(investigation)
-    return _out(investigation)
+    # Le texte (ou la description du fichier) est comparé aux vérifications existantes.
+    _analyze(db, investigation)
+    return _out(investigation, with_analysis=True)
 
 
 @router.get("", response_model=InvestigationPage)
@@ -217,7 +232,7 @@ def list_investigations(
 
 @router.get("/{investigation_id}", response_model=InvestigationOut)
 def get_investigation(investigation_id: str, db: DbSession, _: CurrentUser) -> InvestigationOut:
-    return _out(_get_investigation_or_404(db, investigation_id))
+    return _out(_get_investigation_or_404(db, investigation_id), with_analysis=True)
 
 
 @router.get("/{investigation_id}/files/{file_id}")
@@ -260,4 +275,4 @@ def update_investigation(
         investigation.claim.status = "verified"
     db.commit()
     db.refresh(investigation)
-    return _out(investigation)
+    return _out(investigation, with_analysis=True)

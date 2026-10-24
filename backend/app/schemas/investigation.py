@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.editorial import Verdict
+from app.schemas.ai import AnalysisOut
 
 InvestigationStatus = Literal["open", "in_review", "closed"]
 Priority = Literal["low", "normal", "high", "urgent"]
@@ -74,6 +75,8 @@ class InvestigationOut(BaseModel):
     files: list[InvestigationFileOut]
     created_at: datetime
     closed_at: datetime | None
+    # Dernière analyse automatique de l'affirmation (fiche d'une investigation seulement, pas les listes).
+    analysis: AnalysisOut | None = None
 
 
 class InvestigationPage(BaseModel):

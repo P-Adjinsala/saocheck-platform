@@ -1,5 +1,6 @@
 import type { User, UserRole, UserStatus } from "../types/user";
 import { api, tokenStore, toSearch, type QueryParams } from "./api";
+import type { Analysis } from "./ai";
 import { clearApiCache, useApiQuery } from "./useApiQuery";
 
 /*
@@ -83,10 +84,23 @@ export type Signal = {
   views: number | null;
   confidence: number | null;
   prediction: string | null;
+  /** Vérification existante très proche, trouvée par l'analyse automatique. */
+  match: SignalMatch | null;
   verdict: string | null;
   analyst: string | null;
   investigation_id: string | null;
   created_at: string;
+};
+
+export type SignalMatch = {
+  similarity: number;
+  title: string;
+  reference: string | null;
+  verdict: string | null;
+  verdict_label: string | null;
+  source: string | null;
+  link: string | null;
+  url: string | null;
 };
 
 export type DashboardOverview = {
@@ -201,7 +215,7 @@ export const keywordsApi = {
   remove: (id: string) => mutate(api.delete(`/keywords/${id}`)),
 };
 
-export type PlatformSettings = { alert_threshold: number; ai_enabled: boolean };
+export type PlatformSettings = { alert_threshold: number; ai_enabled: boolean; ai_verdict_enabled: boolean };
 
 export const usePlatformSettings = () => useTeamQuery<PlatformSettings>("/settings");
 export const settingsApi = {
@@ -306,6 +320,8 @@ export type Investigation = {
   files: { id: string; original_name: string; content_type: string; size: number; created_at: string }[];
   created_at: string;
   closed_at: string | null;
+  /** Dernière analyse automatique (fiche d'une investigation seulement). */
+  analysis?: Analysis | null;
 };
 
 /** Nombre de vérifications répondant aux filtres (ex. mes articles publiés). */

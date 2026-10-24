@@ -33,8 +33,11 @@ class PlatformSettings(BaseModel):
     alert_threshold: int = Field(default=85, ge=50, le=100)
     # Analyse automatique des nouveaux contenus par le modèle d'IA.
     ai_enabled: bool = True
+    # Verdict suggéré par le modèle : affiché seulement si activé ici ET si le modèle a été jugé fiable.
+    ai_verdict_enabled: bool = False
 
 
 class PlatformSettingsUpdate(BaseModel):
     alert_threshold: int | None = Field(default=None, ge=50, le=100)
     ai_enabled: bool | None = None
+    ai_verdict_enabled: bool | None = None

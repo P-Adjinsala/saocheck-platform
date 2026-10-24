@@ -1,4 +1,6 @@
 import logging
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +12,27 @@ from app.core.config import settings
 API_VERSION = "0.5.0"
 
 logging.basicConfig(level=logging.DEBUG if settings.DEBUG else logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def _warm_up_ai() -> None:
+    """Charge le modèle de phrases et construit l'index en arrière-plan, pour que la première analyse soit rapide."""
+    from app.ai.index import get_index
+    from app.core.database import SessionLocal
+
+    try:
+        with SessionLocal() as db:
+            get_index(db)
+    except Exception:
+        logger.exception("Préparation de l'analyse automatique impossible (elle sera retentée à la première analyse)")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    if settings.APP_ENV != "test":
+        threading.Thread(target=_warm_up_ai, name="ai-warm-up", daemon=True).start()
+    yield
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -20,6 +43,7 @@ app = FastAPI(
     docs_url=None if settings.is_production else "/docs",
     redoc_url=None if settings.is_production else "/redoc",
     openapi_url=None if settings.is_production else "/openapi.json",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
