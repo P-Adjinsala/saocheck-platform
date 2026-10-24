@@ -180,7 +180,9 @@ async function request<T>(method: string, path: string, body?: unknown, options:
 
   const data = await readBody(response);
   if (!response.ok) {
-    if (response.status === 401 && token) {
+    // Seul le jeton encore en usage ferme la session : une requête partie avec un ancien jeton
+    // (ex. juste avant une reconnexion après changement de mot de passe) ne doit pas effacer le nouveau.
+    if (response.status === 401 && token && tokenStore.get() === token) {
       tokenStore.clear();
       unauthorizedHandler?.();
     }
