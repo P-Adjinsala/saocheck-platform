@@ -1,118 +1,63 @@
-import { useEffect, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ROUTES } from "../../constants/editorial";
-
-const LOGO_URL =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuDiSsK7mxH8CjOLgrqSl9nxMgJED8-CHnCipB_gcOgCORc-xBNNeXuryWpFposnRFVJ8szuadyZNgPC1CeXAtyU62DhaC3yz_BXz8X6cIWGlkhZb4AmR-X5YCoMb9UfBmga-VQ02cn-G9JcdQz3m5M8YbAujv-YVT3KNU834uCeVCVz7FiwyZt659n3Zjcuw2QsO6Y_Cy6n-xNtN2KLFqFFn-G-4JntTLn2w8UxaAhFezyWN1z9WH8hbdBiXN-fHZlWZ_X5vPX15O8QKA";
-
-type NavChild = { label: string; to: string };
-type NavItem = { label: string; to?: string; children?: NavChild[] };
+import { LOGO_URL } from "../../constants/brand";
+import { ROUTES, useEditorialVocabulary } from "../../constants/editorial";
+import { useLanguage } from "../../context/LanguageContext";
+import { getLatestFactChecks } from "../../data/factChecks";
+import { useTr } from "../editor/useTr";
+import { PORTAL_LANGUAGES, PORTAL_NAV, isActivePath, type PortalNavItem } from "./portalNav";
 
 /**
- * Menu principal (cahier, section 6) : cinq entrées visibles, deux listes déroulantes,
- * recherche, accès à la connexion et bouton permanent « Soumettre une information ».
+ * En-tête du portail public.
+ * - Se resserre et devient translucide au défilement.
+ * - Menus déroulants animés (survol, clic, clavier, Échap).
+ * - Recherche en panneau avec thématiques et dernières vérifications.
+ * - Choix de la langue, connexion, bouton permanent « Soumettre une information ».
+ * - Sur mobile : tiroir latéral avec sous-menus repliables.
  */
-const navItems: NavItem[] = [
-  { label: "Vérifications", to: ROUTES.verifications },
-  { label: "Éducation aux médias", to: ROUTES.education },
-  { label: "Nos activités", to: ROUTES.activites },
-  {
-    label: "Comment nous travaillons",
-    children: [
-      { label: "Notre méthodologie", to: ROUTES.methodologie },
-      { label: "Nos verdicts", to: ROUTES.verdicts },
-      { label: "Nos sources", to: ROUTES.sources },
-      { label: "Nos principes", to: ROUTES.principes },
-      { label: "Politique de correction", to: ROUTES.politiqueCorrection },
-      { label: "Corrections et mises à jour", to: ROUTES.corrections },
-    ],
-  },
-  {
-    label: "À propos",
-    children: [
-      { label: "Qui sommes-nous ?", to: ROUTES.aPropos },
-      { label: "SaoCheck et WenakLabs", to: ROUTES.saocheckWenaklabs },
-      { label: "Équipe éditoriale", to: ROUTES.equipe },
-      { label: "Partenaires", to: ROUTES.partenaires },
-      { label: "Financement et transparence", to: ROUTES.financement },
-      { label: "Contact", to: ROUTES.contact },
-    ],
-  },
-];
 
-function isActivePath(pathname: string, to: string) {
-  return pathname === to || pathname.startsWith(`${to}/`);
-}
+type Tr = (key: string, fallback: string) => string;
 
-/* Icônes en SVG : aucune dépendance à une police d'icônes */
-function Icon({ children, className = "h-5 w-5" }: { children: ReactNode; className?: string }) {
+const navLink =
+  "group relative inline-flex items-center gap-1.5 whitespace-nowrap py-2 text-[0.9rem] font-semibold transition-colors duration-200";
+
+function Underline({ active }: { active: boolean }) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
+    <span
       aria-hidden="true"
-    >
-      {children}
-    </svg>
+      className={`absolute -bottom-0.5 left-0 h-0.5 w-full origin-left rounded-full bg-brand-red transition-transform duration-300 ${
+        active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+      }`}
+    />
   );
 }
 
-const SearchIcon = () => (
-  <Icon>
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.3-4.3" />
-  </Icon>
-);
-const UserIcon = () => (
-  <Icon>
-    <circle cx="12" cy="8" r="4" />
-    <path d="M4 21a8 8 0 0 1 16 0" />
-  </Icon>
-);
-const MenuIcon = () => (
-  <Icon className="h-6 w-6">
-    <path d="M4 6h16M4 12h16M4 18h16" />
-  </Icon>
-);
-const CloseIcon = () => (
-  <Icon className="h-6 w-6">
-    <path d="M6 6l12 12M18 6 6 18" />
-  </Icon>
-);
-const ChevronIcon = ({ open }: { open: boolean }) => (
-  <Icon className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}>
-    <path d="m6 9 6 6 6-6" />
-  </Icon>
-);
-
-const baseLink =
-  "inline-flex items-center gap-1 border-b-2 py-2 text-sm font-medium transition-colors";
-const activeLink = "border-brand-red text-brand-red";
-const idleLink =
-  "border-transparent text-on-surface-variant hover:text-brand-red";
-
-/* Liste déroulante du menu desktop (survol, clavier, Échap) */
-function DesktopDropdown({ item, pathname }: { item: NavItem; pathname: string }) {
+/* Menu déroulant (ordinateur) */
+function Dropdown({ item, pathname, tr }: { item: PortalNavItem; pathname: string; tr: Tr }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
   const children = item.children ?? [];
   const active = children.some((child) => isActivePath(pathname, child.to));
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  const show = () => {
+    window.clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+  const hide = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 120);
+  };
 
   return (
     <div
       ref={ref}
       className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={show}
+      onMouseLeave={hide}
       onBlur={(event) => {
         if (!ref.current?.contains(event.relatedTarget as Node)) setOpen(false);
       }}
@@ -125,81 +70,184 @@ function DesktopDropdown({ item, pathname }: { item: NavItem; pathname: string }
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
-        className={`${baseLink} ${active ? activeLink : idleLink}`}
+        className={`${navLink} ${active || open ? "text-gray-900" : "text-gray-600 hover:text-gray-900"}`}
       >
-        {item.label}
-        <ChevronIcon open={open} />
+        {tr(item.key, item.fallback)}
+        <i
+          className={`fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          aria-hidden="true"
+        />
+        <Underline active={active} />
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 pt-2">
-          <ul className="w-64 rounded-xl border border-outline-variant bg-white p-2 shadow-lg">
-            {children.map((child) => (
-              <li key={child.to}>
-                <Link
-                  to={child.to}
-                  className={`block rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-brand-light hover:text-brand-red ${
-                    isActivePath(pathname, child.to)
-                      ? "font-semibold text-brand-red"
-                      : "text-on-surface-variant"
-                  }`}
-                >
-                  {child.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div className="absolute left-1/2 top-full z-50 w-[34rem] -translate-x-1/2 pt-4">
+          <div className="pt-drop overflow-hidden rounded-3xl bg-white p-2 shadow-2xl shadow-gray-900/10 ring-1 ring-gray-200">
+            <ul className="grid grid-cols-2 gap-1">
+              {children.map((child) => {
+                const current = isActivePath(pathname, child.to);
+                return (
+                  <li key={child.to}>
+                    <Link
+                      to={child.to}
+                      className={`group/item flex items-start gap-3 rounded-2xl p-3 transition-colors duration-200 ${
+                        current ? "bg-gray-100" : "hover:bg-gray-50"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm transition-all duration-300 ${
+                          current
+                            ? "bg-brand-red text-white"
+                            : "bg-gray-100 text-gray-500 group-hover/item:-translate-y-0.5 group-hover/item:bg-brand-red group-hover/item:text-white"
+                        }`}
+                      >
+                        <i className={child.icon} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-gray-900">{tr(child.key, child.fallback)}</span>
+                        {child.desc && (
+                          <span className="mt-0.5 block text-xs leading-5 text-gray-500">{tr(child.descKey ?? "", child.desc)}</span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-/* Groupe déroulant du menu mobile */
-function MobileGroup({
-  item,
-  pathname,
-  onNavigate,
-}: {
-  item: NavItem;
-  pathname: string;
-  onNavigate: () => void;
-}) {
+/* Sous-menu repliable (mobile) */
+function MobileGroup({ item, pathname, tr }: { item: PortalNavItem; pathname: string; tr: Tr }) {
   const children = item.children ?? [];
   const active = children.some((child) => isActivePath(pathname, child.to));
   const [open, setOpen] = useState(active);
 
   return (
-    <div>
+    <div className="border-b border-gray-100">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`flex w-full items-center justify-between rounded-lg px-3 py-3 text-base font-medium ${
-          active ? "text-brand-red" : "text-on-surface"
-        }`}
+        className={`flex w-full items-center justify-between py-4 text-base font-bold ${active ? "text-brand-red" : "text-gray-900"}`}
       >
-        {item.label}
-        <ChevronIcon open={open} />
+        {tr(item.key, item.fallback)}
+        <span
+          className={`flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+        >
+          <i className="fa-solid fa-chevron-down text-xs text-gray-500" aria-hidden="true" />
+        </span>
       </button>
-      {open && (
-        <ul className="mb-2 ml-3 border-l border-outline-variant pl-3">
+      {/* Hauteur animée grâce à grid-rows */}
+      <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <ul className="overflow-hidden">
           {children.map((child) => (
             <li key={child.to}>
               <Link
                 to={child.to}
-                onClick={onNavigate}
-                className={`block rounded-lg px-3 py-2.5 text-sm ${
-                  isActivePath(pathname, child.to)
-                    ? "font-semibold text-brand-red"
-                    : "text-on-surface-variant"
+                tabIndex={open ? undefined : -1}
+                className={`mb-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-colors ${
+                  isActivePath(pathname, child.to) ? "bg-gray-100 font-bold text-gray-900" : "text-gray-600 hover:bg-gray-50"
                 }`}
               >
-                {child.label}
+                <i className={`${child.icon} w-4 text-center text-gray-400`} aria-hidden="true" />
+                {tr(child.key, child.fallback)}
               </Link>
             </li>
           ))}
+          <li className="h-2" aria-hidden="true" />
         </ul>
+      </div>
+    </div>
+  );
+}
+
+/* Choix de la langue */
+function LanguageSwitch({ tr, compact = false }: { tr: Tr; compact?: boolean }) {
+  const { language, setLanguage } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const current = PORTAL_LANGUAGES.find((l) => l.value === language) ?? PORTAL_LANGUAGES[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (compact) {
+    return (
+      <div className="flex rounded-full bg-gray-100 p-1" role="radiogroup" aria-label={tr("portal.header.language", "Langue")}>
+        {PORTAL_LANGUAGES.map((l) => (
+          <button
+            key={l.value}
+            type="button"
+            role="radio"
+            aria-checked={l.value === language}
+            onClick={() => setLanguage(l.value)}
+            className={`flex-1 rounded-full px-4 py-2 text-xs font-bold transition ${
+              l.value === language ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
+            }`}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={tr("portal.header.language", "Langue")}
+        className="flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-extrabold text-gray-700 transition hover:bg-gray-100"
+      >
+        <i className="fa-solid fa-globe text-sm text-gray-400" aria-hidden="true" />
+        {current.code}
+      </button>
+      {open && (
+        <div
+          className="pt-drop absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl bg-white p-1.5 shadow-2xl shadow-gray-900/10 ring-1 ring-gray-200"
+          role="menu"
+        >
+          {PORTAL_LANGUAGES.map((l) => (
+            <button
+              key={l.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={l.value === language}
+              onClick={() => {
+                setLanguage(l.value);
+                setOpen(false);
+              }}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
+                l.value === language ? "bg-gray-100 font-bold text-gray-900" : "text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              <span className="w-6 text-[11px] font-extrabold text-gray-400">{l.code}</span>
+              <span className="flex-1 text-left">{l.label}</span>
+              {l.value === language && <i className="fa-solid fa-check text-xs text-brand-red" aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -208,9 +256,21 @@ function MobileGroup({
 export default function PublicHeader() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const tr = useTr();
+
+  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // En-tête resserré après un léger défilement.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Ferme les panneaux à chaque changement de page.
   useEffect(() => {
@@ -218,175 +278,275 @@ export default function PublicHeader() {
     setSearchOpen(false);
   }, [pathname]);
 
+  // Échap ferme les panneaux ; le défilement est bloqué tant que le tiroir est ouvert.
+  useEffect(() => {
+    if (!menuOpen && !searchOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    if (menuOpen) document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen, searchOpen]);
+
+  useEffect(() => {
+    if (searchOpen) searchRef.current?.focus();
+  }, [searchOpen]);
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const search = query.trim();
     if (!search) return;
     navigate(`${ROUTES.recherche}?q=${encodeURIComponent(search)}`);
     setQuery("");
+    setSearchOpen(false);
   }
 
+  const latest = searchOpen ? getLatestFactChecks(3) : [];
+  const { thematiques } = useEditorialVocabulary();
   const iconButton =
-    "flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-brand-red";
+    "flex h-10 w-10 items-center justify-center rounded-full text-gray-600 transition duration-200 hover:bg-gray-100 hover:text-gray-900";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-outline-variant bg-white/95 backdrop-blur">
-      <div className="flex h-20 w-full items-center justify-between gap-6 px-6 lg:px-[1cm]">
-        {/* Logo */}
-        <Link
-          to={ROUTES.home}
-          className="flex shrink-0 items-center"
-          aria-label="SaoCheck, accueil"
+    <>
+      <a
+        href="#contenu"
+        className="sr-only z-[70] rounded-full bg-gray-900 px-4 py-2 text-sm font-bold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        {tr("portal.header.skip", "Aller au contenu")}
+      </a>
+
+      <header
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          scrolled || searchOpen ? "bg-white/85 shadow-[0_10px_30px_-18px_rgba(17,24,39,0.35)] backdrop-blur-xl" : "bg-white"
+        }`}
+      >
+        <div
+          className={`flex w-full items-center justify-between gap-6 px-5 transition-[height] duration-300 lg:px-[1cm] ${
+            scrolled ? "h-16" : "h-20"
+          }`}
         >
-          <img src={LOGO_URL} alt="SaoCheck" className="h-9 w-auto object-contain" />
-        </Link>
-
-        {/* Navigation desktop */}
-        <nav className="hidden flex-1 items-center justify-center gap-8 2xl:gap-14 xl:flex" aria-label="Navigation principale">
-          {navItems.map((item) =>
-            item.children ? (
-              <DesktopDropdown key={item.label} item={item} pathname={pathname} />
-            ) : (
-              <Link
-                key={item.label}
-                to={item.to as string}
-                className={`${baseLink} ${
-                  isActivePath(pathname, item.to as string) ? activeLink : idleLink
-                }`}
-              >
-                {item.label}
-              </Link>
-            ),
-          )}
-        </nav>
-
-        {/* Actions desktop */}
-        <div className="hidden items-center gap-1 xl:flex">
-          <button
-            type="button"
-            onClick={() => setSearchOpen((value) => !value)}
-            aria-expanded={searchOpen}
-            aria-label="Rechercher"
-            className={iconButton}
-          >
-            <SearchIcon />
-          </button>
-          <Link to="/connexion" aria-label="Se connecter" className={iconButton}>
-            <UserIcon />
-          </Link>
-          <Link
-            to={ROUTES.soumettre}
-            className="ml-3 inline-flex items-center rounded-full bg-brand-red px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90"
-          >
-            Soumettre une information
-          </Link>
-        </div>
-
-        {/* Actions mobile */}
-        <div className="flex items-center gap-1 xl:hidden">
-          <button
-            type="button"
-            onClick={() => setSearchOpen((value) => !value)}
-            aria-expanded={searchOpen}
-            aria-label="Rechercher"
-            className={iconButton}
-          >
-            <SearchIcon />
-          </button>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((value) => !value)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            className={iconButton}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </div>
-      </div>
-
-      {/* Barre de recherche */}
-      {searchOpen && (
-        <div className="border-t border-outline-variant bg-white">
-          <form
-            onSubmit={handleSearch}
-            role="search"
-            className="mx-auto flex max-w-3xl items-center gap-3 px-6 py-4"
-          >
-            <label htmlFor="header-search" className="sr-only">
-              Que voulez-vous vérifier ?
-            </label>
-            <input
-              id="header-search"
-              type="search"
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Que voulez-vous vérifier ?"
-              className="w-full rounded-full border border-outline-variant bg-gray-50 px-5 py-2.5 text-sm outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red"
+          {/* Logo */}
+          <Link to={ROUTES.home} className="flex shrink-0 items-center" aria-label={tr("portal.header.home", "SaoCheck, accueil")}>
+            <img
+              src={LOGO_URL}
+              alt="SaoCheck"
+              className={`w-auto object-contain transition-all duration-300 ${scrolled ? "h-8" : "h-10"}`}
             />
-            <button
-              type="submit"
-              className="shrink-0 rounded-full bg-brand-red px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
-            >
-              Rechercher
-            </button>
-          </form>
-        </div>
-      )}
+          </Link>
 
-      {/* Navigation mobile */}
-      {menuOpen && (
-        <nav
-          id="mobile-navigation"
-          aria-label="Navigation mobile"
-          className="max-h-[calc(100vh-5rem)] overflow-y-auto border-t border-outline-variant bg-white px-6 py-4 xl:hidden"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col">
-            {navItems.map((item) =>
+          {/* Navigation (ordinateur) */}
+          <nav
+            className="hidden flex-1 items-center justify-center gap-5 xl:flex 2xl:gap-9"
+            aria-label={tr("portal.header.mainNav", "Navigation principale")}
+          >
+            {PORTAL_NAV.map((item) =>
               item.children ? (
-                <MobileGroup
-                  key={item.label}
-                  item={item}
-                  pathname={pathname}
-                  onNavigate={() => setMenuOpen(false)}
-                />
+                <Dropdown key={item.key} item={item} pathname={pathname} tr={tr} />
               ) : (
                 <Link
-                  key={item.label}
+                  key={item.key}
                   to={item.to as string}
-                  onClick={() => setMenuOpen(false)}
-                  className={`rounded-lg px-3 py-3 text-base font-medium ${
-                    isActivePath(pathname, item.to as string)
-                      ? "text-brand-red"
-                      : "text-on-surface"
-                  }`}
+                  className={`${navLink} ${isActivePath(pathname, item.to as string) ? "text-gray-900" : "text-gray-600 hover:text-gray-900"}`}
+                  aria-current={isActivePath(pathname, item.to as string) ? "page" : undefined}
                 >
-                  {item.label}
+                  {tr(item.key, item.fallback)}
+                  <Underline active={isActivePath(pathname, item.to as string)} />
                 </Link>
               ),
             )}
+          </nav>
 
-            <div className="mt-4 flex flex-col gap-3 border-t border-outline-variant pt-4">
+          {/* Actions */}
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((value) => !value)}
+              aria-expanded={searchOpen}
+              aria-controls="portal-search"
+              aria-label={tr("portal.header.search", "Rechercher")}
+              className={`${iconButton} ${searchOpen ? "bg-gray-100 text-gray-900" : ""}`}
+            >
+              <i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true" />
+            </button>
+            <div className="hidden sm:block">
+              <LanguageSwitch tr={tr} />
+            </div>
+            <Link
+              to="/connexion"
+              aria-label={tr("portal.header.login", "Se connecter")}
+              title={tr("portal.header.login", "Se connecter")}
+              className={`${iconButton} hidden sm:flex`}
+            >
+              <i className="fa-regular fa-user" aria-hidden="true" />
+            </Link>
+            <Link
+              to={ROUTES.soumettre}
+              className="pt-shine group ml-2 hidden items-center gap-2 rounded-full bg-brand-red py-1.5 pl-1.5 pr-5 text-sm font-bold text-white shadow-lg shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl md:inline-flex"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-300 group-hover:rotate-90">
+                <i className="fa-solid fa-plus text-xs" aria-hidden="true" />
+              </span>
+              <span className="hidden 2xl:inline">{tr("portal.header.submit", "Soumettre une information")}</span>
+              <span className="2xl:hidden">{tr("portal.header.submitShort", "Soumettre")}</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-expanded={menuOpen}
+              aria-controls="portal-mobile-nav"
+              aria-label={tr("portal.header.openMenu", "Ouvrir le menu")}
+              className={`${iconButton} xl:hidden`}
+            >
+              <i className="fa-solid fa-bars-staggered text-lg" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Panneau de recherche */}
+        {searchOpen && (
+          <div id="portal-search" className="pt-drop border-t border-gray-100 bg-white/95 backdrop-blur-xl">
+            <div className="mx-auto max-w-3xl px-5 py-6">
+              <form onSubmit={handleSearch} role="search" className="relative">
+                <label htmlFor="portal-search-input" className="sr-only">
+                  {tr("portal.header.searchPlaceholder", "Que voulez-vous vérifier ?")}
+                </label>
+                <i
+                  className="fa-solid fa-magnifying-glass pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchRef}
+                  id="portal-search-input"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={tr("portal.header.searchPlaceholder", "Que voulez-vous vérifier ?")}
+                  className="h-14 w-full rounded-full bg-gray-100 pl-12 pr-36 text-base text-gray-900 outline-none ring-1 ring-transparent transition placeholder:text-gray-400 focus:bg-white focus:ring-gray-300"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-gray-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-red"
+                >
+                  {tr("portal.header.searchButton", "Rechercher")}
+                </button>
+              </form>
+
+              <div className="mt-5 grid gap-6 sm:grid-cols-2">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                    {tr("portal.header.topics", "Thématiques")}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {thematiques.slice(0, 6).map((theme) => (
+                      <Link
+                        key={theme.key}
+                        to={`${ROUTES.verifications}?thematique=${theme.key}`}
+                        className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:-translate-y-0.5 hover:bg-gray-900 hover:text-white"
+                      >
+                        {theme.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                    {tr("portal.header.latest", "Dernières vérifications")}
+                  </p>
+                  <ul className="mt-3 space-y-1">
+                    {latest.map((item) => (
+                      <li key={item.slug}>
+                        <Link
+                          to={`${ROUTES.verifications}/${item.slug}`}
+                          className="group flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50"
+                        >
+                          <i
+                            className="fa-solid fa-arrow-right text-[10px] text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-red"
+                            aria-hidden="true"
+                          />
+                          <span lang={item.lang} className="truncate">
+                            {item.title}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Tiroir mobile */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label={tr("portal.header.mobileNav", "Menu")}>
+          <div className="pt-fade absolute inset-0 bg-gray-900/40 backdrop-blur-sm" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+          <nav
+            id="portal-mobile-nav"
+            className="pt-slide-in absolute inset-y-0 right-0 flex w-[min(24rem,100vw)] flex-col bg-white shadow-2xl"
+            aria-label={tr("portal.header.mobileNav", "Menu")}
+          >
+            <div className="flex h-20 shrink-0 items-center justify-between border-b border-gray-100 px-5">
+              <img src={LOGO_URL} alt="SaoCheck" className="h-9 w-auto" />
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label={tr("portal.header.closeMenu", "Fermer le menu")}
+                className={iconButton}
+              >
+                <i className="fa-solid fa-xmark text-lg" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-2">
+              {PORTAL_NAV.map((item) =>
+                item.children ? (
+                  <MobileGroup key={item.key} item={item} pathname={pathname} tr={tr} />
+                ) : (
+                  <Link
+                    key={item.key}
+                    to={item.to as string}
+                    className={`flex items-center justify-between border-b border-gray-100 py-4 text-base font-bold ${
+                      isActivePath(pathname, item.to as string) ? "text-brand-red" : "text-gray-900"
+                    }`}
+                  >
+                    {tr(item.key, item.fallback)}
+                    <i className="fa-solid fa-arrow-right text-xs text-gray-300" aria-hidden="true" />
+                  </Link>
+                ),
+              )}
+              <div className="mt-6">
+                <LanguageSwitch tr={tr} compact />
+              </div>
+            </div>
+
+            <div className="space-y-3 border-t border-gray-100 p-5">
               <Link
                 to={ROUTES.soumettre}
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center rounded-full bg-brand-red px-5 py-3 font-semibold text-white hover:opacity-90"
+                className="flex items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-red/25"
               >
-                Soumettre une information
+                <i className="fa-solid fa-plus text-xs" aria-hidden="true" />
+                {tr("portal.header.submit", "Soumettre une information")}
               </Link>
               <Link
                 to="/connexion"
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center rounded-full border border-outline-variant px-5 py-3 font-semibold text-on-surface hover:border-brand-red hover:text-brand-red"
+                className="flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-50"
               >
-                Se connecter
+                <i className="fa-regular fa-user text-xs" aria-hidden="true" />
+                {tr("portal.header.login", "Se connecter")}
               </Link>
             </div>
-          </div>
-        </nav>
+          </nav>
+        </div>
       )}
-    </header>
+    </>
   );
 }

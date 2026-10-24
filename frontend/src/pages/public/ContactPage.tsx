@@ -2,21 +2,17 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
+import { ArrowRightIcon } from "../../components/public/ui";
+import usePageTitle from "../../components/public/usePageTitle";
+import SocialIcon from "../../components/ui/SocialIcon";
 import { ROUTES } from "../../constants/editorial";
+import { CONTACT_CATEGORIES, contactContent, type ContactCategory } from "../../content/public/contact";
+import { usePortalCommon } from "../../content/public/common";
 import { activeSocials, contactInfo } from "../../data/contactInfo";
+import { useLocalized } from "../../i18n/localized";
 import { api } from "../../services/api";
 
 type ContactStatus = "idle" | "sending" | "success" | "error";
-
-// Catégories de demande (cahier, section 43) : le formulaire oriente vers la bonne équipe.
-const CATEGORIES = [
-  { key: "editorial", label: "Contact éditorial" },
-  { key: "institutionnel", label: "Contact institutionnel" },
-  { key: "partenariat", label: "Partenariat" },
-  { key: "formation", label: "Formation" },
-  { key: "signalement", label: "Signaler une information douteuse" },
-  { key: "correction", label: "Signaler une erreur dans une vérification" },
-] as const;
 
 interface ContactForm {
   name: string;
@@ -37,7 +33,7 @@ const initialForm: ContactForm = {
 };
 
 const fieldClass =
-  "w-full rounded-md border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
 /* Icônes blanches en SVG pour la carte rouge */
 function Icon({ children }: { children: ReactNode }) {
@@ -86,14 +82,15 @@ export default function ContactPage() {
   const motif = searchParams.get("motif") ?? "";
   const [form, setForm] = useState<ContactForm>({
     ...initialForm,
-    category: CATEGORIES.some((item) => item.key === motif) ? motif : "",
+    category: CONTACT_CATEGORIES.includes(motif as ContactCategory) ? motif : "",
   });
   const [status, setStatus] = useState<ContactStatus>("idle");
+  const c = useLocalized(contactContent);
+  const common = usePortalCommon();
+  const address = useLocalized(contactInfo.address);
+  usePageTitle(c.title);
 
-  function updateField<K extends keyof ContactForm>(
-    field: K,
-    value: ContactForm[K],
-  ) {
+  function updateField<K extends keyof ContactForm>(field: K, value: ContactForm[K]) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
@@ -125,15 +122,17 @@ export default function ContactPage() {
       <main className="bg-gray-100 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="relative mx-auto max-w-4xl">
           {/* Carte rouge : coordonnées, en léger décalage sur la carte du formulaire */}
-          <aside className="relative z-10 bg-brand-red p-8 text-white shadow-xl lg:absolute lg:-left-12 lg:top-10 lg:w-72">
-            <h1 className="font-display text-2xl font-bold tracking-tight">
-              Nous contacter
-            </h1>
+          <aside className="pt-rise relative z-10 overflow-hidden rounded-3xl bg-brand-red p-8 text-white shadow-xl lg:absolute lg:-left-12 lg:top-10 lg:w-72">
+            <span
+              aria-hidden="true"
+              className="pt-float pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full border-[14px] border-white/10"
+            />
+            <h1 className="font-display text-2xl font-bold tracking-tight">{c.heading}</h1>
 
             <ul className="mt-8 space-y-5 text-sm leading-6">
               <li className="flex items-start gap-3">
                 <PinIcon />
-                <span>{contactInfo.address.join(" ")}</span>
+                <span>{address.join(" ")}</span>
               </li>
               <li className="flex items-start gap-3">
                 <MailIcon />
@@ -152,12 +151,7 @@ export default function ContactPage() {
               {contactInfo.whatsapp && (
                 <li className="flex items-start gap-3">
                   <ChatIcon />
-                  <a
-                    href={contactInfo.whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:underline"
-                  >
+                  <a href={contactInfo.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:underline">
                     WhatsApp
                   </a>
                 </li>
@@ -165,16 +159,18 @@ export default function ContactPage() {
             </ul>
 
             {activeSocials.length > 0 && (
-              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
+              <ul className="mt-6 flex flex-wrap gap-2">
                 {activeSocials.map((social) => (
-                  <li key={social.label}>
+                  <li key={social.platform}>
                     <a
                       href={social.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:underline"
+                      aria-label={c.socialLabel(social.label)}
+                      title={social.label}
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/30 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:text-brand-red"
                     >
-                      {social.label}
+                      <SocialIcon platform={social.platform} className="h-4 w-4" />
                     </a>
                   </li>
                 ))}
@@ -182,12 +178,9 @@ export default function ContactPage() {
             )}
 
             <div className="mt-8 border-t border-white/30 pt-5 text-sm leading-6">
-              <p className="font-semibold">Une information à vérifier ?</p>
-              <Link
-                to={ROUTES.soumettre}
-                className="mt-1 inline-block underline underline-offset-2 hover:opacity-90"
-              >
-                Soumettre une information
+              <p className="font-semibold">{c.checkTitle}</p>
+              <Link to={ROUTES.soumettre} className="mt-1 inline-block underline underline-offset-2 hover:opacity-90">
+                {c.checkLink}
               </Link>
             </div>
           </aside>
@@ -195,35 +188,39 @@ export default function ContactPage() {
           {/* Carte blanche : formulaire */}
           <section
             aria-labelledby="contact-form-title"
-            className="bg-white px-6 py-10 shadow-lg sm:px-10 lg:min-h-[560px] lg:pl-[19rem] lg:pr-12"
+            className="pt-rise rounded-3xl bg-white px-6 py-10 shadow-lg sm:px-10 lg:min-h-[560px] lg:pl-[19rem] lg:pr-12"
+            style={{ animationDelay: ".1s" }}
           >
-            <h2
-              id="contact-form-title"
-              className="font-display text-2xl font-bold tracking-tight text-gray-900"
-            >
-              Écrivez-nous
+            <h2 id="contact-form-title" className="font-display text-2xl font-bold tracking-tight text-gray-900">
+              {c.formTitle}
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              N'hésitez pas à nous écrire via le formulaire ci-dessous, en
-              choisissant le motif de votre demande.
-            </p>
+            <p className="mt-1 text-sm text-gray-500">{c.formIntro}</p>
 
             {status === "success" && (
-              <div role="status" className="mt-6 rounded-md bg-green-50 p-4 text-sm leading-6 text-green-800">
-                Merci pour votre message. L'équipe de SaoCheck l'examinera.
+              <div
+                role="status"
+                className="pt-fade mt-6 flex items-start gap-3 rounded-xl bg-green-50 p-4 text-sm leading-6 text-green-800 ring-1 ring-green-200"
+              >
+                <i className="fa-solid fa-circle-check mt-1 text-green-600" aria-hidden="true" />
+                {c.success}
               </div>
             )}
             {status === "error" && (
-              <div role="alert" className="mt-6 rounded-md bg-red-50 p-4 text-sm text-red-800">
-                L'envoi du message a échoué. Vérifiez votre connexion et
-                réessayez.
+              <div
+                role="alert"
+                className="pt-fade mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200"
+              >
+                <i className="fa-solid fa-circle-exclamation mt-0.5 text-red-600" aria-hidden="true" />
+                {c.error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="contact-name" className="sr-only">Nom complet</label>
+                  <label htmlFor="contact-name" className="sr-only">
+                    {c.name}
+                  </label>
                   <input
                     id="contact-name"
                     name="name"
@@ -232,12 +229,14 @@ export default function ContactPage() {
                     required
                     value={form.name}
                     onChange={(event) => updateField("name", event.target.value)}
-                    placeholder="Votre nom"
+                    placeholder={c.namePlaceholder}
                     className={fieldClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor="contact-email" className="sr-only">Adresse e-mail</label>
+                  <label htmlFor="contact-email" className="sr-only">
+                    {c.email}
+                  </label>
                   <input
                     id="contact-email"
                     name="email"
@@ -246,14 +245,16 @@ export default function ContactPage() {
                     required
                     value={form.email}
                     onChange={(event) => updateField("email", event.target.value)}
-                    placeholder="Votre adresse e-mail"
+                    placeholder={c.emailPlaceholder}
                     className={fieldClass}
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="contact-category" className="sr-only">Motif de votre demande</label>
+                <label htmlFor="contact-category" className="sr-only">
+                  {c.category}
+                </label>
                 <select
                   id="contact-category"
                   name="category"
@@ -263,39 +264,39 @@ export default function ContactPage() {
                   className={fieldClass}
                 >
                   <option value="" disabled>
-                    Motif de votre demande
+                    {c.category}
                   </option>
-                  {CATEGORIES.map((item) => (
-                    <option key={item.key} value={item.key}>
-                      {item.label}
+                  {CONTACT_CATEGORIES.map((key) => (
+                    <option key={key} value={key}>
+                      {c.categories[key]}
                     </option>
                   ))}
                 </select>
 
                 {form.category === "signalement" && (
                   <p className="mt-2 text-xs leading-5 text-gray-600">
-                    Pour transmettre une publication à vérifier, utilisez
-                    plutôt le{" "}
+                    {c.submitHintBefore}
                     <Link to={ROUTES.soumettre} className="font-semibold text-brand-red underline">
-                      formulaire de soumission
+                      {c.submitHintLink}
                     </Link>
-                    .
+                    {c.submitHintAfter}
                   </p>
                 )}
                 {form.category === "correction" && (
                   <p className="mt-2 text-xs leading-5 text-gray-600">
-                    Pour signaler une erreur dans un article, utilisez
-                    plutôt la page{" "}
+                    {c.correctionHintBefore}
                     <Link to={ROUTES.signalerErreur} className="font-semibold text-brand-red underline">
-                      Signaler une erreur
+                      {c.correctionHintLink}
                     </Link>
-                    .
+                    {c.correctionHintAfter}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="contact-subject" className="sr-only">Sujet</label>
+                <label htmlFor="contact-subject" className="sr-only">
+                  {c.subject}
+                </label>
                 <input
                   id="contact-subject"
                   name="subject"
@@ -303,13 +304,15 @@ export default function ContactPage() {
                   required
                   value={form.subject}
                   onChange={(event) => updateField("subject", event.target.value)}
-                  placeholder="Sujet de votre message"
+                  placeholder={c.subjectPlaceholder}
                   className={fieldClass}
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="sr-only">Message</label>
+                <label htmlFor="contact-message" className="sr-only">
+                  {c.message}
+                </label>
                 <textarea
                   id="contact-message"
                   name="message"
@@ -318,14 +321,14 @@ export default function ContactPage() {
                   minLength={10}
                   value={form.message}
                   onChange={(event) => updateField("message", event.target.value)}
-                  placeholder="Écrivez votre message ici..."
+                  placeholder={c.messagePlaceholder}
                   className={`${fieldClass} resize-y`}
                 />
               </div>
 
               {/* Champ piège anti-spam, invisible pour les personnes */}
               <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                <label htmlFor="contact-website">Ne pas remplir ce champ</label>
+                <label htmlFor="contact-website">{common.form.honeypot}</label>
                 <input
                   id="contact-website"
                   name="website"
@@ -338,27 +341,32 @@ export default function ContactPage() {
               </div>
 
               <p className="text-xs leading-5 text-gray-500">
-                Vos informations servent uniquement à traiter votre demande.{" "}
+                {c.privacyNote}{" "}
                 <Link to={ROUTES.confidentialite} className="underline">
-                  Politique de confidentialité
+                  {common.form.privacyPolicy}
                 </Link>
               </p>
 
               <button
                 type="submit"
                 disabled={status === "sending"}
-                className="rounded-full bg-brand-red px-10 py-3 text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group inline-flex items-center gap-2 rounded-full bg-brand-red px-10 py-3 text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {status === "sending" ? "Envoi en cours..." : "Envoyer"}
+                {status === "sending" ? common.form.sending : c.send}
+                {status === "sending" ? (
+                  <i className="fa-solid fa-circle-notch animate-spin text-xs" aria-hidden="true" />
+                ) : (
+                  <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                )}
               </button>
             </form>
           </section>
         </div>
 
         <p className="mx-auto mt-10 max-w-xl text-center text-sm leading-6 text-gray-600">
-          SaoCheck est une initiative de WenakLabs.{" "}
+          {c.footerNote}{" "}
           <Link to={ROUTES.saocheckWenaklabs} className="font-semibold text-brand-red hover:underline">
-            En savoir plus
+            {c.footerLink}
           </Link>
         </p>
       </main>

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 
-// Renvoie l'identifiant de la section affichée à l'écran (éléments marqués data-toc).
-export default function useActiveSection(): string {
+/**
+ * Renvoie l'identifiant de la section visible à l'écran parmi les éléments marqués `data-toc`.
+ * `resetKey` relance l'observation quand le contenu change sans démonter la page
+ * (ex. passage d'une vérification à une autre).
+ */
+export default function useActiveSection(resetKey?: unknown): string {
   const [active, setActive] = useState("");
 
   useEffect(() => {
@@ -17,7 +21,7 @@ export default function useActiveSection(): string {
     );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, []);
+  }, [resetKey]);
 
   return active;
 }

@@ -17,6 +17,7 @@ import ConfirmationSoumissionPage from "./pages/dashboard/ConfirmationSoumission
 import LierSourcePage from "./pages/dashboard/LierSourcePage";
 import ConfirmationSourcePage from "./pages/dashboard/ConfirmationSourcePage";
 import NouvelUtilisateurPage from "./pages/dashboard/NouvelUtilisateurPage";
+import PublicationsPage from "./pages/dashboard/PublicationsPage";
 
 import PortailPublicPage from "./pages/public/PortailPublicPage";
 import VerificationsPage from "./pages/public/VerificationsPage";
@@ -146,6 +147,7 @@ export default function App() {
           />
 
           {/* Sources */}
+          <Route path="/publications" element={<PublicationsPage />} />
           <Route path="/sources" element={<SourcesPage />} />
           <Route path="/sources/nouvelle" element={<LierSourcePage />} />
           <Route
@@ -181,7 +183,7 @@ export default function App() {
           />
           <Route
             path="/administration/utilisateurs/:id/modifier"
-            element={<PlaceholderPage title="Modifier un utilisateur" />}
+            element={<NouvelUtilisateurPage />}
           />
           <Route
             path="/administration/utilisateurs/:id"

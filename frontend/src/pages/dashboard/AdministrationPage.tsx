@@ -1,156 +1,128 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
+import {
+  ROLES,
+  removeMember,
+  restoreMember,
+  updateMember,
+  useTeam,
+  type TeamMember,
+  type UserRole,
+  type UserStatus,
+} from "../../data/teamStore";
 
-type UserStatus = "active" | "pending" | "disabled";
+/* ================================================================== */
+/* Types et données (fictives, en attente de l'API)                    */
+/* ================================================================== */
 
-type UserRole =
-  | "administrator"
-  | "seniorFactChecker"
-  | "mediaEditor"
-  | "analyst";
+type TabId = "users" | "roles" | "keywords" | "ai" | "alerts" | "integrations";
 
-interface User {
-  name: string;
-  email: string;
-  role: UserRole;
-  status: UserStatus;
-  initials: string;
-  color: string;
-  lastLoginKey: string;
+type User = TeamMember;
+
+const roles: UserRole[] = ROLES;
+
+// Une teinte de la charte par rôle (avatars, anneau, légende).
+const roleTone: Record<UserRole, { hex: string; avatar: string; dot: string }> = {
+  administrator: { hex: "#af101a", avatar: "bg-brand-red text-white", dot: "bg-brand-red" },
+  seniorFactChecker: { hex: "#450a0a", avatar: "bg-red-950 text-white", dot: "bg-red-950" },
+  mediaEditor: { hex: "#fca5a5", avatar: "bg-red-300 text-red-950", dot: "bg-red-300" },
+  analyst: { hex: "#9ca3af", avatar: "bg-gray-400 text-white", dot: "bg-gray-400" },
+};
+
+const statusTone: Record<UserStatus, { chip: string; dot: string }> = {
+  active: { chip: "bg-green-50 text-green-700", dot: "bg-green-500" },
+  pending: { chip: "bg-amber-50 text-amber-700", dot: "bg-amber-500" },
+  disabled: { chip: "bg-gray-100 text-gray-500", dot: "bg-gray-400" },
+};
+
+/* ================================================================== */
+/* Éléments réutilisables                                              */
+/* ================================================================== */
+
+const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200";
+
+function SectionHeading({ title, action }: { title: string; action?: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">{title}</h2>
+      {action}
+    </div>
+  );
 }
 
-interface Tab {
-  id:
-    | "users"
-    | "roles"
-    | "keywords"
-    | "ai"
-    | "alerts"
-    | "integrations";
-  labelKey: string;
-  icon: string;
-  count?: number;
+function Switch({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      title={label}
+      onClick={onChange}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-red/20 ${
+        checked ? "bg-brand-red" : "bg-gray-300"
+      }`}
+    >
+      <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform duration-300 ${checked ? "translate-x-6" : "translate-x-1"}`} />
+    </button>
+  );
 }
 
-const initialUsers: User[] = [
-  {
-    name: "Mahamat A.",
-    email: "mahamat@saocheck.ai",
-    role: "administrator",
-    status: "active",
-    initials: "MA",
-    color: "bg-brand-red",
-    lastLoginKey: "tenMinutes",
-  },
-  {
-    name: "Jules Dupont",
-    email: "jules@saocheck.ai",
-    role: "seniorFactChecker",
-    status: "active",
-    initials: "JD",
-    color: "bg-blue-600",
-    lastLoginKey: "twoHours",
-  },
-  {
-    name: "Amina Hassan",
-    email: "amina@saocheck.ai",
-    role: "mediaEditor",
-    status: "active",
-    initials: "AH",
-    color: "bg-emerald-500",
-    lastLoginKey: "yesterday",
-  },
-  {
-    name: "Nour Ibrahim",
-    email: "nour@saocheck.ai",
-    role: "analyst",
-    status: "pending",
-    initials: "NI",
-    color: "bg-purple-500",
-    lastLoginKey: "never",
-  },
-];
-
-const tabs: Tab[] = [
-  {
-    id: "users",
-    labelKey: "users",
-    icon: "fa-solid fa-users",
-    count: 4,
-  },
-  {
-    id: "roles",
-    labelKey: "roles",
-    icon: "fa-solid fa-id-badge",
-  },
-  {
-    id: "keywords",
-    labelKey: "keywords",
-    icon: "fa-solid fa-hashtag",
-    count: 4,
-  },
-  {
-    id: "ai",
-    labelKey: "aiConfiguration",
-    icon: "fa-solid fa-microchip",
-  },
-  {
-    id: "alerts",
-    labelKey: "alertSettings",
-    icon: "fa-solid fa-triangle-exclamation",
-  },
-  {
-    id: "integrations",
-    labelKey: "apiIntegrations",
-    icon: "fa-solid fa-plug",
-  },
-];
-
-const roles: UserRole[] = [
-  "administrator",
-  "seniorFactChecker",
-  "mediaEditor",
-  "analyst",
-];
+/* ================================================================== */
+/* Page                                                                */
+/* ================================================================== */
 
 export default function AdministrationPage() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const [tab, setTab] = useState<Tab["id"]>("users");
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  // Traduction avec repli : les nouvelles clés s'affichent en français
+  // tant qu'elles ne sont pas ajoutées aux fichiers de langue.
+  const tr = (key: string, fallback: string) => {
+    const value = t(key);
+    return !value || value === key ? fallback : value;
+  };
+
+  const [tab, setTab] = useState<TabId>("users");
+  const users = useTeam();
   const [search, setSearch] = useState("");
-  const [roleFilter, setRoleFilter] = useState<
-    UserRole | "all"
-  >("all");
+  const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
   const [sync, setSync] = useState(false);
-  const [notice, setNotice] = useState<string | null>(
-    null,
-  );
+  const [notice, setNoticeState] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const setNotice = (message: string | null, undo?: () => void) => setNoticeState(message ? { message, undo } : null);
 
-  const activeUsers = users.filter(
-    (user) => user.status === "active",
-  ).length;
+  // Retour du formulaire de membre : message de confirmation et ligne mise en avant.
+  useEffect(() => {
+    const flash = (location.state as { flash?: { kind: "created" | "invited" | "updated"; id: string; name: string } } | null)?.flash;
+    if (!flash) return;
+    setTab("users");
+    setHighlight(flash.id);
+    setNotice(
+      (flash.kind === "invited"
+        ? tr("administration.memberInvited", "{name} a été ajouté(e) et invité(e) par e-mail.")
+        : flash.kind === "updated"
+          ? tr("administration.memberUpdated", "Le compte de {name} a été mis à jour.")
+          : tr("administration.memberCreated", "Le compte de {name} a été créé.")
+      ).replace("{name}", flash.name),
+    );
+    navigate(location.pathname, { replace: true, state: null });
+    const timer = window.setTimeout(() => setHighlight(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const activeUsers = users.filter((u) => u.status === "active").length;
+  const pendingUsers = users.filter((u) => u.status === "pending").length;
+  const disabledUsers = users.filter((u) => u.status === "disabled").length;
 
   const filteredUsers = useMemo(() => {
-    const normalizedSearch = search
-      .trim()
-      .toLowerCase();
-
+    const q = search.trim().toLowerCase();
     return users.filter((user) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        user.name
-          .toLowerCase()
-          .includes(normalizedSearch) ||
-        user.email
-          .toLowerCase()
-          .includes(normalizedSearch);
-
-      const matchesRole =
-        roleFilter === "all" ||
-        user.role === roleFilter;
-
+      const matchesSearch = !q || user.name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q);
+      const matchesRole = roleFilter === "all" || user.role === roleFilter;
       return matchesSearch && matchesRole;
     });
   }, [users, search, roleFilter]);
@@ -158,533 +130,487 @@ export default function AdministrationPage() {
   function synchronize() {
     setSync(true);
     setNotice(null);
-
     window.setTimeout(() => {
       setSync(false);
-      setNotice(
-        t("administration.syncSuccess"),
-      );
+      setNotice(t("administration.syncSuccess"));
     }, 800);
   }
 
-  function toggleUser(userEmail: string) {
-    setUsers((currentUsers) =>
-      currentUsers.map((user) => {
-        if (user.email !== userEmail) {
-          return user;
-        }
-
-        const nextStatus: UserStatus =
-          user.status === "active"
-            ? "disabled"
-            : "active";
-
-        setNotice(
-          t("administration.userStatusChanged")
-            .replace("{name}", user.name)
-            .replace(
-              "{status}",
-              t(
-                `administration.status.${nextStatus}`,
-              ),
-            ),
-        );
-
-        return {
-          ...user,
-          status: nextStatus,
-        };
-      }),
+  function toggleUser(id: string) {
+    const user = users.find((u) => u.id === id);
+    if (!user) return;
+    const nextStatus: UserStatus = user.status === "active" ? "disabled" : "active";
+    updateMember(id, { status: nextStatus });
+    setNotice(
+      t("administration.userStatusChanged")
+        .replace("{name}", user.name)
+        .replace("{status}", t(`administration.status.${nextStatus}`)),
+      () => updateMember(id, { status: user.status }),
     );
   }
 
-  function deleteUser(userEmail: string) {
-    const user = users.find(
-      (item) => item.email === userEmail,
-    );
-
-    if (!user) {
-      return;
-    }
-
-    setUsers((currentUsers) =>
-      currentUsers.filter(
-        (item) => item.email !== userEmail,
-      ),
-    );
-
-    setNotice(
-      t("administration.userDeleted").replace(
-        "{name}",
-        user.name,
-      ),
-    );
+  function deleteUser(id: string) {
+    const index = users.findIndex((u) => u.id === id);
+    const user = users[index];
+    if (!user) return;
+    removeMember(id);
+    setNotice(t("administration.userDeleted").replace("{name}", user.name), () => restoreMember(user, index));
   }
 
   function editUser(user: User) {
-    setNotice(
-      t("administration.editUserNotice").replace(
-        "{name}",
-        user.name,
-      ),
-    );
+    navigate(`/administration/utilisateurs/${user.id}/modifier`);
   }
 
   function addUser() {
-    setNotice(
-      t("administration.addUserNotice"),
-    );
+    navigate("/administration/utilisateurs/nouveau");
   }
+
+  /* ---------- Onglets (présentés comme des « applications ») ---------- */
+  const tabs: { id: TabId; labelKey: string; icon: string; badge?: string; badgeTone?: string }[] = [
+    { id: "users", labelKey: "users", icon: "fa-solid fa-users", badge: String(users.length), badgeTone: "bg-brand-red text-white" },
+    { id: "roles", labelKey: "roles", icon: "fa-solid fa-id-badge", badge: String(roles.length), badgeTone: "bg-red-950 text-white" },
+    { id: "keywords", labelKey: "keywords", icon: "fa-solid fa-hashtag", badge: "4", badgeTone: "bg-red-300 text-red-950" },
+    { id: "ai", labelKey: "aiConfiguration", icon: "fa-solid fa-microchip", badge: "IA", badgeTone: "bg-gray-900 text-white" },
+    { id: "alerts", labelKey: "alertSettings", icon: "fa-solid fa-triangle-exclamation", badge: "85%", badgeTone: "bg-amber-100 text-amber-700" },
+    { id: "integrations", labelKey: "apiIntegrations", icon: "fa-solid fa-plug", badge: "API", badgeTone: "bg-gray-200 text-gray-700" },
+  ];
+  const currentTab = tabs.find((item) => item.id === tab) ?? tabs[0];
+
+  /* ---------- Indicateurs ---------- */
+  const indicators = [
+    {
+      key: "users",
+      icon: "fa-solid fa-user-check",
+      tone: "bg-brand-light text-brand-red",
+      bar: "bg-brand-red",
+      track: "bg-brand-light",
+      title: t("administration.activeUsers"),
+      text: `${activeUsers} ${t("administration.members")}`,
+      progress: users.length ? (activeUsers / users.length) * 100 : 0,
+      label: `${activeUsers} / ${users.length}`,
+    },
+    {
+      key: "keywords",
+      icon: "fa-solid fa-hashtag",
+      tone: "bg-red-100 text-red-900",
+      bar: "bg-red-900",
+      track: "bg-red-100",
+      title: t("administration.activeKeywords"),
+      text: `3 ${t("administration.expressions")}`,
+      progress: 75,
+      label: "3 / 4",
+    },
+    {
+      key: "ai",
+      icon: "fa-solid fa-microchip",
+      tone: "bg-gray-100 text-gray-900",
+      bar: "bg-gray-900",
+      track: "bg-gray-100",
+      title: t("administration.aiModel"),
+      text: "Gemini 3.6 Flash",
+      progress: 99,
+      label: tr("administration.availability", "Disponibilité 99 %"),
+    },
+    {
+      key: "threshold",
+      icon: "fa-solid fa-gauge-high",
+      tone: "bg-amber-50 text-amber-600",
+      bar: "bg-amber-500",
+      track: "bg-amber-50",
+      title: t("administration.alertThreshold"),
+      text: `85% ${t("administration.criticality")}`,
+      progress: 85,
+      label: "85 %",
+    },
+  ];
+
+  /* ---------- Anneau : répartition par rôle ---------- */
+  const roleCounts = roles.map((role) => ({ role, count: users.filter((u) => u.role === role).length }));
+  const gap = 2;
+  let cursor = 0;
+  const arcs = roleCounts.map((r) => {
+    const share = users.length ? (r.count / users.length) * 100 : 0;
+    const arc = { ...r, start: cursor, length: Math.max(share - gap, 0) };
+    cursor += share;
+    return arc;
+  });
 
   return (
     <AppShell>
-      <div className="min-h-full bg-brand-bg p-4 md:p-6 lg:p-8">
-        <div className="space-y-6">
-          {/* En-tête de la console */}
-          <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 mb-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-brand-red rounded-lg flex items-center justify-center text-white shrink-0">
-                  <i
-                    className="fa-solid fa-shield-halved text-xl"
-                    aria-hidden="true"
-                  />
+      <div className="min-h-full bg-gray-100">
+        <div className="mx-auto max-w-[1500px] space-y-7 p-4 md:p-6 lg:p-8">
+          {/* ============================ Bannières ============================ */}
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            {/* Bannière d'accueil */}
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
+              <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50" />
+              <span className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-red-300/30" />
+
+              <div className="relative flex items-center gap-6">
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-green-700 shadow-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
+                    {t("administration.systemOnline")}
+                  </span>
+                  <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">{t("administration.title")}</h1>
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-600">{t("administration.subtitle")}</p>
+                  <button
+                    type="button"
+                    onClick={synchronize}
+                    disabled={sync}
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:translate-y-0 disabled:opacity-70"
+                  >
+                    <i className={`fa-solid ${sync ? "fa-spinner fa-spin" : "fa-rotate-right"}`} aria-hidden="true" />
+                    {sync ? t("administration.synchronizing") : t("administration.synchronize")}
+                  </button>
                 </div>
 
-                <div>
-                  <div className="flex flex-wrap items-center gap-3 mb-1">
-                    <h1 className="text-2xl font-bold text-gray-900">
-                      {t("administration.title")}
-                    </h1>
-
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">
-                      {t(
-                        "administration.systemOnline",
-                      )}
+                {/* Illustration : bouclier entouré des modules */}
+                <div className="relative hidden h-36 w-40 shrink-0 sm:block" aria-hidden="true">
+                  <span className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2rem] bg-gradient-to-br from-brand-red to-red-950 text-4xl text-white shadow-2xl shadow-brand-red/40 motion-safe:transition motion-safe:duration-500 motion-safe:hover:rotate-6">
+                    <i className="fa-solid fa-shield-halved" />
+                  </span>
+                  {["fa-users left-0 top-0", "fa-microchip right-0 top-2", "fa-hashtag left-2 bottom-0", "fa-plug right-1 bottom-1"].map((cls, i) => (
+                    <span
+                      key={cls}
+                      className={`absolute flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-sm text-brand-red shadow-md motion-safe:animate-bounce ${cls.split(" ").slice(1).join(" ")}`}
+                      style={{ animationDuration: `${2.8 + i * 0.4}s`, animationDelay: `${i * 0.35}s` }}
+                    >
+                      <i className={`fa-solid ${cls.split(" ")[0]}`} />
                     </span>
-                  </div>
+                  ))}
+                </div>
+              </div>
+            </section>
 
-                  <p className="text-sm text-gray-500">
-                    {t(
-                      "administration.subtitle",
+            {/* Carte d'invitation */}
+            <section className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white p-7 ring-1 ring-gray-200">
+              <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-brand-light" />
+              <div className="relative flex items-start gap-5">
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">
+                    {tr("administration.inviteTitle", "Agrandir l'équipe éditoriale")}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-gray-500">
+                    {tr(
+                      "administration.inviteText",
+                      "Invitez un vérificateur, un analyste ou un éditeur. Son rôle détermine ce qu'il peut voir et publier.",
                     )}
                   </p>
                 </div>
+                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gray-900 text-2xl text-white shadow-lg" aria-hidden="true">
+                  <i className="fa-solid fa-user-plus" />
+                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand-red text-[10px] font-bold ring-4 ring-white">
+                    +1
+                  </span>
+                </span>
               </div>
-
-              <button
-                type="button"
-                onClick={synchronize}
-                disabled={sync}
-                className="bg-gray-50 hover:bg-gray-100 disabled:opacity-60 text-gray-700 border border-gray-200 px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center transition-colors shadow-sm"
-              >
-                <i
-                  className={`fa-solid ${
-                    sync
-                      ? "fa-spinner fa-spin"
-                      : "fa-rotate-right"
-                  } mr-2`}
-                  aria-hidden="true"
-                />
-
-                {sync
-                  ? t(
-                      "administration.synchronizing",
-                    )
-                  : t(
-                      "administration.synchronize",
-                    )}
-              </button>
-            </div>
-
-            {/* Statistiques */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="bg-gray-50 rounded-lg p-4 border border-gray-100">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                  {t(
-                    "administration.activeUsers",
-                  )}
-                </p>
-
-                <p className="text-xl font-bold text-gray-900">
-                  {activeUsers}{" "}
-                  {t(
-                    "administration.members",
-                  )}
-                </p>
+              <div className="relative mt-5 flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">
+                  <i className="fa-solid fa-hourglass-half" aria-hidden="true" />
+                  {pendingUsers} {t("administration.status.pending").toLowerCase()}
+                </span>
+                <button
+                  type="button"
+                  onClick={addUser}
+                  className="group inline-flex items-center gap-2 text-sm font-bold text-brand-red transition"
+                >
+                  {t("administration.addUser")}
+                  <i className="fa-solid fa-arrow-right text-xs transition duration-300 group-hover:translate-x-1" aria-hidden="true" />
+                </button>
               </div>
+            </section>
+          </div>
 
-              <div className="bg-gray-50 rounded-lg p-4 border border-gray-100">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                  {t(
-                    "administration.activeKeywords",
-                  )}
-                </p>
-
-                <p className="text-xl font-bold text-brand-red">
-                  3{" "}
-                  {t(
-                    "administration.expressions",
-                  )}
-                </p>
-              </div>
-
-              <div className="bg-gray-50 rounded-lg p-4 border border-gray-100">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                  {t(
-                    "administration.aiModel",
-                  )}
-                </p>
-
-                <p className="text-xl font-bold text-blue-600">
-                  Gemini 3.6 Flash
-                </p>
-              </div>
-
-              <div className="bg-gray-50 rounded-lg p-4 border border-gray-100">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                  {t(
-                    "administration.alertThreshold",
-                  )}
-                </p>
-
-                <p className="text-xl font-bold text-emerald-600">
-                  85%{" "}
-                  {t(
-                    "administration.criticality",
-                  )}
-                </p>
-              </div>
+          {/* ============================ Indicateurs ============================ */}
+          <section>
+            <SectionHeading title={tr("administration.overview", "Vue d'ensemble")} />
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {indicators.map((item) => (
+                <article
+                  key={item.key}
+                  className="group rounded-3xl bg-white p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg transition duration-300 group-hover:scale-110 ${item.tone}`}>
+                      <i className={item.icon} aria-hidden="true" />
+                    </span>
+                    <h3 className="font-display text-sm font-bold leading-tight text-gray-900">{item.title}</h3>
+                  </div>
+                  <p className="mt-4 text-sm font-semibold text-gray-700">{item.text}</p>
+                  <div className={`mt-4 h-1.5 overflow-hidden rounded-full ${item.track}`}>
+                    <div className={`h-full rounded-full ${item.bar} transition-all duration-700`} style={{ width: `${item.progress}%` }} />
+                  </div>
+                  <p className="mt-1.5 text-center text-[11px] font-semibold text-gray-500">{item.label}</p>
+                </article>
+              ))}
             </div>
           </section>
 
-          {/* Navigation secondaire */}
-          <nav
-            className="bg-white rounded-xl shadow-sm border border-gray-200 p-2 flex overflow-x-auto gap-2"
-            aria-label={t(
-              "administration.navigation",
-            )}
-          >
-            {tabs.map((item) => {
-              const isActive = tab === item.id;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`flex items-center px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap transition-all ${
-                    isActive
-                      ? "bg-brand-red text-white"
-                      : "text-gray-600 hover:bg-gray-100"
-                  }`}
-                >
-                  <i
-                    className={`${item.icon} mr-2 ${
-                      isActive
-                        ? "text-white"
-                        : "text-gray-400"
-                    }`}
-                    aria-hidden="true"
-                  />
-
-                  {t(
-                    `administration.tabs.${item.labelKey}`,
-                  )}
-
-                  {item.count !== undefined && (
-                    <span
-                      className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-gray-200 text-gray-600"
+          {/* ============================ Modules + équipe ============================ */}
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            {/* Modules de la console (navigation) */}
+            <section>
+              <SectionHeading title={tr("administration.modules", "Réglages de la console")} />
+              <nav aria-label={t("administration.navigation")} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {tabs.map((item) => {
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTab(item.id)}
+                      aria-current={active ? "page" : undefined}
+                      className={`group flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
+                        active
+                          ? "bg-gradient-to-r from-brand-red to-red-800 text-white shadow-lg shadow-brand-red/25"
+                          : "bg-white text-gray-800 ring-1 ring-gray-200 hover:shadow-md"
                       }`}
                     >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                          active ? "bg-white/15 text-white" : "bg-gray-100 text-gray-600 group-hover:bg-brand-light group-hover:text-brand-red"
+                        }`}
+                      >
+                        <i className={item.icon} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{t(`administration.tabs.${item.labelKey}`)}</span>
+                      {item.badge && (
+                        <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${active ? "bg-white text-brand-red" : item.badgeTone}`}>
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </section>
+
+            {/* Équipe par rôle (carte sombre) */}
+            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg sm:p-7">
+              <span className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border border-white/10" />
+              <span className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-white/5" />
+
+              <h2 className="relative font-display text-xl font-bold tracking-tight">{tr("administration.teamByRole", "Équipe par rôle")}</h2>
+
+              <div className="relative mt-5 grid grid-cols-1 items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+                {/* Statuts */}
+                <dl className="grid grid-cols-3 gap-3 sm:grid-cols-1">
+                  {[
+                    { label: t("administration.status.active"), value: activeUsers },
+                    { label: t("administration.status.pending"), value: pendingUsers },
+                    { label: t("administration.status.disabled"), value: disabledUsers },
+                  ].map((s) => (
+                    <div key={s.label}>
+                      <dt className="text-[11px] text-white/60">{s.label}</dt>
+                      <dd className="font-display text-2xl font-extrabold">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                {/* Anneau */}
+                <div className="relative mx-auto w-full max-w-[180px]">
+                  <svg viewBox="0 0 120 120" className="w-full -rotate-90" role="img" aria-label={tr("administration.teamByRole", "Équipe par rôle")}>
+                    <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="10" />
+                    {arcs.map((arc) => (
+                      <circle
+                        key={arc.role}
+                        cx="60"
+                        cy="60"
+                        r="48"
+                        fill="none"
+                        pathLength={100}
+                        stroke={arc.role === "seniorFactChecker" ? "#ffffff" : roleTone[arc.role].hex}
+                        strokeWidth="10"
+                        strokeLinecap="round"
+                        strokeDasharray={`${arc.length} 100`}
+                        strokeDashoffset={-arc.start}
+                      />
+                    ))}
+                  </svg>
+                  <div className="absolute inset-[22%] flex flex-col items-center justify-center rounded-full bg-white text-center text-gray-900 shadow-xl">
+                    <p className="font-display text-3xl font-extrabold leading-none">{users.length}</p>
+                    <p className="mt-1 text-[10px] font-semibold text-gray-500">{t("administration.members")}</p>
+                  </div>
+                </div>
+
+                {/* Légende */}
+                <ul className="space-y-2.5">
+                  {roleCounts.map((r) => (
+                    <li key={r.role}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTab("users");
+                          setRoleFilter(roleFilter === r.role ? "all" : r.role);
+                        }}
+                        className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-0.5 text-left text-xs transition hover:bg-white/10 ${
+                          roleFilter === r.role ? "bg-white/15" : ""
+                        }`}
+                      >
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${r.role === "seniorFactChecker" ? "bg-white" : roleTone[r.role].dot}`}
+                        />
+                        <span className="flex-1 truncate text-white/85">{t(`administration.roles.${r.role}`)}</span>
+                        <span className="font-bold">{r.count}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          </div>
 
           {/* Notification */}
           {notice && (
-            <div className="bg-green-50 border border-green-200 text-green-800 rounded-lg px-4 py-3 flex items-center justify-between gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <i
-                  className="fa-solid fa-circle-check"
-                  aria-hidden="true"
-                />
-
-                <span>{notice}</span>
-              </div>
-
+            <div role="status" className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200">
+              <span className="flex items-center gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+                  <i className="fa-solid fa-check text-xs" aria-hidden="true" />
+                </span>
+                {notice.message}
+              </span>
+              {notice.undo && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    notice.undo?.();
+                    setNotice(null);
+                  }}
+                  className="ml-auto shrink-0 rounded-full px-3 py-1.5 text-xs font-bold text-brand-red transition hover:bg-brand-light"
+                >
+                  {tr("administration.undo", "Annuler")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setNotice(null)}
                 aria-label={t("common.close")}
-                className="text-green-700 hover:text-green-900"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900"
               >
-                <i
-                  className="fa-solid fa-xmark"
-                  aria-hidden="true"
-                />
+                <i className="fa-solid fa-xmark" aria-hidden="true" />
               </button>
             </div>
           )}
 
-          {/* Gestion des utilisateurs */}
-          {tab === "users" && (
-            <section className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6 border-b border-gray-200">
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 mb-6">
-                  <div>
-                    <h2 className="text-lg font-bold text-gray-900">
-                      {t(
-                        "administration.directory",
-                      )}
-                    </h2>
-
-                    <p className="text-sm text-gray-500 mt-1">
-                      {t(
-                        "administration.directoryDescription",
-                      )}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={addUser}
-                    className="bg-brand-red hover:bg-red-800 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center justify-center transition-colors shadow-sm whitespace-nowrap"
-                  >
-                    <i
-                      className="fa-solid fa-plus mr-2"
-                      aria-hidden="true"
-                    />
-
-                    {t(
-                      "administration.addUser",
-                    )}
-                  </button>
+          {/* ============================ Contenu de l'onglet ============================ */}
+          {tab === "users" ? (
+            <section className={`${card} sm:p-7`}>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">{t("administration.directory")}</h2>
+                  <p className="mt-1 text-sm text-gray-500">{t("administration.directoryDescription")}</p>
                 </div>
+                <button
+                  type="button"
+                  onClick={addUser}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                  {t("administration.addUser")}
+                </button>
+              </div>
 
-                {/* Recherche et filtre */}
-                <div className="flex flex-col md:flex-row gap-4">
-                  <div className="relative flex-1">
-                    <i
-                      className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                      aria-hidden="true"
-                    />
-
-                    <input
-                      type="text"
-                      value={search}
-                      onChange={(event) =>
-                        setSearch(event.target.value)
-                      }
-                      placeholder={t(
-                        "administration.searchUsers",
-                      )}
-                      className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-red focus:bg-white transition-colors"
-                    />
-                  </div>
-
-                  <select
-                    value={roleFilter}
-                    onChange={(event) =>
-                      setRoleFilter(
-                        event.target.value as
-                          | UserRole
-                          | "all",
-                      )
-                    }
-                    className="bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-brand-red focus:border-brand-red block p-2 w-full md:w-56 font-medium"
-                  >
-                    <option value="all">
-                      {t(
-                        "administration.allRoles",
-                      )}
-                    </option>
-
-                    {roles.map((role) => (
-                      <option
+              {/* Recherche et filtre */}
+              <div className="mt-5 flex flex-col gap-3 md:flex-row">
+                <div className="relative flex-1">
+                  <i className="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t("administration.searchUsers")}
+                    aria-label={t("administration.searchUsers")}
+                    className="w-full rounded-full border border-transparent bg-gray-100 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("administration.allRoles")}>
+                  {(["all", ...roles] as (UserRole | "all")[]).map((role) => {
+                    const active = roleFilter === role;
+                    return (
+                      <button
                         key={role}
-                        value={role}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setRoleFilter(role)}
+                        className={`rounded-full px-3.5 py-2 text-xs font-bold transition duration-300 ${
+                          active ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600 hover:bg-brand-light hover:text-brand-red"
+                        }`}
                       >
-                        {t(
-                          `administration.roles.${role}`,
-                        )}
-                      </option>
-                    ))}
-                  </select>
+                        {role === "all" ? t("administration.allRoles") : t(`administration.roles.${role}`)}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Tableau */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left text-gray-600">
-                  <thead className="bg-gray-50/50 border-b border-gray-200">
-                    <tr>
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        {t(
-                          "administration.user",
-                        )}
-                      </th>
-
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        {t(
-                          "administration.email",
-                        )}
-                      </th>
-
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        {t(
-                          "administration.assignedRole",
-                        )}
-                      </th>
-
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        {t(
-                          "administration.statusLabel",
-                        )}
-                      </th>
-
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        {t(
-                          "administration.lastConnection",
-                        )}
-                      </th>
-
-                      <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">
-                        {t(
-                          "administration.actions",
-                        )}
-                      </th>
+              <div className="-mx-2 mt-5 overflow-x-auto">
+                <table className="w-full min-w-[48rem] border-separate border-spacing-y-1 text-left text-sm">
+                  <thead>
+                    <tr className="text-[10px] uppercase tracking-wider text-gray-400">
+                      <th className="px-3 pb-2 font-bold">{t("administration.user")}</th>
+                      <th className="px-3 pb-2 font-bold">{t("administration.assignedRole")}</th>
+                      <th className="px-3 pb-2 font-bold">{t("administration.statusLabel")}</th>
+                      <th className="px-3 pb-2 font-bold">{t("administration.lastConnection")}</th>
+                      <th className="px-3 pb-2 text-right font-bold">{t("administration.actions")}</th>
                     </tr>
                   </thead>
-
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody>
                     {filteredUsers.map((user) => (
-                      <tr
-                        key={user.email}
-                        className="hover:bg-gray-50 transition-colors"
-                      >
-                        <td className="px-6 py-4">
-                          <div className="flex items-center space-x-3">
-                            <div
-                              className={`w-8 h-8 rounded-full ${user.color} text-white flex items-center justify-center font-bold text-xs shrink-0`}
+                      <tr key={user.id} className={`group transition duration-700 ${highlight === user.id ? "bg-brand-light" : "hover:bg-gray-50"}`}>
+                        <td className="rounded-l-2xl px-3 py-3">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-4 ring-white ${roleTone[user.role].avatar}`}
                             >
                               {user.initials}
-                            </div>
-
-                            <span className="font-bold text-gray-900">
-                              {user.name}
                             </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-gray-900">{user.name}</p>
+                              <p className="truncate text-xs text-gray-500">
+                                {user.email}
+                                {user.jobTitle && <span className="text-gray-400"> · {user.jobTitle}</span>}
+                              </p>
+                            </div>
                           </div>
                         </td>
-
-                        <td className="px-6 py-4 text-gray-500">
-                          {user.email}
-                        </td>
-
-                        <td className="px-6 py-4">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800">
-                            {t(
-                              `administration.roles.${user.role}`,
-                            )}
+                        <td className="px-3 py-3">
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
+                            <span className={`h-2 w-2 rounded-full ${roleTone[user.role].dot}`} />
+                            {t(`administration.roles.${user.role}`)}
                           </span>
                         </td>
-
-                        <td className="px-6 py-4">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                              user.status ===
-                              "active"
-                                ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-                                : user.status ===
-                                    "pending"
-                                  ? "bg-amber-50 text-amber-700 border-amber-100"
-                                  : "bg-gray-100 text-gray-500 border-gray-200"
-                            }`}
-                          >
-                            <span
-                              className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                                user.status ===
-                                "active"
-                                  ? "bg-emerald-500"
-                                  : user.status ===
-                                      "pending"
-                                    ? "bg-amber-500"
-                                    : "bg-gray-400"
-                              }`}
+                        <td className="px-3 py-3">
+                          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusTone[user.status].chip}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${statusTone[user.status].dot}`} />
+                            {t(`administration.status.${user.status}`)}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{t(`administration.lastLogin.${user.lastLoginKey}`)}</td>
+                        <td className="rounded-r-2xl px-3 py-3">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <Switch
+                              checked={user.status === "active"}
+                              onChange={() => toggleUser(user.id)}
+                              label={`${user.status === "active" ? t("administration.deactivate") : t("administration.activate")} ${user.name}`}
                             />
-
-                            {t(
-                              `administration.status.${user.status}`,
-                            )}
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-4 text-gray-500">
-                          {t(
-                            `administration.lastLogin.${user.lastLoginKey}`,
-                          )}
-                        </td>
-
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex justify-end items-center space-x-3">
                             <button
                               type="button"
-                              onClick={() =>
-                                editUser(user)
-                              }
-                              aria-label={`${t(
-                                "administration.edit",
-                              )} ${user.name}`}
-                              className="text-blue-600 hover:text-blue-800 transition-colors"
+                              onClick={() => editUser(user)}
+                              aria-label={`${t("administration.edit")} ${user.name}`}
+                              className="ml-2 flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-900 hover:text-white"
                             >
-                              <i
-                                className="fa-solid fa-pen"
-                                aria-hidden="true"
-                              />
+                              <i className="fa-solid fa-pen text-xs" aria-hidden="true" />
                             </button>
-
                             <button
                               type="button"
-                              onClick={() =>
-                                deleteUser(
-                                  user.email,
-                                )
-                              }
-                              aria-label={`${t(
-                                "administration.delete",
-                              )} ${user.name}`}
-                              className="text-brand-red hover:text-red-800 transition-colors"
+                              onClick={() => deleteUser(user.id)}
+                              aria-label={`${t("administration.delete")} ${user.name}`}
+                              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-brand-red hover:text-white"
                             >
-                              <i
-                                className="fa-regular fa-trash-can"
-                                aria-hidden="true"
-                              />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                toggleUser(
-                                  user.email,
-                                )
-                              }
-                              className="text-xs font-semibold text-gray-600 hover:text-gray-900"
-                            >
-                              {user.status ===
-                              "active"
-                                ? t(
-                                    "administration.deactivate",
-                                  )
-                                : t(
-                                    "administration.activate",
-                                  )}
+                              <i className="fa-regular fa-trash-can text-xs" aria-hidden="true" />
                             </button>
                           </div>
                         </td>
@@ -695,80 +621,28 @@ export default function AdministrationPage() {
               </div>
 
               {filteredUsers.length === 0 && (
-                <div className="p-10 text-center">
-                  <i
-                    className="fa-solid fa-users text-3xl text-gray-300"
-                    aria-hidden="true"
-                  />
-
-                  <p className="font-semibold text-gray-700 mt-3">
-                    {t(
-                      "administration.noUserFound",
-                    )}
-                  </p>
-
-                  <p className="text-sm text-gray-500 mt-1">
-                    {t(
-                      "administration.modifySearch",
-                    )}
-                  </p>
+                <div className="rounded-2xl bg-gray-50 p-10 text-center">
+                  <i className="fa-solid fa-users text-3xl text-gray-300" aria-hidden="true" />
+                  <p className="mt-3 font-semibold text-gray-700">{t("administration.noUserFound")}</p>
+                  <p className="mt-1 text-sm text-gray-500">{t("administration.modifySearch")}</p>
                 </div>
               )}
             </section>
-          )}
-
-          {/* Sections secondaires */}
-          {tab !== "users" && (
-            <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-11 h-11 rounded-lg bg-brand-lightred text-brand-red flex items-center justify-center shrink-0">
-                  <i
-                    className={
-                      tabs.find(
-                        (item) => item.id === tab,
-                      )?.icon ??
-                      "fa-solid fa-gear"
-                    }
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <div>
-                  <h2 className="text-lg font-bold text-gray-900">
-                    {t(
-                      `administration.tabs.${
-                        tabs.find(
-                          (item) =>
-                            item.id === tab,
-                        )?.labelKey ??
-                        "users"
-                      }`,
-                    )}
-                  </h2>
-
-                  <p className="text-sm text-gray-500 mt-2">
-                    {t(
-                      "administration.sectionDescription",
-                    )}
-                  </p>
-
-                  <div className="mt-6 p-4 rounded-lg bg-gray-50 border border-gray-100">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                      <i
-                        className="fa-solid fa-circle-info text-blue-500"
-                        aria-hidden="true"
-                      />
-
-                      {t(
-                        "administration.configurationAvailable",
-                      )}
+          ) : (
+            <section className={`${card} sm:p-7`}>
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-red to-red-900 text-xl text-white shadow-md shadow-brand-red/25">
+                  <i className={currentTab.icon} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">{t(`administration.tabs.${currentTab.labelKey}`)}</h2>
+                  <p className="mt-1 text-sm text-gray-500">{t("administration.sectionDescription")}</p>
+                  <div className="mt-5 flex items-start gap-3 rounded-2xl bg-brand-light p-4">
+                    <i className="fa-solid fa-circle-info mt-0.5 text-brand-red" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-bold text-gray-900">{t("administration.configurationAvailable")}</p>
+                      <p className="mt-1 text-sm text-gray-600">{t("administration.configurationDescription")}</p>
                     </div>
-
-                    <p className="text-sm text-gray-500 mt-2">
-                      {t(
-                        "administration.configurationDescription",
-                      )}
-                    </p>
                   </div>
                 </div>
               </div>

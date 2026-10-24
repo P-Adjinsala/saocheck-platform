@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { usePortalCommon } from "../../../content/public/common";
+import { ArrowRightIcon } from "../ui";
 
 // Carte interactive : elle se soulève et se remplit de rouge au survol.
 export default function FillCard({
@@ -16,10 +18,8 @@ export default function FillCard({
   to?: string;
   direction?: "up" | "left";
 }) {
-  const fill =
-    direction === "up"
-      ? "translate-y-full group-hover:translate-y-0"
-      : "origin-left scale-x-0 group-hover:scale-x-100";
+  const common = usePortalCommon();
+  const fill = direction === "up" ? "translate-y-full group-hover:translate-y-0" : "origin-left scale-x-0 group-hover:scale-x-100";
 
   const content = (
     <>
@@ -33,9 +33,7 @@ export default function FillCard({
             aria-hidden="true"
             className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-500 group-hover:rotate-6"
           >
-            <span className="material-symbols-outlined" style={{ fontSize: "26px" }}>
-              {icon}
-            </span>
+            <span className="material-symbols-outlined text-[26px]">{icon}</span>
           </span>
         ) : (
           <span />
@@ -56,10 +54,8 @@ export default function FillCard({
       )}
       {to && (
         <span className="relative mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-red transition-colors duration-500 group-hover:text-white">
-          Découvrir
-          <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+          {common.discover}
+          <ArrowRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
         </span>
       )}
     </>

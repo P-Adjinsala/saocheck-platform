@@ -2,26 +2,17 @@ import { useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
-import {
-  ROUTES,
-  VERDICTS,
-  VERDICTS_BY_KEY,
-  THEMATIQUES,
-  THEMATIQUES_BY_KEY,
-} from "../../constants/editorial";
+import { Reveal } from "../../components/public/motion";
+import usePageTitle from "../../components/public/usePageTitle";
+import { ROUTES, useEditorialVocabulary } from "../../constants/editorial";
+import { PERIODS, verificationsContent } from "../../content/public/verifications";
 import { factChecks, type FactCheck } from "../../data/factChecks";
-import { formatDate } from "../../utils/formatDate";
+import { useFormatDate, useLocalized } from "../../i18n/localized";
+
+// Champs de saisie libre : on remplace l'entrée d'historique au lieu d'en créer une par lettre tapée.
+const TYPED_PARAMS = new Set(["q", "du", "au"]);
 
 const PAGE_SIZE = 6;
-
-const PERIODS = [
-  { key: "all", label: "Toutes les dates" },
-  { key: "today", label: "Aujourd'hui" },
-  { key: "week", label: "Cette semaine" },
-  { key: "month", label: "Ce mois" },
-  { key: "year", label: "Cette année" },
-  { key: "custom", label: "Personnalisé" },
-];
 
 const pillField =
   "rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
@@ -54,18 +45,26 @@ function getPageNumbers(total: number, current: number): (number | "…")[] {
 const href = (item: FactCheck) => `${ROUTES.verifications}/${item.slug}`;
 
 function VerdictPill({ item }: { item: FactCheck }) {
-  const verdict = VERDICTS_BY_KEY[item.verdict];
+  const { verdictsByKey } = useEditorialVocabulary();
+  const verdict = verdictsByKey[item.verdict];
   if (!verdict) return null;
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${verdict.className}`}>
-      {verdict.label}
-    </span>
+    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${verdict.className}`}>{verdict.label}</span>
   );
 }
 
 function Arrow({ direction }: { direction: "left" | "right" }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {direction === "left" ? <path d="M19 12H5M11 6l-6 6 6 6" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
     </svg>
   );
@@ -99,6 +98,10 @@ export default function VerificationsPage() {
   // Les filtres vivent dans l'URL : les liens (ex. ?verdict=faux depuis l'accueil) fonctionnent
   // et une recherche peut être partagée.
   const [searchParams, setSearchParams] = useSearchParams();
+  const { list: c } = useLocalized(verificationsContent);
+  const { verdicts, verdictsByKey, thematiques, thematiquesByKey } = useEditorialVocabulary();
+  const formatDate = useFormatDate();
+  usePageTitle(c.title);
 
   const query = searchParams.get("q") ?? "";
   const verdict = searchParams.get("verdict") ?? "all";
@@ -117,12 +120,10 @@ export default function VerificationsPage() {
       next.delete("du");
       next.delete("au");
     }
-    setSearchParams(next);
+    setSearchParams(next, { replace: TYPED_PARAMS.has(key) });
   };
 
-  const hasFilters = Boolean(
-    query || verdict !== "all" || thematique !== "all" || period !== "all",
-  );
+  const hasFilters = Boolean(query || verdict !== "all" || thematique !== "all" || period !== "all");
 
   const results = useMemo(() => {
     const search = normalize(query.trim());
@@ -140,17 +141,14 @@ export default function VerificationsPage() {
             item.context,
             item.conclusion,
             item.verifiedBy,
-            VERDICTS_BY_KEY[item.verdict]?.label,
-            THEMATIQUES_BY_KEY[item.thematique]?.label,
+            verdictsByKey[item.verdict]?.label,
+            thematiquesByKey[item.thematique]?.label,
           ].join(" "),
         );
 
         const matchesQuery = !search || haystack.includes(search);
         const matchesVerdict = verdict === "all" || item.verdict === verdict;
-        const matchesThematique =
-          thematique === "all" ||
-          item.thematique === thematique ||
-          item.secondaryThematiques?.includes(thematique);
+        const matchesThematique = thematique === "all" || item.thematique === thematique || item.secondaryThematiques?.includes(thematique);
 
         const date = item.publishedAt;
         const matchesPeriod =
@@ -163,17 +161,15 @@ export default function VerificationsPage() {
 
         return matchesQuery && matchesVerdict && matchesThematique && matchesPeriod;
       });
-  }, [query, verdict, thematique, period, from, to]);
+  }, [query, verdict, thematique, period, from, to, verdictsByKey, thematiquesByKey]);
 
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const pageItems = results.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
+  const pageItems = results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
+  // Changement de page de résultats : retour en haut de la liste.
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentPage]);
 
   const resetFilters = () => setSearchParams(new URLSearchParams());
@@ -191,85 +187,94 @@ export default function VerificationsPage() {
           {/* Titre et filtres */}
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-                Vérifications
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">
-                Parcourez nos vérifications et filtrez-les par verdict,
-                thématique ou date.
-              </p>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">{c.title}</h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600">{c.intro}</p>
             </div>
 
             <form
               role="search"
               onSubmit={(event) => event.preventDefault()}
-              aria-label="Filtrer les vérifications"
+              aria-label={c.filtersLabel}
               className="flex flex-wrap items-center gap-2"
             >
-              <label htmlFor="q" className="sr-only">Recherche</label>
+              <label htmlFor="q" className="sr-only">
+                {c.search}
+              </label>
               <input
                 id="q"
                 type="search"
                 value={query}
                 onChange={(event) => setParam("q", event.target.value)}
-                placeholder="Rechercher..."
+                placeholder={c.searchPlaceholder}
                 className={`${pillField} w-full sm:w-56`}
               />
 
-              <label htmlFor="verdict" className="sr-only">Verdict</label>
+              <label htmlFor="verdict" className="sr-only">
+                {c.verdict}
+              </label>
               <select
                 id="verdict"
                 value={verdict}
                 onChange={(event) => setParam("verdict", event.target.value, "all")}
                 className={pillField}
               >
-                <option value="all">Tous les verdicts</option>
-                {VERDICTS.map((item) => (
-                  <option key={item.key} value={item.key}>{item.label}</option>
+                <option value="all">{c.allVerdicts}</option>
+                {verdicts.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.label}
+                  </option>
                 ))}
               </select>
 
-              <label htmlFor="thematique" className="sr-only">Thématique</label>
+              <label htmlFor="thematique" className="sr-only">
+                {c.thematique}
+              </label>
               <select
                 id="thematique"
                 value={thematique}
                 onChange={(event) => setParam("thematique", event.target.value, "all")}
                 className={pillField}
               >
-                <option value="all">Toutes les thématiques</option>
-                {THEMATIQUES.map((item) => (
-                  <option key={item.key} value={item.key}>{item.label}</option>
+                <option value="all">{c.allThematiques}</option>
+                {thematiques.map((item) => (
+                  <option key={item.key} value={item.key}>
+                    {item.label}
+                  </option>
                 ))}
               </select>
 
-              <label htmlFor="periode" className="sr-only">Date</label>
+              <label htmlFor="periode" className="sr-only">
+                {c.date}
+              </label>
               <select
                 id="periode"
                 value={period}
                 onChange={(event) => setParam("periode", event.target.value, "all")}
                 className={pillField}
               >
-                {PERIODS.map((item) => (
-                  <option key={item.key} value={item.key}>{item.label}</option>
+                {PERIODS.map((key) => (
+                  <option key={key} value={key}>
+                    {c.periods[key]}
+                  </option>
                 ))}
               </select>
 
               {period === "custom" && (
                 <>
-                  <label htmlFor="du" className="sr-only">Du</label>
+                  <label htmlFor="du" className="sr-only">
+                    {c.from}
+                  </label>
                   <input id="du" type="date" value={from} onChange={(event) => setParam("du", event.target.value)} className={pillField} />
-                  <label htmlFor="au" className="sr-only">Au</label>
+                  <label htmlFor="au" className="sr-only">
+                    {c.to}
+                  </label>
                   <input id="au" type="date" value={to} onChange={(event) => setParam("au", event.target.value)} className={pillField} />
                 </>
               )}
 
               {hasFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="px-2 text-sm font-semibold text-brand-red hover:underline"
-                >
-                  Réinitialiser
+                <button type="button" onClick={resetFilters} className="px-2 text-sm font-semibold text-brand-red hover:underline">
+                  {c.reset}
                 </button>
               )}
             </form>
@@ -277,10 +282,10 @@ export default function VerificationsPage() {
 
           {/* À la une et dernières vérifications */}
           {showFront && featured && (
-            <section className="mt-10 grid gap-8 lg:grid-cols-[1.75fr_1fr]" aria-label="À la une">
+            <section className="mt-10 grid gap-8 lg:grid-cols-[1.75fr_1fr]" aria-label={c.featured}>
               <Link
                 to={href(featured)}
-                className="group relative flex min-h-[340px] items-end overflow-hidden rounded-3xl bg-gray-900 lg:min-h-[430px]"
+                className="pt-rise group relative flex min-h-[340px] items-end overflow-hidden rounded-3xl bg-gray-900 lg:min-h-[430px]"
               >
                 {featured.image && (
                   <img
@@ -294,25 +299,24 @@ export default function VerificationsPage() {
                   <span className="flex flex-wrap items-center gap-2">
                     <VerdictPill item={featured} />
                     <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-gray-800">
-                      {THEMATIQUES_BY_KEY[featured.thematique]?.label}
+                      {thematiquesByKey[featured.thematique]?.label}
                     </span>
                   </span>
-                  <span className="mt-4 block max-w-2xl font-display text-xl font-semibold leading-snug text-white sm:text-3xl">
+                  <span
+                    lang={featured.lang}
+                    className="mt-4 block max-w-2xl font-display text-xl font-semibold leading-snug text-white sm:text-3xl"
+                  >
                     {featured.title}
                   </span>
-                  <span className="mt-3 block text-xs text-white/75">
-                    {formatDate(featured.publishedAt)}
-                  </span>
+                  <span className="mt-3 block text-xs text-white/75">{formatDate(featured.publishedAt)}</span>
                 </span>
               </Link>
 
               <div>
-                <h2 className="font-display text-2xl font-bold text-gray-900">
-                  Dernières vérifications
-                </h2>
+                <h2 className="font-display text-2xl font-bold text-gray-900">{c.latest}</h2>
                 <ul className="mt-5 space-y-5">
-                  {latest.map((item) => (
-                    <li key={item.slug}>
+                  {latest.map((item, index) => (
+                    <Reveal as="li" key={item.slug} delay={index * 80}>
                       <Link to={href(item)} className="group flex items-start gap-4">
                         <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-light">
                           {item.image && (
@@ -325,15 +329,18 @@ export default function VerificationsPage() {
                           )}
                         </span>
                         <span className="block">
-                          <span className="line-clamp-3 text-sm font-semibold leading-5 text-gray-900 group-hover:text-brand-red">
+                          <span
+                            lang={item.lang}
+                            className="line-clamp-3 text-sm font-semibold leading-5 text-gray-900 group-hover:text-brand-red"
+                          >
                             {item.title}
                           </span>
                           <span className="mt-2 block text-xs text-gray-500">
-                            {formatDate(item.publishedAt)} · {VERDICTS_BY_KEY[item.verdict]?.label}
+                            {formatDate(item.publishedAt)} · {verdictsByKey[item.verdict]?.label}
                           </span>
                         </span>
                       </Link>
-                    </li>
+                    </Reveal>
                   ))}
                 </ul>
               </div>
@@ -341,21 +348,21 @@ export default function VerificationsPage() {
           )}
 
           {/* Toutes les vérifications */}
-          <section className={`${showFront ? "mt-12 border-t border-gray-200 pt-10" : "mt-10"}`} aria-label="Toutes les vérifications">
+          <section className={`${showFront ? "mt-12 border-t border-gray-200 pt-10" : "mt-10"}`} aria-label={c.all}>
             <div className="flex items-center justify-between gap-4">
               <h2 className="font-display text-2xl font-bold text-gray-900">
-                {hasFilters ? "Résultats" : "Toutes les vérifications"}
+                {hasFilters ? c.results : c.all}
                 <span className="ml-3 text-sm font-normal text-gray-500" aria-live="polite">
-                  {results.length} résultat{results.length > 1 ? "s" : ""}
+                  {c.resultCount(results.length)}
                 </span>
               </h2>
 
               {totalPages > 1 && (
                 <div className="flex items-center gap-2">
-                  <RoundButton label="Page précédente" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
+                  <RoundButton label={c.previousPage} disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
                     <Arrow direction="left" />
                   </RoundButton>
-                  <RoundButton label="Page suivante" disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)}>
+                  <RoundButton label={c.nextPage} disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)}>
                     <Arrow direction="right" />
                   </RoundButton>
                 </div>
@@ -364,8 +371,8 @@ export default function VerificationsPage() {
 
             {pageItems.length > 0 ? (
               <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {pageItems.map((item) => (
-                  <li key={item.slug}>
+                {pageItems.map((item, index) => (
+                  <Reveal as="li" key={item.slug} delay={(index % 3) * 80}>
                     <Link
                       to={href(item)}
                       className="group flex h-full flex-col rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
@@ -375,6 +382,7 @@ export default function VerificationsPage() {
                           <img
                             src={item.image}
                             alt={item.imageAlt}
+                            lang={item.lang}
                             loading="lazy"
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                           />
@@ -383,39 +391,30 @@ export default function VerificationsPage() {
                       <span className="flex flex-1 flex-col px-2 pb-3 pt-4">
                         <span className="flex flex-wrap items-center gap-2">
                           <VerdictPill item={item} />
-                          <span className="text-xs text-gray-500">
-                            {THEMATIQUES_BY_KEY[item.thematique]?.label}
+                          <span className="text-xs text-gray-500">{thematiquesByKey[item.thematique]?.label}</span>
+                        </span>
+                        <span lang={item.lang} className="mt-3 block">
+                          <span className="line-clamp-2 font-display text-lg font-bold leading-6 text-gray-900 group-hover:text-brand-red">
+                            {item.title}
                           </span>
+                          <span className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">{item.excerpt}</span>
                         </span>
-                        <span className="mt-3 line-clamp-2 font-display text-lg font-bold leading-6 text-gray-900 group-hover:text-brand-red">
-                          {item.title}
-                        </span>
-                        <span className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">
-                          {item.excerpt}
-                        </span>
-                        <span className="mt-auto pt-4 text-xs text-gray-500">
-                          {formatDate(item.publishedAt)}
-                        </span>
+                        <span className="mt-auto pt-4 text-xs text-gray-500">{formatDate(item.publishedAt)}</span>
                       </span>
                     </Link>
-                  </li>
+                  </Reveal>
                 ))}
               </ul>
             ) : (
               <div className="mt-8 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
-                <h3 className="font-display text-xl font-bold text-gray-800">
-                  Aucune vérification trouvée
-                </h3>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
-                  Aucune vérification ne correspond à ces critères. Modifiez vos
-                  filtres ou essayez un autre mot-clé.
-                </p>
+                <h3 className="font-display text-xl font-bold text-gray-800">{c.emptyTitle}</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">{c.emptyText}</p>
                 <button
                   type="button"
                   onClick={resetFilters}
                   className="mt-5 rounded-full bg-brand-red px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90"
                 >
-                  Réinitialiser les filtres
+                  {c.resetFilters}
                 </button>
               </div>
             )}
@@ -423,11 +422,8 @@ export default function VerificationsPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <nav
-              aria-label="Pagination"
-              className="mt-10 flex items-center justify-between gap-4 border-t border-gray-200 pt-6"
-            >
-              <RoundButton label="Page précédente" disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
+            <nav aria-label={c.pagination} className="mt-10 flex items-center justify-between gap-4 border-t border-gray-200 pt-6">
+              <RoundButton label={c.previousPage} disabled={currentPage === 1} onClick={() => goTo(currentPage - 1)}>
                 <Arrow direction="left" />
               </RoundButton>
 
@@ -444,9 +440,7 @@ export default function VerificationsPage() {
                         onClick={() => goTo(item)}
                         aria-current={item === currentPage ? "page" : undefined}
                         className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium transition-colors ${
-                          item === currentPage
-                            ? "bg-gray-900 text-white"
-                            : "text-gray-600 hover:bg-gray-100"
+                          item === currentPage ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
                         }`}
                       >
                         {item}
@@ -456,7 +450,7 @@ export default function VerificationsPage() {
                 )}
               </ul>
 
-              <RoundButton label="Page suivante" disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)}>
+              <RoundButton label={c.nextPage} disabled={currentPage === totalPages} onClick={() => goTo(currentPage + 1)}>
                 <Arrow direction="right" />
               </RoundButton>
             </nav>

@@ -1,24 +1,28 @@
 import { partners } from "../../../data/partners";
+import { useTr } from "../../editor/useTr";
+import { Reveal } from "../motion";
 
+// Logos des partenaires. La section ne s'affiche que si data/partners.ts n'est pas vide.
 export default function PartnersSection() {
+  const tr = useTr();
   if (partners.length === 0) return null;
 
   return (
     <section className="border-t border-gray-100 bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center text-3xl font-extrabold text-gray-900 sm:text-4xl">
-          Partenaires
-        </h2>
+        <Reveal as="h2" className="text-center font-display text-3xl font-extrabold text-gray-900 sm:text-4xl">
+          {tr("portal.home.partners.title", "Partenaires")}
+        </Reveal>
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-8">
-          {partners.map((partner) => (
-            <li key={partner.name}>
+          {partners.map((partner, index) => (
+            <Reveal as="li" key={partner.name} delay={index * 80}>
               <img
                 alt={partner.name}
-                className="h-12 w-auto object-contain"
+                className="h-12 w-auto object-contain grayscale transition duration-300 hover:grayscale-0"
                 loading="lazy"
                 src={partner.logo}
               />
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>

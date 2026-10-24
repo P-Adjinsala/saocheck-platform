@@ -22,13 +22,18 @@ export default function VerificationCard({ item }: { item: PublicVerification })
       </Link>
       <div className="flex flex-1 flex-col p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
-          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${verdictClasses(item.verdict)}`}>{verdictLabel(item.verdict)}</span>
+          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${verdictClasses(item.verdict)}`}>
+            {verdictLabel(item.verdict)}
+          </span>
           <span className="font-mono text-xs text-gray-500">{item.reference}</span>
         </div>
-        <Link to={`/verification/${item.id}`} className="text-lg font-bold leading-snug text-gray-900 hover:text-brand-red">{item.title}</Link>
+        <Link to={`/verification/${item.id}`} className="text-lg font-bold leading-snug text-gray-900 hover:text-brand-red">
+          {item.title}
+        </Link>
         <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-600">{item.summary}</p>
         <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-5 text-xs text-gray-500">
-          <span>Par {item.author}</span><span>{item.date}</span>
+          <span>Par {item.author}</span>
+          <span>{item.date}</span>
         </div>
       </div>
     </article>

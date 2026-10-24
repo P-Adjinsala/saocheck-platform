@@ -1,466 +1,641 @@
-
-import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import { useTr } from "../../components/editor/useTr";
+import {
+  ROLES,
+  addMember,
+  emailTaken,
+  getMember,
+  initialsOf,
+  updateMember,
+  type AccessMode,
+  type UserRole,
+  type UserStatus,
+} from "../../data/teamStore";
 
-type UserRole =
-  | "administrator"
-  | "seniorFactChecker"
-  | "mediaEditor"
-  | "analyst";
+/* ================================================================== */
+/* Configuration                                                       */
+/* ================================================================== */
 
-type UserStatus = "active" | "pending" | "disabled";
-
-interface UserFormData {
-  fullName: string;
+interface FormData {
+  name: string;
   email: string;
   phone: string;
   organization: string;
+  jobTitle: string;
   role: UserRole;
   status: UserStatus;
+  access: AccessMode;
   password: string;
   confirmPassword: string;
 }
 
-const initialForm: UserFormData = {
-  fullName: "",
-  email: "",
-  phone: "",
-  organization: "",
-  role: "analyst",
-  status: "active",
-  password: "",
-  confirmPassword: "",
+const ROLE_STYLE: Record<UserRole, { icon: string; gradient: string; dot: string }> = {
+  administrator: { icon: "fa-shield-halved", gradient: "from-brand-red to-red-900", dot: "bg-brand-red" },
+  seniorFactChecker: { icon: "fa-scale-balanced", gradient: "from-red-900 to-red-950", dot: "bg-red-950" },
+  mediaEditor: { icon: "fa-pen-nib", gradient: "from-rose-300 to-red-400", dot: "bg-red-300" },
+  analyst: { icon: "fa-chart-line", gradient: "from-gray-500 to-gray-700", dot: "bg-gray-400" },
 };
+
+const field =
+  "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+const fieldError = "bg-brand-light ring-2 ring-brand-red/30";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function generatePassword(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*";
+  const values = new Uint32Array(14);
+  crypto.getRandomValues(values);
+  return Array.from(values, (v) => chars[v % chars.length]).join("");
+}
+
+/* ================================================================== */
+/* Éléments réutilisables                                              */
+/* ================================================================== */
+
+function Step({ index, title, hint, done, children }: { index: number; title: string; hint: string; done: boolean; children: ReactNode }) {
+  return (
+    <section className="relative pl-14">
+      <span
+        className={`absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-extrabold transition-colors duration-300 ${
+          done ? "bg-brand-red text-white shadow-md shadow-brand-red/30" : "bg-white text-gray-400 ring-2 ring-gray-200"
+        }`}
+        aria-hidden="true"
+      >
+        {done ? <i className="fa-solid fa-check" /> : index}
+      </span>
+      <h2 className="font-display text-lg font-bold tracking-tight text-gray-900">{title}</h2>
+      <p className="mt-0.5 text-xs text-gray-500">{hint}</p>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+function Label({ text, error, children, className = "" }: { text: string; error?: string; children: ReactNode; className?: string }) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="text-sm font-semibold text-gray-700">{text}</span>
+      <span className="mt-2 block">{children}</span>
+      {error && <span className="mt-1.5 block text-xs font-semibold text-brand-red">{error}</span>}
+    </label>
+  );
+}
+
+/* ================================================================== */
+/* Page (création et modification)                                     */
+/* ================================================================== */
 
 export default function NouvelUtilisateurPage() {
   const navigate = useNavigate();
+  const tr = useTr();
+  const { id } = useParams<{ id: string }>();
+  const existing = id ? getMember(id) : undefined;
+  const isEdit = Boolean(id);
 
-  const [form, setForm] = useState<UserFormData>(initialForm);
+  const [form, setForm] = useState<FormData>(() => ({
+    name: existing?.name ?? "",
+    email: existing?.email ?? "",
+    phone: existing?.phone ?? "",
+    organization: existing?.organization ?? "",
+    jobTitle: existing?.jobTitle ?? "",
+    role: existing?.role ?? "analyst",
+    status: existing?.status ?? "pending",
+    access: existing?.access ?? "invite",
+    password: "",
+    confirmPassword: "",
+  }));
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSaving] = useState(false);
-  const [submitError, setSubmitError] = useState("");
+  const [resetPassword, setResetPassword] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const passwordStrength = useMemo(() => {
-    const password = form.password;
+  const roleLabel = (role: UserRole) =>
+    ({
+      administrator: tr("administration.roles.administrator", "Administrateur"),
+      seniorFactChecker: tr("administration.roles.seniorFactChecker", "Fact-checker senior"),
+      mediaEditor: tr("administration.roles.mediaEditor", "Éditeur média"),
+      analyst: tr("administration.roles.analyst", "Analyste"),
+    })[role];
 
-    if (!password) {
-      return { label: "", width: "w-0" };
-    }
+  const roleDescription = (role: UserRole) =>
+    ({
+      administrator: tr("member.roleDesc.administrator", "Accès complet : membres, sources, configuration et publication."),
+      seniorFactChecker: tr("member.roleDesc.seniorFactChecker", "Mène les vérifications, attribue les verdicts et valide la publication."),
+      mediaEditor: tr("member.roleDesc.mediaEditor", "Rédige et édite les articles, guides et ressources."),
+      analyst: tr("member.roleDesc.analyst", "Suit la veille, qualifie les signaux et propose des sujets."),
+    })[role];
 
-    if (password.length < 8) {
-      return { label: "Faible", width: "w-1/3" };
-    }
+  const permissions: Record<UserRole, string[]> = {
+    administrator: [
+      tr("member.perm.manageMembers", "Gérer les membres et les rôles"),
+      tr("member.perm.configure", "Configurer l'IA, les alertes et les intégrations"),
+      tr("member.perm.sources", "Ajouter et retirer des sources de veille"),
+      tr("member.perm.publish", "Publier sur le portail public"),
+    ],
+    seniorFactChecker: [
+      tr("member.perm.investigate", "Utiliser l'atelier d'investigation"),
+      tr("member.perm.verdict", "Attribuer un verdict"),
+      tr("member.perm.validate", "Valider et publier les vérifications"),
+      tr("member.perm.corrections", "Publier les corrections"),
+    ],
+    mediaEditor: [
+      tr("member.perm.write", "Rédiger et modifier les publications"),
+      tr("member.perm.education", "Gérer les guides et ressources"),
+      tr("member.perm.review", "Envoyer en relecture"),
+    ],
+    analyst: [
+      tr("member.perm.monitoring", "Consulter la veille et les alertes"),
+      tr("member.perm.signals", "Qualifier les signaux"),
+      tr("member.perm.submit", "Soumettre des faits à vérifier"),
+    ],
+  };
 
-    const hasLetters = /[A-Za-z]/.test(password);
-    const hasNumbers = /\d/.test(password);
-    const hasSpecial = /[^A-Za-z0-9]/.test(password);
+  const statusLabel = (status: UserStatus) =>
+    ({
+      active: tr("administration.status.active", "Actif"),
+      pending: tr("administration.status.pending", "En attente"),
+      disabled: tr("administration.status.disabled", "Désactivé"),
+    })[status];
 
-    if (hasLetters && hasNumbers && hasSpecial) {
-      return { label: "Forte", width: "w-full" };
-    }
-
-    return { label: "Moyenne", width: "w-2/3" };
-  }, [form.password]);
-
-  function updateField<K extends keyof UserFormData>(
-    field: K,
-    value: UserFormData[K],
-  ) {
-    setForm((current) => ({ ...current, [field]: value }));
-
-    setErrors((current) => {
-      if (!current[field]) return current;
-
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-
-    setSubmitError("");
+  function update<K extends keyof FormData>(key: K, value: FormData[K]) {
+    setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
   }
+
+  const needsPassword = (!isEdit && form.access === "password") || (isEdit && resetPassword);
+
+  const strength = useMemo(() => {
+    const p = form.password;
+    if (!p) return { score: 0, label: "" };
+    let score = 0;
+    if (p.length >= 8) score++;
+    if (p.length >= 12) score++;
+    if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
+    if (/\d/.test(p)) score++;
+    if (/[^A-Za-z0-9]/.test(p)) score++;
+    const level = score <= 2 ? 1 : score <= 3 ? 2 : 3;
+    return {
+      score: level,
+      label: level === 1 ? tr("member.weak", "Faible") : level === 2 ? tr("member.medium", "Moyen") : tr("member.strong", "Fort"),
+    };
+  }, [form.password, tr]);
 
   function validate(): boolean {
-    const nextErrors: Record<string, string> = {};
-
-    if (!form.fullName.trim()) {
-      nextErrors.fullName = "Le nom complet est obligatoire.";
+    const next: Partial<Record<keyof FormData, string>> = {};
+    if (!form.name.trim()) next.name = tr("member.err.name", "Le nom complet est obligatoire.");
+    if (!form.email.trim()) next.email = tr("member.err.email", "L'adresse e-mail est obligatoire.");
+    else if (!EMAIL.test(form.email.trim())) next.email = tr("member.err.emailInvalid", "Adresse e-mail non valide.");
+    else if (emailTaken(form.email, id)) next.email = tr("member.err.emailTaken", "Un membre utilise déjà cette adresse.");
+    if (!form.organization.trim()) next.organization = tr("member.err.organization", "L'organisation est obligatoire.");
+    if (needsPassword) {
+      if (form.password.length < 8) next.password = tr("member.err.password", "Au moins 8 caractères.");
+      if (form.password !== form.confirmPassword) next.confirmPassword = tr("member.err.confirm", "Les mots de passe ne correspondent pas.");
     }
-
-    if (!form.email.trim()) {
-      nextErrors.email = "L’adresse e-mail est obligatoire.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      nextErrors.email = "Veuillez saisir une adresse e-mail valide.";
-    }
-
-    if (!form.organization.trim()) {
-      nextErrors.organization = "L’organisation est obligatoire.";
-    }
-
-    if (!form.password) {
-      nextErrors.password = "Le mot de passe est obligatoire.";
-    } else if (form.password.length < 8) {
-      nextErrors.password =
-        "Le mot de passe doit contenir au moins 8 caractères.";
-    }
-
-    if (!form.confirmPassword) {
-      nextErrors.confirmPassword =
-        "Veuillez confirmer le mot de passe.";
-    } else if (form.password !== form.confirmPassword) {
-      nextErrors.confirmPassword =
-        "Les mots de passe ne correspondent pas.";
-    }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    setErrors(next);
+    return Object.keys(next).length === 0;
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitError("");
-
     if (!validate()) return;
+    setSaving(true);
 
-    /*
-     * Cette page n'est pas encore connectée à un endpoint de création
-     * d'utilisateur. On ne simule donc pas une création réussie.
-     */
-    setSubmitError(
-      "La création réelle du compte nécessite la connexion à l’API d’administration.",
+    const data = {
+      name: form.name.trim(),
+      email: form.email.trim().toLowerCase(),
+      phone: form.phone.trim(),
+      organization: form.organization.trim(),
+      jobTitle: form.jobTitle.trim(),
+      role: form.role,
+      // Une invitation reste « en attente » jusqu'à la première connexion.
+      status: isEdit ? form.status : form.access === "invite" ? ("pending" as const) : ("active" as const),
+      access: isEdit ? (resetPassword ? ("password" as const) : form.access) : form.access,
+    };
+
+    // NB : le mot de passe n'est jamais conservé dans le navigateur ; il sera transmis à l'API.
+    window.setTimeout(() => {
+      if (isEdit && id) {
+        updateMember(id, data);
+        navigate("/administration", { state: { flash: { kind: "updated", id, name: data.name } } });
+      } else {
+        const created = addMember(data);
+        navigate("/administration", {
+          state: { flash: { kind: data.access === "invite" ? "invited" : "created", id: created.id, name: data.name } },
+        });
+      }
+    }, 400);
+  }
+
+  /* ---------- Membre introuvable ---------- */
+  if (isEdit && !existing) {
+    return (
+      <AppShell>
+        <div className="flex min-h-full items-center justify-center bg-gray-100 p-6">
+          <div className="max-w-md rounded-3xl bg-white p-8 text-center ring-1 ring-gray-200">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
+              <i className="fa-solid fa-user-slash" aria-hidden="true" />
+            </span>
+            <h1 className="mt-4 font-display text-xl font-bold text-gray-900">{tr("member.notFound", "Membre introuvable")}</h1>
+            <p className="mt-1 text-sm text-gray-500">{tr("member.notFoundText", "Ce compte n'existe pas ou a été supprimé.")}</p>
+            <button
+              type="button"
+              onClick={() => navigate("/administration")}
+              className="mt-6 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25"
+            >
+              {tr("member.backToAdmin", "Retour à l'administration")}
+            </button>
+          </div>
+        </div>
+      </AppShell>
     );
   }
 
-  const inputClass =
-    "mt-2 w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-[#af101a] focus:ring-2 focus:ring-[#af101a]/10";
-
-  const labelClass = "block text-sm font-semibold text-gray-700";
+  const identityDone = Boolean(form.name.trim() && EMAIL.test(form.email.trim()) && form.organization.trim());
+  const accessDone = !needsPassword || (form.password.length >= 8 && form.password === form.confirmPassword);
+  const style = ROLE_STYLE[form.role];
+  const shownStatus: UserStatus = isEdit ? form.status : form.access === "invite" ? "pending" : "active";
 
   return (
     <AppShell>
-      <main className="min-h-full bg-brand-bg">
-        <div className="px-4 py-6 md:px-6 lg:px-8">
-          <div className="mx-auto max-w-5xl">
-            <nav
-              aria-label="Fil d’Ariane"
-              className="mb-5 flex items-center gap-2 text-sm text-gray-500"
-            >
-              <button
-                type="button"
-                onClick={() => navigate("/administration")}
-                className="transition-colors hover:text-[#af101a]"
-              >
-                Administration
+      <div className="min-h-full bg-gray-100">
+        <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6 lg:p-8">
+          {/* ============================ En-tête ============================ */}
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
+            <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50" />
+            <span className="pointer-events-none absolute -bottom-20 right-28 h-40 w-40 rounded-full bg-red-300/30" />
+            <nav aria-label={tr("member.breadcrumb", "Fil d'Ariane")} className="relative flex items-center gap-2 text-xs font-semibold text-gray-500">
+              <button type="button" onClick={() => navigate("/administration")} className="transition hover:text-brand-red">
+                {tr("administration.title", "Console d'administration")}
               </button>
-              <span aria-hidden="true">/</span>
-              <span className="font-medium text-gray-800">
-                Ajouter un utilisateur
-              </span>
+              <i className="fa-solid fa-chevron-right text-[9px]" aria-hidden="true" />
+              <span className="text-gray-800">{isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}</span>
             </nav>
-
-            <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Ajouter un utilisateur
+                <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
+                  {isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}
                 </h1>
-                <p className="mt-1 text-sm text-gray-500">
-                  Renseignez les informations du nouveau compte SaoCheck.
+                <p className="mt-1.5 max-w-xl text-sm text-gray-600">
+                  {isEdit
+                    ? tr("member.editSubtitle", "Mettez à jour l'identité, le rôle ou l'accès de ce compte.")
+                    : tr("member.newSubtitle", "Créez un compte pour un membre de l'équipe et choisissez son rôle.")}
                 </p>
               </div>
-
               <button
                 type="button"
                 onClick={() => navigate("/administration")}
-                className="rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-gray-700 shadow-sm ring-1 ring-gray-200 transition hover:-translate-y-0.5 hover:ring-gray-900"
               >
-                Retour à l’administration
+                <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true" />
+                {tr("member.backToAdmin", "Retour à l'administration")}
               </button>
-            </header>
+            </div>
+          </section>
 
-            <form onSubmit={handleSubmit} noValidate>
-              <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                <div className="border-b border-gray-200 px-5 py-5 md:px-6">
-                  <h2 className="text-base font-bold text-gray-900">
-                    Informations du compte
-                  </h2>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Les champs marqués d’un astérisque sont obligatoires.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-x-6 gap-y-5 px-5 py-6 md:grid-cols-2 md:px-6">
-                  <div>
-                    <label htmlFor="fullName" className={labelClass}>
-                      Nom complet *
-                    </label>
-                    <input
-                      id="fullName"
-                      name="fullName"
-                      type="text"
-                      autoComplete="name"
-                      value={form.fullName}
-                      onChange={(event) =>
-                        updateField("fullName", event.target.value)
-                      }
-                      placeholder="Ex. Jean Dupont"
-                      aria-invalid={Boolean(errors.fullName)}
-                      className={inputClass}
-                    />
-                    {errors.fullName && (
-                      <p className="mt-1.5 text-xs text-red-600">
-                        {errors.fullName}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="email" className={labelClass}>
-                      Adresse e-mail *
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      value={form.email}
-                      onChange={(event) =>
-                        updateField("email", event.target.value)
-                      }
-                      placeholder="exemple@organisation.org"
-                      aria-invalid={Boolean(errors.email)}
-                      className={inputClass}
-                    />
-                    {errors.email && (
-                      <p className="mt-1.5 text-xs text-red-600">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="phone" className={labelClass}>
-                      Téléphone
-                    </label>
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      value={form.phone}
-                      onChange={(event) =>
-                        updateField("phone", event.target.value)
-                      }
-                      placeholder="+235 XX XX XX XX"
-                      className={inputClass}
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="organization" className={labelClass}>
-                      Organisation *
-                    </label>
-                    <input
-                      id="organization"
-                      name="organization"
-                      type="text"
-                      value={form.organization}
-                      onChange={(event) =>
-                        updateField("organization", event.target.value)
-                      }
-                      placeholder="Ex. WenakLabs"
-                      aria-invalid={Boolean(errors.organization)}
-                      className={inputClass}
-                    />
-                    {errors.organization && (
-                      <p className="mt-1.5 text-xs text-red-600">
-                        {errors.organization}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="role" className={labelClass}>
-                      Rôle *
-                    </label>
-                    <select
-                      id="role"
-                      name="role"
-                      value={form.role}
-                      onChange={(event) =>
-                        updateField("role", event.target.value as UserRole)
-                      }
-                      className={inputClass}
-                    >
-                      <option value="administrator">Administrateur</option>
-                      <option value="seniorFactChecker">
-                        Senior Fact-checker
-                      </option>
-                      <option value="mediaEditor">Media Editor</option>
-                      <option value="analyst">Analyste</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="status" className={labelClass}>
-                      Statut *
-                    </label>
-                    <select
-                      id="status"
-                      name="status"
-                      value={form.status}
-                      onChange={(event) =>
-                        updateField("status", event.target.value as UserStatus)
-                      }
-                      className={inputClass}
-                    >
-                      <option value="active">Actif</option>
-                      <option value="pending">En attente</option>
-                      <option value="disabled">Désactivé</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="border-t border-gray-200 px-5 py-6 md:px-6">
-                  <h2 className="text-base font-bold text-gray-900">
-                    Sécurité du compte
-                  </h2>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Le mot de passe doit contenir au moins huit caractères.
-                  </p>
-
-                  <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-                    <div>
-                      <label htmlFor="password" className={labelClass}>
-                        Mot de passe *
-                      </label>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            {/* ============================ Formulaire ============================ */}
+            <form onSubmit={submit} noValidate className="rounded-3xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+              <div className="relative space-y-9">
+                {/* 1. Identité */}
+                <Step index={1} title={tr("member.identity", "Identité")} hint={tr("member.identityHint", "Les informations visibles par le reste de l'équipe.")} done={identityDone}>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Label text={`${tr("member.fullName", "Nom complet")} *`} error={errors.name}>
+                      <input
+                        value={form.name}
+                        onChange={(e) => update("name", e.target.value)}
+                        autoComplete="name"
+                        placeholder="Ex. : Amina Hassan"
+                        aria-invalid={Boolean(errors.name)}
+                        className={`${field} ${errors.name ? fieldError : ""}`}
+                      />
+                    </Label>
+                    <Label text={`${tr("member.email", "Adresse e-mail")} *`} error={errors.email}>
                       <div className="relative">
+                        <i className="fa-regular fa-envelope pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400" aria-hidden="true" />
                         <input
-                          id="password"
-                          name="password"
-                          type={showPassword ? "text" : "password"}
-                          autoComplete="new-password"
-                          value={form.password}
-                          onChange={(event) =>
-                            updateField("password", event.target.value)
-                          }
-                          placeholder="Minimum 8 caractères"
-                          aria-invalid={Boolean(errors.password)}
-                          className={`${inputClass} pr-20`}
+                          type="email"
+                          value={form.email}
+                          onChange={(e) => update("email", e.target.value)}
+                          autoComplete="email"
+                          placeholder="prenom@organisation.org"
+                          aria-invalid={Boolean(errors.email)}
+                          className={`${field} pl-10 ${errors.email ? fieldError : ""}`}
                         />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((value) => !value)}
-                          aria-label={
-                            showPassword
-                              ? "Masquer le mot de passe"
-                              : "Afficher le mot de passe"
-                          }
-                          className="absolute right-3 top-1/2 mt-1 -translate-y-1/2 text-xs font-medium text-gray-600 hover:text-[#af101a]"
-                        >
-                          {showPassword ? "Masquer" : "Afficher"}
-                        </button>
                       </div>
+                    </Label>
+                    <Label text={`${tr("member.organization", "Organisation")} *`} error={errors.organization}>
+                      <input
+                        list="organizations"
+                        value={form.organization}
+                        onChange={(e) => update("organization", e.target.value)}
+                        placeholder="WenakLabs"
+                        aria-invalid={Boolean(errors.organization)}
+                        className={`${field} ${errors.organization ? fieldError : ""}`}
+                      />
+                      <datalist id="organizations">
+                        <option value="WenakLabs" />
+                        <option value="SaoCheck" />
+                      </datalist>
+                    </Label>
+                    <Label text={tr("member.jobTitle", "Fonction")}>
+                      <input value={form.jobTitle} onChange={(e) => update("jobTitle", e.target.value)} placeholder={tr("member.jobTitlePlaceholder", "Ex. : Journaliste vérificatrice")} className={field} />
+                    </Label>
+                    <Label text={tr("member.phone", "Téléphone")} className="sm:col-span-2">
+                      <div className="relative sm:max-w-sm">
+                        <i className="fa-solid fa-phone pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400" aria-hidden="true" />
+                        <input type="tel" value={form.phone} onChange={(e) => update("phone", e.target.value)} autoComplete="tel" placeholder="+235 66 00 00 00" className={`${field} pl-10`} />
+                      </div>
+                    </Label>
+                  </div>
+                </Step>
 
-                      {form.password && (
-                        <div className="mt-2">
-                          <div
-                            className="h-1.5 overflow-hidden rounded-full bg-gray-100"
-                            aria-label={`Force du mot de passe : ${passwordStrength.label}`}
+                {/* 2. Rôle */}
+                <Step index={2} title={tr("member.role", "Rôle et permissions")} hint={tr("member.roleHint", "Le rôle détermine ce que la personne peut voir, modifier et publier.")} done>
+                  <div role="radiogroup" aria-label={tr("member.role", "Rôle et permissions")} className="grid gap-3 sm:grid-cols-2">
+                    {ROLES.map((role) => {
+                      const active = form.role === role;
+                      return (
+                        <button
+                          key={role}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => update("role", role)}
+                          className={`group flex items-start gap-3 rounded-2xl p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+                            active ? "bg-white shadow-lg ring-2 ring-gray-900" : "bg-gray-50 ring-1 ring-gray-200"
+                          }`}
+                        >
+                          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm ${ROLE_STYLE[role].gradient}`}>
+                            <i className={`fa-solid ${ROLE_STYLE[role].icon}`} aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-center justify-between gap-2 text-sm font-bold text-gray-900">
+                              {roleLabel(role)}
+                              {active && <i className="fa-solid fa-circle-check text-gray-900" aria-hidden="true" />}
+                            </span>
+                            <span className="mt-1 block text-xs leading-5 text-gray-500">{roleDescription(role)}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {form.role === "administrator" && (
+                    <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                      <i className="fa-solid fa-triangle-exclamation mt-0.5" aria-hidden="true" />
+                      {tr("member.adminWarning", "Ce rôle donne un accès complet. Réservez-le aux responsables de la plateforme.")}
+                    </p>
+                  )}
+                </Step>
+
+                {/* 3. Accès */}
+                <Step
+                  index={3}
+                  title={tr("member.access", "Accès au compte")}
+                  hint={
+                    isEdit
+                      ? tr("member.accessHintEdit", "Statut du compte et réinitialisation éventuelle du mot de passe.")
+                      : tr("member.accessHint", "Invitez la personne à choisir son mot de passe, ou définissez-le vous-même.")
+                  }
+                  done={accessDone}
+                >
+                  {!isEdit ? (
+                    <div role="radiogroup" className="grid gap-3 sm:grid-cols-2">
+                      {(
+                        [
+                          ["invite", "fa-paper-plane", tr("member.invite", "Envoyer une invitation"), tr("member.inviteHint", "Un lien sécurisé est envoyé par e-mail. Le compte reste « en attente » jusqu'à la première connexion.")],
+                          ["password", "fa-key", tr("member.setPassword", "Définir un mot de passe"), tr("member.setPasswordHint", "Le compte est actif immédiatement. Communiquez le mot de passe par un canal sûr.")],
+                        ] as const
+                      ).map(([mode, icon, title, hint]) => {
+                        const active = form.access === mode;
+                        return (
+                          <button
+                            key={mode}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => update("access", mode)}
+                            className={`flex items-start gap-3 rounded-2xl p-4 text-left transition duration-300 ${
+                              active ? "bg-gray-900 text-white shadow-lg" : "bg-gray-50 text-gray-700 ring-1 ring-gray-200 hover:bg-white hover:shadow-sm"
+                            }`}
                           >
-                            <div
-                              className={`h-full rounded-full bg-[#af101a] transition-all ${passwordStrength.width}`}
-                            />
-                          </div>
-                          <p className="mt-1 text-xs text-gray-500">
-                            Niveau : {passwordStrength.label}
-                          </p>
+                            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? "bg-brand-red text-white" : "bg-white text-gray-500"}`}>
+                              <i className={`fa-solid ${icon}`} aria-hidden="true" />
+                            </span>
+                            <span>
+                              <span className="block text-sm font-bold">{title}</span>
+                              <span className={`mt-1 block text-xs leading-5 ${active ? "text-white/70" : "text-gray-500"}`}>{hint}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-700">{tr("member.status", "Statut du compte")}</p>
+                        <div role="radiogroup" className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-gray-100 p-1 sm:max-w-md">
+                          {(["active", "pending", "disabled"] as UserStatus[]).map((s) => (
+                            <button
+                              key={s}
+                              type="button"
+                              role="radio"
+                              aria-checked={form.status === s}
+                              onClick={() => update("status", s)}
+                              className={`rounded-xl px-3 py-2 text-xs font-bold transition ${form.status === s ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-900"}`}
+                            >
+                              {statusLabel(s)}
+                            </button>
+                          ))}
                         </div>
-                      )}
-
-                      {errors.password && (
-                        <p className="mt-1.5 text-xs text-red-600">
-                          {errors.password}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label htmlFor="confirmPassword" className={labelClass}>
-                        Confirmation du mot de passe *
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="confirmPassword"
-                          name="confirmPassword"
-                          type={showConfirmPassword ? "text" : "password"}
-                          autoComplete="new-password"
-                          value={form.confirmPassword}
-                          onChange={(event) =>
-                            updateField("confirmPassword", event.target.value)
-                          }
-                          placeholder="Saisissez à nouveau le mot de passe"
-                          aria-invalid={Boolean(errors.confirmPassword)}
-                          className={`${inputClass} pr-20`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowConfirmPassword((value) => !value)
-                          }
-                          aria-label={
-                            showConfirmPassword
-                              ? "Masquer la confirmation"
-                              : "Afficher la confirmation"
-                          }
-                          className="absolute right-3 top-1/2 mt-1 -translate-y-1/2 text-xs font-medium text-gray-600 hover:text-[#af101a]"
-                        >
-                          {showConfirmPassword ? "Masquer" : "Afficher"}
-                        </button>
                       </div>
-                      {errors.confirmPassword && (
-                        <p className="mt-1.5 text-xs text-red-600">
-                          {errors.confirmPassword}
-                        </p>
-                      )}
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={resetPassword}
+                        onClick={() => setResetPassword(!resetPassword)}
+                        className="inline-flex items-center gap-3 text-sm font-semibold text-gray-700"
+                      >
+                        <span className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${resetPassword ? "bg-brand-red" : "bg-gray-300"}`}>
+                          <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${resetPassword ? "translate-x-6" : "translate-x-1"}`} />
+                        </span>
+                        {tr("member.resetPassword", "Définir un nouveau mot de passe")}
+                      </button>
+                    </div>
+                  )}
+
+                  {needsPassword && (
+                    <div className="mt-4 grid gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 sm:grid-cols-2">
+                      <Label text={`${tr("member.password", "Mot de passe")} *`} error={errors.password}>
+                        <div className="relative">
+                          <input
+                            type={showPassword ? "text" : "password"}
+                            value={form.password}
+                            onChange={(e) => update("password", e.target.value)}
+                            autoComplete="new-password"
+                            aria-invalid={Boolean(errors.password)}
+                            className={`${field} bg-white pr-12 font-mono ${errors.password ? fieldError : ""}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            aria-label={showPassword ? tr("member.hide", "Masquer") : tr("member.show", "Afficher")}
+                            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900"
+                          >
+                            <i className={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"} text-xs`} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </Label>
+                      <Label text={`${tr("member.confirm", "Confirmation")} *`} error={errors.confirmPassword}>
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          value={form.confirmPassword}
+                          onChange={(e) => update("confirmPassword", e.target.value)}
+                          autoComplete="new-password"
+                          aria-invalid={Boolean(errors.confirmPassword)}
+                          className={`${field} bg-white font-mono ${errors.confirmPassword ? fieldError : ""}`}
+                        />
+                      </Label>
+                      <div className="sm:col-span-2">
+                        <div className="flex gap-1.5" aria-hidden="true">
+                          {[1, 2, 3].map((level) => (
+                            <span
+                              key={level}
+                              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
+                                strength.score >= level ? (strength.score === 1 ? "bg-red-400" : strength.score === 2 ? "bg-amber-500" : "bg-green-500") : "bg-gray-200"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="text-gray-500">
+                            {strength.label
+                              ? `${tr("member.strength", "Robustesse")} : ${strength.label}`
+                              : tr("member.passwordRule", "8 caractères minimum, avec chiffres et symboles de préférence.")}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const pwd = generatePassword();
+                              setForm((current) => ({ ...current, password: pwd, confirmPassword: pwd }));
+                              setErrors((current) => ({ ...current, password: undefined, confirmPassword: undefined }));
+                              setShowPassword(true);
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold text-brand-red transition hover:bg-brand-light"
+                          >
+                            <i className="fa-solid fa-wand-magic-sparkles" aria-hidden="true" />
+                            {tr("member.generate", "Générer un mot de passe sûr")}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </Step>
+
+                <span className="absolute bottom-10 left-5 top-10 w-px bg-gray-200" aria-hidden="true" />
+              </div>
+
+              <div className="mt-8 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => navigate("/administration")}
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+                >
+                  {tr("common.cancel", "Annuler")}
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="group inline-flex items-center justify-center gap-3 rounded-full bg-brand-red py-2 pl-6 pr-2 text-sm font-bold text-white shadow-lg shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:opacity-70"
+                >
+                  {isEdit
+                    ? tr("member.save", "Enregistrer les modifications")
+                    : form.access === "invite"
+                      ? tr("member.createInvite", "Créer et inviter")
+                      : tr("member.create", "Créer le membre")}
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-red transition duration-300 group-hover:-rotate-12">
+                    <i className={`fa-solid ${saving ? "fa-spinner fa-spin" : isEdit ? "fa-check" : "fa-user-plus"} text-xs`} aria-hidden="true" />
+                  </span>
+                </button>
+              </div>
+            </form>
+
+            {/* ============================ Panneau latéral ============================ */}
+            <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+              {/* Carte du membre */}
+              <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
+                <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
+                <p className="relative text-[10px] font-bold uppercase tracking-widest text-white/60">{tr("member.preview", "Aperçu dans l'annuaire")}</p>
+                <div className="relative mt-4 rounded-2xl bg-white p-5 text-gray-900 shadow-xl">
+                  <div className="flex items-center gap-4">
+                    <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-display text-lg font-extrabold text-white ring-4 ring-gray-100 ${style.gradient}`}>
+                      {form.name.trim() ? initialsOf(form.name) : <i className="fa-solid fa-user text-base" aria-hidden="true" />}
+                    </span>
+                    <div className="min-w-0">
+                      <p className={`truncate font-display text-base font-bold ${form.name ? "text-gray-900" : "text-gray-300"}`}>{form.name || tr("member.namePreview", "Nom du membre")}</p>
+                      <p className="truncate text-xs text-gray-500">{[form.jobTitle, form.organization].filter(Boolean).join(" · ") || "—"}</p>
                     </div>
                   </div>
-                </div>
-
-                {submitError && (
-                  <div
-                    role="alert"
-                    className="mx-5 mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 md:mx-6"
-                  >
-                    {submitError}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-bold text-gray-700">
+                      <span className={`h-2 w-2 rounded-full ${style.dot}`} />
+                      {roleLabel(form.role)}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        shownStatus === "active" ? "bg-green-50 text-green-700" : shownStatus === "pending" ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {statusLabel(shownStatus)}
+                    </span>
                   </div>
-                )}
-
-                <div className="flex flex-col-reverse gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4 sm:flex-row sm:justify-end md:px-6">
-                  <button
-                    type="button"
-                    onClick={() => navigate("/administration")}
-                    disabled={isSaving}
-                    className="rounded-md border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
-                  >
-                    Annuler
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={isSaving}
-                    className="rounded-md bg-[#af101a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {isSaving ? "Enregistrement..." : "Créer l’utilisateur"}
-                  </button>
+                  <p className={`mt-3 truncate border-t border-gray-100 pt-3 text-xs ${form.email ? "text-gray-600" : "text-gray-300"}`}>
+                    <i className="fa-regular fa-envelope mr-1.5" aria-hidden="true" />
+                    {form.email || "prenom@organisation.org"}
+                  </p>
                 </div>
               </section>
-            </form>
+
+              {/* Permissions */}
+              <section className="rounded-3xl bg-white p-6 ring-1 ring-gray-200">
+                <div className="flex items-center gap-3">
+                  <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white ${style.gradient}`}>
+                    <i className={`fa-solid ${style.icon}`} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("member.canDo", "Ce que ce rôle permet")}</p>
+                    <p className="font-display text-base font-bold text-gray-900">{roleLabel(form.role)}</p>
+                  </div>
+                </div>
+                <ul className="mt-4 space-y-2.5">
+                  {permissions[form.role].map((perm) => (
+                    <li key={perm} className="flex items-start gap-2.5 text-sm text-gray-700">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 text-[10px] text-green-700">
+                        <i className="fa-solid fa-check" aria-hidden="true" />
+                      </span>
+                      {perm}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {!isEdit && (
+                <section className="rounded-3xl bg-brand-light p-6 ring-1 ring-brand-red/10">
+                  <p className="flex items-center gap-2 text-sm font-bold text-brand-red">
+                    <i className="fa-solid fa-circle-info" aria-hidden="true" />
+                    {tr("member.next", "Et ensuite ?")}
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-gray-700">
+                    {form.access === "invite"
+                      ? tr("member.nextInvite", "La personne reçoit un e-mail pour activer son compte. Elle apparaît « en attente » dans l'annuaire jusqu'à sa première connexion.")
+                      : tr("member.nextPassword", "Le compte est actif immédiatement. Demandez à la personne de changer son mot de passe à la première connexion.")}
+                  </p>
+                </section>
+              )}
+            </aside>
           </div>
         </div>
-      </main>
+      </div>
     </AppShell>
   );
 }

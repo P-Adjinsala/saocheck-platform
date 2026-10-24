@@ -1,23 +1,17 @@
-import { useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DragEvent, FormEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { Reveal } from "../../components/public/motion";
 import PublicLayout from "../../components/public/PublicLayout";
+import { ArrowRightIcon } from "../../components/public/ui";
+import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES } from "../../constants/editorial";
+import { usePortalCommon } from "../../content/public/common";
+import { PLATFORMS, soumettreContent } from "../../content/public/soumettre";
+import { useLocalized } from "../../i18n/localized";
 import { api } from "../../services/api";
 
 type Status = "idle" | "sending" | "success" | "error";
-
-// Plateformes proposées par le cahier (section 40).
-const PLATFORMS = [
-  "Facebook",
-  "WhatsApp",
-  "TikTok",
-  "X",
-  "Instagram",
-  "YouTube",
-  "Site web",
-  "Autre",
-];
 
 // Limites côté navigateur. Le serveur doit les appliquer lui aussi (type, taille, nombre).
 const MAX_FILES = 5;
@@ -54,19 +48,9 @@ const initialForm: SubmissionForm = {
 
 const labelClass = "mb-1.5 block text-xs font-medium text-gray-700";
 const fieldClass =
-  "w-full rounded-md border border-transparent bg-gray-100 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-xl border border-transparent bg-gray-100 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
-function Field({
-  id,
-  label,
-  hint,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) {
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className={labelClass}>
@@ -77,63 +61,77 @@ function Field({
   );
 }
 
-/* Étapes de traitement, affichées à gauche avec des pastilles à icône */
-const steps = [
-  {
-    title: "Vous nous transmettez l'information",
-    text: "Un lien, un texte ou une capture d'écran suffisent.",
-    icon: <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />,
-  },
-  {
-    title: "L'équipe l'examine",
-    text: "Elle est étudiée selon nos critères éditoriaux et leur intérêt public.",
-    icon: (
-      <>
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </>
-    ),
-  },
-  {
-    title: "Une vérification peut être publiée",
-    text: "Si l'information est vérifiable et que nos ressources le permettent.",
-    icon: <path d="m5 12 4 4L19 7" />,
-  },
+/* Icônes des étapes de traitement, dans l'ordre des textes de content/public/soumettre.ts. */
+const STEP_ICONS = [
+  <path key="send" d="M12 16V4M7 9l5-5 5 5M5 20h14" />,
+  <g key="review">
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </g>,
+  <path key="publish" d="m5 12 4 4L19 7" />,
 ];
 
+/** Aperçus des images jointes ; les adresses temporaires sont libérées quand la liste change. */
+function useImagePreviews(files: File[]): (string | null)[] {
+  const [previews, setPreviews] = useState<(string | null)[]>([]);
+
+  useEffect(() => {
+    const urls = files.map((file) => (file.type.startsWith("image/") ? URL.createObjectURL(file) : null));
+    setPreviews(urls);
+    return () => urls.forEach((url) => url && URL.revokeObjectURL(url));
+  }, [files]);
+
+  return previews;
+}
+
+function fileIcon(file: File): string {
+  if (file.type.startsWith("video/")) return "fa-solid fa-film";
+  if (file.type === "application/pdf") return "fa-solid fa-file-pdf";
+  return "fa-solid fa-file";
+}
+
 export default function SoumettreInformationPage() {
+  const c = useLocalized(soumettreContent);
+  const common = usePortalCommon();
+  usePageTitle(c.title);
   const [form, setForm] = useState<SubmissionForm>(initialForm);
   const [files, setFiles] = useState<File[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
+  const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const previews = useImagePreviews(files);
 
-  function updateField<K extends keyof SubmissionForm>(
-    field: K,
-    value: SubmissionForm[K],
-  ) {
+  function updateField<K extends keyof SubmissionForm>(field: K, value: SubmissionForm[K]) {
     setForm((current) => ({ ...current, [field]: value }));
   }
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const selected = Array.from(event.target.files ?? []);
+  // Ajout de fichiers, depuis le sélecteur ou par glisser-déposer.
+  function addFiles(selected: File[]) {
     if (fileInput.current) fileInput.current.value = "";
     if (selected.length === 0) return;
 
     const tooBig = selected.find((file) => file.size > MAX_FILE_MB * 1024 * 1024);
     if (tooBig) {
-      setMessage(`Le fichier « ${tooBig.name} » dépasse ${MAX_FILE_MB} Mo.`);
+      setMessage(c.fileTooBig(tooBig.name, MAX_FILE_MB));
       return;
     }
 
     const next = [...files, ...selected];
     if (next.length > MAX_FILES) {
-      setMessage(`Vous pouvez joindre au maximum ${MAX_FILES} fichiers.`);
+      setMessage(c.tooManyFiles(MAX_FILES));
       return;
     }
 
     setMessage("");
     setFiles(next);
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>) {
+    event.preventDefault();
+    setDragging(false);
+    addFiles(Array.from(event.dataTransfer.files));
   }
 
   function removeFile(index: number) {
@@ -151,9 +149,7 @@ export default function SoumettreInformationPage() {
 
     // Au moins un lien, un texte ou un fichier (cahier : lien, texte ou capture).
     if (!form.url.trim() && !form.claim.trim() && files.length === 0) {
-      setMessage(
-        "Indiquez au moins un lien, le texte de l'affirmation, ou joignez un fichier.",
-      );
+      setMessage(c.missingContent);
       return;
     }
 
@@ -171,7 +167,8 @@ export default function SoumettreInformationPage() {
       setStatus("success");
       setForm(initialForm);
       setFiles([]);
-      window.scrollTo({ top: 0 });
+      // Le message de confirmation remplace le formulaire : on le ramène dans l'écran.
+      card.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (error) {
       console.error("Erreur lors de l'envoi de la soumission :", error);
       setStatus("error");
@@ -185,82 +182,91 @@ export default function SoumettreInformationPage() {
           <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             {/* Texte */}
             <div className="lg:sticky lg:top-28 lg:pt-6">
-              <nav aria-label="Fil d'Ariane" className="mb-6 flex flex-wrap gap-2 text-xs text-gray-500">
-                <Link to={ROUTES.home} className="hover:text-brand-red">Accueil</Link>
+              <nav aria-label={common.breadcrumb} className="mb-6 flex flex-wrap gap-2 text-xs text-gray-500">
+                <Link to={ROUTES.home} className="hover:text-brand-red">
+                  {common.home}
+                </Link>
                 <span aria-hidden="true">/</span>
-                <span>Participez</span>
+                <span>{common.sections.participate}</span>
                 <span aria-hidden="true">/</span>
-                <span className="text-gray-800">Soumettre une information</span>
+                <span className="text-gray-800">{c.title}</span>
               </nav>
 
-              <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">
-                Nous aider à vérifier
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">{c.eyebrow}</p>
               <h1 className="mt-3 font-display text-4xl font-light leading-tight text-gray-900 sm:text-5xl">
-                <span className="font-extrabold">Soumettez</span> une information à vérifier
+                <span className="font-extrabold">{c.headingStrong}</span>
+                {c.headingRest}
               </h1>
-              <p className="mt-5 max-w-md text-sm leading-7 text-gray-600">
-                Vous avez reçu une information dont vous doutez ? Transmettez-la
-                à l'équipe SaoCheck : elle sera examinée selon nos critères
-                éditoriaux.
-              </p>
+              <p className="mt-5 max-w-md text-sm leading-7 text-gray-600">{c.intro}</p>
 
               <ol className="mt-8 space-y-5">
-                {steps.map((step) => (
-                  <li key={step.title} className="flex items-start gap-4">
+                {c.steps.map((step, index) => (
+                  <Reveal as="li" key={index} delay={index * 120} className="flex items-start gap-4">
                     <span
                       aria-hidden="true"
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm ring-1 ring-gray-200"
                     >
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        {step.icon}
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {STEP_ICONS[index]}
                       </svg>
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-gray-900">{step.title}</p>
                       <p className="mt-0.5 text-sm leading-6 text-gray-600">{step.text}</p>
                     </div>
-                  </li>
+                  </Reveal>
                 ))}
               </ol>
 
               {/* Clause importante (cahier, section 41) */}
               <p className="mt-8 rounded-lg border-l-4 border-brand-red bg-white p-4 text-xs font-semibold leading-6 text-gray-900 shadow-sm">
-                La soumission d'une information ne garantit pas qu'elle fera
-                l'objet d'une vérification. SaoCheck sélectionne les affirmations
-                selon ses critères éditoriaux, leur intérêt public, leur
-                caractère vérifiable et les ressources disponibles.
+                {c.disclaimer}
               </p>
             </div>
 
             {/* Carte du formulaire */}
-            <div className="rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8">
+            <div ref={card} className="pt-rise scroll-mt-28 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8">
               {status === "success" ? (
                 <div role="status" className="py-6 text-center">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <span
+                    className="pt-pop relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700"
+                    aria-hidden="true"
+                  >
+                    <span className="pt-pulse-ring absolute inset-0 rounded-full border-2 border-green-400/50" />
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-7 w-7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="m5 12 4 4L19 7" />
                     </svg>
                   </span>
-                  <p className="mt-5 text-sm font-semibold leading-7 text-gray-900">
-                    Merci pour votre signalement. Votre demande sera examinée par
-                    l'équipe de SaoCheck. La soumission d'une information ne
-                    garantit pas qu'elle fera nécessairement l'objet d'un
-                    fact-check.
-                  </p>
+                  <p className="mt-5 text-sm font-semibold leading-7 text-gray-900">{c.success}</p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => setStatus("idle")}
                       className="rounded-full bg-brand-red px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90"
                     >
-                      Soumettre une autre information
+                      {c.submitAnother}
                     </button>
                     <Link
                       to={ROUTES.verifications}
                       className="rounded-full border border-gray-300 px-6 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                     >
-                      Voir les vérifications
+                      {c.seeVerifications}
                     </Link>
                   </div>
                 </div>
@@ -268,9 +274,11 @@ export default function SoumettreInformationPage() {
                 <form onSubmit={handleSubmit} className="space-y-5">
                   {status === "error" && (
                     <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
-                      L'envoi a échoué. Vérifiez votre connexion et réessayez. Si
-                      le problème persiste, utilisez la page{" "}
-                      <Link to={ROUTES.contact} className="font-semibold underline">Contact</Link>.
+                      {c.errorBefore}
+                      <Link to={ROUTES.contact} className="font-semibold underline">
+                        {c.errorLink}
+                      </Link>
+                      {c.errorAfter}
                     </div>
                   )}
                   {message && (
@@ -279,7 +287,7 @@ export default function SoumettreInformationPage() {
                     </div>
                   )}
 
-                  <Field id="sub-name" label="Nom et prénom">
+                  <Field id="sub-name" label={c.name}>
                     <input
                       id="sub-name"
                       type="text"
@@ -287,13 +295,13 @@ export default function SoumettreInformationPage() {
                       required
                       value={form.name}
                       onChange={(event) => updateField("name", event.target.value)}
-                      placeholder="Votre nom"
+                      placeholder={c.namePlaceholder}
                       className={fieldClass}
                     />
                   </Field>
 
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Field id="sub-email" label="Adresse e-mail">
+                    <Field id="sub-email" label={c.email}>
                       <input
                         id="sub-email"
                         type="email"
@@ -301,11 +309,11 @@ export default function SoumettreInformationPage() {
                         required
                         value={form.email}
                         onChange={(event) => updateField("email", event.target.value)}
-                        placeholder="vous@exemple.com"
+                        placeholder={c.emailPlaceholder}
                         className={fieldClass}
                       />
                     </Field>
-                    <Field id="sub-phone" label="Téléphone" hint="facultatif">
+                    <Field id="sub-phone" label={c.phone} hint={common.form.optional}>
                       <input
                         id="sub-phone"
                         type="tel"
@@ -317,7 +325,7 @@ export default function SoumettreInformationPage() {
                     </Field>
                   </div>
 
-                  <Field id="sub-url" label="Lien vers la publication">
+                  <Field id="sub-url" label={c.url}>
                     <input
                       id="sub-url"
                       type="url"
@@ -329,20 +337,22 @@ export default function SoumettreInformationPage() {
                   </Field>
 
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <Field id="sub-platform" label="Plateforme">
+                    <Field id="sub-platform" label={c.platform}>
                       <select
                         id="sub-platform"
                         value={form.platform}
                         onChange={(event) => updateField("platform", event.target.value)}
                         className={fieldClass}
                       >
-                        <option value="">Choisir...</option>
+                        <option value="">{c.platformPlaceholder}</option>
                         {PLATFORMS.map((platform) => (
-                          <option key={platform} value={platform}>{platform}</option>
+                          <option key={platform} value={platform}>
+                            {c.platforms[platform]}
+                          </option>
                         ))}
                       </select>
                     </Field>
-                    <Field id="sub-date" label="Date approximative" hint="facultatif">
+                    <Field id="sub-date" label={c.date} hint={common.form.optional}>
                       <input
                         id="sub-date"
                         type="date"
@@ -353,18 +363,18 @@ export default function SoumettreInformationPage() {
                     </Field>
                   </div>
 
-                  <Field id="sub-claim" label="Affirmation à vérifier">
+                  <Field id="sub-claim" label={c.claim}>
                     <textarea
                       id="sub-claim"
                       rows={3}
                       value={form.claim}
                       onChange={(event) => updateField("claim", event.target.value)}
-                      placeholder="Que dit exactement cette information ?"
+                      placeholder={c.claimPlaceholder}
                       className={`${fieldClass} resize-none`}
                     />
                   </Field>
 
-                  <Field id="sub-reason" label="Pourquoi pensez-vous que cette information est douteuse ?">
+                  <Field id="sub-reason" label={c.reason}>
                     <textarea
                       id="sub-reason"
                       rows={3}
@@ -374,7 +384,7 @@ export default function SoumettreInformationPage() {
                     />
                   </Field>
 
-                  <Field id="sub-extra" label="Autres informations utiles" hint="facultatif">
+                  <Field id="sub-extra" label={c.extra} hint={common.form.optional}>
                     <textarea
                       id="sub-extra"
                       rows={2}
@@ -387,10 +397,31 @@ export default function SoumettreInformationPage() {
                   {/* Pièces jointes */}
                   <div>
                     <label htmlFor="sub-files" className={labelClass}>
-                      Fichier ou capture d'écran{" "}
-                      <span className="font-normal text-gray-500">
-                        (jusqu'à {MAX_FILES} fichiers, {MAX_FILE_MB} Mo chacun)
+                      {c.files} <span className="font-normal text-gray-500">{c.filesHint(MAX_FILES, MAX_FILE_MB)}</span>
+                    </label>
+                    {/* Zone de dépôt : cliquer ouvre le sélecteur, on peut aussi y glisser des fichiers */}
+                    <label
+                      htmlFor="sub-files"
+                      onDragOver={(event) => {
+                        event.preventDefault();
+                        setDragging(true);
+                      }}
+                      onDragLeave={() => setDragging(false)}
+                      onDrop={handleDrop}
+                      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition duration-300 ${
+                        dragging
+                          ? "scale-[1.01] border-brand-red bg-brand-light"
+                          : "border-gray-200 bg-gray-50 hover:border-brand-red/50 hover:bg-white"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-red shadow-sm transition-transform duration-300 ${dragging ? "-translate-y-1" : ""}`}
+                      >
+                        <i className="fa-solid fa-cloud-arrow-up" />
                       </span>
+                      <span className="text-sm font-semibold text-gray-800">{c.dropzone}</span>
+                      <span className="text-xs text-gray-500">{c.fileTypes}</span>
                     </label>
                     <input
                       ref={fileInput}
@@ -398,24 +429,37 @@ export default function SoumettreInformationPage() {
                       type="file"
                       multiple
                       accept={ACCEPTED_TYPES}
-                      onChange={handleFiles}
-                      className="block w-full text-sm text-gray-600 file:mr-4 file:rounded-full file:border-0 file:bg-brand-light file:px-5 file:py-2 file:text-sm file:font-semibold file:text-brand-red hover:file:bg-red-100"
+                      onChange={(event) => addFiles(Array.from(event.target.files ?? []))}
+                      className="sr-only"
                     />
                     {files.length > 0 && (
-                      <ul className="mt-3 space-y-2">
+                      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                         {files.map((file, index) => (
                           <li
                             key={`${file.name}-${index}`}
-                            className="flex items-center justify-between gap-3 rounded-md bg-gray-100 px-3 py-2 text-sm"
+                            className="pt-fade flex items-center gap-3 rounded-xl bg-gray-100 p-2 pr-3 text-sm"
                           >
-                            <span className="truncate">{file.name}</span>
+                            {previews[index] ? (
+                              <img src={previews[index] ?? undefined} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-gray-500"
+                              >
+                                <i className={fileIcon(file)} />
+                              </span>
+                            )}
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-medium text-gray-800">{file.name}</span>
+                              <span className="block text-[11px] text-gray-500">{c.fileSize((file.size / (1024 * 1024)).toFixed(1))}</span>
+                            </span>
                             <button
                               type="button"
                               onClick={() => removeFile(index)}
-                              className="shrink-0 font-semibold text-brand-red hover:underline"
-                              aria-label={`Retirer ${file.name}`}
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white hover:text-brand-red"
+                              aria-label={c.removeFile(file.name)}
                             >
-                              Retirer
+                              <i className="fa-solid fa-xmark" aria-hidden="true" />
                             </button>
                           </li>
                         ))}
@@ -425,7 +469,7 @@ export default function SoumettreInformationPage() {
 
                   {/* Champ piège anti-spam, invisible pour les personnes */}
                   <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-                    <label htmlFor="sub-website">Ne pas remplir ce champ</label>
+                    <label htmlFor="sub-website">{common.form.honeypot}</label>
                     <input
                       id="sub-website"
                       type="text"
@@ -446,10 +490,9 @@ export default function SoumettreInformationPage() {
                       className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-red focus:ring-brand-red"
                     />
                     <span>
-                      J'accepte que SaoCheck utilise les informations transmises
-                      dans le cadre de son travail de vérification.{" "}
+                      {c.consent}{" "}
                       <Link to={ROUTES.confidentialite} className="underline">
-                        Politique de confidentialité
+                        {common.form.privacyPolicy}
                       </Link>
                     </span>
                   </label>
@@ -458,14 +501,15 @@ export default function SoumettreInformationPage() {
                   <button
                     type="submit"
                     disabled={status === "sending"}
-                    className="inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pl-1.5 pr-7 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="group inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pl-1.5 pr-7 text-sm font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-red" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
+                    <span
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-300 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    >
+                      {status === "sending" ? <i className="fa-solid fa-circle-notch animate-spin text-xs" /> : <ArrowRightIcon />}
                     </span>
-                    {status === "sending" ? "Envoi en cours..." : "Envoyer ma soumission"}
+                    {status === "sending" ? common.form.sending : c.send}
                   </button>
                 </form>
               )}
@@ -473,9 +517,9 @@ export default function SoumettreInformationPage() {
           </div>
 
           <p className="mt-10 text-center text-sm text-gray-600">
-            Vous pensez qu'une de nos vérifications contient une erreur ?{" "}
+            {c.errorPrompt}{" "}
             <Link to={ROUTES.signalerErreur} className="font-semibold text-brand-red hover:underline">
-              Signaler une erreur
+              {c.errorPageLink}
             </Link>
           </p>
         </div>

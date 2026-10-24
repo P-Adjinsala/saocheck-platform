@@ -1,16 +1,17 @@
+import type { Localized } from "../i18n/localized";
+
 // Moyens de contact (cahier, section 35). Seuls les champs renseignés sont affichés.
-export type SocialPlatform =
-  | "facebook"
-  | "x"
-  | "linkedin"
-  | "youtube"
-  | "instagram"
-  | "whatsapp";
+export type SocialPlatform = "facebook" | "x" | "linkedin" | "youtube" | "instagram" | "whatsapp";
 
 export type SocialLink = { platform: SocialPlatform; label: string; href: string };
 
 export const contactInfo = {
-  address: ["Avenue Maldom Bada,", "N'Djamena, Tchad"],
+  // Adresse postale, une ligne par entrée, dans chaque langue.
+  address: {
+    fr: ["Avenue Maldom Bada,", "N'Djamena, Tchad"],
+    en: ["Avenue Maldom Bada,", "N'Djamena, Chad"],
+    ar: ["شارع مالدوم بادا،", "إنجمينا، تشاد"],
+  } as Localized<string[]>,
   email: "contact@wenaklabs.org",
   phone: "", // facultatif, ex. "+235 ..."
   whatsapp: "", // lien complet, ex. "https://wa.me/235..."
@@ -29,6 +30,4 @@ export const contactInfo = {
 };
 
 // Réseaux effectivement renseignés.
-export const activeSocials: SocialLink[] = contactInfo.socials.filter(
-  (social) => social.href.trim() !== "",
-);
+export const activeSocials: SocialLink[] = contactInfo.socials.filter((social) => social.href.trim() !== "");

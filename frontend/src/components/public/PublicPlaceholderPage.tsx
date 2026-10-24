@@ -8,12 +8,8 @@ export default function PublicPlaceholderPage({ title }: { title: string }) {
     <PublicLayout>
       <main className="min-h-[60vh] bg-gray-50 px-4 py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <h1 className="font-display text-3xl font-bold text-gray-900">
-            {title}
-          </h1>
-          <p className="mt-4 text-gray-600">
-            Cette page sera publiée prochainement.
-          </p>
+          <h1 className="font-display text-3xl font-bold text-gray-900">{title}</h1>
+          <p className="mt-4 text-gray-600">Cette page sera publiée prochainement.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               to={ROUTES.home}

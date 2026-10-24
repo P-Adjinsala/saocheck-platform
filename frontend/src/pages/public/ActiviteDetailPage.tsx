@@ -1,84 +1,146 @@
 import { Link, useParams } from "react-router-dom";
+import { Reveal } from "../../components/public/motion";
+import NotFoundState from "../../components/public/NotFoundState";
 import PublicLayout from "../../components/public/PublicLayout";
+import { ArrowUpRightIcon, PillLink } from "../../components/public/ui";
+import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES } from "../../constants/editorial";
-import {
-  activityCategories,
-  activityPath,
-  getActivityBySlug,
-} from "../../data/activities";
+import { usePortalCommon } from "../../content/public/common";
+import { activitesContent } from "../../content/public/activites";
+import { activityPath, useActivityCategories } from "../../data/activities";
+import { useLocalized } from "../../i18n/localized";
 
+// Page d'une catégorie d'activités (formations, sensibilisation, campagnes…).
+// Même cadre que les rubriques du site : carte blanche sur fond gris et bandeau titre.
 export default function ActiviteDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const category = getActivityBySlug(slug);
+  const { title, detail, contactCta } = useLocalized(activitesContent);
+  const common = usePortalCommon();
+  const activityCategories = useActivityCategories();
+  const category = activityCategories.find((item) => item.slug === slug);
+  usePageTitle(category?.title);
 
   if (!category) {
-    return (
-      <PublicLayout>
-        <main className="min-h-[60vh] bg-gray-50 px-4 py-24 text-center">
-          <h1 className="font-display text-3xl font-bold text-gray-900">Activité introuvable</h1>
-          <p className="mt-3 text-gray-600">Cette page n'existe pas ou n'est plus disponible.</p>
-          <Link
-            to={ROUTES.activites}
-            className="mt-7 inline-flex rounded-full bg-brand-red px-6 py-3 text-sm font-semibold text-white hover:opacity-90"
-          >
-            Retour aux activités
-          </Link>
-        </main>
-      </PublicLayout>
-    );
+    return <NotFoundState title={detail.notFoundTitle} text={detail.notFoundText} backTo={ROUTES.activites} backLabel={detail.backLabel} />;
   }
+
+  const others = activityCategories.filter((item) => item.slug !== category.slug);
 
   return (
     <PublicLayout>
-      <main className="min-h-screen bg-white">
-        <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-          <nav aria-label="Fil d'Ariane" className="mb-6 flex flex-wrap gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">Accueil</Link>
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+          <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+            <Link to={ROUTES.home} className="hover:text-brand-red">
+              {common.home}
+            </Link>
             <span aria-hidden="true">/</span>
-            <Link to={ROUTES.activites} className="hover:text-brand-red">Nos activités</Link>
+            <Link to={ROUTES.activites} className="hover:text-brand-red">
+              {title}
+            </Link>
             <span aria-hidden="true">/</span>
             <span className="text-gray-800">{category.title}</span>
           </nav>
 
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-            {category.title}
-          </h1>
-          <p className="mt-4 text-base leading-8 text-gray-600">{category.intro}</p>
-
-          {category.items.length > 0 ? (
-            <ul className="mt-10 space-y-6">
-              {category.items.map((item) => (
-                <li key={item.title} className="rounded-2xl border border-gray-200 bg-white p-6">
-                  <h2 className="font-display text-xl font-bold text-gray-900">{item.title}</h2>
-                  {(item.period || item.partner) && (
-                    <p className="mt-1 text-sm text-gray-500">
-                      {[item.period, item.partner].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                  <p className="mt-3 text-base leading-8 text-gray-600">{item.summary}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-10 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-6 text-sm leading-6 text-gray-600">
-              Les activités de cette catégorie seront publiées prochainement.
+          {/* Bandeau titre */}
+          <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
+            <span
+              aria-hidden="true"
+              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/70"
+            />
+            <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
+            <span
+              aria-hidden="true"
+              className="pt-pop relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md"
+            >
+              <span className="material-symbols-outlined text-[34px]">{category.icon}</span>
+            </span>
+            <h1 className="pt-rise relative mx-auto mt-5 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+              {category.title}
+            </h1>
+            <p className="pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600" style={{ animationDelay: ".15s" }}>
+              {category.intro}
             </p>
-          )}
+          </header>
 
-          <aside className="mt-16 border-t border-gray-200 pt-8">
-            <h2 className="font-display text-lg font-bold text-gray-900">Nos activités</h2>
-            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
-              {activityCategories
-                .filter((item) => item.slug !== category.slug)
-                .map((item) => (
-                  <li key={item.slug}>
-                    <Link to={activityPath(item.slug)} className="text-brand-red hover:underline">
-                      {item.title}
+          <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            {/* Activités de la catégorie */}
+            <section aria-label={detail.itemsLabel(category.title)}>
+              {category.items.length > 0 ? (
+                <ol className="relative space-y-6 border-l-2 border-gray-100 pl-8">
+                  {category.items.map((item, index) => (
+                    <Reveal as="li" key={item.title} delay={index * 100} className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="absolute -left-[2.6rem] top-6 flex h-5 w-5 items-center justify-center rounded-full bg-white ring-4 ring-brand-light"
+                      >
+                        <span className="h-2.5 w-2.5 rounded-full bg-brand-red" />
+                      </span>
+                      <article className="rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl">
+                        <h2 className="font-display text-xl font-bold text-gray-900">{item.title}</h2>
+                        {(item.period || item.partner) && (
+                          <p className="mt-3 flex flex-wrap gap-2 text-xs">
+                            {item.period && (
+                              <span className="rounded-full bg-white px-3 py-1 font-semibold text-gray-700 ring-1 ring-gray-200">
+                                {item.period}
+                              </span>
+                            )}
+                            {item.partner && (
+                              <span className="rounded-full bg-brand-light px-3 py-1 font-semibold text-brand-red">{item.partner}</span>
+                            )}
+                          </p>
+                        )}
+                        <p className="mt-4 text-base leading-8 text-gray-600">{item.summary}</p>
+                      </article>
+                    </Reveal>
+                  ))}
+                </ol>
+              ) : (
+                <Reveal className="relative overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
+                  <span aria-hidden="true" className="pt-float absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
+                  <span
+                    aria-hidden="true"
+                    className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md ring-1 ring-gray-200"
+                  >
+                    <span className="pt-pulse-ring absolute inset-0 rounded-2xl border-2 border-brand-red/30" />
+                    <i className="fa-regular fa-calendar" />
+                  </span>
+                  <p className="relative mt-5 font-display text-xl font-bold text-gray-900">{detail.emptyTitle}</p>
+                  <p className="relative mx-auto mt-2 max-w-md text-sm leading-6 text-gray-600">{detail.emptyText}</p>
+                  <div className="relative mt-6">
+                    <PillLink to={`${ROUTES.contact}?motif=formation`}>{contactCta}</PillLink>
+                  </div>
+                </Reveal>
+              )}
+            </section>
+
+            {/* Autres catégories */}
+            <aside aria-label={detail.othersTitle} className="lg:sticky lg:top-28 lg:self-start">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{detail.othersTitle}</p>
+              <ul className="mt-4 space-y-3">
+                {others.map((item, index) => (
+                  <Reveal as="li" key={item.slug} delay={index * 70}>
+                    <Link
+                      to={activityPath(item.slug)}
+                      className="group flex items-center gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-300 group-hover:bg-brand-red group-hover:text-white"
+                      >
+                        <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-sm font-bold text-gray-900">{item.title}</span>
+                        <span className="mt-0.5 line-clamp-1 block text-xs text-gray-500">{item.description}</span>
+                      </span>
+                      <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-gray-300 transition duration-300 group-hover:rotate-45 group-hover:text-brand-red" />
                     </Link>
-                  </li>
+                  </Reveal>
                 ))}
-            </ul>
-          </aside>
+              </ul>
+            </aside>
+          </div>
         </div>
       </main>
     </PublicLayout>
