@@ -9,6 +9,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
   "fr": {
     "common": {
       "active": "Actif",
+      "loadingSpace": "Chargement de votre espace…",
       "cancel": "Annuler",
       "close": "Fermer",
       "download": "Télécharger",
@@ -1308,6 +1309,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
   "en": {
     "common": {
       "active": "Active",
+      "loadingSpace": "Loading your workspace…",
       "cancel": "Cancel",
       "close": "Close",
       "download": "Download",
@@ -2607,6 +2609,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
   "ar": {
     "common": {
       "active": "نشط",
+      "loadingSpace": "جارٍ تحميل مساحتك…",
       "cancel": "إلغاء",
       "close": "إغلاق",
       "download": "تنزيل",

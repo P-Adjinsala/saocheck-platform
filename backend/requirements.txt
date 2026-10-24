@@ -1,18 +1,22 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
+# Dépendances d'exécution. Les bornes supérieures évitent qu'une version majeure
+# casse l'application lors d'une installation neuve (cas de passlib avec bcrypt 5).
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
 
-sqlalchemy>=2.0
-psycopg2-binary>=2.9
+sqlalchemy>=2.0,<3.0
+psycopg2-binary>=2.9,<3.0
+alembic>=1.13,<2.0
 
-alembic>=1.13
+pydantic>=2.11,<3.0
+pydantic-settings>=2.3,<3.0
+email-validator>=2.1,<3.0
+python-multipart>=0.0.9,<1.0  # formulaires multipart (envoi de fichiers)
 
-pydantic>=2.7
-pydantic-settings>=2.3
-python-dotenv>=1.0
+# Hachage des mots de passe et jetons d'accès (bibliothèques maintenues).
+bcrypt>=4.1,<6.0
+PyJWT>=2.8,<3.0
 
-python-jose[cryptography]
-passlib[bcrypt]
-email-validator
-
-pytest
-httpx
+# Nettoyage du HTML produit par l'éditeur (fact-checks, guides) avant enregistrement.
+nh3>=0.2.17,<1.0
+# Chiffrement des jetons d'accès des sources (collecteurs).
+cryptography>=43,<47

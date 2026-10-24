@@ -1,19 +1,23 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import AppShell from "../../components/layout/AppShell";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { THEMATIQUES_BY_KEY, VERDICTS_BY_KEY } from "../../constants/editorial";
-import PublicationEditor, { type SaveAction } from "./publications/PublicationEditor";
+import { isApiError } from "../../services/api";
+import { factChecksApi, publicationsApi } from "../../services/editorial";
+import PublicationEditor from "./publications/PublicationEditor";
+import { fromFactCheck, fromFactCheckSummary, fromPublication, toFactCheckInput, toPublicationInput } from "./publications/apiMapping";
 import {
-  NEXT_STATUS,
   STATUS_ORDER,
   TYPE_ORDER,
   createPublication,
-  isReady,
+  kindOf,
   readingMinutes,
   type Publication,
   type PubStatus,
   type PubType,
 } from "./publications/model";
+import { SavedButActionFailed, canDelete, canEdit, workflowActions, type WorkflowAction } from "./publications/workflow";
 
 /* ================================================================== */
 /* Configuration                                                       */
@@ -39,35 +43,6 @@ const STATUS_STYLE: Record<PubStatus, { icon: string; chip: string; dot: string;
   published: { icon: "fa-globe", chip: "bg-green-50 text-green-700", dot: "bg-green-500", bar: "bg-green-500" },
   archived: { icon: "fa-box-archive", chip: "bg-gray-100 text-gray-500", dot: "bg-gray-300", bar: "bg-gray-300" },
 };
-
-// Étape suivante du circuit éditorial.
-
-// Publications de démonstration (en attente de l'API).
-const demo = (type: PubType, values: Partial<Publication>): Publication => ({ ...createPublication(type), ...values });
-
-const SEED: Publication[] = [
-  demo("verification", {
-    id: "p7",
-    title: "Non, le pont de Kousseri n'est pas fermé à toute circulation",
-    summary: "Une publication virale annonce la fermeture du pont. Les autorités et nos vérifications sur place la contredisent.",
-    status: "review",
-    thematique: "securite",
-    verdict: "faux",
-    claim: "<p>« Le pont de Kousseri est fermé à toute circulation jusqu'à nouvel ordre. »</p>",
-    context: "<p>Le message circule depuis lundi dans des groupes WhatsApp de N'Djamena, accompagné d'une photo de barrage.</p>",
-    process: ["Recherche inversée de la photo : elle date de 2021.", "Contact avec la police des frontières de Kousseri."],
-    sources: [{ label: "Police des frontières de Kousseri", type: "primaire" }],
-    originalPost: { platform: "WhatsApp", deleted: false },
-    author: "A. Mahamat",
-    updatedAt: "2026-10-21",
-  }),
-  demo("guide", { id: "p1", title: "Comment repérer une image sortie de son contexte", summary: "Méthode simple en quatre étapes pour retrouver l'origine d'une photo virale.", status: "published", thematique: "societe", author: "Équipe éditoriale", updatedAt: "2026-10-19", publishedAt: "2026-10-19", views: 1840, category: "Vérifier", icon: "image_search" }),
-  demo("cours", { id: "p2", title: "Initiation à la vérification des faits", summary: "Module de formation de base destiné aux journalistes et aux étudiants.", status: "review", thematique: "education", author: "Équipe éducation", updatedAt: "2026-10-15", category: "Comprendre", icon: "school" }),
-  demo("rapport", { id: "p3", title: "Rapport trimestriel sur la désinformation au Tchad", summary: "Tendances, thématiques dominantes et verdicts du trimestre.", status: "draft", thematique: "politique-gouvernance", author: "Cellule d'analyse", updatedAt: "2026-10-18" }),
-  demo("verification", { id: "p4", title: "Vaccins : la vidéo sur des effets secondaires mortels est trompeuse", summary: "Analyse d'une vidéo virale qui détourne des chiffres officiels.", status: "published", thematique: "sante", verdict: "trompeur", author: "Équipe éditoriale", updatedAt: "2026-10-05", publishedAt: "2026-10-05", views: 3210 }),
-  demo("ressource", { id: "p5", title: "Boîte à outils : sources ouvertes et recherche inversée", summary: "Liste commentée d'outils gratuits pour la vérification.", status: "archived", thematique: "education", author: "Équipe éducation", updatedAt: "2026-08-21", views: 960, category: "Vérifier", icon: "travel_explore" }),
-  demo("article", { id: "p6", title: "Élections : décrypter un faux procès-verbal", summary: "Les indices qui trahissent un document électoral fabriqué.", status: "review", thematique: "elections", author: "A. Mahamat", updatedAt: "2026-10-20" }),
-];
 
 const field =
   "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
@@ -119,23 +94,46 @@ export default function PublicationsPage() {
       archived: tr("publications.status.archived", "Archivé"),
     })[status];
 
-  const nextActionLabel = (status: PubStatus) =>
+  // Noms des champs manquants renvoyés par l'API avant une publication.
+  const missingLabel = (key: string) =>
     ({
-      draft: tr("publications.actions.toReview", "Envoyer en relecture"),
-      review: tr("publications.actions.publish", "Publier"),
-      published: tr("publications.actions.archive", "Archiver"),
-      archived: tr("publications.actions.restore", "Restaurer"),
-    })[status];
+      verdict: tr("editor.check.verdict", "Verdict choisi"),
+      thematique: tr("editor.thematique", "Thématique"),
+      title: tr("editor.check.title", "Titre renseigné"),
+      excerpt: tr("editor.check.summary", "Résumé pour les cartes"),
+      summary: tr("editor.check.summary", "Résumé pour les cartes"),
+      claim_statement: tr("editor.check.claim", "Affirmation vérifiée"),
+      context: tr("editor.check.context", "Contexte"),
+      process: tr("editor.check.process", "Démarche de vérification"),
+      sources: tr("editor.check.sources", "Au moins une source"),
+      conclusion: tr("editor.check.conclusion", "Conclusion"),
+      author: tr("editor.check.factChecker", "Fact-checker renseigné"),
+      image_alt: tr("editor.check.image", "Texte alternatif de l'image"),
+      intro: tr("editor.check.intro", "Introduction"),
+      blocks: tr("editor.check.blocks", "Au moins une partie complète"),
+      body: tr("editor.check.body", "Corps de l'article"),
+    })[key] ?? key;
 
-  const nextActionIcon: Record<PubStatus, string> = {
-    draft: "fa-paper-plane",
-    review: "fa-globe",
-    published: "fa-box-archive",
-    archived: "fa-rotate-left",
-  };
+  /** Message lisible pour une erreur de l'API. */
+  function describe(error: unknown): string {
+    if (isApiError(error)) {
+      const detail = error.detail as { missing?: string[] } | null;
+      if (detail && typeof detail === "object" && Array.isArray(detail.missing)) {
+        return `${error.message} : ${detail.missing.map(missingLabel).join(", ")}.`;
+      }
+      if (error.status === 0) return tr("publications.err.network", "Le serveur est injoignable. Vérifiez votre connexion.");
+      if (error.status === 422 && Array.isArray(error.detail)) {
+        return tr("publications.err.invalid", "Certaines informations ne sont pas valides. Vérifiez les champs saisis.");
+      }
+      return error.message;
+    }
+    return tr("publications.err.generic", "L'opération a échoué. Réessayez dans un instant.");
+  }
 
   /* ---------- État ---------- */
-  const [items, setItems] = useState<Publication[]>(SEED);
+  const { user } = useAuth();
+  const [items, setItems] = useState<Publication[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<PubType | "all">("all");
   const [statusFilter, setStatusFilter] = useState<PubStatus | "all">("all");
@@ -143,15 +141,35 @@ export default function PublicationsPage() {
   const [view, setView] = useState<View>("grid");
   const [editing, setEditing] = useState<{ pub: Publication; isNew: boolean } | null>(null);
   const [toConfirm, setToConfirm] = useState<Publication | null>(null);
-  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [noteFor, setNoteFor] = useState<{ pub: Publication; action: WorkflowAction } | null>(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone?: "error" } | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+
+  // Vérifications et autres publications, lues ensemble (100 dernières de chaque).
+  const load = useCallback(async () => {
+    try {
+      const [factChecks, publications] = await Promise.all([factChecksApi.list(), publicationsApi.list()]);
+      setItems([...factChecks.items.map(fromFactCheckSummary), ...publications.items.map(fromPublication)]);
+      setLoadState("ready");
+    } catch {
+      setLoadState("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const actionsOf = (p: Publication) => workflowActions(p, user, tr);
+  const nextOf = (p: Publication): WorkflowAction | undefined => actionsOf(p)[0];
 
   const searchRef = useRef<HTMLInputElement>(null);
 
   const dateFmt = useMemo(() => new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric" }), [language]);
   const numberFmt = useMemo(() => new Intl.NumberFormat(language), [language]);
   const fmtDate = (iso: string) => dateFmt.format(new Date(iso));
-  const today = () => new Date().toISOString().slice(0, 10);
 
   /* ---------- Raccourcis clavier : « / » recherche, Échap ferme ---------- */
   useEffect(() => {
@@ -209,67 +227,130 @@ export default function PublicationsPage() {
   const hasFilters = query !== "" || typeFilter !== "all" || statusFilter !== "all";
 
   /* ---------- Actions ---------- */
+  const upsert = (saved: Publication) =>
+    setItems((prev) => (prev.some((x) => x.id === saved.id) ? prev.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...prev]));
+
+  /** Contenu complet d'une vérification (la liste ne contient que l'essentiel). */
+  async function complete(p: Publication): Promise<Publication> {
+    return p.partial ? fromFactCheck(await factChecksApi.get(p.id)) : p;
+  }
+
   function openNew() {
-    setEditing({ pub: createPublication("verification", tr("publications.defaultAuthor", "Équipe éditoriale")), isNew: true });
+    setEditing({ pub: { ...createPublication("verification", user?.full_name ?? ""), verifiedBy: user?.full_name ?? "" }, isNew: true });
   }
 
-  function openEdit(p: Publication) {
-    setEditing({ pub: p, isNew: false });
+  async function openEdit(p: Publication) {
+    try {
+      setEditing({ pub: await complete(p), isNew: false });
+    } catch (error) {
+      setToast({ message: describe(error), tone: "error" });
+    }
   }
 
-  function handleSave(pub: Publication, action: SaveAction) {
-    const status: PubStatus = action === "publish" ? "published" : action === "review" ? "review" : pub.status;
-    const saved: Publication = {
-      ...pub,
-      status,
-      updatedAt: today(),
-      publishedAt: status === "published" ? pub.publishedAt ?? today() : pub.publishedAt,
-    };
-    const exists = items.some((p) => p.id === saved.id);
-    setItems((prev) => (exists ? prev.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...prev]));
+  /** Exécute une action du circuit sur une publication enregistrée. */
+  async function applyAction(p: Publication, action: WorkflowAction, actionNote?: string): Promise<Publication> {
+    if (kindOf(p.type) === "factcheck" && action.factCheck) {
+      return fromFactCheck(await factChecksApi.transition(p.id, action.factCheck, actionNote));
+    }
+    if (action.status) return fromPublication(await publicationsApi.setStatus(p.id, action.status));
+    return p;
+  }
+
+  async function handleSave(pub: Publication, action: WorkflowAction | null) {
+    let saved: Publication;
+    try {
+      if (kindOf(pub.type) === "factcheck") {
+        const input = toFactCheckInput(pub);
+        const record = pub.id ? await factChecksApi.update(pub.id, input) : await factChecksApi.create({ ...input, title: pub.title.trim() });
+        saved = fromFactCheck(record);
+      } else {
+        const input = toPublicationInput(pub);
+        const record = pub.id
+          ? await publicationsApi.update(pub.id, input)
+          : await publicationsApi.create({ ...input, type: pub.type as Exclude<PubType, "verification">, title: pub.title.trim() });
+        saved = fromPublication(record);
+      }
+    } catch (error) {
+      throw new Error(describe(error));
+    }
+    upsert(saved);
+
+    if (action) {
+      try {
+        saved = await applyAction(saved, action);
+        upsert(saved);
+      } catch (error) {
+        // Le contenu est enregistré ; seule l'action a été refusée (contenu incomplet, droits…).
+        throw new SavedButActionFailed(describe(error), saved);
+      }
+    }
+
     setEditing(null);
     setToast({
-      message:
-        action === "publish"
-          ? tr("publications.toastPublished", "Publication mise en ligne.")
-          : action === "review"
-            ? tr("publications.toastToReview", "Envoyée en relecture.")
-            : exists
-              ? tr("publications.toastSaved", "Modifications enregistrées.")
-              : tr("publications.toastCreated", "Publication créée."),
+      message: action
+        ? `« ${saved.title} » → ${statusLabel(saved.status)}`
+        : pub.id
+          ? tr("publications.toastSaved", "Modifications enregistrées.")
+          : tr("publications.toastCreated", "Publication créée."),
     });
   }
 
-  function advance(p: Publication) {
-    const next = NEXT_STATUS[p.status];
-    if (next === "published" && !isReady(p, tr)) {
-      setToast({ message: tr("publications.toastIncomplete", "Contenu incomplet : complétez-le avant de le publier.") });
-      openEdit(p);
+  async function runAction(p: Publication, action: WorkflowAction, actionNote?: string) {
+    if (action.noteRequired && actionNote === undefined) {
+      setNote("");
+      setNoteFor({ pub: p, action });
       return;
     }
-    const previous = p.status;
-    setItems((prev) => prev.map((x) => (x.id === p.id ? { ...x, status: next, updatedAt: today() } : x)));
-    setToast({
-      message: `« ${p.title} » → ${statusLabel(next)}`,
-      undo: () => setItems((prev) => prev.map((x) => (x.id === p.id ? { ...x, status: previous } : x))),
-    });
+    setBusy(true);
+    try {
+      const saved = await applyAction(p, action, actionNote);
+      upsert(saved);
+      setNoteFor(null);
+      setToast({ message: `« ${p.title} » → ${statusLabel(saved.status)}` });
+    } catch (error) {
+      setToast({ message: describe(error), tone: "error" });
+      // Contenu incomplet : on ouvre l'éditeur pour le compléter.
+      if (isApiError(error, 422) && canEdit(p, user)) void openEdit(p);
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function confirmDelete() {
+  async function duplicate(p: Publication) {
+    try {
+      const full = await complete(p);
+      const copy: Publication = {
+        ...full,
+        id: "",
+        stage: undefined,
+        status: "draft",
+        slug: "",
+        publishedAt: undefined,
+        corrections: [],
+        title: `${full.title} (${tr("publications.copySuffix", "copie")})`,
+      };
+      await handleSave(copy, null);
+      setToast({ message: tr("publications.toastDuplicated", "Copie créée en brouillon.") });
+    } catch (error) {
+      setToast({ message: error instanceof Error ? error.message : describe(error), tone: "error" });
+    }
+  }
+
+  async function confirmDelete() {
     if (!toConfirm) return;
     const removed = toConfirm;
-    const index = items.findIndex((p) => p.id === removed.id);
-    setItems((prev) => prev.filter((p) => p.id !== removed.id));
-    setToConfirm(null);
-    setToast({
-      message: tr("publications.toastDeleted", "Publication supprimée."),
-      undo: () =>
-        setItems((prev) => {
-          const copy = [...prev];
-          copy.splice(Math.max(index, 0), 0, removed);
-          return copy;
-        }),
-    });
+    setBusy(true);
+    try {
+      if (kindOf(removed.type) === "factcheck") await factChecksApi.remove(removed.id);
+      else await publicationsApi.remove(removed.id);
+      setItems((prev) => prev.filter((p) => p.id !== removed.id));
+      setToast({ message: tr("publications.toastDeleted", "Publication supprimée.") });
+    } catch (error) {
+      setToast({ message: describe(error), tone: "error" });
+    } finally {
+      setBusy(false);
+      setToConfirm(null);
+    }
   }
 
   function resetFilters() {
@@ -300,16 +381,13 @@ export default function PublicationsPage() {
         {menuFor === p.id && (
           <div role="menu" onClick={(e) => e.stopPropagation()} className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl bg-white p-1.5 text-gray-700 shadow-xl ring-1 ring-gray-200">
             {[
-              { icon: "fa-pen", label: tr("publications.actions.edit", "Modifier"), run: () => openEdit(p) },
-              { icon: nextActionIcon[p.status], label: nextActionLabel(p.status), run: () => advance(p) },
               {
-                icon: "fa-copy",
-                label: tr("publications.actions.duplicate", "Dupliquer"),
-                run: () => {
-                  setItems((prev) => [{ ...p, id: `p${Date.now()}`, publishedAt: undefined, slug: "", title: `${p.title} (${tr("publications.copySuffix", "copie")})`, status: "draft", updatedAt: today(), views: 0 }, ...prev]);
-                  setToast({ message: tr("publications.toastDuplicated", "Copie créée en brouillon.") });
-                },
+                icon: canEdit(p, user) ? "fa-pen" : "fa-eye",
+                label: canEdit(p, user) ? tr("publications.actions.edit", "Modifier") : tr("publications.actions.open", "Ouvrir"),
+                run: () => void openEdit(p),
               },
+              ...actionsOf(p).map((action) => ({ icon: action.icon, label: action.label, run: () => void runAction(p, action) })),
+              { icon: "fa-copy", label: tr("publications.actions.duplicate", "Dupliquer"), run: () => void duplicate(p) },
             ].map((item) => (
               <button
                 key={item.label}
@@ -325,19 +403,23 @@ export default function PublicationsPage() {
                 {item.label}
               </button>
             ))}
-            <div className="my-1 h-px bg-gray-100" />
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setToConfirm(p);
-                setMenuFor(null);
-              }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-brand-red transition hover:bg-brand-light"
-            >
-              <i className="fa-solid fa-trash-can w-4 text-center" aria-hidden="true" />
-              {tr("publications.actions.delete", "Supprimer")}
-            </button>
+            {canDelete(p, user) && (
+              <>
+                <div className="my-1 h-px bg-gray-100" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setToConfirm(p);
+                    setMenuFor(null);
+                  }}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold text-brand-red transition hover:bg-brand-light"
+                >
+                  <i className="fa-solid fa-trash-can w-4 text-center" aria-hidden="true" />
+                  {tr("publications.actions.delete", "Supprimer")}
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -476,13 +558,16 @@ export default function PublicationsPage() {
                           {p.author} · {fmtDate(p.updatedAt)}
                         </p>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => advance(p)}
-                        className="shrink-0 rounded-full bg-brand-red px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5"
-                      >
-                        {tr("publications.actions.publish", "Publier")}
-                      </button>
+                      {nextOf(p) && (
+                        <button
+                          type="button"
+                          onClick={() => void runAction(p, nextOf(p)!)}
+                          disabled={busy}
+                          className="shrink-0 rounded-full bg-brand-red px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5"
+                        >
+                          {nextOf(p)!.label}
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -583,7 +668,33 @@ export default function PublicationsPage() {
             {filtered.length} / {items.length} {tr("publications.shown", "publications affichées")}
           </p>
 
-          {filtered.length === 0 ? (
+          {loadState !== "ready" ? (
+            <div role={loadState === "error" ? "alert" : "status"} className="rounded-3xl bg-white p-12 text-center ring-1 ring-gray-200">
+              {loadState === "loading" ? (
+                <p className="flex items-center justify-center gap-3 text-sm text-gray-500">
+                  <i className="fa-solid fa-spinner fa-spin text-brand-red" aria-hidden="true" />
+                  {tr("common.loading", "Chargement…")}
+                </p>
+              ) : (
+                <>
+                  <p className="font-display text-lg font-bold text-gray-900">{tr("common.loadError", "Chargement impossible")}</p>
+                  <p className="mt-1 text-sm text-gray-500">
+                    {tr("common.loadErrorText", "Le serveur ne répond pas pour le moment. Réessayez dans un instant.")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoadState("loading");
+                      void load();
+                    }}
+                    className="mt-5 rounded-full bg-gray-900 px-5 py-2 text-sm font-bold text-white"
+                  >
+                    {tr("common.retry", "Réessayer")}
+                  </button>
+                </>
+              )}
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="rounded-3xl bg-white p-12 text-center ring-1 ring-gray-200">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
                 <i className="fa-regular fa-folder-open" aria-hidden="true" />
@@ -658,18 +769,21 @@ export default function PublicationsPage() {
                           </span>
                         )}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => advance(p)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition duration-300 hover:-translate-y-0.5 ${
-                          p.status === "review" || p.status === "draft"
-                            ? "bg-brand-red text-white shadow-sm shadow-brand-red/25"
-                            : "text-gray-600 ring-1 ring-gray-300 hover:bg-gray-900 hover:text-white hover:ring-gray-900"
-                        }`}
-                      >
-                        <i className={`fa-solid ${nextActionIcon[p.status]} text-[10px]`} aria-hidden="true" />
-                        {nextActionLabel(p.status)}
-                      </button>
+                      {nextOf(p) && (
+                        <button
+                          type="button"
+                          onClick={() => void runAction(p, nextOf(p)!)}
+                          disabled={busy}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition duration-300 hover:-translate-y-0.5 ${
+                            p.status === "review" || p.status === "draft"
+                              ? "bg-brand-red text-white shadow-sm shadow-brand-red/25"
+                              : "text-gray-600 ring-1 ring-gray-300 hover:bg-gray-900 hover:text-white hover:ring-gray-900"
+                          }`}
+                        >
+                          <i className={`fa-solid ${nextOf(p)!.icon} text-[10px]`} aria-hidden="true" />
+                          {nextOf(p)!.label}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -718,13 +832,16 @@ export default function PublicationsPage() {
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{fmtDate(p.updatedAt)}</td>
                       <td className="rounded-r-2xl px-3 py-3">
                         <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => advance(p)}
-                            className="rounded-full px-3 py-1.5 text-[11px] font-bold text-gray-600 ring-1 ring-gray-300 transition hover:bg-gray-900 hover:text-white hover:ring-gray-900"
-                          >
-                            {nextActionLabel(p.status)}
-                          </button>
+                          {nextOf(p) && (
+                            <button
+                              type="button"
+                              onClick={() => void runAction(p, nextOf(p)!)}
+                              disabled={busy}
+                              className="rounded-full px-3 py-1.5 text-[11px] font-bold text-gray-600 ring-1 ring-gray-300 transition hover:bg-gray-900 hover:text-white hover:ring-gray-900"
+                            >
+                              {nextOf(p)!.label}
+                            </button>
+                          )}
                           <ActionMenu p={p} />
                         </div>
                       </td>
@@ -740,9 +857,11 @@ export default function PublicationsPage() {
       {/* ============================ Espace d'édition ============================ */}
       {editing && (
         <PublicationEditor
-          key={editing.pub.id}
+          key={editing.pub.id || "new"}
           initial={editing.pub}
           isNew={editing.isNew}
+          canSave={canEdit(editing.pub, user)}
+          primaryAction={workflowActions(editing.pub, user, tr).find((action) => action.primary && !action.noteRequired) ?? null}
           onSave={handleSave}
           onClose={() => setEditing(null)}
         />
@@ -761,7 +880,12 @@ export default function PublicationsPage() {
               <button type="button" onClick={() => setToConfirm(null)} className="rounded-full px-4 py-2.5 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:bg-gray-50">
                 {t("common.cancel")}
               </button>
-              <button type="button" onClick={confirmDelete} className="rounded-full bg-brand-red px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition hover:-translate-y-0.5">
+              <button
+                type="button"
+                onClick={() => void confirmDelete()}
+                disabled={busy}
+                className="rounded-full bg-brand-red px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition hover:-translate-y-0.5 disabled:opacity-60"
+              >
                 {tr("publications.actions.delete", "Supprimer")}
               </button>
             </div>
@@ -769,23 +893,53 @@ export default function PublicationsPage() {
         </div>
       )}
 
+      {/* ============================ Note (renvoi, retrait) ============================ */}
+      {noteFor && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-[2px]" onClick={() => setNoteFor(null)}>
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="note-title"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (note.trim()) void runAction(noteFor.pub, noteFor.action, note.trim());
+            }}
+            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+          >
+            <h2 id="note-title" className="font-display text-lg font-bold text-gray-900">
+              {noteFor.action.label}
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">« {noteFor.pub.title} »</p>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-gray-700">
+                {tr("publications.noteLabel", "Raison (visible par l'équipe dans l'historique)")}
+              </span>
+              <textarea required autoFocus rows={4} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} className={`${field} mt-2 resize-y`} />
+            </label>
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setNoteFor(null)} className="rounded-full px-4 py-2.5 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:bg-gray-50">
+                {t("common.cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={busy || !note.trim()}
+                className="rounded-full bg-gray-900 px-4 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 disabled:opacity-50"
+              >
+                {tr("publications.confirm", "Confirmer")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* ============================ Notification ============================ */}
       {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-4 rounded-full bg-gray-900 py-2 pl-5 pr-2 text-sm text-white shadow-2xl">
-          <i className="fa-solid fa-circle-check text-green-400" aria-hidden="true" />
-          <span className="max-w-[60vw] truncate">{toast.message}</span>
-          {toast.undo && (
-            <button
-              type="button"
-              onClick={() => {
-                toast.undo?.();
-                setToast(null);
-              }}
-              className="rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold transition hover:bg-white/25"
-            >
-              {tr("publications.undo", "Annuler")}
-            </button>
-          )}
+        <div role={toast.tone === "error" ? "alert" : "status"} className="fixed bottom-6 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-4 rounded-full bg-gray-900 py-2 pl-5 pr-2 text-sm text-white shadow-2xl">
+          <i className={`fa-solid ${toast.tone === "error" ? "fa-circle-exclamation text-red-300" : "fa-circle-check text-green-400"}`} aria-hidden="true" />
+          <span className="max-w-[70vw] truncate" title={toast.message}>
+            {toast.message}
+          </span>
           <button type="button" onClick={() => setToast(null)} aria-label={t("common.close")} className="flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white">
             <i className="fa-solid fa-xmark text-xs" aria-hidden="true" />
           </button>

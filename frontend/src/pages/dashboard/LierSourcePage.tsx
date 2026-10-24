@@ -2,6 +2,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
+import { isApiError } from "../../services/api";
+import { sourcesApi, type SourceInput, type SourceTestResult } from "../../services/team";
 
 /* ================================================================== */
 /* Types et configuration                                              */
@@ -52,7 +54,24 @@ const FREQUENCIES: { id: Frequency; icon: string }[] = [
   { id: "daily", icon: "fa-calendar-day" },
 ];
 
-type TestState = "idle" | "running" | "success";
+/** Adresse web de la source, construite à partir de l'identifiant saisi. */
+function sourceUrl(channel: Channel, identifier: string): string {
+  const value = identifier.trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  const bare = value.replace(/^@/, "").replace(/^(www\.|m\.)?(facebook\.com|t\.me|x\.com|twitter\.com)\//i, "");
+  switch (channel) {
+    case "twitter":
+      return `https://x.com/${bare}`;
+    case "facebook":
+      return `https://www.facebook.com/${bare}`;
+    case "telegram":
+      return `https://t.me/${bare}`;
+    default:
+      return value;
+  }
+}
+
+const SOURCE_TYPES: Record<Channel, SourceInput["type"]> = { twitter: "social_media", facebook: "social_media", telegram: "telegram", rss: "rss" };
 
 const field =
   "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
@@ -104,10 +123,9 @@ export default function LierSourcePage() {
     token: "",
   });
   const [errors, setErrors] = useState<Partial<Record<"name" | "identifier", string>>>({});
-  const [testState, setTestState] = useState<TestState>("idle");
-  const [testStep, setTestStep] = useState(0);
   const [showToken, setShowToken] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const channel = CHANNELS.find((c) => c.id === form.channel) ?? CHANNELS[0];
   const identifierValid = channel.pattern.test(form.identifier.trim());
@@ -117,7 +135,6 @@ export default function LierSourcePage() {
   function update<K extends keyof SourceForm>(key: K, value: SourceForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     if (key === "name" || key === "identifier") setErrors((current) => ({ ...current, [key]: undefined }));
-    if (key === "channel" || key === "identifier" || key === "token") setTestState("idle");
   }
 
   function validate(): boolean {
@@ -129,31 +146,55 @@ export default function LierSourcePage() {
     return Object.keys(next).length === 0;
   }
 
-  // Test de connexion simulé, étape par étape (en attente de l'API).
-  function handleTest() {
-    if (!validate()) return;
-    setTestState("running");
-    setTestStep(0);
-    [1, 2, 3].forEach((step) => window.setTimeout(() => setTestStep(step), step * 450));
-    window.setTimeout(() => setTestState("success"), 1500);
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // La source est enregistrée, puis sa connexion est testée par le serveur ; le résultat s'affiche ensuite.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!validate()) return;
     setSubmitting(true);
-    window.setTimeout(() => {
-      navigate("/sources/confirmation", {
-        state: { ...form, name: form.name.trim(), identifier: form.identifier.trim() },
+    setSubmitError("");
+    try {
+      const created = await sourcesApi.create({
+        name: form.name.trim(),
+        type: SOURCE_TYPES[form.channel],
+        platform: form.channel,
+        url: sourceUrl(form.channel, form.identifier),
+        identifier: form.identifier.trim(),
+        category: form.category,
+        region: form.region,
+        frequency: form.frequency,
+        credentials: form.token.trim() || undefined,
       });
-    }, 350);
+      let test: SourceTestResult | null = null;
+      try {
+        test = await sourcesApi.test(created.id);
+      } catch {
+        // Le test pourra être relancé depuis la page Sources.
+      }
+      navigate("/sources/confirmation", {
+        state: {
+          id: created.id,
+          name: created.name,
+          channel: form.channel,
+          identifier: form.identifier.trim(),
+          category: form.category,
+          region: form.region,
+          frequency: form.frequency,
+          // Le jeton n'est jamais gardé dans le navigateur : seule sa présence est indiquée.
+          hasToken: Boolean(form.token.trim()),
+          test,
+        },
+      });
+    } catch (error) {
+      setSubmitting(false);
+      setSubmitError(
+        isApiError(error, 403)
+          ? tr("sourceLink.forbidden", "Seuls les administrateurs peuvent ajouter une source.")
+          : isApiError(error, 422)
+            ? tr("sourceLink.invalid", "L'adresse de la source n'est pas valide. Vérifiez l'identifiant saisi.")
+            : tr("sourceLink.saveError", "L'enregistrement a échoué. Réessayez dans un instant."),
+      );
+    }
   }
-
-  const testSteps = [
-    tr("sourceLink.stepResolve", "Résolution de l'adresse"),
-    tr("sourceLink.stepAccess", "Accès au flux"),
-    tr("sourceLink.stepRead", "Lecture des derniers messages"),
-  ];
 
   const tips: Record<Channel, string> = {
     twitter: tr("sourceLink.tipTwitter", "Indiquez l'identifiant du compte sans l'adresse complète. Un jeton d'API augmente le volume de messages récupérés."),
@@ -375,49 +416,17 @@ export default function LierSourcePage() {
                 <span className="absolute bottom-10 left-5 top-10 w-px bg-gray-200" aria-hidden="true" />
               </div>
 
-              {/* Test de connexion */}
-              {testState !== "idle" && (
-                <div
-                  role="status"
-                  className={`mt-8 rounded-2xl p-5 ring-1 transition ${testState === "success" ? "bg-green-50 ring-green-200" : "bg-gray-50 ring-gray-200"}`}
-                >
-                  <ol className="space-y-2.5">
-                    {testSteps.map((label, i) => {
-                      const done = testState === "success" || testStep > i;
-                      const current = testState === "running" && testStep === i;
-                      return (
-                        <li key={label} className="flex items-center gap-3 text-sm">
-                          <span
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] transition ${
-                              done ? "bg-green-500 text-white" : current ? "bg-white text-brand-red ring-2 ring-brand-red/30" : "bg-white text-gray-300 ring-1 ring-gray-200"
-                            }`}
-                          >
-                            <i className={`fa-solid ${done ? "fa-check" : current ? "fa-spinner fa-spin" : "fa-circle"} ${!done && !current ? "text-[5px]" : ""}`} aria-hidden="true" />
-                          </span>
-                          <span className={done ? "font-semibold text-gray-900" : "text-gray-500"}>{label}</span>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  {testState === "success" && (
-                    <p className="mt-4 flex items-center gap-2 border-t border-green-200 pt-3 text-sm font-semibold text-green-800">
-                      <i className="fa-solid fa-circle-check" aria-hidden="true" />
-                      {t("sourceLink.testSuccess")}
-                    </p>
-                  )}
-                </div>
+              {submitError && (
+                <p role="alert" className="mt-8 rounded-2xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
+                  {submitError}
+                </p>
               )}
 
               <div className="mt-8 flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="button"
-                  onClick={handleTest}
-                  disabled={testState === "running"}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition duration-300 hover:-translate-y-0.5 hover:ring-gray-900 disabled:translate-y-0 disabled:opacity-60"
-                >
-                  <i className={`fa-solid ${testState === "running" ? "fa-spinner fa-spin" : "fa-plug-circle-check"}`} aria-hidden="true" />
-                  {testState === "running" ? t("sourceLink.testing") : t("sourceLink.test")}
-                </button>
+                <p className="flex items-center gap-2 text-xs text-gray-500">
+                  <i className="fa-solid fa-plug-circle-check text-brand-red" aria-hidden="true" />
+                  {tr("sourceLink.testOnSave", "La connexion est testée à l'enregistrement.")}
+                </p>
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
                   <button type="button" onClick={() => navigate("/sources")} className="rounded-full px-5 py-2.5 text-sm font-bold text-gray-600 transition hover:bg-gray-100 hover:text-gray-900">
                     {t("common.cancel")}
@@ -446,12 +455,10 @@ export default function LierSourcePage() {
                       <i className={channel.icon} aria-hidden="true" />
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                        testState === "success" ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"
-                      }`}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700"
                     >
-                      <span className={`h-1.5 w-1.5 rounded-full ${testState === "success" ? "bg-green-500" : "bg-amber-500"}`} />
-                      {testState === "success" ? tr("sourceLink.tested", "Connexion testée") : tr("sourceLink.untested", "Non testée")}
+                      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                      {tr("sourceLink.untested", "Non testée")}
                     </span>
                   </div>
                   <p className={`mt-4 font-display text-base font-bold ${form.name ? "text-gray-900" : "text-gray-300"}`}>{form.name || t("sourceLink.namePlaceholder")}</p>

@@ -2,22 +2,23 @@ import { Link } from "react-router-dom";
 import WorkShell from "../../components/public/section/WorkShell";
 import { Reveal } from "../../components/public/motion";
 import { ArrowUpRightIcon } from "../../components/public/ui";
-import { VERDICT_COUNTS } from "../../components/public/verdictCounts";
 import { ROUTES, useEditorialVocabulary } from "../../constants/editorial";
 import { verdictsPageContent } from "../../content/public/verdicts";
 import { useLocalized } from "../../i18n/localized";
+import { useVerdictCounts } from "../../services/factChecks";
 
 // Les définitions viennent des verdicts de constants/editorial.ts, source unique du cahier.
 export default function NosVerdictsPage() {
   const c = useLocalized(verdictsPageContent);
   const { verdicts } = useEditorialVocabulary();
+  const counts = useVerdictCounts();
 
   return (
     <WorkShell title={c.title} subtitle={c.subtitle}>
       <section>
         <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {verdicts.map((verdict, index) => {
-            const count = VERDICT_COUNTS[verdict.key] ?? 0;
+            const count = counts[verdict.key] ?? 0;
             return (
               <Reveal as="li" key={verdict.key} delay={(index % 4) * 80}>
                 <Link

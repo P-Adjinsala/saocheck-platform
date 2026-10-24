@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
@@ -6,8 +6,11 @@ import { Reveal } from "../../components/public/motion";
 import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES, useEditorialVocabulary } from "../../constants/editorial";
 import { PERIODS, verificationsContent } from "../../content/public/verifications";
-import { factChecks, type FactCheck } from "../../data/factChecks";
+import { CardSkeletons, LoadError } from "../../components/public/DataState";
 import { useFormatDate, useLocalized } from "../../i18n/localized";
+import { useFactChecks, type FactCheckFilters } from "../../services/factChecks";
+import type { FactCheckCard } from "../../types/factCheck";
+import { useDebouncedValue } from "../../utils/useDebouncedValue";
 
 // Champs de saisie libre : on remplace l'entrée d'historique au lieu d'en créer une par lettre tapée.
 const TYPED_PARAMS = new Set(["q", "du", "au"]);
@@ -17,18 +20,32 @@ const PAGE_SIZE = 6;
 const pillField =
   "rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
-// Recherche insensible à la casse et aux accents.
-function normalize(text: string) {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+// Date locale au format AAAA-MM-JJ (celui des filtres de l'API).
+function isoDate(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function isoDaysAgo(days: number) {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date.toISOString().slice(0, 10);
+/** Bornes de dates correspondant à la période choisie. */
+function periodRange(period: string, from: string, to: string): Pick<FactCheckFilters, "from" | "to"> {
+  const today = new Date();
+  switch (period) {
+    case "today":
+      return { from: isoDate(today), to: isoDate(today) };
+    case "week": {
+      const start = new Date(today);
+      start.setDate(start.getDate() - 7);
+      return { from: isoDate(start) };
+    }
+    case "month":
+      return { from: isoDate(new Date(today.getFullYear(), today.getMonth(), 1)) };
+    case "year":
+      return { from: isoDate(new Date(today.getFullYear(), 0, 1)) };
+    case "custom":
+      return { from: from || undefined, to: to || undefined };
+    default:
+      return {};
+  }
 }
 
 function getPageNumbers(total: number, current: number): (number | "…")[] {
@@ -42,9 +59,9 @@ function getPageNumbers(total: number, current: number): (number | "…")[] {
   return result;
 }
 
-const href = (item: FactCheck) => `${ROUTES.verifications}/${item.slug}`;
+const href = (item: FactCheckCard) => `${ROUTES.verifications}/${item.slug}`;
 
-function VerdictPill({ item }: { item: FactCheck }) {
+function VerdictPill({ item }: { item: FactCheckCard }) {
   const { verdictsByKey } = useEditorialVocabulary();
   const verdict = verdictsByKey[item.verdict];
   if (!verdict) return null;
@@ -125,47 +142,29 @@ export default function VerificationsPage() {
 
   const hasFilters = Boolean(query || verdict !== "all" || thematique !== "all" || period !== "all");
 
-  const results = useMemo(() => {
-    const search = normalize(query.trim());
-    const today = new Date().toISOString().slice(0, 10);
-    const weekStart = isoDaysAgo(7);
+  // Recherche côté serveur : la saisie est envoyée après une courte pause, pas à chaque lettre.
+  const search = useDebouncedValue(query.trim(), 350);
+  const filters: FactCheckFilters = {
+    q: search || undefined,
+    // Une valeur inconnue dans l'URL (lien ancien ou modifié à la main) est ignorée plutôt que refusée par l'API.
+    verdict: verdictsByKey[verdict] ? verdict : undefined,
+    thematique: thematiquesByKey[thematique] ? thematique : undefined,
+    ...periodRange(period, from, to),
+    limit: PAGE_SIZE,
+    offset: (page - 1) * PAGE_SIZE,
+  };
+  const { data, error, loading, stale, reload } = useFactChecks(filters, { keepPrevious: true });
 
-    return [...factChecks]
-      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-      .filter((item) => {
-        const haystack = normalize(
-          [
-            item.title,
-            item.excerpt,
-            item.claim,
-            item.context,
-            item.conclusion,
-            item.verifiedBy,
-            verdictsByKey[item.verdict]?.label,
-            thematiquesByKey[item.thematique]?.label,
-          ].join(" "),
-        );
+  const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = page;
+  const pageItems = data?.items ?? [];
 
-        const matchesQuery = !search || haystack.includes(search);
-        const matchesVerdict = verdict === "all" || item.verdict === verdict;
-        const matchesThematique = thematique === "all" || item.thematique === thematique || item.secondaryThematiques?.includes(thematique);
-
-        const date = item.publishedAt;
-        const matchesPeriod =
-          period === "all" ||
-          (period === "today" && date === today) ||
-          (period === "week" && date >= weekStart) ||
-          (period === "month" && date.slice(0, 7) === today.slice(0, 7)) ||
-          (period === "year" && date.slice(0, 4) === today.slice(0, 4)) ||
-          (period === "custom" && (!from || date >= from) && (!to || date <= to));
-
-        return matchesQuery && matchesVerdict && matchesThematique && matchesPeriod;
-      });
-  }, [query, verdict, thematique, period, from, to, verdictsByKey, thematiquesByKey]);
-
-  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  // Page hors limites (ex. lien vers ?page=9 après des suppressions) : retour à la dernière page.
+  useEffect(() => {
+    if (data && !stale && page > totalPages) goTo(totalPages);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, stale, page, totalPages]);
 
   // Changement de page de résultats : retour en haut de la liste.
   useEffect(() => {
@@ -176,9 +175,9 @@ export default function VerificationsPage() {
   const goTo = (target: number) => setParam("page", String(target), "1");
 
   // Bloc « à la une » : seulement sans filtre et sur la première page.
-  const showFront = !hasFilters && currentPage === 1 && results.length > 0;
-  const featured = results[0];
-  const latest = results.slice(1, 5);
+  const showFront = !hasFilters && currentPage === 1 && pageItems.length > 0;
+  const featured = pageItems[0];
+  const latest = pageItems.slice(1, 5);
 
   return (
     <PublicLayout>
@@ -353,7 +352,7 @@ export default function VerificationsPage() {
               <h2 className="font-display text-2xl font-bold text-gray-900">
                 {hasFilters ? c.results : c.all}
                 <span className="ml-3 text-sm font-normal text-gray-500" aria-live="polite">
-                  {c.resultCount(results.length)}
+                  {data ? c.resultCount(total) : ""}
                 </span>
               </h2>
 
@@ -369,8 +368,12 @@ export default function VerificationsPage() {
               )}
             </div>
 
-            {pageItems.length > 0 ? (
-              <ul className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {error ? (
+              <LoadError onRetry={reload} className="mt-8" />
+            ) : loading ? (
+              <CardSkeletons count={PAGE_SIZE} className="mt-6" />
+            ) : pageItems.length > 0 ? (
+              <ul aria-busy={stale} className={`mt-6 grid grid-cols-1 gap-6 transition-opacity md:grid-cols-2 lg:grid-cols-3 ${stale ? "opacity-60" : ""}`}>
                 {pageItems.map((item, index) => (
                   <Reveal as="li" key={item.slug} delay={(index % 3) * 80}>
                     <Link

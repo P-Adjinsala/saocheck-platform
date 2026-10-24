@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { useDashboardStats } from "../../services/team";
 import { useLanguage } from "../../context/LanguageContext";
-import { MAIN_NAV, PAGE_TITLES, QUICK_ACTIONS, SECONDARY_NAV, type NavItem } from "./navigation";
+import { MAIN_NAV, PAGE_TITLES, QUICK_ACTIONS, SECONDARY_NAV, visibleFor, type NavItem } from "./navigation";
 
 interface DashboardHeaderProps {
   showSubmit?: boolean;
@@ -21,66 +23,13 @@ const LANGUAGES: { value: Lang; code: string; label: string }[] = [
 ];
 
 interface Notification {
+  /** Identifiant qui change avec le compteur : un nouvel élément refait apparaître la notification. */
   id: string;
   icon: string;
   tone: string;
-  titleKey: string;
   title: string;
-  textKey: string;
   text: string;
-  timeKey: string;
-  time: string;
   to: string;
-}
-
-const NOTIFICATIONS: Notification[] = [
-  {
-    id: "n1",
-    icon: "fa-triangle-exclamation",
-    tone: "bg-brand-red text-white",
-    titleKey: "header.notif.spikeTitle",
-    title: "Pic de désinformation détecté",
-    textKey: "header.notif.spikeText",
-    text: "Thème Sécurité · 14 nouvelles mentions en 1 h",
-    timeKey: "header.notif.time5",
-    time: "il y a 5 min",
-    to: "/veille",
-  },
-  {
-    id: "n2",
-    icon: "fa-user-check",
-    tone: "bg-gray-600 text-white",
-    titleKey: "header.notif.reviewTitle",
-    title: "Vérification à relire",
-    textKey: "header.notif.reviewText",
-    text: "Une publication attend votre validation",
-    timeKey: "header.notif.time32",
-    time: "il y a 32 min",
-    to: "/publications",
-  },
-  {
-    id: "n3",
-    icon: "fa-link",
-    tone: "bg-gray-100 text-gray-700",
-    titleKey: "header.notif.syncTitle",
-    title: "Source synchronisée",
-    textKey: "header.notif.syncText",
-    text: "141 nouvelles publications collectées",
-    timeKey: "header.notif.time60",
-    time: "il y a 1 h",
-    to: "/sources",
-  },
-];
-
-const PROFILE_STORAGE_KEY = "saocheck_profile";
-
-function readProfile(): { name: string; photo: string } {
-  try {
-    const stored = JSON.parse(localStorage.getItem(PROFILE_STORAGE_KEY) ?? "{}") as { name?: string; photo?: string };
-    return { name: stored.name?.trim() || "Mahamat A.", photo: stored.photo ?? "" };
-  } catch {
-    return { name: "Mahamat A.", photo: "" };
-  }
 }
 
 function initialsOf(name: string): string {
@@ -134,25 +83,16 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
   const [menu, setMenu] = useState<Menu>(null);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [profile, setProfile] = useState(readProfile);
+  const { user, logout } = useAuth();
+  // Nom et photo du compte connecté (modifiables dans Paramètres).
+  const profile = { name: user?.full_name || "SaoCheck", photo: user?.avatar ?? "" };
+  const roleLabel = user ? tr(`administration.roles.${user.role}`, user.role) : "";
 
   const menusRef = useRef<HTMLDivElement>(null);
   const closeMenu = useMemo(() => () => setMenu(null), []);
   useDismiss(menusRef, menu !== null, closeMenu);
 
-  // Le profil enregistré dans Paramètres met à jour le header.
   useEffect(() => {
-    const refresh = () => setProfile(readProfile());
-    window.addEventListener("storage", refresh);
-    window.addEventListener("focus", refresh);
-    return () => {
-      window.removeEventListener("storage", refresh);
-      window.removeEventListener("focus", refresh);
-    };
-  }, []);
-
-  useEffect(() => {
-    setProfile(readProfile());
     setMenu(null);
   }, [location.pathname]);
 
@@ -174,6 +114,50 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
   )[0];
   const pageTitle = titleMatch ? tr(titleMatch.labelKey, titleMatch.fallback) : tr("navigation.dashboard", "Tableau de bord");
 
+  // Notifications tirées des compteurs de l'API : ce qui attend l'équipe en ce moment.
+  const stats = useDashboardStats().data;
+  const toReview = stats ? stats.fact_checks_awaiting_edition + stats.fact_checks_awaiting_chief : 0;
+  const fromPublic = stats ? stats.new_submissions + stats.new_error_reports + stats.new_topic_suggestions : 0;
+  const NOTIFICATIONS: Notification[] = [
+    ...(stats && stats.active_alerts > 0
+      ? [
+          {
+            id: `alerts:${stats.active_alerts}`,
+            icon: "fa-triangle-exclamation",
+            tone: "bg-brand-red text-white",
+            title: tr("header.notif.alertsTitle", "Alertes à traiter"),
+            text: tr("header.notif.alertsText", "{count} alerte(s) active(s), dont {high} de gravité élevée")
+              .replace("{count}", String(stats.active_alerts))
+              .replace("{high}", String(stats.high_alerts)),
+            to: "/veille",
+          },
+        ]
+      : []),
+    ...(toReview > 0
+      ? [
+          {
+            id: `review:${toReview}`,
+            icon: "fa-user-check",
+            tone: "bg-gray-600 text-white",
+            title: tr("header.notif.reviewTitle", "Vérification à relire"),
+            text: tr("header.notif.reviewCount", "{count} vérification(s) en attente dans le circuit éditorial").replace("{count}", String(toReview)),
+            to: "/publications",
+          },
+        ]
+      : []),
+    ...(fromPublic > 0
+      ? [
+          {
+            id: `inbox:${fromPublic}`,
+            icon: "fa-inbox",
+            tone: "bg-gray-100 text-gray-700",
+            title: tr("header.notif.inboxTitle", "Nouveaux envois du public"),
+            text: tr("header.notif.inboxText", "{count} envoi(s) à traiter dans la boîte de réception").replace("{count}", String(fromPublic)),
+            to: "/boite-de-reception",
+          },
+        ]
+      : []),
+  ];
   const unread = NOTIFICATIONS.filter((n) => !readIds.includes(n.id)).length;
   const currentLang = LANGUAGES.find((l) => l.value === language) ?? LANGUAGES[0];
 
@@ -287,6 +271,9 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                   </button>
                 )}
               </div>
+              {NOTIFICATIONS.length === 0 && (
+                <p className="px-5 pb-4 text-sm text-gray-500">{tr("header.notif.none", "Rien en attente pour le moment.")}</p>
+              )}
               <ul className="max-h-80 overflow-y-auto px-2 pb-2">
                 {NOTIFICATIONS.map((n) => {
                   const isRead = readIds.includes(n.id);
@@ -306,9 +293,8 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                           <i className={`fa-solid ${n.icon}`} aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className={`block text-sm ${isRead ? "font-medium text-gray-500" : "font-bold text-gray-900"}`}>{tr(n.titleKey, n.title)}</span>
-                          <span className="mt-0.5 block truncate text-xs text-gray-500">{tr(n.textKey, n.text)}</span>
-                          <span className="mt-1 block text-[11px] text-gray-400">{tr(n.timeKey, n.time)}</span>
+                          <span className={`block text-sm ${isRead ? "font-medium text-gray-500" : "font-bold text-gray-900"}`}>{n.title}</span>
+                          <span className="mt-0.5 block truncate text-xs text-gray-500">{n.text}</span>
                         </span>
                         {!isRead && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-red" aria-hidden="true" />}
                       </button>
@@ -370,7 +356,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
             </span>
             <span className="hidden text-left md:block">
               <span className="block max-w-[10rem] truncate text-sm font-bold text-gray-900">{profile.name}</span>
-              <span className="block text-[11px] text-gray-400">{tr("header.role", "Analyste · Fact-checker")}</span>
+              <span className="block text-[11px] text-gray-400">{roleLabel}</span>
             </span>
             <i className={`fa-solid fa-chevron-down hidden text-[10px] text-gray-400 transition md:block ${menu === "profile" ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
@@ -378,7 +364,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
             <div className={`${panel} w-64 p-2`} role="menu">
               <div className="mb-1 rounded-2xl bg-gradient-to-br from-gray-500 to-gray-600 p-4 text-white">
                 <p className="truncate text-sm font-bold">{profile.name}</p>
-                <p className="text-[11px] text-white/70">{tr("header.role", "Analyste · Fact-checker")}</p>
+                <p className="text-[11px] text-white/70">{roleLabel}</p>
               </div>
               {[
                 { icon: "fa-user", label: tr("header.myProfile", "Mon profil"), to: "/parametres" },
@@ -398,7 +384,10 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => navigate("/connexion")}
+                onClick={() => {
+                  logout();
+                  navigate("/connexion", { replace: true });
+                }}
                 className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-bold text-brand-red transition hover:bg-brand-light"
               >
                 <i className="fa-solid fa-right-from-bracket w-4 text-center" aria-hidden="true" />
@@ -421,6 +410,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
 
 function CommandPalette({ onClose, tr }: { onClose: () => void; tr: (key: string, fallback: string) => string }) {
   const navigate = useNavigate();
+  const role = useAuth().user?.role;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -429,10 +419,10 @@ function CommandPalette({ onClose, tr }: { onClose: () => void; tr: (key: string
     const q = normalize(query.trim());
     const filter = (items: NavItem[]) => items.filter((item) => !q || normalize(tr(item.labelKey, item.fallback)).includes(q));
     return [
-      { title: tr("header.palette.actions", "Actions rapides"), items: filter(QUICK_ACTIONS) },
-      { title: tr("header.palette.pages", "Pages"), items: filter([...MAIN_NAV, ...SECONDARY_NAV]) },
+      { title: tr("header.palette.actions", "Actions rapides"), items: filter(visibleFor(QUICK_ACTIONS, role)) },
+      { title: tr("header.palette.pages", "Pages"), items: filter(visibleFor([...MAIN_NAV, ...SECONDARY_NAV], role)) },
     ].filter((group) => group.items.length > 0);
-  }, [query, tr]);
+  }, [query, tr, role]);
 
   const flat = groups.flatMap((group) => group.items);
 

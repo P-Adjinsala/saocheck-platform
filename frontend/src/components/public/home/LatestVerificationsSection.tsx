@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ROUTES, useEditorialVocabulary } from "../../../constants/editorial";
-import { getLatestFactChecks, type FactCheck } from "../../../data/factChecks";
 import { useFormatDate } from "../../../i18n/localized";
+import { useLatestFactChecks } from "../../../services/factChecks";
+import type { FactCheckCard } from "../../../types/factCheck";
+import { CardSkeletons, LoadError } from "../DataState";
 import { useTr } from "../../editor/useTr";
 import { Reveal } from "../motion";
 import SectionHeading from "./SectionHeading";
@@ -11,7 +13,7 @@ import { ArrowUpRightIcon, PillLink } from "../ui";
 const ALL = "all";
 
 // Carte : le bas se remplit de rouge au survol, la carte se soulève, l'image zoome.
-function VerificationCard({ item }: { item: FactCheck }) {
+function VerificationCard({ item }: { item: FactCheckCard }) {
   const { verdictsByKey, thematiquesByKey } = useEditorialVocabulary();
   const formatDate = useFormatDate();
   const verdict = verdictsByKey[item.verdict];
@@ -77,7 +79,7 @@ function VerificationCard({ item }: { item: FactCheck }) {
 export default function LatestVerificationsSection() {
   const tr = useTr();
   const { verdicts } = useEditorialVocabulary();
-  const latest = getLatestFactChecks(6);
+  const { items: latest, loading, error, reload } = useLatestFactChecks(6);
   const [active, setActive] = useState<string>(ALL);
 
   // Onglets : « Toutes » puis uniquement les verdicts présents parmi les dernières vérifications.
@@ -138,7 +140,11 @@ export default function LatestVerificationsSection() {
           </Reveal>
         )}
 
-        {visible.length > 0 ? (
+        {error ? (
+          <LoadError onRetry={reload} className="mt-12" />
+        ) : loading ? (
+          <CardSkeletons count={6} className="mt-12" />
+        ) : visible.length > 0 ? (
           <ul className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
             {visible.map((item, index) => (
               <Reveal as="li" key={item.slug} delay={(index % 3) * 100}>

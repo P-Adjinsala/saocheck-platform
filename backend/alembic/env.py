@@ -1,30 +1,37 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import create_engine, pool
 
+import app.models  # noqa: F401  (enregistre toutes les tables dans Base.metadata)
 from app.core.config import settings
 from app.core.database import Base
-import app.models
 
-a_config = context.config
-if a_config.config_file_name:
-    fileConfig(a_config.config_file_name)
+config = context.config
+if config.config_file_name:
+    fileConfig(config.config_file_name)
 
-a_config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 target_metadata = Base.metadata
 
 
-def run_migrations_offline():
-    context.configure(url=settings.DATABASE_URL, target_metadata=target_metadata, literal_binds=True, dialect_opts={"paramstyle": "named"})
+def run_migrations_offline() -> None:
+    """Génère le SQL sans se connecter à la base."""
+    context.configure(
+        url=settings.DATABASE_URL.render_as_string(hide_password=False),
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
     with context.begin_transaction():
         context.run_migrations()
 
 
-def run_migrations_online():
-    connectable = engine_from_config(a_config.get_section(a_config.config_ini_section, {}), prefix="sqlalchemy.", poolclass=pool.NullPool)
+def run_migrations_online() -> None:
+    # L'URL est passée directement au moteur : pas d'interpolation par configparser,
+    # donc un mot de passe contenant « % » ou « @ » fonctionne.
+    connectable = create_engine(settings.DATABASE_URL, poolclass=pool.NullPool)
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
         with context.begin_transaction():
             context.run_migrations()
 

@@ -1,20 +1,54 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import AuthShell from "../../components/auth/AuthShell";
+import { useAuth } from "../../context/AuthContext";
+import { isApiError } from "../../services/api";
 
 const labelClass = "mb-1 block pl-5 text-xs font-semibold text-gray-600";
 const inputClass =
   "w-full rounded-full border border-transparent bg-brand-light px-6 py-3.5 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
+/** Page demandée avant la connexion (transmise par RequireAuth), sinon le tableau de bord. */
+function targetFrom(state: unknown): string {
+  const from = (state as { from?: unknown } | null)?.from;
+  // Seulement une adresse interne : jamais de redirection vers un autre site.
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/dashboard";
+}
+
+function loginErrorMessage(error: unknown): string {
+  if (isApiError(error, 401)) return "Adresse e-mail ou mot de passe incorrect.";
+  if (isApiError(error, 403) || isApiError(error, 429)) return error.message;
+  if (isApiError(error, 422)) return "Vérifiez l'adresse e-mail saisie.";
+  if (isApiError(error, 0)) return "Le serveur est injoignable. Vérifiez votre connexion et réessayez.";
+  return "La connexion a échoué. Réessayez dans un instant.";
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { status, login } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Déjà connecté : inutile d'afficher le formulaire.
+  if (status === "authenticated" && !submitting) {
+    return <Navigate to={targetFrom(location.state)} replace />;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // TODO: brancher sur le backend d'authentification une fois prêt.
-    navigate("/dashboard");
+    const data = new FormData(event.currentTarget);
+    setError("");
+    setSubmitting(true);
+    try {
+      await login(String(data.get("email") ?? ""), String(data.get("password") ?? ""), data.get("remember-me") === "on");
+      navigate(targetFrom(location.state), { replace: true });
+    } catch (failure) {
+      setError(loginErrorMessage(failure));
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -33,7 +67,13 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <form className="mx-auto mt-8 w-full max-w-sm space-y-4" onSubmit={handleSubmit}>
+      <form className="mx-auto mt-8 w-full max-w-sm space-y-4" onSubmit={handleSubmit} aria-describedby={error ? "login-error" : undefined}>
+        {error && (
+          <p id="login-error" role="alert" className="rounded-2xl bg-red-50 px-5 py-3 text-sm leading-6 text-red-800 ring-1 ring-red-100">
+            {error}
+          </p>
+        )}
+
         <div>
           <label htmlFor="email" className={labelClass}>
             Adresse e-mail
@@ -90,9 +130,10 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="mx-auto mt-2 flex w-full items-center justify-center rounded-full bg-brand-red px-10 py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 sm:w-auto"
+          disabled={submitting}
+          className="mx-auto mt-2 flex w-full items-center justify-center rounded-full bg-brand-red px-10 py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60 sm:w-auto"
         >
-          Se connecter
+          {submitting ? "Connexion…" : "Se connecter"}
         </button>
       </form>
 

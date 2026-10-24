@@ -5,39 +5,24 @@ import { SectionTitle } from "../../components/public/section/SectionShell";
 import StatTiles from "../../components/public/section/StatTiles";
 import WorkShell from "../../components/public/section/WorkShell";
 import { ROUTES } from "../../constants/editorial";
-import { factChecks } from "../../data/factChecks";
+import { LoadError, LoadingBlock } from "../../components/public/DataState";
 import { correctionsContent } from "../../content/public/corrections";
 import { useFormatDate, useLocalized } from "../../i18n/localized";
+import { usePublicCorrections } from "../../services/factChecks";
+import type { CorrectionEntry } from "../../types/factCheck";
 
-// Archive publique des corrections et mises à jour (cahier, section 36).
-// Les lignes viennent du champ `corrections` de chaque fact-check.
-type Row = {
-  date: string;
-  slug: string;
-  title: string;
-  kind: "correction" | "mise-a-jour";
-  text: string;
-};
-
-const rows: Row[] = factChecks
-  .flatMap((factCheck) =>
-    (factCheck.corrections ?? []).map((correction) => ({
-      date: correction.date,
-      slug: factCheck.slug,
-      title: factCheck.title,
-      kind: correction.kind ?? ("correction" as const),
-      text: correction.text,
-    })),
-  )
-  .sort((a, b) => b.date.localeCompare(a.date));
+// Archive publique des corrections et mises à jour (cahier, section 36),
+// de la plus récente à la plus ancienne (GET /public/corrections).
 
 const ALL = "all";
-type Filter = typeof ALL | Row["kind"];
+type Filter = typeof ALL | CorrectionEntry["kind"];
 
 export default function CorrectionsPage() {
   const c = useLocalized(correctionsContent);
   const formatDate = useFormatDate();
   const [filter, setFilter] = useState<Filter>(ALL);
+  const { data, error, loading, reload } = usePublicCorrections();
+  const rows = data ?? [];
 
   const tabs: { key: Filter; label: string }[] = [
     { key: ALL, label: c.tabs.all },
@@ -80,10 +65,14 @@ export default function CorrectionsPage() {
           </div>
         </div>
 
-        {visible.length > 0 ? (
+        {error ? (
+          <LoadError onRetry={reload} className="mt-8" />
+        ) : loading ? (
+          <LoadingBlock className="py-12" />
+        ) : visible.length > 0 ? (
           <ul className="mt-8 space-y-4">
             {visible.map((row, index) => (
-              <Reveal as="li" key={`${row.slug}-${row.date}`} delay={Math.min(index, 5) * 60}>
+              <Reveal as="li" key={`${row.slug}-${row.date}-${index}`} delay={Math.min(index, 5) * 60}>
                 <Link
                   to={`${ROUTES.verifications}/${row.slug}`}
                   className="group relative grid gap-4 overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:grid-cols-[11rem_1fr] sm:p-6"
@@ -108,10 +97,16 @@ export default function CorrectionsPage() {
                     </time>
                   </span>
                   <span className="relative">
-                    <span className="block font-display text-base font-bold leading-6 text-gray-900 transition-colors duration-500 group-hover:text-white">
+                    <span
+                      lang={row.lang}
+                      className="block font-display text-base font-bold leading-6 text-gray-900 transition-colors duration-500 group-hover:text-white"
+                    >
                       {row.title}
                     </span>
-                    <span className="mt-1 block text-sm leading-6 text-gray-600 transition-colors duration-500 group-hover:text-white/90">
+                    <span
+                      lang={row.lang}
+                      className="mt-1 block text-sm leading-6 text-gray-600 transition-colors duration-500 group-hover:text-white/90"
+                    >
                       {row.text}
                     </span>
                   </span>

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LOGO_URL } from "../../constants/brand";
 import { ROUTES, useEditorialVocabulary } from "../../constants/editorial";
 import { useLanguage } from "../../context/LanguageContext";
-import { getLatestFactChecks } from "../../data/factChecks";
+import { useLatestFactChecks } from "../../services/factChecks";
 import { useTr } from "../editor/useTr";
 import { PORTAL_LANGUAGES, PORTAL_NAV, isActivePath, type PortalNavItem } from "./portalNav";
 
@@ -309,7 +309,8 @@ export default function PublicHeader() {
     setSearchOpen(false);
   }
 
-  const latest = searchOpen ? getLatestFactChecks(3) : [];
+  // Lues seulement à l'ouverture du panneau de recherche.
+  const { items: latest } = useLatestFactChecks(3, searchOpen);
   const { thematiques } = useEditorialVocabulary();
   const iconButton =
     "flex h-10 w-10 items-center justify-center rounded-full text-gray-600 transition duration-200 hover:bg-gray-100 hover:text-gray-900";

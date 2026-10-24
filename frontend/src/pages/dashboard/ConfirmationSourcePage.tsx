@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
-import SuccessScene, { makeReference, rise, useCountUp } from "../../components/dashboard/SuccessScene";
+import SuccessScene, { rise } from "../../components/dashboard/SuccessScene";
+import type { SourceTestResult } from "../../services/team";
 
 type Channel = "twitter" | "facebook" | "telegram" | "rss";
 
@@ -13,7 +14,11 @@ interface SourceState {
   category?: string;
   region?: string;
   frequency?: string;
-  token?: string;
+  id?: string;
+  /** Un jeton d'accès a été enregistré (sa valeur n'est jamais gardée dans le navigateur). */
+  hasToken?: boolean;
+  /** Résultat du test de connexion fait juste après l'enregistrement. */
+  test?: SourceTestResult | null;
 }
 
 const CHANNELS: Record<Channel, { icon: string; tile: string; label: string; prefix: string }> = {
@@ -39,8 +44,8 @@ const FREQUENCY_ICONS: Record<string, string> = {
 
 const REGION_NAMES: Record<string, string> = { ndjamena: "N'Djamena", ouaddai: "Ouaddaï", logoneOccidental: "Logone Occidental" };
 
-/** Durée de chaque phase de la première collecte simulée (ms). */
-const PHASE_MS = 1300;
+/** Durée de l'animation de chaque étape du circuit de collecte (ms). */
+const PHASE_MS = 900;
 
 /** Affiche l'identifiant avec le préfixe du canal, sans le dupliquer. */
 function displayIdentifier(channel: Channel, identifier?: string): string {
@@ -74,29 +79,23 @@ export default function ConfirmationSourcePage() {
     ? t("sourceConfirmation.messageWithName").replace("{name}", sourceName)
     : t("sourceConfirmation.message");
 
-  const [reference] = useState(() => makeReference("SRC"));
+  const reference = state.id ? `SRC-${state.id.slice(0, 8).toUpperCase()}` : "";
+  const test = state.test ?? null;
 
-  // Première collecte simulée : 3 phases, puis bilan chiffré.
+  // Animation du circuit source → analyse → veille.
   const [phase, setPhase] = useState(0);
-  const [stats] = useState(() => ({
-    messages: 80 + Math.floor(Math.random() * 160),
-    signals: 2 + Math.floor(Math.random() * 6),
-  }));
-
   useEffect(() => {
-    const timers = [1, 2, 3].map((p) => window.setTimeout(() => setPhase(p), 1500 + (p - 1) * PHASE_MS));
+    const timers = [1, 2, 3].map((p) => window.setTimeout(() => setPhase(p), 600 + (p - 1) * PHASE_MS));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, []);
 
-  const done = phase >= 3;
-  const messages = useCountUp(done ? stats.messages : 0, 1400);
-  const signals = useCountUp(done ? stats.signals : 0, 1400, 200);
-
-  const phases = [
-    { icon: "fa-plug", label: tr("sourceConfirmation.phaseConnect", "Connexion au canal") },
-    { icon: "fa-download", label: tr("sourceConfirmation.phaseRead", "Lecture des publications récentes") },
-    { icon: "fa-wand-magic-sparkles", label: tr("sourceConfirmation.phaseAnalyze", "Indexation et analyse IA") },
-  ];
+  const testBadge = !test
+    ? { label: tr("sourceConfirmation.untested", "Non testée"), tone: "bg-amber-50 text-amber-700", icon: "fa-circle-question" }
+    : test.skipped
+      ? { label: tr("sourceConfirmation.collectorManaged", "Collecteur externe"), tone: "bg-gray-100 text-gray-700", icon: "fa-plug" }
+      : test.ok
+        ? { label: tr("sourceConfirmation.testOk", "Connexion réussie"), tone: "bg-green-50 text-green-700", icon: "fa-check" }
+        : { label: tr("sourceConfirmation.testFailed", "À vérifier"), tone: "bg-brand-light text-brand-red", icon: "fa-triangle-exclamation" };
 
   const recap = [
     {
@@ -107,9 +106,9 @@ export default function ConfirmationSourcePage() {
     { icon: "fa-location-dot", label: tr("sourceConfirmation.region", "Zone"), value: regionLabel },
     { icon: FREQUENCY_ICONS[frequency], label: tr("sourceConfirmation.frequency", "Fréquence"), value: t(`sourceLink.frequencies.${frequency}`) },
     {
-      icon: state.token ? "fa-key" : "fa-globe",
+      icon: state.hasToken ? "fa-key" : "fa-globe",
       label: tr("sourceConfirmation.access", "Accès"),
-      value: state.token ? tr("sourceConfirmation.tokenSaved", "Jeton enregistré") : tr("sourceConfirmation.publicAccess", "Accès public"),
+      value: state.hasToken ? tr("sourceConfirmation.tokenSaved", "Jeton enregistré") : tr("sourceConfirmation.publicAccess", "Accès public"),
     },
   ];
 
@@ -205,67 +204,42 @@ export default function ConfirmationSourcePage() {
               </p>
             </section>
 
-            {/* Première collecte */}
+            {/* Test de connexion */}
             <section className="sc-rise flex flex-col rounded-3xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.3)}>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.firstCollection", "Première collecte")}</p>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                    done ? "bg-green-50 text-green-700" : "bg-brand-light text-brand-red"
-                  }`}
-                >
-                  <i className={`fa-solid ${done ? "fa-check" : "fa-circle-notch motion-safe:animate-spin"}`} aria-hidden="true" />
-                  {done ? tr("sourceConfirmation.collectionDone", "Terminée") : `${Math.round((phase / 3) * 100)} %`}
+                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.connectionTest", "Test de connexion")}</p>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${testBadge.tone}`}>
+                  <i className={`fa-solid ${testBadge.icon}`} aria-hidden="true" />
+                  {testBadge.label}
                 </span>
               </div>
 
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-gray-100">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-red-300 to-brand-red transition-all ease-out"
-                  style={{ width: `${Math.max(6, (phase / 3) * 100)}%`, transitionDuration: `${PHASE_MS}ms` }}
-                />
-              </div>
-
-              <ul className="mt-4 space-y-2.5">
-                {phases.map((p, i) => {
-                  const status = phase > i ? "done" : phase === i ? "running" : "pending";
-                  return (
-                    <li key={p.icon} className="flex items-center gap-3 text-sm">
+              {test && test.steps.length > 0 ? (
+                <ul className="mt-4 space-y-2.5">
+                  {test.steps.map((step) => (
+                    <li key={step.label} className="flex items-start gap-3 text-sm">
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] transition-all duration-500 ${
-                          status === "done"
-                            ? "bg-brand-red text-white"
-                            : status === "running"
-                              ? "bg-brand-light text-brand-red ring-2 ring-brand-red/30"
-                              : "bg-gray-100 text-gray-300"
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                          step.ok ? "bg-brand-red text-white" : "bg-brand-light text-brand-red ring-2 ring-brand-red/30"
                         }`}
                       >
-                        <i
-                          className={`fa-solid ${status === "done" ? "fa-check" : status === "running" ? "fa-circle-notch motion-safe:animate-spin" : p.icon}`}
-                          aria-hidden="true"
-                        />
+                        <i className={`fa-solid ${step.ok ? "fa-check" : "fa-xmark"}`} aria-hidden="true" />
                       </span>
-                      <span className={status === "pending" ? "text-gray-400" : "font-semibold text-gray-800"}>{p.label}</span>
+                      <span>
+                        <span className="block font-semibold text-gray-800">{step.label}</span>
+                        {step.detail && <span className="block text-xs text-gray-500">{step.detail}</span>}
+                      </span>
                     </li>
-                  );
-                })}
-              </ul>
+                  ))}
+                </ul>
+              ) : null}
 
-              <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
-                <div className={`rounded-2xl p-4 transition-all duration-700 ${done ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-300"}`}>
-                  <p className="font-display text-3xl font-extrabold tabular-nums">{messages}</p>
-                  <p className={`mt-1 text-[11px] font-semibold ${done ? "text-white/70" : ""}`}>{tr("sourceConfirmation.messages", "Publications collectées")}</p>
-                </div>
-                <div
-                  className={`rounded-2xl p-4 transition-all duration-700 ${
-                    done ? "bg-gradient-to-br from-red-950 to-brand-red text-white" : "bg-gray-50 text-gray-300"
-                  }`}
-                >
-                  <p className="font-display text-3xl font-extrabold tabular-nums">{signals}</p>
-                  <p className={`mt-1 text-[11px] font-semibold ${done ? "text-white/70" : ""}`}>{tr("sourceConfirmation.signals", "Signaux à examiner")}</p>
-                </div>
-              </div>
-              <p className="mt-3 flex items-center gap-2 text-xs text-gray-500">
+              <p className="mt-4 rounded-2xl bg-gray-50 p-4 text-sm leading-6 text-gray-700">
+                {test?.message ??
+                  tr("sourceConfirmation.testUnavailable", "Le test n'a pas pu être lancé. Relancez-le depuis la page Sources (menu de la source, « Tester le flux »).")}
+              </p>
+
+              <p className="mt-auto flex items-center gap-2 pt-4 text-xs text-gray-500">
                 <i className="fa-solid fa-rotate text-brand-red" aria-hidden="true" />
                 {tr("sourceConfirmation.nextSync", "Prochaine synchronisation")} · {tr(`sourceConfirmation.next.${frequency}`, t(`sourceLink.frequencies.${frequency}`))}
               </p>

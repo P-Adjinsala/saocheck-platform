@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useTr } from "./useTr";
+import { api, isApiError } from "../../services/api";
 
 /* Champs réutilisables de l'espace d'édition. */
 
@@ -261,7 +262,8 @@ export function Repeater<T>({
 }
 
 /* ------------------------------------------------------------------ */
-/* Image : URL ou fichier local, texte alternatif, légende, crédit     */
+/* Image : adresse web ou fichier envoyé à l'API, texte alternatif,    */
+/* légende, crédit                                                     */
 /* ------------------------------------------------------------------ */
 
 export interface ImageValue {
@@ -285,8 +287,11 @@ export function ImageField({
   const tr = useTr();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
 
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+  // L'image est envoyée à l'API, qui renvoie son adresse publique : le portail et les données
+  // ClaimReview ont besoin d'une adresse web, pas d'un fichier intégré à l'article.
+  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -295,9 +300,17 @@ export function ImageField({
       return;
     }
     setError("");
-    const reader = new FileReader();
-    reader.onload = () => typeof reader.result === "string" && onChange({ ...value, url: reader.result });
-    reader.readAsDataURL(file);
+    setUploading(true);
+    try {
+      const data = new FormData();
+      data.append("file", file);
+      const { url } = await api.post<{ url: string }>("/media/images", data);
+      onChange({ ...value, url });
+    } catch (failure) {
+      setError(isApiError(failure, 422) ? failure.message : tr("editor.imageUploadFailed", "L'envoi de l'image a échoué. Réessayez."));
+    } finally {
+      setUploading(false);
+    }
   }
 
   return (
@@ -316,9 +329,16 @@ export function ImageField({
             </button>
           </>
         ) : (
-          <button type="button" onClick={() => inputRef.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-2 text-gray-400 transition hover:bg-brand-light hover:text-brand-red">
-            <i className="fa-solid fa-image text-2xl" aria-hidden="true" />
-            <span className="text-xs font-bold">{tr("editor.chooseImage", "Choisir une image")}</span>
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => inputRef.current?.click()}
+            className="flex h-full w-full flex-col items-center justify-center gap-2 text-gray-400 transition hover:bg-brand-light hover:text-brand-red disabled:cursor-wait"
+          >
+            <i className={`fa-solid ${uploading ? "fa-spinner fa-spin" : "fa-image"} text-2xl`} aria-hidden="true" />
+            <span className="text-xs font-bold">
+              {uploading ? tr("editor.uploading", "Envoi de l'image…") : tr("editor.chooseImage", "Choisir une image")}
+            </span>
           </button>
         )}
         <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} className="hidden" />
@@ -326,9 +346,9 @@ export function ImageField({
       <div className="space-y-3">
         <Field label={tr("editor.imageUrl", "Adresse de l'image")}>
           <input
-            value={value.url.startsWith("data:") ? tr("editor.localFile", "Fichier importé depuis l'ordinateur") : value.url}
-            readOnly={value.url.startsWith("data:")}
-            onChange={(e) => onChange({ ...value, url: e.target.value })}
+            type="url"
+            value={value.url}
+            onChange={(e) => onChange({ ...value, url: e.target.value.trim() })}
             placeholder="https://…"
             className={inputCls}
           />

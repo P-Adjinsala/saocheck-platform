@@ -119,7 +119,7 @@ export default function SignalerErreurPage() {
 
     try {
       const { website: _website, ...payload } = form;
-      await api.post("/error-reports", payload);
+      await api.post("/public/error-reports", payload);
       setStatus("success");
       setForm({ ...initialForm, articleUrl: "" });
     } catch (error) {

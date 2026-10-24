@@ -1,82 +1,41 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
+import { INTL_LOCALES } from "../../i18n/localized";
+import { isApiError } from "../../services/api";
+import { sourcesApi, useSources, useSourcesOverview, type SourceItem } from "../../services/team";
+import { platformMeta } from "./monitoring/platforms";
+import { useRelativeTime } from "./useRelativeTime";
 
 /* ================================================================== */
-/* Types et données (fictives, en attente de l'API)                    */
+/* Source affichée (réponse de l'API mise en forme)                    */
 /* ================================================================== */
-
-type SourceStatus = "connected" | "sync";
 
 interface Source {
   id: string;
-  nameKey: string;
+  name: string;
+  platform: string;
   type: string;
-  categoryKey: string;
-  regionKey: string;
-  activityKey: string;
+  category: string;
+  region: string;
+  /** Dernière collecte (ou état de la connexion). */
+  activity: string;
   alerts: number;
+  contents: number;
+  /** Fiabilité estimée, en %. */
   reliability: number;
   active: boolean;
-  status: SourceStatus;
+  hasError: boolean;
   icon: string;
-  /** Teinte de la charte attribuée à la source (jauge, pastilles). */
+  /** Teinte de la charte attribuée à la plateforme (jauge, pastilles). */
   shade: { hex: string; bg: string; text: string };
+  raw: SourceItem;
 }
 
-const initialSources: Source[] = [
-  {
-    id: "twitter", nameKey: "twitter", type: "TWITTER / X", categoryKey: "politicsSecurity", regionKey: "nationalChad",
-    activityKey: "live12", alerts: 24, reliability: 99.1, active: true, status: "connected", icon: "fa-brands fa-x-twitter",
-    shade: { hex: "#111827", bg: "bg-gray-900", text: "text-white" },
-  },
-  {
-    id: "facebook", nameKey: "facebook", type: "FACEBOOK", categoryKey: "socialRumors", regionKey: "ndjamena",
-    activityKey: "live24", alerts: 38, reliability: 96.4, active: true, status: "connected", icon: "fa-brands fa-facebook-f",
-    shade: { hex: "#450a0a", bg: "bg-red-950", text: "text-white" },
-  },
-  {
-    id: "telegram", nameKey: "telegram", type: "TELEGRAM", categoryKey: "borderSecurity", regionKey: "lakeChadCameroon",
-    activityKey: "twoMinutes", alerts: 12, reliability: 91.8, active: false, status: "sync", icon: "fa-brands fa-telegram",
-    shade: { hex: "#f87171", bg: "bg-red-400", text: "text-white" },
-  },
-  {
-    id: "rss", nameKey: "rss", type: "NEWS RSS", categoryKey: "officialPress", regionKey: "nationalChad",
-    activityKey: "fiveMinutes", alerts: 5, reliability: 95.0, active: true, status: "connected", icon: "fa-solid fa-rss",
-    shade: { hex: "#9ca3af", bg: "bg-gray-400", text: "text-white" },
-  },
-  {
-    id: "radio", nameKey: "radio", type: "RADIO / TV", categoryKey: "audioRadio", regionKey: "national",
-    activityKey: "liveAudio", alerts: 8, reliability: 92.5, active: true, status: "connected", icon: "fa-solid fa-radio",
-    shade: { hex: "#fca5a5", bg: "bg-red-300", text: "text-red-950" },
-  },
-  {
-    id: "whatsapp", nameKey: "whatsapp", type: "WHATSAPP", categoryKey: "citizenReports", regionKey: "allProvinces",
-    activityKey: "live", alerts: 45, reliability: 89.4, active: true, status: "connected", icon: "fa-brands fa-whatsapp",
-    shade: { hex: "#af101a", bg: "bg-brand-red", text: "text-white" },
-  },
-];
-
-const filters = [
-  { id: "all", labelKey: "allSources" },
-  { id: "twitter", labelKey: "twitterFilter" },
-  { id: "facebook", labelKey: "facebookFilter" },
-  { id: "telegram", labelKey: "telegramFilter" },
-  { id: "rss", labelKey: "rssFilter" },
-  { id: "whatsapp", labelKey: "whatsappFilter" },
-  { id: "radio", labelKey: "radioFilter" },
-];
-
-// Journal de synchronisation (démonstration).
-const syncLog = [
-  { id: 1, sourceId: "whatsapp", event: "alerts", count: 6, date: "22 oct. 2026", time: "21:12" },
-  { id: 2, sourceId: "facebook", event: "sync", count: 1240, date: "22 oct. 2026", time: "21:05" },
-  { id: 3, sourceId: "telegram", event: "error", count: 0, date: "22 oct. 2026", time: "20:48" },
-  { id: 4, sourceId: "twitter", event: "alerts", count: 3, date: "22 oct. 2026", time: "20:31" },
-  { id: 5, sourceId: "radio", event: "sync", count: 18, date: "22 oct. 2026", time: "19:57" },
-  { id: 6, sourceId: "rss", event: "sync", count: 42, date: "22 oct. 2026", time: "19:40" },
-] as const;
+// Pastilles claires : texte foncé pour rester lisible.
+const LIGHT_DOTS = /-(200|300|400)$/;
 
 /* ================================================================== */
 /* Éléments réutilisables                                              */
@@ -108,7 +67,7 @@ function StatusDot({ active }: { active: boolean }) {
 
 export default function SourcesPage() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Traduction avec repli : les nouvelles clés s'affichent en français
   // tant qu'elles ne sont pas ajoutées aux fichiers de langue.
@@ -117,7 +76,12 @@ export default function SourcesPage() {
     return !value || value === key ? fallback : value;
   };
 
-  const [sources, setSources] = useState<Source[]>(initialSources);
+  const { hasRole } = useAuth();
+  const canManage = hasRole("administrator");
+  const relativeTime = useRelativeTime();
+  const sourcesQuery = useSources();
+  const overviewQuery = useSourcesOverview();
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [channelFilter, setChannelFilter] = useState("all");
@@ -125,7 +89,41 @@ export default function SourcesPage() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [hoveredSlice, setHoveredSlice] = useState<string | null>(null);
 
-  const name = (source: Source) => t(`sources.items.${source.nameKey}`);
+  const otherLabel = tr("monitoring.otherPlatform", "Autre");
+  const sources: Source[] = useMemo(
+    () =>
+      (sourcesQuery.data?.items ?? []).map((item) => {
+        const meta = platformMeta(item.platform, otherLabel);
+        const activity = !item.active
+          ? tr("sources.paused", "En pause")
+          : item.last_status === "error"
+            ? tr("sources.connectionError", "Erreur de connexion")
+            : item.last_checked_at
+              ? `${tr("sources.lastCollect", "Collecte")} ${relativeTime(item.last_checked_at)}`
+              : tr("sources.waitingFirstCollect", "En attente de la première collecte");
+        return {
+          id: item.id,
+          name: item.name,
+          platform: (item.platform ?? "other").toLowerCase(),
+          type: meta.label.toUpperCase(),
+          category: item.category ?? "—",
+          region: item.region ?? "—",
+          activity,
+          alerts: item.alerts_30d,
+          contents: item.contents_24h,
+          reliability: Math.round(item.reliability_score * 1000) / 10,
+          active: item.active,
+          hasError: item.last_status === "error",
+          icon: meta.icon,
+          shade: { hex: meta.color, bg: meta.dot, text: LIGHT_DOTS.test(meta.dot) ? "text-gray-900" : "text-white" },
+          raw: item,
+        };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sourcesQuery.data, relativeTime, otherLabel],
+  );
+
+  const name = (source: Source) => source.name;
 
   // Ferme le menu d'actions au clic extérieur ou avec Échap.
   useEffect(() => {
@@ -140,52 +138,87 @@ export default function SourcesPage() {
     };
   }, [openMenu]);
 
+  // Filtres de plateforme : uniquement celles qui ont au moins une source.
+  const filters = [
+    { id: "all", label: t("sources.filters.allSources") },
+    ...[...new Set(sources.map((source) => source.platform))].map((platform) => ({
+      id: platform,
+      label: platformMeta(platform, otherLabel).label,
+    })),
+  ];
+
   const filteredSources = useMemo(() => {
     const q = search.trim().toLowerCase();
     return sources.filter((source) => {
-      const searchable = [
-        t(`sources.items.${source.nameKey}`),
-        source.type,
-        t(`sources.categories.${source.categoryKey}`),
-        t(`sources.regions.${source.regionKey}`),
-      ]
+      const searchable = [source.name, source.type, source.category, source.region, source.raw.identifier ?? "", source.raw.url]
         .join(" ")
         .toLowerCase();
       const matchesSearch = !q || searchable.includes(q);
       const matchesStatus =
         statusFilter === "all" || (statusFilter === "connected" && source.active) || (statusFilter === "inactive" && !source.active);
-      const matchesChannel = channelFilter === "all" || source.id === channelFilter;
+      const matchesChannel = channelFilter === "all" || source.platform === channelFilter || source.id === channelFilter;
       return matchesSearch && matchesStatus && matchesChannel;
     });
-  }, [sources, search, statusFilter, channelFilter, t]);
+  }, [sources, search, statusFilter, channelFilter]);
 
-  const activeCount = sources.filter((s) => s.active).length;
+  const overview = overviewQuery.data;
+  const activeCount = overview?.active ?? sources.filter((s) => s.active).length;
   const totalAlerts = sources.reduce((total, s) => total + s.alerts, 0);
-  const averageReliability = sources.length > 0 ? sources.reduce((total, s) => total + s.reliability, 0) / sources.length : 0;
+  const averageReliability = overview?.average_reliability != null ? overview.average_reliability * 100 : 0;
   const hasFilters = search !== "" || statusFilter !== "all" || channelFilter !== "all";
 
   const quickAccess = [...sources].sort((a, b) => b.alerts - a.alerts).slice(0, 3);
 
-  function toggleSource(id: string) {
+  function refresh() {
+    sourcesQuery.reload();
+    overviewQuery.reload();
+  }
+
+  const describe = (error: unknown) =>
+    isApiError(error, 403)
+      ? tr("sources.notice.forbidden", "Seuls les administrateurs gèrent les sources.")
+      : tr("sources.notice.failed", "L'opération a échoué. Réessayez.");
+
+  async function toggleSource(id: string) {
     const source = sources.find((item) => item.id === id);
     if (!source) return;
     const nextActive = !source.active;
-    setSources((current) =>
-      current.map((item) => (item.id === id ? { ...item, active: nextActive, status: nextActive ? "connected" : "sync" } : item)),
-    );
-    setNotice(
-      nextActive ? `${name(source)} ${t("sources.notice.activated")}` : `${name(source)} ${t("sources.notice.disconnected")}`,
-    );
+    try {
+      await sourcesApi.setActive(id, nextActive);
+      refresh();
+      setNotice(nextActive ? `${name(source)} ${t("sources.notice.activated")}` : `${name(source)} ${t("sources.notice.disconnected")}`);
+    } catch (error) {
+      setNotice(describe(error));
+    }
   }
 
-  function testSource(source: Source) {
-    setNotice(`${t("sources.notice.testStarted")} « ${name(source)} » ${t("sources.notice.testSuccess")}`);
+  async function testSource(source: Source) {
+    setNotice(`${t("sources.notice.testStarted")} « ${name(source)} »…`);
+    try {
+      const result = await sourcesApi.test(source.id);
+      refresh();
+      setNotice(`« ${name(source)} » : ${result.message}`);
+    } catch (error) {
+      setNotice(describe(error));
+    }
   }
 
-  function deleteSource(source: Source) {
-    setSources((current) => current.filter((item) => item.id !== source.id));
-    if (channelFilter === source.id) setChannelFilter("all");
-    setNotice(`${t("sources.notice.source")} « ${name(source)} » ${t("sources.notice.deleted")}`);
+  async function deleteSource(source: Source) {
+    try {
+      await sourcesApi.remove(source.id, true);
+      if (channelFilter === source.id) setChannelFilter("all");
+      refresh();
+      setNotice(`${t("sources.notice.source")} « ${name(source)} » ${t("sources.notice.deleted")}`);
+    } catch (error) {
+      if (isApiError(error, 409)) {
+        // Des contenus ont déjà été collectés : la source est désactivée pour garder l'historique.
+        await sourcesApi.remove(source.id).catch(() => undefined);
+        refresh();
+        setNotice(tr("sources.notice.deactivatedInstead", "« {name} » a déjà collecté des contenus : elle est désactivée pour garder l'historique.").replace("{name}", name(source)));
+        return;
+      }
+      setNotice(describe(error));
+    }
   }
 
   function resetFilters() {
@@ -193,6 +226,12 @@ export default function SourcesPage() {
     setStatusFilter("all");
     setChannelFilter("all");
   }
+
+  const dateTime = useMemo(() => {
+    const date = new Intl.DateTimeFormat(INTL_LOCALES[language], { day: "numeric", month: "short", year: "numeric" });
+    const time = new Intl.DateTimeFormat(INTL_LOCALES[language], { hour: "2-digit", minute: "2-digit" });
+    return (iso: string) => ({ date: date.format(new Date(iso)), time: time.format(new Date(iso)) });
+  }, [language]);
 
   /* ---------- Jauge : part des alertes par source ---------- */
   const arcGap = 1.2;
@@ -209,6 +248,7 @@ export default function SourcesPage() {
     alerts: { label: tr("sources.eventAlerts", "alertes générées"), tone: "bg-brand-light text-brand-red", icon: "fa-bell" },
     sync: { label: tr("sources.eventSync", "messages synchronisés"), tone: "bg-green-50 text-green-700", icon: "fa-rotate" },
     error: { label: tr("sources.eventError", "échec de connexion"), tone: "bg-amber-50 text-amber-700", icon: "fa-triangle-exclamation" },
+    test: { label: tr("sources.eventTest", "test de connexion"), tone: "bg-gray-100 text-gray-700", icon: "fa-plug" },
   } as const;
 
   return (
@@ -227,14 +267,16 @@ export default function SourcesPage() {
                 </h1>
                 <p className="mt-1.5 max-w-2xl text-sm text-gray-500">{t("sources.subtitle")}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => navigate("/sources/nouvelle")}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <i className="fa-solid fa-plus" aria-hidden="true" />
-                {t("sources.newSource")}
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/sources/nouvelle")}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                  {t("sources.newSource")}
+                </button>
+              )}
             </header>
 
             {/* Recherche */}
@@ -263,7 +305,10 @@ export default function SourcesPage() {
             </div>
 
             {notice && (
-              <div role="status" className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200">
+              <div
+                role="status"
+                className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
+              >
                 <span className="flex items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
                     <i className="fa-solid fa-check text-xs" aria-hidden="true" />
@@ -316,10 +361,12 @@ export default function SourcesPage() {
                           {source.alerts} {tr("sources.alertsShort", "alertes")}
                         </span>
                       </div>
-                      <p className={`relative mt-4 font-display text-lg font-bold ${featured ? "text-white" : "text-gray-900"}`}>{name(source)}</p>
+                      <p className={`relative mt-4 font-display text-lg font-bold ${featured ? "text-white" : "text-gray-900"}`}>
+                        {name(source)}
+                      </p>
                       <p className={`relative mt-0.5 flex items-center gap-2 text-xs ${featured ? "text-white/75" : "text-gray-500"}`}>
                         <StatusDot active={source.active} />
-                        {t(`sources.activities.${source.activityKey}`)}
+                        {source.activity}
                       </p>
                     </button>
                   );
@@ -332,7 +379,11 @@ export default function SourcesPage() {
               <SectionHeading
                 title={tr("sources.channels", "Canaux surveillés")}
                 action={
-                  <div role="radiogroup" aria-label={t("sources.status")} className="inline-flex rounded-full bg-white p-1 ring-1 ring-gray-200">
+                  <div
+                    role="radiogroup"
+                    aria-label={t("sources.status")}
+                    className="inline-flex rounded-full bg-white p-1 ring-1 ring-gray-200"
+                  >
                     {[
                       { id: "all", label: t("sources.allStatuses") },
                       { id: "connected", label: t("sources.connected") },
@@ -365,10 +416,12 @@ export default function SourcesPage() {
                       onClick={() => setChannelFilter(filter.id)}
                       aria-pressed={active}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition duration-300 ${
-                        active ? "bg-brand-red text-white shadow-sm shadow-brand-red/25" : "bg-white text-gray-600 ring-1 ring-gray-200 hover:text-brand-red hover:ring-brand-red/40"
+                        active
+                          ? "bg-brand-red text-white shadow-sm shadow-brand-red/25"
+                          : "bg-white text-gray-600 ring-1 ring-gray-200 hover:text-brand-red hover:ring-brand-red/40"
                       }`}
                     >
-                      {t(`sources.filters.${filter.labelKey}`)}
+                      {filter.label}
                     </button>
                   );
                 })}
@@ -401,53 +454,65 @@ export default function SourcesPage() {
                         </span>
 
                         {/* Menu d'actions */}
-                        <div className="relative">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenMenu(openMenu === source.id ? null : source.id);
-                            }}
-                            aria-haspopup="menu"
-                            aria-expanded={openMenu === source.id}
-                            aria-label={tr("sources.actions", "Actions")}
-                            className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900"
-                          >
-                            <i className="fa-solid fa-ellipsis-vertical" aria-hidden="true" />
-                          </button>
-                          {openMenu === source.id && (
-                            <div
-                              role="menu"
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-full z-20 mt-2 w-52 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-gray-200"
+                        {canManage && (
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setOpenMenu(openMenu === source.id ? null : source.id);
+                              }}
+                              aria-haspopup="menu"
+                              aria-expanded={openMenu === source.id}
+                              aria-label={tr("sources.actions", "Actions")}
+                              className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900"
                             >
-                              {[
-                                { icon: "fa-rotate", label: t("sources.testStream"), action: () => testSource(source), tone: "text-gray-700 hover:bg-gray-50" },
-                                {
-                                  icon: source.active ? "fa-plug-circle-xmark" : "fa-plug-circle-check",
-                                  label: source.active ? t("sources.disconnect") : t("sources.activate"),
-                                  action: () => toggleSource(source.id),
-                                  tone: "text-gray-700 hover:bg-gray-50",
-                                },
-                                { icon: "fa-trash-can", label: t("sources.delete"), action: () => deleteSource(source), tone: "text-brand-red hover:bg-brand-light" },
-                              ].map((item) => (
-                                <button
-                                  key={item.icon}
-                                  type="button"
-                                  role="menuitem"
-                                  onClick={() => {
-                                    item.action();
-                                    setOpenMenu(null);
-                                  }}
-                                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${item.tone}`}
-                                >
-                                  <i className={`fa-solid ${item.icon} w-4 text-center`} aria-hidden="true" />
-                                  {item.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
+                              <i className="fa-solid fa-ellipsis-vertical" aria-hidden="true" />
+                            </button>
+                            {openMenu === source.id && (
+                              <div
+                                role="menu"
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute right-0 top-full z-20 mt-2 w-52 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-gray-200"
+                              >
+                                {[
+                                  {
+                                    icon: "fa-rotate",
+                                    label: t("sources.testStream"),
+                                    action: () => void testSource(source),
+                                    tone: "text-gray-700 hover:bg-gray-50",
+                                  },
+                                  {
+                                    icon: source.active ? "fa-plug-circle-xmark" : "fa-plug-circle-check",
+                                    label: source.active ? t("sources.disconnect") : t("sources.activate"),
+                                    action: () => void toggleSource(source.id),
+                                    tone: "text-gray-700 hover:bg-gray-50",
+                                  },
+                                  {
+                                    icon: "fa-trash-can",
+                                    label: t("sources.delete"),
+                                    action: () => void deleteSource(source),
+                                    tone: "text-brand-red hover:bg-brand-light",
+                                  },
+                                ].map((item) => (
+                                  <button
+                                    key={item.icon}
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      item.action();
+                                      setOpenMenu(null);
+                                    }}
+                                    className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${item.tone}`}
+                                  >
+                                    <i className={`fa-solid ${item.icon} w-4 text-center`} aria-hidden="true" />
+                                    {item.label}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       <h3 className="mt-4 font-display text-base font-bold leading-tight text-gray-900">{name(source)}</h3>
@@ -455,11 +520,11 @@ export default function SourcesPage() {
 
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
-                          {t(`sources.categories.${source.categoryKey}`)}
+                          {source.category}
                         </span>
                         <span className="rounded-md bg-brand-light px-2 py-0.5 text-[11px] font-semibold text-brand-red">
                           <i className="fa-solid fa-location-dot mr-1" aria-hidden="true" />
-                          {t(`sources.regions.${source.regionKey}`)}
+                          {source.region}
                         </span>
                       </div>
 
@@ -469,14 +534,21 @@ export default function SourcesPage() {
                           <span className="font-bold text-gray-900">{source.reliability.toFixed(1)}%</span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-gray-100">
-                          <div className="h-full rounded-full bg-gradient-to-r from-red-400 to-brand-red" style={{ width: `${source.reliability}%` }} />
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-red-400 to-brand-red"
+                            style={{ width: `${source.reliability}%` }}
+                          />
                         </div>
                       </div>
 
                       <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs">
                         <span className="inline-flex items-center gap-2 font-semibold text-gray-600">
                           <StatusDot active={source.active} />
-                          {source.active ? t("sources.connected") : t("sources.synchronizing")}
+                          {!source.active
+                            ? tr("sources.paused", "En pause")
+                            : source.hasError
+                              ? tr("sources.toCheck", "À vérifier")
+                              : t("sources.connected")}
                         </span>
                         <span className="font-bold text-brand-red">
                           {source.alerts} <span className="font-semibold text-gray-400">{tr("sources.alertsShort", "alertes")}</span>
@@ -517,32 +589,40 @@ export default function SourcesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {syncLog.map((entry) => {
-                      const source = sources.find((s) => s.id === entry.sourceId);
+                    {(overview?.events ?? []).map((entry) => {
+                      const source = sources.find((s) => s.id === entry.source_id);
                       if (!source) return null;
-                      const meta = eventMeta[entry.event];
+                      const meta = eventMeta[entry.kind];
                       const highlighted = channelFilter === source.id;
+                      const when = dateTime(entry.created_at);
                       return (
                         <tr key={entry.id} className={`transition ${highlighted ? "bg-brand-light" : "hover:bg-gray-50"}`}>
                           <td className="rounded-l-2xl px-3 py-2.5">
                             <span className="flex items-center gap-3">
-                              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs ${source.shade.bg} ${source.shade.text}`}>
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs ${source.shade.bg} ${source.shade.text}`}
+                              >
                                 <i className={source.icon} aria-hidden="true" />
                               </span>
                               <span className={`font-semibold ${highlighted ? "text-brand-red" : "text-gray-900"}`}>{name(source)}</span>
                             </span>
                           </td>
                           <td className="px-3 py-2.5 text-gray-600">
-                            {entry.count > 0 && <span className="font-bold text-gray-900">{entry.count.toLocaleString("fr-FR")} </span>}
+                            {entry.count > 0 && (
+                              <span className="font-bold text-gray-900">{entry.count.toLocaleString(INTL_LOCALES[language])} </span>
+                            )}
                             {meta.label}
+                            {entry.message && <span className="block truncate text-[11px] text-gray-400">{entry.message}</span>}
                           </td>
                           <td className="whitespace-nowrap px-3 py-2.5 text-xs text-gray-500">
-                            {entry.date} <span className="text-gray-300">|</span> {entry.time}
+                            {when.date} <span className="text-gray-300">|</span> {when.time}
                           </td>
                           <td className="rounded-r-2xl px-3 py-2.5 text-right">
-                            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${meta.tone}`}>
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${meta.tone}`}
+                            >
                               <i className={`fa-solid ${meta.icon} text-[10px]`} aria-hidden="true" />
-                              {entry.event === "error" ? tr("sources.toCheck", "À vérifier") : tr("sources.ok", "OK")}
+                              {entry.kind === "error" ? tr("sources.toCheck", "À vérifier") : tr("sources.ok", "OK")}
                             </span>
                           </td>
                         </tr>
@@ -563,7 +643,12 @@ export default function SourcesPage() {
 
               {/* Jauge en arc */}
               <div className="relative mx-auto mt-5 w-full max-w-[260px]">
-                <svg viewBox="0 0 200 112" className="w-full overflow-visible" role="img" aria-label={`${totalAlerts} ${t("sources.generatedAlerts")}`}>
+                <svg
+                  viewBox="0 0 200 112"
+                  className="w-full overflow-visible"
+                  role="img"
+                  aria-label={`${totalAlerts} ${t("sources.generatedAlerts")}`}
+                >
                   {arcs.map((arc) => (
                     <path
                       key={arc.source.id}
@@ -582,7 +667,9 @@ export default function SourcesPage() {
                   ))}
                 </svg>
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 text-center">
-                  <p className="font-display text-4xl font-extrabold tracking-tight text-gray-900">{focused ? focused.alerts : totalAlerts}</p>
+                  <p className="font-display text-4xl font-extrabold tracking-tight text-gray-900">
+                    {focused ? focused.alerts : totalAlerts}
+                  </p>
                   <p className="text-xs text-gray-500">{focused ? name(focused) : t("sources.generatedAlerts")}</p>
                 </div>
               </div>
@@ -601,12 +688,14 @@ export default function SourcesPage() {
                           channelFilter === source.id ? "bg-brand-light" : "hover:bg-gray-50"
                         }`}
                       >
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm ${source.shade.bg} ${source.shade.text}`}>
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm ${source.shade.bg} ${source.shade.text}`}
+                        >
                           <i className={source.icon} aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-gray-900">{name(source)}</span>
-                          <span className="block truncate text-[11px] text-gray-400">{t(`sources.regions.${source.regionKey}`)}</span>
+                          <span className="block truncate text-[11px] text-gray-400">{source.region}</span>
                         </span>
                         <span className="text-sm font-bold tabular-nums text-gray-900">{source.alerts}</span>
                       </button>
@@ -618,14 +707,38 @@ export default function SourcesPage() {
             {/* Indicateurs */}
             <section className="grid grid-cols-2 gap-3">
               {[
-                { label: t("sources.activeConnectors"), value: `${activeCount}/${sources.length}`, hint: `100% ${t("sources.operational")}` },
-                { label: t("sources.averageReliability"), value: `${averageReliability.toFixed(1)}%`, hint: "Uptime 99.9%" },
-                { label: t("sources.messageVolume"), value: "48 250", hint: t("sources.processedPerMinute") },
-                { label: t("sources.generatedAlerts"), value: String(totalAlerts), hint: t("sources.aiReports"), accent: true },
+                {
+                  label: t("sources.activeConnectors"),
+                  value: `${activeCount}/${overview?.total ?? sources.length}`,
+                  hint: `${sources.filter((s) => s.hasError).length} ${tr("sources.inError", "en erreur")}`,
+                },
+                {
+                  label: t("sources.averageReliability"),
+                  value: overview ? `${averageReliability.toFixed(1)} %` : "—",
+                  hint: tr("sources.reliabilityHint", "estimée par l'équipe"),
+                },
+                {
+                  label: t("sources.messageVolume"),
+                  value: (overview?.contents_24h ?? 0).toLocaleString(INTL_LOCALES[language]),
+                  hint: tr("sources.collected24h", "contenus collectés en 24 h"),
+                },
+                {
+                  label: t("sources.generatedAlerts"),
+                  value: String(overview?.alerts_30d ?? totalAlerts),
+                  hint: tr("sources.last30days", "sur 30 jours"),
+                  accent: true,
+                },
               ].map((kpi) => (
-                <div key={kpi.label} className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
+                <div
+                  key={kpi.label}
+                  className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                >
                   <p className="text-[10px] font-bold uppercase leading-tight tracking-wider text-gray-400">{kpi.label}</p>
-                  <p className={`mt-2 font-display text-2xl font-extrabold tracking-tight ${kpi.accent ? "text-brand-red" : "text-gray-900"}`}>{kpi.value}</p>
+                  <p
+                    className={`mt-2 font-display text-2xl font-extrabold tracking-tight ${kpi.accent ? "text-brand-red" : "text-gray-900"}`}
+                  >
+                    {kpi.value}
+                  </p>
                   <p className="mt-0.5 truncate text-[11px] text-gray-500">{kpi.hint}</p>
                 </div>
               ))}
@@ -637,7 +750,12 @@ export default function SourcesPage() {
                 <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-red to-red-900 text-3xl text-white shadow-xl shadow-brand-red/30">
                   <i className="fa-solid fa-satellite-dish" />
                 </span>
-                {["fa-brands fa-tiktok left-0 top-2", "fa-brands fa-youtube right-0 top-0", "fa-solid fa-globe left-3 bottom-0", "fa-solid fa-podcast right-2 bottom-1"].map((cls, i) => (
+                {[
+                  "fa-brands fa-tiktok left-0 top-2",
+                  "fa-brands fa-youtube right-0 top-0",
+                  "fa-solid fa-globe left-3 bottom-0",
+                  "fa-solid fa-podcast right-2 bottom-1",
+                ].map((cls, i) => (
                   <span
                     key={cls}
                     className={`absolute flex h-9 w-9 items-center justify-center rounded-xl bg-white text-sm text-gray-700 shadow-md motion-safe:animate-bounce ${cls.split(" ").slice(2).join(" ")}`}
@@ -647,18 +765,22 @@ export default function SourcesPage() {
                   </span>
                 ))}
               </div>
-              <h2 className="mt-4 font-display text-lg font-bold tracking-tight text-gray-900">{tr("sources.connectTitle", "Élargir la veille")}</h2>
+              <h2 className="mt-4 font-display text-lg font-bold tracking-tight text-gray-900">
+                {tr("sources.connectTitle", "Élargir la veille")}
+              </h2>
               <p className="mt-1 text-sm text-gray-500">
                 {tr("sources.connectText", "Ajoutez une page, un groupe, un flux RSS ou une radio pour couvrir de nouveaux territoires.")}
               </p>
-              <button
-                type="button"
-                onClick={() => navigate("/sources/nouvelle")}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <i className="fa-solid fa-link" aria-hidden="true" />
-                {t("sources.newSource")}
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/sources/nouvelle")}
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-red px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  <i className="fa-solid fa-link" aria-hidden="true" />
+                  {t("sources.newSource")}
+                </button>
+              )}
             </section>
           </aside>
         </div>

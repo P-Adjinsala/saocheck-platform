@@ -41,7 +41,7 @@ type ResourceText = {
 };
 
 export type MediaResource = ResourceText & {
-  slug: ResourceSlug;
+  slug: string; // les guides créés dans le tableau de bord ont leur propre adresse
   category: MediaCategory; // rubrique, utilisée pour les onglets de l'accueil
   icon: string;
 };

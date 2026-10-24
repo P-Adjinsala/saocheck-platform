@@ -1,252 +1,244 @@
-from typing import Optional
+"""
+Sources suivies par la veille.
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+Lecture : toute l'équipe. Création, modification, test et suppression : administrateurs.
+"""
 
-from app.api.deps import get_current_user
-from app.core.database import get_db
-from app.models.source import Source
-from app.models.user import User
+from datetime import timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
+from sqlalchemy import Select, func, or_, select
+
+from app.api.deps import AdminUser, CurrentUser, DbSession, PageParams
+from app.core.crypto import encrypt_secret
+from app.core.periods import now
+from app.models.alert import Alert
+from app.models.claim import Claim
+from app.models.content import Content
+from app.models.source import Source, SourceEvent
 from app.schemas.source import (
     SourceCreate,
+    SourceEventOut,
     SourceListResponse,
     SourceOut,
+    SourceOverview,
+    SourcePlatform,
+    SourceTestResult,
     SourceUpdate,
+    SourceWithStats,
 )
+from app.services.source_check import check_source
+
+router = APIRouter()
 
 
-router = APIRouter(tags=["Sources"])
-
-
-# ============================================================
-# PERMISSIONS
-# ============================================================
-
-def admin_required(
-    user: User = Depends(get_current_user),
-) -> User:
-    """
-    Vérifie que l'utilisateur connecté possède les droits
-    d'administration nécessaires pour gérer les sources.
-    """
-    if user.role != "administrator":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Droits administrateur requis",
+def _apply_filters(query: Select, search: str | None, is_active: bool | None, platform: str | None) -> Select:
+    """Filtres communs à la liste et au total, pour qu'ils restent toujours cohérents."""
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        query = query.where(
+            or_(
+                Source.name.ilike(pattern),
+                Source.url.ilike(pattern),
+                Source.identifier.ilike(pattern),
+                Source.platform.ilike(pattern),
+                Source.region.ilike(pattern),
+                Source.category.ilike(pattern),
+            )
         )
+    if is_active is not None:
+        query = query.where(Source.active.is_(is_active))
+    if platform:
+        query = query.where(Source.platform == platform)
+    return query
 
-    return user
+
+def _get_source_or_404(db: DbSession, source_id: str) -> Source:
+    source = db.get(Source, source_id)
+    if source is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Source introuvable")
+    return source
 
 
-# ============================================================
-# CREATE
-# ============================================================
+def _counts(db: DbSession, source_ids: list[str]) -> tuple[dict[str, int], dict[str, int]]:
+    """Contenus reçus sur 24 h et alertes levées sur 30 jours, par source."""
+    if not source_ids:
+        return {}, {}
+    contents = dict(
+        db.execute(
+            select(Content.source_id, func.count(Content.id))
+            .where(Content.source_id.in_(source_ids), Content.created_at >= now() - timedelta(hours=24))
+            .group_by(Content.source_id)
+        ).all()
+    )
+    alerts = dict(
+        db.execute(
+            select(Content.source_id, func.count(Alert.id))
+            .join(Claim, Claim.content_id == Content.id)
+            .join(Alert, Alert.claim_id == Claim.id)
+            .where(Content.source_id.in_(source_ids), Alert.created_at >= now() - timedelta(days=30))
+            .group_by(Content.source_id)
+        ).all()
+    )
+    return contents, alerts
 
-@router.post(
-    "",
-    response_model=SourceOut,
-    status_code=status.HTTP_201_CREATED,
-)
-def create_source(
-    payload: SourceCreate,
-    db: Session = Depends(get_db),
-    _: User = Depends(admin_required),
-):
-    """
-    Crée une nouvelle source.
 
-    Réservé aux administrateurs.
-    """
-    data = payload.model_dump()
+def _event_out(event: SourceEvent) -> SourceEventOut:
+    return SourceEventOut(
+        id=event.id,
+        source_id=event.source_id,
+        source_name=event.source.name,
+        platform=event.source.platform,
+        kind=event.kind,
+        count=event.count,
+        message=event.message,
+        created_at=event.created_at,
+    )
 
-    if data.get("url") is not None:
-        data["url"] = str(data["url"])
 
-    source = Source(**data)
-
+@router.post("", response_model=SourceOut, status_code=status.HTTP_201_CREATED)
+def create_source(payload: SourceCreate, db: DbSession, _: AdminUser) -> Source:
+    """Crée une source (administrateurs). Le jeton d'accès éventuel est chiffré."""
+    values = payload.model_dump(mode="json", exclude={"credentials"})
+    source = Source(**values)
+    if payload.credentials:
+        source.credentials_encrypted = encrypt_secret(payload.credentials.strip())
     db.add(source)
     db.commit()
     db.refresh(source)
-
     return source
 
 
-# ============================================================
-# LIST / SEARCH
-# ============================================================
-
-@router.get(
-    "",
-    response_model=SourceListResponse,
-)
+@router.get("", response_model=SourceListResponse)
 def list_sources(
-    search: Optional[str] = Query(
-        default=None,
-        description="Recherche par nom, URL, plateforme ou région",
-    ),
-    is_active: Optional[bool] = Query(
-        default=None,
-        description="Filtrer selon le statut actif/inactif",
-    ),
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
-):
-    """
-    Retourne la liste des sources accessibles aux utilisateurs
-    authentifiés.
-
-    Permet une recherche textuelle et un filtrage par statut.
-    """
-
-    query = select(Source)
-
-    if search:
-        search_pattern = f"%{search.strip()}%"
-
-        query = query.where(
-            or_(
-                Source.name.ilike(search_pattern),
-                Source.url.ilike(search_pattern),
-                Source.platform.ilike(search_pattern),
-                Source.region.ilike(search_pattern),
-            )
+    db: DbSession,
+    _: CurrentUser,
+    page: PageParams,
+    search: Annotated[
+        str | None, Query(max_length=100, description="Nom, adresse, plateforme, région ou catégorie")
+    ] = None,
+    is_active: Annotated[bool | None, Query(description="Filtrer selon le statut actif/inactif")] = None,
+    platform: SourcePlatform | None = None,
+) -> SourceListResponse:
+    """Liste paginée des sources, avec leur activité récente."""
+    sources = db.scalars(
+        _apply_filters(select(Source), search, is_active, platform)
+        .order_by(Source.active.desc(), Source.name)
+        .limit(page.limit)
+        .offset(page.offset)
+    ).all()
+    total = db.scalar(_apply_filters(select(func.count(Source.id)), search, is_active, platform)) or 0
+    contents, alerts = _counts(db, [source.id for source in sources])
+    items = [
+        SourceWithStats(
+            **SourceOut.model_validate(source).model_dump(),
+            contents_24h=contents.get(source.id, 0),
+            alerts_30d=alerts.get(source.id, 0),
         )
+        for source in sources
+    ]
+    return SourceListResponse(items=items, total=total)
 
-    if is_active is not None:
-        query = query.where(Source.active == is_active)
 
-    query = query.order_by(Source.created_at.desc())
-
-    sources = db.scalars(query).all()
-
-    total_query = select(func.count(Source.id))
-
-    if search:
-        search_pattern = f"%{search.strip()}%"
-
-        total_query = total_query.where(
-            or_(
-                Source.name.ilike(search_pattern),
-                Source.url.ilike(search_pattern),
-                Source.platform.ilike(search_pattern),
-                Source.region.ilike(search_pattern),
-            )
+@router.get("/overview", response_model=SourceOverview)
+def sources_overview(db: DbSession, _: CurrentUser) -> SourceOverview:
+    """Chiffres de la page Sources et journal des derniers événements."""
+    total = db.scalar(select(func.count(Source.id))) or 0
+    active = db.scalar(select(func.count(Source.id)).where(Source.active.is_(True))) or 0
+    reliability = db.scalar(select(func.avg(Source.reliability_score)))
+    contents_24h = (
+        db.scalar(select(func.count(Content.id)).where(Content.created_at >= now() - timedelta(hours=24))) or 0
+    )
+    alerts_30d = (
+        db.scalar(
+            select(func.count(Alert.id))
+            .join(Claim, Alert.claim_id == Claim.id)
+            .join(Content, Claim.content_id == Content.id)
+            .where(Alert.created_at >= now() - timedelta(days=30))
         )
-
-    if is_active is not None:
-        total_query = total_query.where(
-            Source.active == is_active
-        )
-
-    total = db.scalar(total_query) or 0
-
-    return SourceListResponse(
-        items=sources,
+        or 0
+    )
+    events = db.scalars(select(SourceEvent).order_by(SourceEvent.created_at.desc()).limit(10)).all()
+    return SourceOverview(
         total=total,
+        active=active,
+        average_reliability=round(float(reliability), 4) if reliability is not None else None,
+        alerts_30d=alerts_30d,
+        contents_24h=contents_24h,
+        events=[_event_out(event) for event in events],
     )
 
 
-# ============================================================
-# GET BY ID
-# ============================================================
-
-@router.get(
-    "/{source_id}",
-    response_model=SourceOut,
-)
-def get_source(
-    source_id: str,
-    db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
-):
-    """
-    Retourne une source précise par son identifiant.
-    """
-    source = db.get(Source, source_id)
-
-    if source is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Source introuvable",
-        )
-
-    return source
+@router.get("/{source_id}", response_model=SourceOut)
+def get_source(source_id: str, db: DbSession, _: CurrentUser) -> Source:
+    return _get_source_or_404(db, source_id)
 
 
-# ============================================================
-# UPDATE
-# ============================================================
+@router.get("/{source_id}/events", response_model=list[SourceEventOut])
+def list_source_events(source_id: str, db: DbSession, _: CurrentUser, page: PageParams) -> list[SourceEventOut]:
+    _get_source_or_404(db, source_id)
+    events = db.scalars(
+        select(SourceEvent)
+        .where(SourceEvent.source_id == source_id)
+        .order_by(SourceEvent.created_at.desc())
+        .limit(page.limit)
+        .offset(page.offset)
+    ).all()
+    return [_event_out(event) for event in events]
 
-@router.patch(
-    "/{source_id}",
-    response_model=SourceOut,
-)
-def update_source(
-    source_id: str,
-    payload: SourceUpdate,
-    db: Session = Depends(get_db),
-    _: User = Depends(admin_required),
-):
-    """
-    Met à jour partiellement une source.
 
-    Réservé aux administrateurs.
-    """
-    source = db.get(Source, source_id)
-
-    if source is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Source introuvable",
-        )
-
-    updates = payload.model_dump(
-        exclude_unset=True,
-        exclude_none=True,
-    )
-
-    if "url" in updates:
-        updates["url"] = str(updates["url"])
-
-    for field, value in updates.items():
+@router.patch("/{source_id}", response_model=SourceOut)
+def update_source(source_id: str, payload: SourceUpdate, db: DbSession, _: AdminUser) -> Source:
+    """Met à jour partiellement une source (administrateurs)."""
+    source = _get_source_or_404(db, source_id)
+    values = payload.model_dump(mode="json", exclude_unset=True, exclude={"credentials"})
+    for field, value in values.items():
+        if value is None and field in ("name", "type", "url", "frequency", "active", "reliability_score"):
+            continue  # champs obligatoires : null est ignoré
         setattr(source, field, value)
-
+    if payload.credentials is not None:
+        token = payload.credentials.strip()
+        source.credentials_encrypted = encrypt_secret(token) if token else None
     db.commit()
     db.refresh(source)
-
     return source
 
 
-# ============================================================
-# DELETE / DEACTIVATE
-# ============================================================
+@router.post("/{source_id}/test", response_model=SourceTestResult)
+def test_source(source_id: str, db: DbSession, _: AdminUser) -> SourceTestResult:
+    """Teste la connexion à la source et inscrit le résultat dans son journal."""
+    source = _get_source_or_404(db, source_id)
+    result = check_source(source)
+    if not result.skipped:
+        source.last_checked_at = now()
+        source.last_status = "ok" if result.ok else "error"
+        source.last_error = None if result.ok else result.message
+    db.add(SourceEvent(source_id=source.id, kind="test" if result.ok else "error", message=result.message))
+    db.commit()
+    return result
 
-@router.delete(
-    "/{source_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-)
+
+@router.delete("/{source_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_source(
     source_id: str,
-    db: Session = Depends(get_db),
-    _: User = Depends(admin_required),
-):
+    db: DbSession,
+    _: AdminUser,
+    permanent: Annotated[bool, Query(description="Supprimer définitivement (seulement sans contenu collecté)")] = False,
+) -> None:
     """
-    Désactive une source.
-
-    La source n'est pas supprimée physiquement afin de préserver
-    l'historique des contenus et analyses associés.
+    Par défaut, désactive la source : l'historique des contenus et analyses associés est conservé.
+    Avec `permanent=true`, supprime une source qui n'a encore rien collecté (erreur de saisie).
     """
-    source = db.get(Source, source_id)
-
-    if source is None:
+    source = _get_source_or_404(db, source_id)
+    if not permanent:
+        source.active = False
+        db.commit()
+        return
+    if db.scalar(select(func.count(Content.id)).where(Content.source_id == source.id)):
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Source introuvable",
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cette source a déjà des contenus collectés : désactivez-la pour conserver l'historique",
         )
-
-    source.active = False
-
+    db.delete(source)
     db.commit()
-
-    return None

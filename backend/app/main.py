@@ -1,164 +1,56 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.endpoints import (
-auth,
-claims,
-contents,
-dashboard,
-health,
-investigations,
-sources,
-users,
-)
+from app.api.router import api_router
+from app.core.body_limit import BodySizeLimitMiddleware
 from app.core.config import settings
 
+API_VERSION = "0.5.0"
+
+logging.basicConfig(level=logging.DEBUG if settings.DEBUG else logging.INFO)
+
 app = FastAPI(
-title=settings.APP_NAME,
-description=(
-"API de SAOCheck AI - Plateforme intelligente "
-"de veille, d'analyse et de fact-checking"
-),
-version="0.3.0",
-debug=settings.DEBUG,
+    title=settings.APP_NAME,
+    description="API de SaoCheck AI : veille, analyse et vérification des faits.",
+    version=API_VERSION,
+    debug=settings.DEBUG,
+    # La documentation interactive n'est pas exposée publiquement en production.
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
 )
-
-# ============================================================
-
-# CORS
-
-# ============================================================
 
 app.add_middleware(
-CORSMiddleware,
-allow_origins=[
-"http://localhost:5173",
-"http://127.0.0.1:5173",
-"http://localhost:8080",
-"http://127.0.0.1:8080",
-],
-allow_credentials=True,
-allow_methods=["*"],
-allow_headers=["*"],
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=False,  # l'authentification passe par l'en-tête Authorization, pas par des cookies
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
-# ============================================================
-
-# API ROUTES
-
-# ============================================================
-
-API_PREFIX = settings.API_V1_PREFIX
-
-# -------------------------
-
-# Health
-
-# -------------------------
-
-app.include_router(
-health.router,
-prefix=f"{API_PREFIX}/health",
-tags=["Health"],
+# Taille maximale des requêtes : 1 Mo, sauf les envois de fichiers (soumissions du public, analyses de l'équipe).
+app.add_middleware(
+    BodySizeLimitMiddleware,
+    default_limit=1024 * 1024,
+    path_limits={
+        f"{settings.API_V1_PREFIX}/public/submissions": (settings.MAX_UPLOAD_FILES * settings.MAX_UPLOAD_MB + 1)
+        * 1024
+        * 1024,
+        f"{settings.API_V1_PREFIX}/investigations/analyses": (settings.MAX_ANALYSIS_MB + 1) * 1024 * 1024,
+        f"{settings.API_V1_PREFIX}/media/images": (settings.MAX_UPLOAD_MB + 1) * 1024 * 1024,
+    },
 )
 
-# -------------------------
+app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
-# Authentication
-
-# -------------------------
-
-app.include_router(
-auth.router,
-prefix=f"{API_PREFIX}/auth",
-tags=["Authentication"],
-)
-
-# -------------------------
-
-# Users / Administration
-
-# -------------------------
-
-app.include_router(
-users.router,
-prefix=f"{API_PREFIX}/users",
-tags=["Users"],
-)
-
-# -------------------------
-
-# Sources
-
-# -------------------------
-
-app.include_router(
-sources.router,
-prefix=f"{API_PREFIX}/sources",
-tags=["Sources"],
-)
-
-# -------------------------
-
-# Claims
-
-# -------------------------
-
-app.include_router(
-claims.router,
-prefix=f"{API_PREFIX}/claims",
-tags=["Claims"],
-)
-
-# -------------------------
-
-# Investigations
-
-# -------------------------
-
-app.include_router(
-investigations.router,
-prefix=f"{API_PREFIX}/investigations",
-tags=["Investigations"],
-)
-
-# -------------------------
-
-# Contents
-
-# -------------------------
-
-app.include_router(
-contents.router,
-prefix=f"{API_PREFIX}/contents",
-tags=["Contents"],
-)
-
-# -------------------------
-
-# Dashboard
-
-# -------------------------
-
-app.include_router(
-dashboard.router,
-prefix=f"{API_PREFIX}/dashboard",
-tags=["Dashboard"],
-)
-
-# ============================================================
-
-# ROOT
-
-# ============================================================
 
 @app.get("/", tags=["System"])
-def root():
- return {
-"name": "SAOCheck AI",
-"message": "Bienvenue sur SAOCheck AI API",
-"version": "0.3.0",
-"status": "online",
-"api": API_PREFIX,
-"docs": "/docs",
-}
+def root() -> dict[str, str]:
+    return {
+        "name": settings.APP_NAME,
+        "version": API_VERSION,
+        "status": "online",
+        "api": settings.API_V1_PREFIX,
+    }

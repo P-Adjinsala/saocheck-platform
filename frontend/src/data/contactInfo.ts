@@ -1,7 +1,7 @@
 import type { Localized } from "../i18n/localized";
 
 // Moyens de contact (cahier, section 35). Seuls les champs renseignés sont affichés.
-export type SocialPlatform = "facebook" | "x" | "linkedin" | "youtube" | "instagram" | "whatsapp";
+export type SocialPlatform = "facebook" | "x" | "linkedin" | "youtube" | "instagram" | "tiktok" | "whatsapp";
 
 export type SocialLink = { platform: SocialPlatform; label: string; href: string };
 

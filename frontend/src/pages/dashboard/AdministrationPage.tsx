@@ -1,25 +1,29 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
+import { isApiError } from "../../services/api";
 import {
-  ROLES,
-  removeMember,
-  restoreMember,
-  updateMember,
-  useTeam,
-  type TeamMember,
-  type UserRole,
-  type UserStatus,
-} from "../../data/teamStore";
+  membersApi,
+  refreshTeamData,
+  useKeywords,
+  useMembers,
+  usePlatformSettings,
+  type Invitation,
+  type Member,
+} from "../../services/team";
+import { ROLES, initialsOf, type UserRole, type UserStatus } from "../../types/user";
+import { AiPanel, AlertsPanel, IntegrationsPanel, KeywordsPanel, RolesPanel } from "./administration/SettingsPanels";
+import { useRelativeTime } from "./useRelativeTime";
 
 /* ================================================================== */
-/* Types et données (fictives, en attente de l'API)                    */
+/* Types                                                               */
 /* ================================================================== */
 
 type TabId = "users" | "roles" | "keywords" | "ai" | "alerts" | "integrations";
 
-type User = TeamMember;
+type Notice = { message: string; tone?: "success" | "error"; action?: { label: string; run: () => void }; link?: string };
 
 const roles: UserRole[] = ROLES;
 
@@ -70,6 +74,28 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: () =
   );
 }
 
+/** Lien d'invitation à transmettre au membre quand l'e-mail n'est pas configuré. */
+function CopyLink({ link, copyLabel, copiedLabel }: { link: string; copyLabel: string; copiedLabel: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className="mt-2 flex flex-wrap items-center gap-2">
+      <code className="max-w-full truncate rounded-lg bg-gray-100 px-2.5 py-1 text-xs text-gray-700">{link}</code>
+      <button
+        type="button"
+        onClick={() => {
+          navigator.clipboard
+            ?.writeText(link)
+            .then(() => setCopied(true))
+            .catch(() => undefined);
+        }}
+        className="rounded-full px-3 py-1 text-xs font-bold text-brand-red ring-1 ring-brand-red/30 transition hover:bg-brand-light"
+      >
+        {copied ? copiedLabel : copyLabel}
+      </button>
+    </span>
+  );
+}
+
 /* ================================================================== */
 /* Page                                                                */
 /* ================================================================== */
@@ -86,32 +112,57 @@ export default function AdministrationPage() {
     return !value || value === key ? fallback : value;
   };
 
-  const [tab, setTab] = useState<TabId>("users");
-  const users = useTeam();
+  const { user: currentUser } = useAuth();
+  const relativeTime = useRelativeTime();
+  const [tab, setTab] = useState<TabId>(() => {
+    const requested = new URLSearchParams(location.search).get("onglet");
+    return (["users", "roles", "keywords", "ai", "alerts", "integrations"] as TabId[]).includes(requested as TabId)
+      ? (requested as TabId)
+      : "users";
+  });
+  const membersQuery = useMembers();
+  const keywordsQuery = useKeywords("24h");
+  const settingsQuery = usePlatformSettings();
+  const users = useMemo(() => membersQuery.data?.items ?? [], [membersQuery.data]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
   const [sync, setSync] = useState(false);
-  const [notice, setNoticeState] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNoticeState] = useState<Notice | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const setNotice = (message: string | null, undo?: () => void) => setNoticeState(message ? { message, undo } : null);
+  const setNotice = (next: Notice | string | null) => setNoticeState(typeof next === "string" ? { message: next } : next);
+  const failure = (error: unknown) =>
+    setNotice({
+      tone: "error",
+      message: isApiError(error) ? error.message : tr("administration.error", "L'opération a échoué. Réessayez."),
+    });
 
   // Retour du formulaire de membre : message de confirmation et ligne mise en avant.
   useEffect(() => {
-    const flash = (location.state as { flash?: { kind: "created" | "invited" | "updated"; id: string; name: string } } | null)?.flash;
+    const flash = (
+      location.state as {
+        flash?: { kind: "created" | "invited" | "updated"; id: string; name: string; invitation?: Invitation | null };
+      } | null
+    )?.flash;
     if (!flash) return;
     setTab("users");
     setHighlight(flash.id);
-    setNotice(
-      (flash.kind === "invited"
-        ? tr("administration.memberInvited", "{name} a été ajouté(e) et invité(e) par e-mail.")
+    const invitationLink = flash.invitation && !flash.invitation.sent ? flash.invitation.link ?? undefined : undefined;
+    setNotice({
+      message: (flash.kind === "invited"
+        ? invitationLink
+          ? tr("administration.memberInvitedLink", "{name} a été ajouté(e). Transmettez-lui ce lien pour choisir son mot de passe :")
+          : tr("administration.memberInvited", "{name} a été ajouté(e) et invité(e) par e-mail.")
         : flash.kind === "updated"
           ? tr("administration.memberUpdated", "Le compte de {name} a été mis à jour.")
           : tr("administration.memberCreated", "Le compte de {name} a été créé.")
       ).replace("{name}", flash.name),
-    );
+      link: invitationLink,
+    });
     navigate(location.pathname, { replace: true, state: null });
     const timer = window.setTimeout(() => setHighlight(null), 4000);
     return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const activeUsers = users.filter((u) => u.status === "active").length;
@@ -121,43 +172,93 @@ export default function AdministrationPage() {
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return users.filter((user) => {
-      const matchesSearch = !q || user.name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q);
+      const matchesSearch = !q || user.full_name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q);
       const matchesRole = roleFilter === "all" || user.role === roleFilter;
       return matchesSearch && matchesRole;
     });
   }, [users, search, roleFilter]);
 
+  // Relit les membres, les mots-clés et les réglages.
   function synchronize() {
     setSync(true);
     setNotice(null);
+    refreshTeamData();
+    membersQuery.reload();
+    keywordsQuery.reload();
+    settingsQuery.reload();
     window.setTimeout(() => {
       setSync(false);
       setNotice(t("administration.syncSuccess"));
-    }, 800);
+    }, 600);
   }
 
-  function toggleUser(id: string) {
-    const user = users.find((u) => u.id === id);
-    if (!user) return;
-    const nextStatus: UserStatus = user.status === "active" ? "disabled" : "active";
-    updateMember(id, { status: nextStatus });
-    setNotice(
-      t("administration.userStatusChanged")
-        .replace("{name}", user.name)
-        .replace("{status}", t(`administration.status.${nextStatus}`)),
-      () => updateMember(id, { status: user.status }),
-    );
+  async function setStatus(user: Member, nextStatus: UserStatus, undoable = true) {
+    setBusy(user.id);
+    try {
+      await membersApi.update(user.id, { status: nextStatus });
+      membersQuery.reload();
+      setNotice({
+        message: t("administration.userStatusChanged")
+          .replace("{name}", user.full_name)
+          .replace("{status}", t(`administration.status.${nextStatus}`)),
+        action: undoable
+          ? { label: tr("administration.undo", "Annuler"), run: () => void setStatus(user, user.status, false) }
+          : undefined,
+      });
+    } catch (error) {
+      failure(error);
+    } finally {
+      setBusy(null);
+    }
   }
 
-  function deleteUser(id: string) {
-    const index = users.findIndex((u) => u.id === id);
-    const user = users[index];
-    if (!user) return;
-    removeMember(id);
-    setNotice(t("administration.userDeleted").replace("{name}", user.name), () => restoreMember(user, index));
+  function toggleUser(user: Member) {
+    void setStatus(user, user.status === "active" ? "disabled" : "active");
   }
 
-  function editUser(user: User) {
+  // La suppression est définitive : elle est confirmée dans le bandeau de message.
+  function deleteUser(user: Member) {
+    setNotice({
+      tone: "error",
+      message: tr("administration.confirmDelete", "Supprimer définitivement le compte de {name} ?").replace("{name}", user.full_name),
+      action: {
+        label: t("administration.delete"),
+        run: async () => {
+          setBusy(user.id);
+          try {
+            await membersApi.remove(user.id);
+            membersQuery.reload();
+            setNotice(t("administration.userDeleted").replace("{name}", user.full_name));
+          } catch (error) {
+            failure(error);
+          } finally {
+            setBusy(null);
+          }
+        },
+      },
+    });
+  }
+
+  async function resendInvitation(user: Member) {
+    setBusy(user.id);
+    try {
+      const invitation = await membersApi.resendInvitation(user.id);
+      setNotice(
+        invitation.sent
+          ? tr("administration.invitationSent", "Nouvelle invitation envoyée à {email}.").replace("{email}", user.email)
+          : {
+              message: tr("administration.invitationLink", "Nouveau lien d'invitation pour {name} :").replace("{name}", user.full_name),
+              link: invitation.link ?? undefined,
+            },
+      );
+    } catch (error) {
+      failure(error);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function editUser(user: Member) {
     navigate(`/administration/utilisateurs/${user.id}/modifier`);
   }
 
@@ -166,12 +267,17 @@ export default function AdministrationPage() {
   }
 
   /* ---------- Onglets (présentés comme des « applications ») ---------- */
+  const keywords = keywordsQuery.data ?? [];
+  const activeKeywords = keywords.filter((keyword) => keyword.active).length;
+  const threshold = settingsQuery.data?.alert_threshold ?? 85;
+  const aiEnabled = settingsQuery.data?.ai_enabled ?? true;
+
   const tabs: { id: TabId; labelKey: string; icon: string; badge?: string; badgeTone?: string }[] = [
     { id: "users", labelKey: "users", icon: "fa-solid fa-users", badge: String(users.length), badgeTone: "bg-brand-red text-white" },
     { id: "roles", labelKey: "roles", icon: "fa-solid fa-id-badge", badge: String(roles.length), badgeTone: "bg-red-950 text-white" },
-    { id: "keywords", labelKey: "keywords", icon: "fa-solid fa-hashtag", badge: "4", badgeTone: "bg-red-300 text-red-950" },
+    { id: "keywords", labelKey: "keywords", icon: "fa-solid fa-hashtag", badge: String(keywords.length), badgeTone: "bg-red-300 text-red-950" },
     { id: "ai", labelKey: "aiConfiguration", icon: "fa-solid fa-microchip", badge: "IA", badgeTone: "bg-gray-900 text-white" },
-    { id: "alerts", labelKey: "alertSettings", icon: "fa-solid fa-triangle-exclamation", badge: "85%", badgeTone: "bg-amber-100 text-amber-700" },
+    { id: "alerts", labelKey: "alertSettings", icon: "fa-solid fa-triangle-exclamation", badge: `${threshold}%`, badgeTone: "bg-amber-100 text-amber-700" },
     { id: "integrations", labelKey: "apiIntegrations", icon: "fa-solid fa-plug", badge: "API", badgeTone: "bg-gray-200 text-gray-700" },
   ];
   const currentTab = tabs.find((item) => item.id === tab) ?? tabs[0];
@@ -196,9 +302,9 @@ export default function AdministrationPage() {
       bar: "bg-red-900",
       track: "bg-red-100",
       title: t("administration.activeKeywords"),
-      text: `3 ${t("administration.expressions")}`,
-      progress: 75,
-      label: "3 / 4",
+      text: `${activeKeywords} ${t("administration.expressions")}`,
+      progress: keywords.length ? (activeKeywords / keywords.length) * 100 : 0,
+      label: `${activeKeywords} / ${keywords.length}`,
     },
     {
       key: "ai",
@@ -207,9 +313,11 @@ export default function AdministrationPage() {
       bar: "bg-gray-900",
       track: "bg-gray-100",
       title: t("administration.aiModel"),
-      text: "Gemini 3.6 Flash",
-      progress: 99,
-      label: tr("administration.availability", "Disponibilité 99 %"),
+      text: "CamemBERT · SaoCheck",
+      progress: aiEnabled ? 100 : 0,
+      label: aiEnabled
+        ? tr("administration.aiActive", "Analyse automatique activée")
+        : tr("administration.aiPaused", "Analyse automatique suspendue"),
     },
     {
       key: "threshold",
@@ -218,9 +326,9 @@ export default function AdministrationPage() {
       bar: "bg-amber-500",
       track: "bg-amber-50",
       title: t("administration.alertThreshold"),
-      text: `85% ${t("administration.criticality")}`,
-      progress: 85,
-      label: "85 %",
+      text: `${threshold}% ${t("administration.criticality")}`,
+      progress: threshold,
+      label: `${threshold} %`,
     },
   ];
 
@@ -463,23 +571,33 @@ export default function AdministrationPage() {
 
           {/* Notification */}
           {notice && (
-            <div role="status" className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200">
-              <span className="flex items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
-                  <i className="fa-solid fa-check text-xs" aria-hidden="true" />
+            <div
+              role={notice.tone === "error" ? "alert" : "status"}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-3">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                    notice.tone === "error" ? "bg-brand-light text-brand-red" : "bg-green-100 text-green-700"
+                  }`}
+                >
+                  <i className={`fa-solid ${notice.tone === "error" ? "fa-exclamation" : "fa-check"} text-xs`} aria-hidden="true" />
                 </span>
-                {notice.message}
+                <span className="min-w-0">
+                  {notice.message}
+                  {notice.link && <CopyLink link={notice.link} copyLabel={tr("administration.copyLink", "Copier le lien")} copiedLabel={tr("administration.copied", "Copié")} />}
+                </span>
               </span>
-              {notice.undo && (
+              {notice.action && (
                 <button
                   type="button"
                   onClick={() => {
-                    notice.undo?.();
+                    notice.action?.run();
                     setNotice(null);
                   }}
                   className="ml-auto shrink-0 rounded-full px-3 py-1.5 text-xs font-bold text-brand-red transition hover:bg-brand-light"
                 >
-                  {tr("administration.undo", "Annuler")}
+                  {notice.action.label}
                 </button>
               )}
               <button
@@ -559,19 +677,34 @@ export default function AdministrationPage() {
                   </thead>
                   <tbody>
                     {filteredUsers.map((user) => (
-                      <tr key={user.id} className={`group transition duration-700 ${highlight === user.id ? "bg-brand-light" : "hover:bg-gray-50"}`}>
+                      <tr
+                        key={user.id}
+                        aria-busy={busy === user.id}
+                        className={`group transition duration-700 ${highlight === user.id ? "bg-brand-light" : "hover:bg-gray-50"} ${busy === user.id ? "opacity-60" : ""}`}
+                      >
                         <td className="rounded-l-2xl px-3 py-3">
                           <div className="flex items-center gap-3">
-                            <span
-                              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-4 ring-white ${roleTone[user.role].avatar}`}
-                            >
-                              {user.initials}
-                            </span>
+                            {user.avatar ? (
+                              <img src={user.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-4 ring-white" />
+                            ) : (
+                              <span
+                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-4 ring-white ${roleTone[user.role].avatar}`}
+                              >
+                                {initialsOf(user.full_name)}
+                              </span>
+                            )}
                             <div className="min-w-0">
-                              <p className="truncate font-bold text-gray-900">{user.name}</p>
+                              <p className="truncate font-bold text-gray-900">
+                                {user.full_name}
+                                {user.id === currentUser?.id && (
+                                  <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500">
+                                    {tr("administration.you", "Vous")}
+                                  </span>
+                                )}
+                              </p>
                               <p className="truncate text-xs text-gray-500">
                                 {user.email}
-                                {user.jobTitle && <span className="text-gray-400"> · {user.jobTitle}</span>}
+                                {user.job_title && <span className="text-gray-400"> · {user.job_title}</span>}
                               </p>
                             </div>
                           </div>
@@ -588,27 +721,43 @@ export default function AdministrationPage() {
                             {t(`administration.status.${user.status}`)}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{t(`administration.lastLogin.${user.lastLoginKey}`)}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">
+                          {!user.has_password ? (
+                            <button
+                              type="button"
+                              onClick={() => void resendInvitation(user)}
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-bold text-brand-red ring-1 ring-brand-red/30 transition hover:bg-brand-light"
+                            >
+                              <i className="fa-solid fa-paper-plane text-[10px]" aria-hidden="true" />
+                              {tr("administration.resendInvitation", "Renvoyer l'invitation")}
+                            </button>
+                          ) : user.last_login_at ? (
+                            relativeTime(user.last_login_at)
+                          ) : (
+                            t("administration.lastLogin.never")
+                          )}
+                        </td>
                         <td className="rounded-r-2xl px-3 py-3">
                           <div className="flex items-center justify-end gap-1.5">
                             <Switch
                               checked={user.status === "active"}
-                              onChange={() => toggleUser(user.id)}
-                              label={`${user.status === "active" ? t("administration.deactivate") : t("administration.activate")} ${user.name}`}
+                              onChange={() => (user.id === currentUser?.id || busy ? undefined : toggleUser(user))}
+                              label={`${user.status === "active" ? t("administration.deactivate") : t("administration.activate")} ${user.full_name}`}
                             />
                             <button
                               type="button"
                               onClick={() => editUser(user)}
-                              aria-label={`${t("administration.edit")} ${user.name}`}
+                              aria-label={`${t("administration.edit")} ${user.full_name}`}
                               className="ml-2 flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-900 hover:text-white"
                             >
                               <i className="fa-solid fa-pen text-xs" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => deleteUser(user.id)}
-                              aria-label={`${t("administration.delete")} ${user.name}`}
-                              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-brand-red hover:text-white"
+                              onClick={() => deleteUser(user)}
+                              disabled={user.id === currentUser?.id}
+                              aria-label={`${t("administration.delete")} ${user.full_name}`}
+                              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-brand-red hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-400"
                             >
                               <i className="fa-regular fa-trash-can text-xs" aria-hidden="true" />
                             </button>
@@ -620,12 +769,31 @@ export default function AdministrationPage() {
                 </table>
               </div>
 
-              {filteredUsers.length === 0 && (
-                <div className="rounded-2xl bg-gray-50 p-10 text-center">
-                  <i className="fa-solid fa-users text-3xl text-gray-300" aria-hidden="true" />
-                  <p className="mt-3 font-semibold text-gray-700">{t("administration.noUserFound")}</p>
-                  <p className="mt-1 text-sm text-gray-500">{t("administration.modifySearch")}</p>
+              {membersQuery.error ? (
+                <div role="alert" className="rounded-2xl bg-gray-50 p-10 text-center">
+                  <i className="fa-solid fa-plug-circle-xmark text-3xl text-gray-300" aria-hidden="true" />
+                  <p className="mt-3 font-semibold text-gray-700">{tr("common.loadError", "Impossible de charger les données.")}</p>
+                  <button
+                    type="button"
+                    onClick={membersQuery.reload}
+                    className="mt-4 rounded-full bg-gray-900 px-5 py-2 text-xs font-bold text-white transition hover:bg-gray-700"
+                  >
+                    {tr("common.retry", "Réessayer")}
+                  </button>
                 </div>
+              ) : membersQuery.loading ? (
+                <p role="status" className="rounded-2xl bg-gray-50 p-10 text-center text-sm text-gray-500">
+                  <i className="fa-solid fa-spinner fa-spin mr-2" aria-hidden="true" />
+                  {tr("common.loading", "Chargement…")}
+                </p>
+              ) : (
+                filteredUsers.length === 0 && (
+                  <div className="rounded-2xl bg-gray-50 p-10 text-center">
+                    <i className="fa-solid fa-users text-3xl text-gray-300" aria-hidden="true" />
+                    <p className="mt-3 font-semibold text-gray-700">{t("administration.noUserFound")}</p>
+                    <p className="mt-1 text-sm text-gray-500">{t("administration.modifySearch")}</p>
+                  </div>
+                )
               )}
             </section>
           ) : (
@@ -636,13 +804,12 @@ export default function AdministrationPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">{t(`administration.tabs.${currentTab.labelKey}`)}</h2>
-                  <p className="mt-1 text-sm text-gray-500">{t("administration.sectionDescription")}</p>
-                  <div className="mt-5 flex items-start gap-3 rounded-2xl bg-brand-light p-4">
-                    <i className="fa-solid fa-circle-info mt-0.5 text-brand-red" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-bold text-gray-900">{t("administration.configurationAvailable")}</p>
-                      <p className="mt-1 text-sm text-gray-600">{t("administration.configurationDescription")}</p>
-                    </div>
+                  <div className="mt-5">
+                    {tab === "roles" && <RolesPanel />}
+                    {tab === "keywords" && <KeywordsPanel query={keywordsQuery} onNotice={setNotice} />}
+                    {tab === "ai" && <AiPanel query={settingsQuery} onNotice={setNotice} />}
+                    {tab === "alerts" && <AlertsPanel query={settingsQuery} onNotice={setNotice} />}
+                    {tab === "integrations" && <IntegrationsPanel />}
                   </div>
                 </div>
               </div>

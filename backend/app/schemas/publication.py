@@ -1,0 +1,138 @@
+"""
+Publications autres que les fact-checks (guides, cours, ressources, articles, rapports).
+
+Noms en camelCase dans le JSON, comme le modèle de l'éditeur du tableau de bord (publications/model.ts).
+Les champs HTML sont nettoyés à l'enregistrement (app/core/html.py).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic.alias_generators import to_camel
+
+from app.core.editorial import ArticleLanguage, Thematique
+from app.core.html import sanitize_html
+from app.schemas.fact_check import Slug
+
+PublicationType = Literal["guide", "cours", "ressource", "article", "rapport"]
+PublicationStatus = Literal["draft", "review", "published", "archived"]
+MediaCategory = Literal["comprendre", "verifier", "se-proteger"]
+
+Html = Annotated[str, Field(max_length=100_000)]
+Line = Annotated[str, Field(max_length=500)]
+
+
+class CamelModel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, serialize_by_alias=True)
+
+
+class EditorBlock(CamelModel):
+    title: Line = ""
+    paras: Html = ""
+    highlight: Annotated[str, Field(max_length=2000)] = ""
+    list_intro: Line = ""
+    list_items: list[Line] = Field(default=[], max_length=50)
+    after: Html = ""
+    cta_label: Annotated[str, Field(max_length=100)] = ""
+    cta_to: Annotated[str, Field(max_length=500)] = ""
+    subs: list[EditorBlock] = Field(default=[], max_length=20)
+
+    @field_validator("paras", "after")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        return sanitize_html(value) or ""
+
+
+class PublicationContent(CamelModel):
+    intro: Html = ""
+    blocks: list[EditorBlock] = Field(default=[], max_length=30)
+    body: Annotated[str, Field(max_length=300_000)] = ""
+
+    @field_validator("intro", "body")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        return sanitize_html(value) or ""
+
+
+class ImageValue(CamelModel):
+    url: Annotated[str, Field(max_length=1000, pattern=r"^(https?://\S+)?$")] = ""
+    alt: Line = ""
+    caption: Line = ""
+    credit: Annotated[str, Field(max_length=300)] = ""
+
+
+class PublicationFields(CamelModel):
+    slug: Slug | None = None
+    lang: ArticleLanguage | None = None
+    title: Annotated[str, Field(min_length=3, max_length=300)] | None = None
+    summary: Annotated[str, Field(max_length=1000)] | None = None
+    thematique: Thematique | None = None
+    secondary_thematiques: list[Thematique] | None = None
+    category: MediaCategory | None = None
+    icon: Annotated[str, Field(max_length=40, pattern=r"^[a-z_]+$")] | None = None
+    image: ImageValue | None = None
+    content: PublicationContent | None = None
+    author_name: Annotated[str, Field(max_length=150)] | None = None
+
+
+class PublicationCreate(PublicationFields):
+    type: PublicationType
+    title: Annotated[str, Field(min_length=3, max_length=300)]
+
+
+class PublicationStatusChange(BaseModel):
+    status: PublicationStatus
+
+
+class PublicationOut(CamelModel):
+    model_config = ConfigDict(
+        from_attributes=True, alias_generator=to_camel, populate_by_name=True, serialize_by_alias=True
+    )
+
+    id: str
+    type: str
+    status: str
+    lang: str
+    slug: str
+    title: str
+    summary: str | None
+    thematique: str | None
+    secondary_thematiques: list[str]
+    category: str | None
+    icon: str | None
+    image: dict | None
+    content: dict
+    author_id: str | None
+    author_name: str | None
+    views: int
+    published_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+    missing_for_publication: list[str] = []
+
+
+class PublicationPage(BaseModel):
+    items: list[PublicationOut]
+    total: int
+
+
+class PublicPublicationCard(CamelModel):
+    slug: str
+    type: str
+    lang: str
+    title: str
+    summary: str | None
+    category: str | None
+    icon: str | None
+    image: dict | None
+    published_at: datetime
+
+
+class PublicPublication(PublicPublicationCard):
+    thematique: str | None
+    content: dict
+    author_name: str | None
+    updated_at: datetime

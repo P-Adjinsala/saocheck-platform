@@ -2,69 +2,37 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
+import { VERDICTS_BY_KEY } from "../../constants/editorial";
+import { useDashboardOverview, type AlertItem, type Period as ApiPeriod } from "../../services/team";
+import { INTL_LOCALES } from "../../i18n/localized";
+import { platformMeta } from "./monitoring/platforms";
+import { useNumberFormat, useRelativeTime } from "./useRelativeTime";
 
 /* ------------------------------------------------------------------ */
-/* Données (fictives, en attente de l'API)                             */
+/* Périodes et repères visuels                                         */
 /* ------------------------------------------------------------------ */
-
-type AlertPriority = "Critique" | "Moyenne";
-
-interface AlertItem {
-  id: string;
-  priority: AlertPriority;
-  timeKey: string;
-  titleKey: string;
-  sources: string;
-  score: string;
-}
-
-const alerts: AlertItem[] = [
-  {
-    id: "AL-9942",
-    priority: "Critique",
-    timeKey: "tenMinutesAgo",
-    titleKey: "coordinatedDisinformation",
-    sources: "Twitter / Facebook",
-    score: "98%",
-  },
-  {
-    id: "AL-9941",
-    priority: "Moyenne",
-    timeKey: "fortyFiveMinutesAgo",
-    titleKey: "suspiciousAudioDeepfake",
-    sources: "Telegram / WhatsApp",
-    score: "89%",
-  },
-  {
-    id: "AL-9940",
-    priority: "Critique",
-    timeKey: "oneHourTwentyAgo",
-    titleKey: "falseRoadClosureAlert",
-    sources: "Facebook / WhatsApp",
-    score: "95%",
-  },
-];
-
-const reports = [
-  { id: "REP-042", titleKey: "borderIncident", statusKey: "verified", author: "J. Dupont", icon: "fa-shield-halved" },
-  { id: "REP-041", titleKey: "economicRumor", statusKey: "falseAI", author: "SaoCheck AI", icon: "fa-chart-line" },
-  { id: "REP-040", titleKey: "educationStatement", statusKey: "verified", author: "A. Mahamat", icon: "fa-graduation-cap" },
-];
-
-const sources = [
-  { name: "Twitter / X", statusKey: "connected", active: true, icon: "fa-x-twitter" },
-  { name: "Facebook", statusKey: "connected", active: true, icon: "fa-facebook-f" },
-  { name: "Telegram", statusKey: "synchronizing", active: false, icon: "fa-telegram" },
-];
-
-// Contenus suspects détectés sur les 7 derniers jours (le dernier = aujourd'hui).
-const weeklySuspicious = [412, 698, 640, 921, 553, 318, 479];
-
-// Répartition des scores de confiance IA (somme = 100).
-const confidenceSplit = { high: 68, medium: 22, low: 10 };
 
 const periods = ["last24h", "last7days", "last30days"] as const;
 type Period = (typeof periods)[number];
+const API_PERIOD: Record<Period, ApiPeriod> = { last24h: "24h", last7days: "7d", last30days: "30d" };
+
+const PRIORITY_RISKS = new Set(["high", "critical"]);
+
+const FACT_CHECK_STATUS: Record<string, string> = {
+  draft: "Brouillon",
+  edition: "En édition",
+  chief_review: "Validation du rédacteur en chef",
+  published: "Publiée",
+  unpublished: "Retirée",
+};
+
+const REPORT_ICONS: Record<string, string> = {
+  draft: "fa-pen-ruler",
+  edition: "fa-user-pen",
+  chief_review: "fa-user-check",
+  published: "fa-globe",
+  unpublished: "fa-eye-slash",
+};
 
 /* ------------------------------------------------------------------ */
 /* Éléments visuels réutilisables                                      */
@@ -134,75 +102,93 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>("last24h");
   const [search, setSearch] = useState("");
   const [priority, setPriority] = useState("all");
-  const [notice, setNotice] = useState("");
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
 
-  const periodLabel = t(`dashboard.${period}`);
+  const overview = useDashboardOverview(API_PERIOD[period]);
+  const data = overview.data;
+  const relativeTime = useRelativeTime();
+  const formatNumber = useNumberFormat();
 
+  const periodLabel = t(`dashboard.${period}`);
+  const riskLabel = (risk: string) =>
+    risk === "critical"
+      ? t("dashboard.critical")
+      : risk === "high"
+        ? tr("dashboard.high", "Élevée")
+        : risk === "medium"
+          ? t("dashboard.medium")
+          : tr("dashboard.low", "Faible");
+
+  const alerts = data?.latest_alerts ?? [];
   const filteredAlerts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return alerts.filter((alert) => {
-      const title = t(`dashboard.alerts.${alert.titleKey}`).toLowerCase();
-      const matchesSearch =
-        q === "" || title.includes(q) || alert.id.toLowerCase().includes(q) || alert.sources.toLowerCase().includes(q);
+      const haystack = `${alert.title} ${alert.reference} ${alert.platform ?? ""} ${alert.source_name ?? ""}`.toLowerCase();
       const matchesPriority =
-        priority === "all" ||
-        (priority === "critical" && alert.priority === "Critique") ||
-        (priority === "medium" && alert.priority === "Moyenne");
-      return matchesSearch && matchesPriority;
+        priority === "all" || (priority === "critical" ? PRIORITY_RISKS.has(alert.risk_level) : !PRIORITY_RISKS.has(alert.risk_level));
+      return (q === "" || haystack.includes(q)) && matchesPriority;
     });
-  }, [search, priority, t]);
+  }, [alerts, search, priority]);
 
-  const topAlert = alerts.find((a) => a.priority === "Critique") ?? alerts[0];
+  const topAlert = data?.priority_alert ?? null;
 
-  // Initiales des 7 derniers jours, dans la langue du document.
+  // Affirmations détectées sur les 7 derniers jours (le dernier = aujourd'hui).
+  const weekly = data?.weekly ?? [];
+  const weeklyCounts = weekly.map((day) => day.count);
   const weekDays = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(language, { weekday: "narrow" });
-    return weeklySuspicious.map((_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (weeklySuspicious.length - 1 - i));
-      return fmt.format(d);
-    });
-  }, [language]);
+    const fmt = new Intl.DateTimeFormat(INTL_LOCALES[language], { weekday: "narrow", timeZone: "UTC" });
+    return weekly.map((day) => fmt.format(new Date(`${day.date}T00:00:00Z`)));
+  }, [weekly, language]);
 
-  const maxValue = Math.max(...weeklySuspicious);
-  const weekTotal = weeklySuspicious.reduce((a, b) => a + b, 0);
-  const shownBar = hoveredBar ?? weeklySuspicious.indexOf(maxValue);
+  const maxValue = Math.max(1, ...weeklyCounts);
+  const weekTotal = weeklyCounts.reduce((a, b) => a + b, 0);
+  const shownBar = hoveredBar ?? weeklyCounts.indexOf(Math.max(...weeklyCounts, 0));
 
+  /** « Analyser » ouvre l'atelier d'investigation sur l'affirmation liée à l'alerte. */
   function handleAnalyze(alert: AlertItem) {
-    setNotice(`${t("dashboard.analyzing")} ${alert.id} : ${t(`dashboard.alerts.${alert.titleKey}`)}`);
+    navigate(`/investigations?claim=${encodeURIComponent(alert.claim_id)}`);
   }
+
+  const confidence = data?.confidence;
+  const confidenceValue = confidence?.average != null ? `${formatNumber(confidence.average * 100, { maximumFractionDigits: 1 })} %` : "—";
+  const confidenceSplit = { high: confidence?.high ?? 0, medium: confidence?.medium ?? 0, low: confidence?.low ?? 0 };
+  const change = data?.contents.change;
 
   const kpis = [
     {
       key: "analyzed",
       label: t("dashboard.analyzedContent"),
-      value: "1.2M",
-      trend: `+12% ${t("dashboard.vsYesterday")}`,
-      trendIcon: "fa-arrow-trend-up",
+      value: data ? formatNumber(data.contents.value, { notation: "compact" }) : "—",
+      trend:
+        change == null
+          ? tr("dashboard.noComparison", "Pas de période précédente à comparer")
+          : `${change > 0 ? "+" : ""}${formatNumber(change)} % ${tr("dashboard.vsPrevious", "par rapport à la période précédente")}`,
+      trendIcon: change != null && change < 0 ? "fa-arrow-trend-down" : "fa-arrow-trend-up",
       to: "/veille",
     },
     {
       key: "suspicious",
       label: t("dashboard.suspiciousContent"),
-      value: "4 821",
-      trend: `3.4% ${t("dashboard.ofTotal")}`,
+      value: data ? formatNumber(data.claims.value) : "—",
+      trend: data?.claims.share != null ? `${formatNumber(data.claims.share)} % ${t("dashboard.ofTotal")}` : tr("dashboard.signalsDetected", "Signaux à vérifier"),
       trendIcon: "fa-percent",
       to: "/veille",
     },
     {
       key: "alerts",
       label: t("dashboard.activeAlerts"),
-      value: "12",
-      trend: `3 ${t("dashboard.highSeverity")}`,
+      value: data ? formatNumber(data.alerts.active) : "—",
+      trend: `${data ? formatNumber(data.alerts.high) : "—"} ${t("dashboard.highSeverity")}`,
       trendIcon: "fa-triangle-exclamation",
       to: "/veille",
     },
     {
       key: "confidence",
       label: t("dashboard.averageConfidence"),
-      value: "94.2%",
-      trend: tr("dashboard.stableConfidence", "Stable sur la période"),
+      value: confidenceValue,
+      trend: confidence?.count
+        ? `${formatNumber(confidence.count)} ${tr("dashboard.analysesCount", "analyses automatiques")}`
+        : tr("dashboard.noAnalysis", "Aucune analyse automatique sur la période"),
       trendIcon: "fa-brain",
       to: "/investigations",
     },
@@ -276,28 +262,20 @@ export default function DashboardPage() {
             </div>
           </header>
 
-          {/* Message d'information */}
-          {notice && (
-            <div
-              role="status"
-              className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
-            >
+          {/* Données indisponibles */}
+          {overview.error ? (
+            <div role="alert" className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-brand-red/20">
               <span className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand-red">
-                  <i className="fa-solid fa-wand-magic-sparkles text-xs" aria-hidden="true" />
+                  <i className="fa-solid fa-plug-circle-exclamation text-xs" aria-hidden="true" />
                 </span>
-                {notice}
+                {tr("common.loadErrorText", "Le serveur ne répond pas pour le moment. Réessayez dans un instant.")}
               </span>
-              <button
-                type="button"
-                onClick={() => setNotice("")}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900"
-                aria-label={t("common.close")}
-              >
-                <i className="fa-solid fa-xmark" aria-hidden="true" />
+              <button type="button" onClick={overview.reload} className="rounded-full bg-gray-900 px-4 py-1.5 text-xs font-bold text-white">
+                {tr("common.retry", "Réessayer")}
               </button>
             </div>
-          )}
+          ) : null}
 
           {/* ===================== Indicateurs ===================== */}
           <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -350,15 +328,15 @@ export default function DashboardPage() {
             <article className={`${card} lg:col-span-2`}>
               <CardTitle
                 title={tr("dashboard.weeklyTrend", "Contenus suspects détectés")}
-                subtitle={`${weekTotal.toLocaleString("fr-FR")} ${tr("dashboard.thisWeek", "sur les 7 derniers jours")}`}
+                subtitle={`${formatNumber(weekTotal)} ${tr("dashboard.thisWeek", "sur les 7 derniers jours")}`}
               />
               <div
                 className="mt-8 flex h-48 items-end justify-between gap-3 sm:gap-5"
                 onMouseLeave={() => setHoveredBar(null)}
               >
-                {weeklySuspicious.map((value, i) => {
+                {weeklyCounts.map((value, i) => {
                   const ratio = value / maxValue;
-                  const isPeak = value === maxValue;
+                  const isPeak = value > 0 && value === maxValue;
                   const isLow = ratio < 0.5;
                   const active = i === shownBar;
                   const tone = isLow ? "bg-white ring-1 ring-gray-300" : isPeak ? "bg-red-950" : active ? "bg-red-400" : "bg-brand-red";
@@ -393,35 +371,47 @@ export default function DashboardPage() {
             {/* Alerte prioritaire */}
             <article className={`${card} flex flex-col`}>
               <CardTitle title={tr("dashboard.priorityAlert", "Alerte prioritaire")} />
-              <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-red">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-brand-red opacity-60 motion-safe:animate-ping" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-red" />
-                </span>
-                {t("dashboard.critical")}
-              </span>
-              <h3 className="mt-3 font-display text-xl font-bold leading-snug tracking-tight text-gray-900">
-                {t(`dashboard.alerts.${topAlert.titleKey}`)}
-              </h3>
-              <p className="mt-2 text-xs text-gray-500">
-                {topAlert.id} · {t(`dashboard.time.${topAlert.timeKey}`)}
-              </p>
-              <p className="mt-1 text-xs text-gray-500">
-                {topAlert.sources} ·{" "}
-                <span className="font-semibold text-gray-800">
-                  {t("dashboard.aiScore")} {topAlert.score}
-                </span>
-              </p>
-              <div className="mt-auto pt-5">
-                <button
-                  type="button"
-                  onClick={() => handleAnalyze(topAlert)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-red to-red-800 px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-red/30"
-                >
-                  <i className="fa-solid fa-magnifying-glass-chart" aria-hidden="true" />
-                  {t("dashboard.analyze")}
-                </button>
-              </div>
+              {topAlert ? (
+                <>
+                  <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-red">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-brand-red opacity-60 motion-safe:animate-ping" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-red" />
+                    </span>
+                    {riskLabel(topAlert.risk_level)}
+                  </span>
+                  <h3 className="mt-3 font-display text-xl font-bold leading-snug tracking-tight text-gray-900">{topAlert.title}</h3>
+                  <p className="mt-2 text-xs text-gray-500">
+                    {topAlert.reference} · {relativeTime(topAlert.created_at)}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {[topAlert.source_name, topAlert.platform && platformMeta(topAlert.platform).label].filter(Boolean).join(" · ") || topAlert.claim_reference}
+                    {topAlert.confidence != null && (
+                      <>
+                        {" · "}
+                        <span className="font-semibold text-gray-800">
+                          {t("dashboard.aiScore")} {formatNumber(topAlert.confidence * 100, { maximumFractionDigits: 0 })} %
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <div className="mt-auto pt-5">
+                    <button
+                      type="button"
+                      onClick={() => handleAnalyze(topAlert)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-red to-red-800 px-5 py-3 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-red/30"
+                    >
+                      <i className="fa-solid fa-magnifying-glass-chart" aria-hidden="true" />
+                      {t("dashboard.analyze")}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="mt-6 flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+                  <i className="fa-solid fa-shield-heart text-2xl text-gray-300" aria-hidden="true" />
+                  {data ? tr("dashboard.noActiveAlert", "Aucune alerte en attente.") : tr("common.loading", "Chargement…")}
+                </p>
+              )}
             </article>
 
             {/* Rapports récents */}
@@ -431,38 +421,36 @@ export default function DashboardPage() {
                 action={<PillButton onClick={() => navigate("/investigations")}>{tr("dashboard.viewAll", "Voir tout")}</PillButton>}
               />
               <ul className="mt-4 space-y-1">
-                {reports.map((report) => {
-                  const verified = report.statusKey === "verified";
+                {(data?.reports ?? []).map((report) => {
+                  const verdict = report.verdict ? VERDICTS_BY_KEY[report.verdict] : undefined;
                   return (
                     <li key={report.id}>
-                      <div className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50">
+                      <button
+                        type="button"
+                        onClick={() => navigate("/publications")}
+                        className="group flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-gray-50"
+                      >
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand-red transition duration-300 group-hover:bg-brand-red group-hover:text-white">
-                          <i className={`fa-solid ${report.icon} text-sm`} aria-hidden="true" />
+                          <i className={`fa-solid ${REPORT_ICONS[report.status] ?? "fa-file-lines"} text-sm`} aria-hidden="true" />
                         </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-gray-900">
-                            {t(`dashboard.reports.${report.titleKey}`)}
-                          </p>
-                          <p className="mt-0.5 truncate text-[11px] text-gray-500">
-                            {report.id} ·{" "}
-                            <span className={verified ? "font-semibold text-green-700" : "font-semibold text-brand-red"}>
-                              {t(`dashboard.reportStatus.${report.statusKey}`)}
-                            </span>{" "}
-                            · {report.author}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setNotice(`${t("dashboard.downloadReport")} ${report.id}`)}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-brand-red hover:text-white"
-                          aria-label={`${t("common.download")} ${report.id}`}
-                        >
-                          <i className="fa-solid fa-download text-xs" aria-hidden="true" />
-                        </button>
-                      </div>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-gray-900">{report.title}</span>
+                          <span className="mt-0.5 block truncate text-[11px] text-gray-500">
+                            {verdict && <span className="font-semibold text-gray-800">{verdict.label} · </span>}
+                            {tr(`dashboard.factCheckStatus.${report.status}`, FACT_CHECK_STATUS[report.status] ?? report.status)}
+                            {report.author ? ` · ${report.author}` : ""}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[11px] text-gray-400">{relativeTime(report.updated_at)}</span>
+                      </button>
                     </li>
                   );
                 })}
+                {data && data.reports.length === 0 && (
+                  <li className="rounded-2xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+                    {tr("dashboard.noReport", "Aucune vérification pour le moment.")}
+                  </li>
+                )}
               </ul>
             </article>
           </section>
@@ -512,7 +500,7 @@ export default function DashboardPage() {
               <ul className="mt-3 space-y-1">
                 {filteredAlerts.length > 0 ? (
                   filteredAlerts.map((alert) => {
-                    const critical = alert.priority === "Critique";
+                    const critical = PRIORITY_RISKS.has(alert.risk_level);
                     return (
                       <li key={alert.id}>
                         <div className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-gray-50">
@@ -527,14 +515,19 @@ export default function DashboardPage() {
                             />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-gray-900">
-                              {t(`dashboard.alerts.${alert.titleKey}`)}
-                            </p>
+                            <p className="truncate text-sm font-semibold text-gray-900">{alert.title}</p>
                             <p className="mt-0.5 truncate text-[11px] text-gray-500">
-                              {alert.id} · {alert.sources} · {t(`dashboard.time.${alert.timeKey}`)} ·{" "}
-                              <span className="font-semibold text-gray-700">
-                                {t("dashboard.aiScore")} {alert.score}
-                              </span>
+                              {[alert.reference, alert.source_name ?? (alert.platform && platformMeta(alert.platform).label), relativeTime(alert.created_at)]
+                                .filter(Boolean)
+                                .join(" · ")}
+                              {alert.confidence != null && (
+                                <>
+                                  {" · "}
+                                  <span className="font-semibold text-gray-700">
+                                    {t("dashboard.aiScore")} {formatNumber(alert.confidence * 100, { maximumFractionDigits: 0 })} %
+                                  </span>
+                                </>
+                              )}
                             </p>
                           </div>
                           <span
@@ -542,7 +535,7 @@ export default function DashboardPage() {
                               critical ? "text-brand-red ring-brand-red/30" : "text-orange-600 ring-orange-300"
                             }`}
                           >
-                            {critical ? t("dashboard.critical") : t("dashboard.medium")}
+                            {riskLabel(alert.risk_level)}
                           </span>
                           <button
                             type="button"
@@ -568,7 +561,7 @@ export default function DashboardPage() {
             <article className={`${card} flex flex-col`}>
               <CardTitle title={t("dashboard.averageConfidence")} />
               <div className="relative mx-auto mt-6 w-full max-w-[240px] text-brand-red">
-                <svg viewBox="0 0 200 110" className="w-full" role="img" aria-label={`${t("dashboard.averageConfidence")} 94.2%`}>
+                <svg viewBox="0 0 200 110" className="w-full" role="img" aria-label={`${t("dashboard.averageConfidence")} ${confidenceValue}`}>
                   <defs>
                     <pattern id="dash-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                       <rect width="6" height="6" fill="white" />
@@ -589,7 +582,7 @@ export default function DashboardPage() {
                   ))}
                 </svg>
                 <p className="absolute inset-x-0 bottom-0 text-center font-display text-4xl font-extrabold tracking-tight text-gray-900">
-                  94.2%
+                  {confidenceValue}
                 </p>
               </div>
               <ul className="mt-auto flex flex-wrap justify-center gap-x-4 gap-y-2 pt-6 text-xs text-gray-600">
@@ -620,28 +613,39 @@ export default function DashboardPage() {
               </div>
 
               <ul className="relative mt-5 space-y-2">
-                {sources.map((source) => (
-                  <li
-                    key={source.name}
-                    className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 backdrop-blur-sm transition hover:bg-white/15"
-                  >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
-                      <i className={`fa-brands ${source.icon} text-sm`} aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{source.name}</p>
-                      <p className={`text-[11px] ${source.active ? "text-green-300" : "text-orange-300"}`}>
-                        {t(`dashboard.sourceStatus.${source.statusKey}`)}
-                      </p>
-                    </div>
-                    <i
-                      className={`fa-solid ${
-                        source.active ? "fa-circle-check text-green-300" : "fa-arrows-rotate text-orange-300 motion-safe:animate-spin"
-                      } text-sm`}
-                      aria-hidden="true"
-                    />
+                {(data?.sources ?? []).map((source) => {
+                  const ok = source.active && source.last_status !== "error";
+                  const status = !source.active
+                    ? tr("dashboard.sourceStatus.paused", "En pause")
+                    : source.last_status === "error"
+                      ? tr("dashboard.sourceStatus.error", "Erreur de connexion")
+                      : source.last_status === "never"
+                        ? tr("dashboard.sourceStatus.waiting", "En attente de collecte")
+                        : t("dashboard.sourceStatus.connected");
+                  return (
+                    <li
+                      key={source.id}
+                      className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 backdrop-blur-sm transition hover:bg-white/15"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
+                        <i className={`${platformMeta(source.platform).icon} text-sm`} aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{source.name}</p>
+                        <p className={`text-[11px] ${ok ? "text-green-300" : "text-orange-300"}`}>{status}</p>
+                      </div>
+                      <i
+                        className={`fa-solid ${ok ? "fa-circle-check text-green-300" : "fa-circle-exclamation text-orange-300"} text-sm`}
+                        aria-hidden="true"
+                      />
+                    </li>
+                  );
+                })}
+                {data && data.sources.length === 0 && (
+                  <li className="rounded-2xl bg-white/10 px-3 py-4 text-center text-xs text-white/75">
+                    {tr("dashboard.noSource", "Aucune source de veille configurée.")}
                   </li>
-                ))}
+                )}
               </ul>
 
               <div className="relative mt-auto pt-5">

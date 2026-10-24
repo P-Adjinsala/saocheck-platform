@@ -1,14 +1,15 @@
 import type { ContentBlock } from "../../../components/public/ContentPageLayout";
 import { htmlToText, countWords } from "../../../components/editor/RichTextEditor";
 import type { ImageValue } from "../../../components/editor/EditorFields";
-import type { Correction, Evidence, FactCheck, OriginalPost, Source } from "../../../data/factChecks";
+import type { Correction, Evidence, OriginalPost, Source } from "../../../types/factCheck";
 import type { MediaCategory, MediaResource } from "../../../data/mediaResources";
+import type { FactCheckStatus } from "../../../services/editorial";
 
 /* ================================================================== */
 /* Modèle d'une publication dans l'espace d'édition                    */
 /* ------------------------------------------------------------------ */
 /* Il reprend les structures du portail public :                       */
-/*  - FactCheck (data/factChecks.ts) pour les vérifications ;          */
+/*  - FactCheck (types/factCheck.ts) pour les vérifications ;          */
 /*  - MediaResource (data/mediaResources.ts) pour les guides,          */
 /*    cours et ressources d'éducation aux médias ;                     */
 /*  - un corps libre pour les articles et rapports.                    */
@@ -40,9 +41,18 @@ export interface EditorBlock {
 }
 
 export interface Publication {
+  /** Identifiant dans l'API ; vide tant que la publication n'est pas enregistrée. */
   id: string;
   type: PubType;
+  /** Étape affichée (commune à tous les types). */
   status: PubStatus;
+  /** Étape détaillée d'une vérification dans le circuit éditorial de l'API. */
+  stage?: FactCheckStatus;
+  /** Vrai pour une ligne de liste : le contenu complet est chargé à l'ouverture. */
+  partial?: boolean;
+  /** Nombre de mots calculé par l'API (lignes de liste). */
+  words?: number;
+  authorId?: string | null;
   lang: "fr" | "en";
   slug: string;
   title: string;
@@ -68,7 +78,10 @@ export interface Publication {
   verifiedBy: string;
   editedBy: string;
   approvedBy: string;
+  /** Corrections et mises à jour déjà publiées (lecture seule). */
   corrections: Correction[];
+  /** Note obligatoire pour modifier une vérification déjà publiée. */
+  change: { kind: "correction" | "mise-a-jour"; reason: string; text: string };
 
   /* Guide / ressource */
   category: MediaCategory;
@@ -119,7 +132,7 @@ export function slugify(text: string): string {
 
 export function createPublication(type: PubType, author = ""): Publication {
   return {
-    id: `p${Date.now()}`,
+    id: "",
     type,
     status: "draft",
     lang: "fr",
@@ -145,7 +158,8 @@ export function createPublication(type: PubType, author = ""): Publication {
     editedBy: "",
     approvedBy: "",
     corrections: [],
-    category: "Vérifier",
+    change: { kind: "correction", reason: "", text: "" },
+    category: "verifier",
     icon: "fact_check",
     intro: "",
     blocks: [emptyBlock()],
@@ -162,6 +176,7 @@ function blockHtml(block: EditorBlock): string {
 }
 
 export function wordCount(pub: Publication): number {
+  if (pub.partial && pub.words !== undefined) return pub.words;
   const kind = kindOf(pub.type);
   if (kind === "factcheck") {
     return countWords([pub.claim, pub.context, pub.conclusion, ...pub.process].join(" "));
@@ -207,10 +222,12 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
       { key: "sources", label: tr("editor.check.sources", "Au moins une source"), ok: pub.sources.some((s) => s.label.trim()), section: "sources" },
       { key: "conclusion", label: tr("editor.check.conclusion", "Conclusion"), ok: filled(pub.conclusion), section: "conclusion" },
       { key: "image", label: tr("editor.check.image", "Texte alternatif de l'image"), ok: imageOk, section: "image" },
+      // L'éditeur et le rédacteur en chef sont enregistrés par le circuit éditorial ;
+      // seul le nom du fact-checker est indispensable (compte de l'auteur ou nom saisi).
       {
         key: "team",
-        label: tr("editor.check.team", "Équipe (vérifié, édité, validé)"),
-        ok: Boolean(pub.verifiedBy.trim() && pub.editedBy.trim() && pub.approvedBy.trim()),
+        label: tr("editor.check.factChecker", "Fact-checker renseigné"),
+        ok: Boolean(pub.verifiedBy.trim()),
         section: "equipe",
       },
     ];
@@ -239,8 +256,7 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
 export const isReady = (pub: Publication, tr: Tr) => checklist(pub, tr).every((c) => c.ok);
 
 /* ------------------------------------------------------------------ */
-/* Conversion vers les structures du portail public                    */
-/* (à utiliser côté API ou lors de l'export)                           */
+/* Conversion d'un guide vers la structure des pages du portail        */
 /* ------------------------------------------------------------------ */
 
 /** Découpe un HTML en paragraphes (contenu intérieur de chaque <p>). */
@@ -261,38 +277,6 @@ function toContentBlock(block: EditorBlock): ContentBlock {
     after: htmlToParagraphs(block.after),
     subs: block.subs.length ? block.subs.map(toContentBlock) : undefined,
     cta: block.ctaLabel.trim() && block.ctaTo.trim() ? { label: block.ctaLabel.trim(), to: block.ctaTo.trim() } : undefined,
-  };
-}
-
-export function toFactCheck(pub: Publication): FactCheck {
-  return {
-    slug: pub.slug || slugify(pub.title),
-    lang: pub.lang,
-    verdict: pub.verdict,
-    thematique: pub.thematique,
-    secondaryThematiques: pub.secondaryThematiques.length ? pub.secondaryThematiques : undefined,
-    title: pub.title,
-    excerpt: pub.summary,
-    claim: pub.claim,
-    context: pub.context,
-    process: pub.process.filter((s) => s.trim()),
-    evidence: pub.evidence.length ? pub.evidence : undefined,
-    sources: pub.sources.filter((s) => s.label.trim()),
-    originalPost: pub.originalPost.platform.trim() ? pub.originalPost : undefined,
-    contact: pub.contact.enabled
-      ? { party: pub.contact.party, contactedAt: pub.contact.contactedAt || undefined, response: pub.contact.response || undefined }
-      : undefined,
-    conclusion: pub.conclusion,
-    image: pub.image.url || undefined,
-    imageAlt: pub.image.alt,
-    imageCaption: pub.image.caption || undefined,
-    imageCredit: pub.image.credit || undefined,
-    publishedAt: pub.publishedAt ?? pub.updatedAt,
-    updatedAt: pub.publishedAt && pub.updatedAt !== pub.publishedAt ? pub.updatedAt : undefined,
-    verifiedBy: pub.verifiedBy,
-    editedBy: pub.editedBy,
-    approvedBy: pub.approvedBy,
-    corrections: pub.corrections.length ? pub.corrections : undefined,
   };
 }
 

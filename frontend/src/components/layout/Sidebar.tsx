@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
-import { MAIN_NAV, SECONDARY_NAV, type NavItem } from "./navigation";
+import { useDashboardStats } from "../../services/team";
+import { MAIN_NAV, SECONDARY_NAV, visibleFor, type NavItem } from "./navigation";
 
 interface SidebarProps {
   /** Tiroir ouvert (mobile uniquement ; toujours visible à partir de md). */
@@ -21,6 +23,19 @@ const PAGE_BG = "#f3f4f6"; // gray-100 : fond du contenu, à garder identique da
 export default function Sidebar({ open = false, onClose }: SidebarProps) {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user, logout } = useAuth();
+  // Pastilles : ce qui attend l'équipe (alertes, envois du public, articles à relire).
+  const stats = useDashboardStats().data;
+  const badges: Record<string, number | undefined> = {
+    "/veille": stats?.active_alerts,
+    "/boite-de-reception": stats ? stats.new_submissions + stats.new_error_reports + stats.new_topic_suggestions : undefined,
+    "/publications": stats ? stats.fact_checks_awaiting_edition + stats.fact_checks_awaiting_chief : undefined,
+  };
+
+  const signOut = () => {
+    logout();
+    navigate("/connexion", { replace: true });
+  };
 
   const tr = (key: string, fallback: string) => {
     const value = t(key);
@@ -63,10 +78,10 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
               </>
             )}
             <span className="truncate">{tr(item.labelKey, item.fallback)}</span>
-            {item.badge ? (
+            {(badges[item.to] ?? item.badge) ? (
               <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1.5 text-[10px] font-extrabold text-white">
-                {item.badge}
-                <span className="sr-only"> {tr("navigation.newAlerts", "nouvelles alertes")}</span>
+                {badges[item.to] ?? item.badge}
+                <span className="sr-only"> {tr("navigation.pending", "en attente")}</span>
               </span>
             ) : null}
           </span>
@@ -129,9 +144,9 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
 
         {/* Navigation */}
         <nav className="relative flex-1 overflow-y-auto overflow-x-hidden py-2" aria-label={tr("navigation.mainMenu", "Navigation principale")}>
-          <div className="space-y-1.5">{MAIN_NAV.map(renderItem)}</div>
+          <div className="space-y-1.5">{visibleFor(MAIN_NAV, user?.role).map(renderItem)}</div>
           <div className="my-4 ml-[5.25rem] mr-6 h-px bg-white/20" aria-hidden="true" />
-          <div className="space-y-1.5">{SECONDARY_NAV.map(renderItem)}</div>
+          <div className="space-y-1.5">{visibleFor(SECONDARY_NAV, user?.role).map(renderItem)}</div>
         </nav>
 
         {/* Déconnexion */}
@@ -139,7 +154,7 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
           <span className="w-[4.5rem] shrink-0" />
           <button
             type="button"
-            onClick={() => navigate("/connexion")}
+            onClick={signOut}
             className="ml-3 mr-4 flex flex-1 items-center justify-center gap-2.5 rounded-full py-2.5 text-sm font-semibold text-white/85 ring-1 ring-white/25 transition hover:bg-white hover:text-gray-700"
           >
             <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />

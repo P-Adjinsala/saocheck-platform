@@ -1,6 +1,8 @@
 /* Configuration partagée de la navigation du tableau de bord.
  * Utilisée par la barre latérale, le titre du header et la recherche rapide. */
 
+import type { UserRole } from "../../types/user";
+
 export interface NavItem {
   to: string;
   /** Clé de traduction du libellé. */
@@ -10,15 +12,23 @@ export interface NavItem {
   icon: string;
   /** Pastille de compteur (ex. nouvelles alertes). */
   badge?: number;
+  /** Rôles qui voient l'entrée (tous si absent). Les droits réels sont vérifiés par l'API. */
+  roles?: UserRole[];
+}
+
+/** Entrées visibles pour le rôle de l'utilisateur connecté. */
+export function visibleFor(items: NavItem[], role: UserRole | undefined): NavItem[] {
+  return items.filter((item) => !item.roles || (role !== undefined && item.roles.includes(role)));
 }
 
 export const MAIN_NAV: NavItem[] = [
   { to: "/dashboard", labelKey: "navigation.dashboard", fallback: "Tableau de bord", icon: "fa-solid fa-chart-pie" },
-  { to: "/veille", labelKey: "navigation.monitoring", fallback: "Veille", icon: "fa-solid fa-satellite-dish", badge: 3 },
+  { to: "/veille", labelKey: "navigation.monitoring", fallback: "Veille", icon: "fa-solid fa-satellite-dish" },
   { to: "/investigations", labelKey: "navigation.investigations", fallback: "Investigations", icon: "fa-solid fa-magnifying-glass" },
   { to: "/publications", labelKey: "navigation.publications", fallback: "Publications", icon: "fa-solid fa-newspaper" },
+  { to: "/boite-de-reception", labelKey: "navigation.inbox", fallback: "Réception", icon: "fa-solid fa-inbox" },
   { to: "/sources", labelKey: "navigation.sources", fallback: "Sources", icon: "fa-solid fa-layer-group" },
-  { to: "/administration", labelKey: "navigation.administration", fallback: "Administration", icon: "fa-solid fa-shield-halved" },
+  { to: "/administration", labelKey: "navigation.administration", fallback: "Administration", icon: "fa-solid fa-shield-halved", roles: ["administrator"] },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
@@ -30,7 +40,7 @@ export const SECONDARY_NAV: NavItem[] = [
 export const QUICK_ACTIONS: NavItem[] = [
   { to: "/soumettre", labelKey: "header.submitFact", fallback: "Soumettre un fait", icon: "fa-solid fa-plus" },
   { to: "/sources/nouvelle", labelKey: "header.actions.linkSource", fallback: "Lier une source", icon: "fa-solid fa-link" },
-  { to: "/administration/utilisateurs/nouveau", labelKey: "header.actions.newMember", fallback: "Ajouter un membre", icon: "fa-solid fa-user-plus" },
+  { to: "/administration/utilisateurs/nouveau", labelKey: "header.actions.newMember", fallback: "Ajouter un membre", icon: "fa-solid fa-user-plus", roles: ["administrator"] },
 ];
 
 /** Titre de la page courante : on retient le préfixe de route le plus long. */

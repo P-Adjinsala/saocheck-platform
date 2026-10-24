@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
-import SuccessScene, { makeReference, rise } from "../../components/dashboard/SuccessScene";
+import SuccessScene, { rise } from "../../components/dashboard/SuccessScene";
 
 interface SubmissionState {
   title?: string;
@@ -10,6 +10,9 @@ interface SubmissionState {
   description?: string;
   category?: string;
   urgency?: "normal" | "urgent";
+  /** Référence attribuée par l'API (SIG-0042). */
+  reference?: string;
+  id?: string;
 }
 
 type StepState = "done" | "running" | "next" | "pending";
@@ -48,16 +51,11 @@ export default function ConfirmationSoumissionPage() {
   const category = state.category && CATEGORY_ICONS[state.category] ? state.category : "other";
   const urgent = state.urgency === "urgent";
 
-  const [reference] = useState(() => makeReference("SIG"));
+  const reference = state.reference ?? "—";
   const [receivedAt] = useState(() => new Date());
   const [copied, setCopied] = useState(false);
-  // Simulation du tri automatique : en cours, puis terminé.
-  const [triaged, setTriaged] = useState(false);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setTriaged(true), 3600);
-    return () => window.clearTimeout(timer);
-  }, []);
+  // Le signalement est enregistré avec sa priorité ; l'analyse automatique arrive ensuite dans la veille.
+  const triaged = true;
 
   const message = title
     ? t("submissionConfirmation.messageWithTitle").replace("{title}", title)
@@ -83,12 +81,10 @@ export default function ConfirmationSoumissionPage() {
     },
     {
       icon: "fa-robot",
-      title: tr("submissionConfirmation.stepTriage", "Tri par l'IA"),
-      text: !triaged
-        ? tr("submissionConfirmation.triageRunning", "Analyse du risque et recherche de doublons…")
-        : urgent
-          ? tr("submissionConfirmation.triageHigh", "Terminé · priorité haute")
-          : tr("submissionConfirmation.triageNormal", "Terminé · priorité normale"),
+      title: tr("submissionConfirmation.stepPriority", "Priorité enregistrée"),
+      text: urgent
+        ? tr("submissionConfirmation.priorityHigh", "Priorité haute · signalé comme urgent")
+        : tr("submissionConfirmation.priorityNormal", "Priorité normale"),
       state: triaged ? "done" : "running",
     },
     {

@@ -1,13 +1,14 @@
 import { Link } from "react-router-dom";
 import { ROUTES, useEditorialVocabulary } from "../../../constants/editorial";
 import { useTr } from "../../editor/useTr";
-import { VERDICT_COUNTS } from "../verdictCounts";
+import { useVerdictCounts } from "../../../services/factChecks";
 import { Reveal } from "../motion";
 import SectionHeading from "./SectionHeading";
 import { ArrowUpRightIcon, PillLink } from "../ui";
 
 export default function VerdictsSection() {
   const { verdicts } = useEditorialVocabulary();
+  const counts = useVerdictCounts();
   const tr = useTr();
 
   return (
@@ -37,7 +38,7 @@ export default function VerdictsSection() {
 
         <ul className="mt-14 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
           {verdicts.map((verdict, index) => {
-            const count = VERDICT_COUNTS[verdict.key] ?? 0;
+            const count = counts[verdict.key] ?? 0;
             return (
               <Reveal as="li" key={verdict.key} delay={(index % 4) * 80}>
                 <Link

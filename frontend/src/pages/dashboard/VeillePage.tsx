@@ -1,116 +1,24 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
 import { THEMATIQUES_BY_KEY, VERDICTS_BY_KEY } from "../../constants/editorial";
+import { INTL_LOCALES } from "../../i18n/localized";
+import { isApiError } from "../../services/api";
+import { keywordsApi, useDashboardStats, useKeywords, useMonitoringOverview, useSignals, type RiskLevel, type Signal } from "../../services/team";
+import { useDebouncedValue } from "../../utils/useDebouncedValue";
+import { PLATFORM_FILTERS, platformMeta } from "./monitoring/platforms";
+import { useNumberFormat, useRelativeTime } from "./useRelativeTime";
 
 /* ================================================================== */
-/* Types et données (fictives, en attente de l'API)                    */
+/* Configuration                                                       */
 /* ================================================================== */
 
-type FeedSource = "facebook" | "twitter" | "whatsapp" | "telegram" | "rss";
-type RiskLevel = "critical" | "high" | "medium" | "low";
-
-interface FeedItem {
-  id: number;
-  source: FeedSource;
-  timeKey: string;
-  risk: RiskLevel;
-  titleKey: string;
-  categoryKey: string;
-  shares: string;
-  views: string;
-  confidence: number;
-}
-
-const items: FeedItem[] = [
-  { id: 1, source: "facebook", timeKey: "twoMinutes", risk: "high", titleKey: "fuelShortage", categoryKey: "security", shares: "450+", views: "12k", confidence: 96 },
-  { id: 2, source: "twitter", timeKey: "fiveMinutes", risk: "medium", titleKey: "localElections", categoryKey: "politics", shares: "1.2k", views: "45k", confidence: 91 },
-  { id: 3, source: "whatsapp", timeKey: "twelveMinutes", risk: "critical", titleKey: "coordinatedDisinformation", categoryKey: "politics", shares: "850+", views: "28k", confidence: 98 },
-  { id: 4, source: "telegram", timeKey: "thirtyFourMinutes", risk: "medium", titleKey: "audioDeepfake", categoryKey: "media", shares: "320+", views: "9.4k", confidence: 89 },
-  { id: 5, source: "rss", timeKey: "oneHour", risk: "low", titleKey: "schoolRegistration", categoryKey: "education", shares: "180+", views: "5.8k", confidence: 79 },
-];
-
-const keywords = [
-  { id: "electoralFraud", labelKey: "electoralFraud", hits: 2400, status: "high" },
-  { id: "capitalProtest", labelKey: "capitalProtest", hits: 850, status: "medium" },
-  { id: "fuelShortage", labelKey: "fuelShortage", hits: 420, status: "low" },
-  { id: "vaccineEffects", labelKey: "vaccineEffects", hits: 115, status: "low" },
-] as const;
-
-// Signaux des dernières 24 h, par niveau de risque.
-const riskTotals: Record<RiskLevel, number> = { critical: 9, high: 27, medium: 48, low: 115 };
-
-// Volume de signaux par tranche horaire : total et part prioritaire.
-const trendBars = [
-  { label: "00:00", total: 42, priority: 16 },
-  { label: "04:00", total: 55, priority: 21 },
-  { label: "08:00", total: 68, priority: 30 },
-  { label: "12:00", total: 88, priority: 61 },
-  { label: "16:00", total: 62, priority: 27 },
-  { label: "20:00", total: 94, priority: 70 },
-  { label: "now", total: 82, priority: 45 },
-];
-
-// Répartition du volume par plateforme (somme = 100) et évolution vs veille.
-const platformSplit: { source: FeedSource; share: number; volume: number; trend: number }[] = [
-  { source: "facebook", share: 38, volume: 4731, trend: 12 },
-  { source: "whatsapp", share: 27, volume: 3362, trend: 21 },
-  { source: "twitter", share: 18, volume: 2241, trend: -4 },
-  { source: "telegram", share: 11, volume: 1370, trend: 9 },
-  { source: "rss", share: 6, volume: 746, trend: -2 },
-];
-
-// Évolution sur 7 jours des trois plateformes principales (le dernier = aujourd'hui).
-const weeklyByPlatform: { source: FeedSource; values: number[] }[] = [
-  { source: "facebook", values: [520, 610, 580, 720, 690, 810, 760] },
-  { source: "whatsapp", values: [380, 420, 510, 470, 600, 640, 700] },
-  { source: "twitter", values: [300, 280, 330, 310, 290, 350, 320] },
-];
-
-// Signaux par thématique officielle (clés de constants/editorial).
-const byThematique = [
-  { key: "politique-gouvernance", value: 400 },
-  { key: "securite", value: 230 },
-  { key: "sante", value: 160 },
-  { key: "elections", value: 140 },
-  { key: "economie", value: 80 },
-  { key: "education", value: 45 },
-];
-
-// Analyses récentes : status = clé de verdict officiel, ou "pending".
-const recentAnalyses = [
-  { id: "SIG-2048", titleKey: "coordinatedDisinformation", analyst: "A. Mahamat", status: "faux" },
-  { id: "SIG-2047", titleKey: "audioDeepfake", analyst: "SaoCheck AI", status: "pending" },
-  { id: "SIG-2045", titleKey: "localElections", analyst: "J. Dupont", status: "trompeur" },
-  { id: "SIG-2041", titleKey: "fuelShortage", analyst: "F. Abakar", status: "non-prouve" },
-  { id: "SIG-2039", titleKey: "schoolRegistration", analyst: "A. Mahamat", status: "faux" },
-];
-
-const processing = { detected: 12450, analysed: 9762, inProgress: 37, confirmed: 212, dismissed: 58 };
-
-const platformMeta: Record<FeedSource, { icon: string; color: string; dot: string }> = {
-  facebook: { icon: "fa-brands fa-facebook-f", color: "#450a0a", dot: "bg-red-950" },
-  whatsapp: { icon: "fa-brands fa-whatsapp", color: "#991b1b", dot: "bg-red-800" },
-  twitter: { icon: "fa-brands fa-x-twitter", color: "#af101a", dot: "bg-brand-red" },
-  telegram: { icon: "fa-brands fa-telegram", color: "#f87171", dot: "bg-red-400" },
-  rss: { icon: "fa-solid fa-rss", color: "#d1d5db", dot: "bg-gray-300" },
-};
-
-// Couleurs des courbes (contraste fort entre les trois séries).
-const lineColors: Record<string, { stroke: string; dot: string }> = {
-  facebook: { stroke: "#450a0a", dot: "bg-red-950" },
-  whatsapp: { stroke: "#af101a", dot: "bg-brand-red" },
-  twitter: { stroke: "#9ca3af", dot: "bg-gray-400" },
-};
-
-const sourceOptions: { value: FeedSource | "all"; labelKey: string }[] = [
-  { value: "all", labelKey: "allPlatforms" },
-  { value: "facebook", labelKey: "facebook" },
-  { value: "twitter", labelKey: "twitter" },
-  { value: "whatsapp", labelKey: "whatsapp" },
-  { value: "telegram", labelKey: "telegram" },
-  { value: "rss", labelKey: "newsRss" },
+// Couleurs des courbes des trois plateformes les plus actives (contraste fort entre les séries).
+const lineColors = [
+  { stroke: "#450a0a", dot: "bg-red-950" },
+  { stroke: "#af101a", dot: "bg-brand-red" },
+  { stroke: "#9ca3af", dot: "bg-gray-400" },
 ];
 
 const riskOptions: { value: RiskLevel | "all"; labelKey: string }[] = [
@@ -154,7 +62,6 @@ const dots: CSSProperties = {
 };
 
 const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
-const fmtNumber = (n: number) => n.toLocaleString("fr-FR");
 
 /** Courbe lissée (Catmull-Rom → Bézier) passant par tous les points. */
 function smoothPath(points: { x: number; y: number }[]) {
@@ -232,7 +139,8 @@ function Legend({ items: entries }: { items: { label: string; dot: string }[] })
   );
 }
 
-function TrendBadge({ value, inverted = false }: { value: number; inverted?: boolean }) {
+function TrendBadge({ value, inverted = false }: { value: number | null; inverted?: boolean }) {
+  if (value === null) return null;
   const up = value >= 0;
   return (
     <span
@@ -262,58 +170,130 @@ export default function VeillePage() {
     return !value || value === key ? fallback : value;
   };
 
+  const navigate = useNavigate();
+  const relativeTime = useRelativeTime();
+  const formatNumber = useNumberFormat();
+  const fmtNumber = (n: number) => formatNumber(n);
+  const platformLabel = (platform: string | null) => platformMeta(platform, tr("monitoring.otherPlatform", "Autre")).label;
+
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [riskFilter, setRiskFilter] = useState<RiskLevel | "all">("all");
-  const [channelFilter, setChannelFilter] = useState<FeedSource | "all">("all");
+  const [channelFilter, setChannelFilter] = useState<string>("all");
   const [notice, setNotice] = useState("");
   const [newKeyword, setNewKeyword] = useState("");
   const [hoveredBar, setHoveredBar] = useState<number | null>(null);
-  const [hoveredSlice, setHoveredSlice] = useState<FeedSource | null>(null);
+  const [hoveredSlice, setHoveredSlice] = useState<string | null>(null);
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      const title = t(`monitoring.feedTitles.${item.titleKey}`);
-      const source = t(`monitoring.sources.${item.source}`);
-      const category = t(`monitoring.categories.${item.categoryKey}`);
-      const matchesRisk = riskFilter === "all" || item.risk === riskFilter;
-      const matchesChannel = channelFilter === "all" || item.source === channelFilter;
-      const matchesQuery =
-        !q ||
-        title.toLowerCase().includes(q) ||
-        source.toLowerCase().includes(q) ||
-        category.toLowerCase().includes(q);
-      return matchesRisk && matchesChannel && matchesQuery;
-    });
-  }, [channelFilter, query, riskFilter, t]);
+  // Chiffres des dernières 24 h et flux des derniers signaux (filtres appliqués par l'API).
+  const overviewQuery = useMonitoringOverview("24h");
+  const stats = useDashboardStats().data;
+  const overview = overviewQuery.data;
+  const keywordsQuery = useKeywords("24h");
+  const search = useDebouncedValue(query.trim(), 350);
+  const signalsQuery = useSignals({
+    q: search || undefined,
+    risk: riskFilter === "all" ? undefined : riskFilter,
+    platform: channelFilter === "all" ? undefined : channelFilter,
+    limit: 30,
+  });
+  const filtered: Signal[] = signalsQuery.data?.items ?? [];
+  const totalSignals = signalsQuery.data?.total ?? 0;
+
+  const riskTotals: Record<RiskLevel, number> = overview?.risk_totals ?? { critical: 0, high: 0, medium: 0, low: 0 };
+  const allRisks = Object.values(riskTotals).reduce((a, b) => a + b, 0);
 
   const hasFilters = query !== "" || riskFilter !== "all" || channelFilter !== "all";
-  const avgConfidence = Math.round((items.reduce((s, i) => s + i.confidence, 0) / items.length) * 10) / 10;
-  const riskCount = (r: RiskLevel | "all") => (r === "all" ? items.length : items.filter((i) => i.risk === r).length);
+  const confidences = filtered.map((item) => item.confidence).filter((value): value is number => value !== null);
+  const avgConfidence = confidences.length ? Math.round((confidences.reduce((a, b) => a + b, 0) / confidences.length) * 1000) / 10 : null;
+  const riskCount = (r: RiskLevel | "all") => (r === "all" ? allRisks : riskTotals[r]);
 
-  const locale = language;
+  const locale = INTL_LOCALES[language];
 
   const today = useMemo(
-    () =>
-      new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()),
+    () => new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()),
     [locale],
   );
 
-  const weekDays = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    return weeklyByPlatform[0].values.map((_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (weeklyByPlatform[0].values.length - 1 - i));
-      return fmt.format(d).replace(".", "");
-    });
-  }, [locale]);
+  // Tranches de 24 h : heures ; volume en % de la tranche la plus chargée pour la hauteur des barres.
+  const trendRaw = overview?.trend ?? [];
+  const trendMax = Math.max(1, ...trendRaw.map((bar) => bar.total));
+  const hourFmt = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }), [locale]);
+  const trendBars = trendRaw.map((bar, i) => ({
+    label: i === trendRaw.length - 1 ? "now" : hourFmt.format(new Date(bar.start)),
+    total: (bar.total / trendMax) * 100,
+    priority: (bar.priority / trendMax) * 100,
+    rawTotal: bar.total,
+    rawPriority: bar.priority,
+  }));
+  const trendSum = trendRaw.reduce((s, b) => s + b.total, 0);
+  const trendPriority = trendRaw.reduce((s, b) => s + b.priority, 0);
+  const peak = trendBars.length ? trendBars.reduce((best, bar) => (bar.rawTotal > best.rawTotal ? bar : best), trendBars[0]) : null;
 
-  function handleAnalyse(item: FeedItem) {
-    setNotice(`${t("monitoring.analysisStarted")} : ${t(`monitoring.feedTitles.${item.titleKey}`)}`);
+  const platformSplit = (overview?.platforms ?? []).map((p) => ({ source: p.platform, share: p.share, volume: p.volume, trend: p.change }));
+  const platformVolume = platformSplit.reduce((s, p) => s + p.volume, 0);
+
+  const weeklyByPlatform = (overview?.weekly_by_platform ?? []).map((serie) => ({ source: serie.platform, values: serie.values }));
+  const weeklyTotals = (overview?.weekly_days ?? []).map((_, i) => weeklyByPlatform.reduce((s, serie) => s + (serie.values[i] ?? 0), 0));
+  const weekDays = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+    return (overview?.weekly_days ?? []).map((day) => fmt.format(new Date(`${day}T00:00:00Z`)).replace(".", ""));
+  }, [overview?.weekly_days, locale]);
+
+  const byThematique = (overview?.by_thematique ?? []).map((item) => ({ key: item.thematique, value: item.value }));
+  const recentAnalyses = overview?.recent_analyses ?? [];
+  const processing = {
+    detected: overview?.processing.detected ?? 0,
+    analysed: overview?.processing.analysed ?? 0,
+    inProgress: overview?.processing.in_progress ?? 0,
+    confirmed: overview?.processing.confirmed ?? 0,
+    dismissed: overview?.processing.dismissed ?? 0,
+  };
+
+  // Mots-clés : les quatre plus cités, colorés selon leur rang.
+  const allKeywords = keywordsQuery.data ?? [];
+  const keywords = [...allKeywords]
+    .filter((k) => k.active)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 4)
+    .map((k, i) => ({ id: k.id, label: k.term, hits: k.hits, status: i === 0 ? "high" : i === 1 ? "medium" : "low" }));
+
+  /** « Analyser » ouvre l'atelier d'investigation sur le signal. */
+  function handleAnalyse(item: Signal) {
+    navigate(item.investigation_id ? `/investigations?id=${encodeURIComponent(item.investigation_id)}` : `/investigations?claim=${encodeURIComponent(item.id)}`);
   }
 
+  /** Export CSV des signaux affichés (ouvrable dans un tableur). */
   function handleExport() {
+    const header = ["reference", "date", "risque", "plateforme", "source", "thematique", "titre", "partages", "vues", "confiance", "statut", "lien"];
+    const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const rows = filtered.map((item) =>
+      [
+        item.reference,
+        item.created_at,
+        item.risk_level,
+        item.platform,
+        item.source_name,
+        item.thematique,
+        item.title,
+        item.shares,
+        item.views,
+        item.confidence === null ? "" : Math.round(item.confidence * 100),
+        item.status,
+        item.url,
+      ]
+        .map(escape)
+        .join(";"),
+    );
+    const blob = new Blob([`\ufeff${[header.join(";"), ...rows].join("\r\n")}`], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `saocheck-veille-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
     setNotice(t("monitoring.exportPrepared"));
   }
 
@@ -327,17 +307,39 @@ export default function VeillePage() {
     setRiskFilter(riskFilter === "all" ? "high" : "all");
   }
 
-  function handleAddKeyword() {
-    setNotice(t("monitoring.keywordFeature"));
-    setNewKeyword("");
+  async function handleAddKeyword() {
+    const term = newKeyword.trim();
+    if (!term) return;
+    try {
+      await keywordsApi.add(term);
+      keywordsQuery.reload();
+      overviewQuery.reload();
+      setNewKeyword("");
+      setNotice(tr("monitoring.keywordAdded", "Mot-clé ajouté à la veille : {term}").replace("{term}", term));
+    } catch (error) {
+      setNotice(
+        isApiError(error, 409)
+          ? tr("monitoring.keywordExists", "Ce mot-clé est déjà surveillé.")
+          : isApiError(error, 403)
+            ? tr("monitoring.keywordForbidden", "Seuls les éditeurs et les administrateurs gèrent les mots-clés.")
+            : tr("monitoring.keywordError", "Le mot-clé n'a pas pu être ajouté."),
+      );
+    }
   }
 
   /* ---------- Indicateurs ---------- */
   const kpis = [
-    { key: "volume", label: t("monitoring.volume24h"), value: "12 450", trend: 15, hint: tr("monitoring.vsYesterday", "vs hier"), icon: "fa-wave-square" },
-    { key: "alerts", label: t("monitoring.alerts"), value: "84", trend: 9, hint: t("monitoring.actionRequired"), icon: "fa-bell" },
-    { key: "confidence", label: t("monitoring.aiConfidence"), value: `${avgConfidence}%`, trend: 2, hint: tr("monitoring.feedAverage", "moyenne du flux"), icon: "fa-brain" },
-    { key: "keywords", label: t("monitoring.monitoredKeywords"), value: String(keywords.length), trend: -1, hint: t("monitoring.currentlyMonitored"), icon: "fa-key" },
+    { key: "volume", label: t("monitoring.volume24h"), value: fmtNumber(processing.detected), trend: null, hint: tr("monitoring.collectedContents", "contenus collectés"), icon: "fa-wave-square" },
+    { key: "alerts", label: t("monitoring.alerts"), value: fmtNumber(riskTotals.critical + riskTotals.high), trend: null, hint: t("monitoring.actionRequired"), icon: "fa-bell" },
+    {
+      key: "confidence",
+      label: t("monitoring.aiConfidence"),
+      value: avgConfidence === null ? "—" : `${formatNumber(avgConfidence)} %`,
+      trend: null,
+      hint: tr("monitoring.feedAverage", "moyenne du flux"),
+      icon: "fa-brain",
+    },
+    { key: "keywords", label: t("monitoring.monitoredKeywords"), value: fmtNumber(allKeywords.filter((k) => k.active).length), trend: null, hint: t("monitoring.currentlyMonitored"), icon: "fa-key" },
   ];
 
   /* ---------- Anneau des plateformes ---------- */
@@ -353,22 +355,22 @@ export default function VeillePage() {
   const lineW = 320;
   const lineH = 170;
   const linePad = { top: 10, bottom: 10 };
-  const lineMin = 200;
-  const lineMax = 900;
-  const xAt = (i: number) => (i / (weekDays.length - 1)) * lineW;
+  const lineMin = 0;
+  const lineMax = Math.max(4, ...weeklyByPlatform.flatMap((serie) => serie.values)) * 1.15;
+  const xAt = (i: number) => (i / Math.max(weekDays.length - 1, 1)) * lineW;
   const yAt = (v: number) => linePad.top + (1 - (v - lineMin) / (lineMax - lineMin)) * (lineH - linePad.top - linePad.bottom);
 
   /* ---------- Jauge de traitement ---------- */
-  const processedRate = Math.round((processing.analysed / processing.detected) * 1000) / 10;
+  const processedRate = processing.detected ? Math.min(100, Math.round((processing.analysed / processing.detected) * 1000) / 10) : 0;
   const gaugeAngle = Math.PI * (1 - processedRate / 100);
   const knob = { x: 100 + 80 * Math.cos(gaugeAngle), y: 100 - 80 * Math.sin(gaugeAngle) };
 
-  const maxHits = Math.max(...keywords.map((k) => k.hits));
-  const maxThematique = Math.max(...byThematique.map((b) => b.value));
-  const thematiqueScale = Math.ceil(maxThematique / 100) * 100;
+  const maxHits = Math.max(1, ...keywords.map((k) => k.hits));
+  const maxThematique = Math.max(1, ...byThematique.map((b) => b.value));
+  const thematiqueScale = maxThematique <= 10 ? 10 : Math.ceil(maxThematique / 10) * 10;
 
   const statusChip = (status: string) => {
-    if (status === "pending") {
+    if (status === "pending" || status === "in_review") {
       return { label: tr("monitoring.inProgress", "En cours"), className: "bg-amber-50 text-amber-700 ring-1 ring-amber-200" };
     }
     const verdict = VERDICTS_BY_KEY[status];
@@ -393,7 +395,7 @@ export default function VeillePage() {
                     <span className="absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-60 motion-safe:animate-ping" />
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-red" />
                   </span>
-                  {t("monitoring.activeMonitoring")} — {t("monitoring.monitoredSources")}
+                  {t("monitoring.activeMonitoring")} — {tr("monitoring.activeSourcesCount", "{count} source(s) active(s)").replace("{count}", String(stats?.active_sources ?? 0))}
                 </span>
               </div>
             </div>
@@ -448,7 +450,7 @@ export default function VeillePage() {
             icon="fa-satellite-dish"
             title={tr("monitoring.sectionSignals", "Signaux")}
             stats={[
-              { label: tr("monitoring.total", "Total"), value: fmtNumber(Object.values(riskTotals).reduce((a, b) => a + b, 0)) },
+              { label: tr("monitoring.total", "Total"), value: fmtNumber(allRisks) },
               { label: t("monitoring.risks.critical"), value: String(riskTotals.critical), tone: "text-red-950" },
               { label: t("monitoring.risks.high"), value: String(riskTotals.high), tone: "text-brand-red" },
               { label: t("monitoring.risks.medium"), value: String(riskTotals.medium), tone: "text-amber-600" },
@@ -517,7 +519,7 @@ export default function VeillePage() {
                         r="44"
                         fill="none"
                         pathLength={100}
-                        stroke={platformMeta[s.source].color}
+                        stroke={platformMeta(s.source).color}
                         strokeWidth={focusedSlice?.source === s.source ? 26 : 22}
                         strokeDasharray={`${Math.max(s.share - 1, 0)} 100`}
                         strokeDashoffset={-s.start}
@@ -532,10 +534,10 @@ export default function VeillePage() {
                 </svg>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                   <p className="font-display text-3xl font-extrabold tracking-tight text-gray-900">
-                    {focusedSlice ? `${focusedSlice.share}%` : "12 450"}
+                    {focusedSlice ? `${formatNumber(focusedSlice.share)} %` : fmtNumber(platformVolume)}
                   </p>
                   <p className="text-[11px] font-semibold text-gray-500">
-                    {focusedSlice ? t(`monitoring.sources.${focusedSlice.source}`) : tr("monitoring.signals", "signaux")}
+                    {focusedSlice ? platformLabel(focusedSlice.source) : tr("monitoring.signals", "signaux")}
                   </p>
                 </div>
               </div>
@@ -554,8 +556,8 @@ export default function VeillePage() {
                           active ? "bg-white shadow-sm ring-1 ring-brand-red/30" : "hover:bg-white/80"
                         }`}
                       >
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${platformMeta[p.source].dot}`} />
-                        <span className="min-w-0 flex-1 truncate font-semibold text-gray-800">{t(`monitoring.sources.${p.source}`)}</span>
+                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${platformMeta(p.source).dot}`} />
+                        <span className="min-w-0 flex-1 truncate font-semibold text-gray-800">{platformLabel(p.source)}</span>
                         <span className="tabular-nums text-gray-600">{fmtNumber(p.volume)}</span>
                         <TrendBadge value={p.trend} />
                       </button>
@@ -571,14 +573,14 @@ export default function VeillePage() {
             icon="fa-chart-line"
             title={tr("monitoring.sectionTrends", "Tendances")}
             stats={[
-              { label: tr("monitoring.peak", "Pic"), value: "20:00" },
-              { label: tr("monitoring.hourlyAverage", "Moyenne horaire"), value: String(Math.round(trendBars.reduce((s, b) => s + b.total, 0) / trendBars.length)) },
+              { label: tr("monitoring.peak", "Pic"), value: peak && peak.rawTotal > 0 ? (peak.label === "now" ? t("monitoring.now") : peak.label) : "—" },
+              { label: tr("monitoring.sliceAverage", "Moyenne par tranche"), value: fmtNumber(trendBars.length ? Math.round(trendSum / trendBars.length) : 0) },
               {
                 label: tr("monitoring.priorityShare", "Part prioritaire"),
-                value: `${Math.round((trendBars.reduce((s, b) => s + b.priority, 0) / trendBars.reduce((s, b) => s + b.total, 0)) * 100)}%`,
+                value: trendSum ? `${Math.round((trendPriority / trendSum) * 100)} %` : "—",
                 tone: "text-brand-red",
               },
-              { label: tr("monitoring.weekChange", "Sur 7 jours"), value: "+18%", tone: "text-green-700" },
+              { label: tr("monitoring.weekTopPlatforms", "7 jours · plateformes principales"), value: fmtNumber(weeklyTotals.reduce((a, b) => a + b, 0)) },
             ]}
           />
 
@@ -615,14 +617,14 @@ export default function VeillePage() {
                     {trendBars.map((bar, i) => {
                       const active = hoveredBar === i;
                       return (
-                        <div key={bar.label} className="flex h-full flex-1 flex-col items-center justify-end gap-2" onMouseEnter={() => setHoveredBar(i)}>
+                        <div key={`${bar.label}-${i}`} className="flex h-full flex-1 flex-col items-center justify-end gap-2" onMouseEnter={() => setHoveredBar(i)}>
                           <div className="relative flex w-full flex-1 items-end justify-center gap-1 sm:gap-1.5">
                             {active && (
                               <span
                                 className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-gray-900 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-lg"
                                 style={{ bottom: `${bar.total}%` }}
                               >
-                                {bar.total} · <span className="text-red-300">{bar.priority}</span>
+                                {bar.rawTotal} · <span className="text-red-300">{bar.rawPriority}</span>
                               </span>
                             )}
                             <span className="w-full max-w-[22px] rounded-full bg-red-300 transition duration-300" style={{ height: `${bar.total}%` }} />
@@ -656,12 +658,12 @@ export default function VeillePage() {
                   {hoveredDay !== null && (
                     <line x1={xAt(hoveredDay)} x2={xAt(hoveredDay)} y1="0" y2={lineH} stroke="#111827" strokeOpacity="0.15" vectorEffect="non-scaling-stroke" />
                   )}
-                  {weeklyByPlatform.map((serie) => (
+                  {weeklyByPlatform.map((serie, index) => (
                     <path
                       key={serie.source}
                       d={smoothPath(serie.values.map((v, i) => ({ x: xAt(i), y: yAt(v) })))}
                       fill="none"
-                      stroke={lineColors[serie.source].stroke}
+                      stroke={lineColors[index].stroke}
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       vectorEffect="non-scaling-stroke"
@@ -672,10 +674,10 @@ export default function VeillePage() {
                 {/* Points et zones de survol (HTML pour garder des cercles ronds) */}
                 <div className="absolute inset-x-0 top-0 h-44">
                   {hoveredDay !== null &&
-                    weeklyByPlatform.map((serie) => (
+                    weeklyByPlatform.map((serie, index) => (
                       <span
                         key={serie.source}
-                        className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${lineColors[serie.source].dot}`}
+                        className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${lineColors[index].dot}`}
                         style={{ left: `${(xAt(hoveredDay) / lineW) * 100}%`, top: `${(yAt(serie.values[hoveredDay]) / lineH) * 100}%` }}
                       />
                     ))}
@@ -684,7 +686,7 @@ export default function VeillePage() {
                       <button
                         key={day + i}
                         type="button"
-                        aria-label={`${day} : ${weeklyByPlatform.map((s) => `${t(`monitoring.sources.${s.source}`)} ${s.values[i]}`).join(", ")}`}
+                        aria-label={`${day} : ${weeklyByPlatform.map((s) => `${platformLabel(s.source)} ${s.values[i]}`).join(", ")}`}
                         onMouseEnter={() => setHoveredDay(i)}
                         onFocus={() => setHoveredDay(i)}
                         className="h-full flex-1 outline-none"
@@ -697,10 +699,10 @@ export default function VeillePage() {
                       style={{ left: `${Math.min(Math.max((xAt(hoveredDay) / lineW) * 100, 18), 82)}%` }}
                     >
                       <p className="mb-1 font-bold capitalize">{weekDays[hoveredDay]}</p>
-                      {weeklyByPlatform.map((s) => (
+                      {weeklyByPlatform.map((s, index) => (
                         <p key={s.source} className="flex items-center gap-1.5 whitespace-nowrap">
-                          <span className={`h-1.5 w-1.5 rounded-full ${s.source === "twitter" ? "bg-gray-400" : s.source === "whatsapp" ? "bg-red-400" : "bg-white"}`} />
-                          {t(`monitoring.sources.${s.source}`)} <span className="font-bold">{s.values[hoveredDay]}</span>
+                          <span className={`h-1.5 w-1.5 rounded-full ${index === 0 ? "bg-white" : index === 1 ? "bg-red-400" : "bg-gray-400"}`} />
+                          {platformLabel(s.source)} <span className="font-bold">{s.values[hoveredDay]}</span>
                         </p>
                       ))}
                     </div>
@@ -717,7 +719,7 @@ export default function VeillePage() {
               </div>
               <div className="mt-4">
                 <Legend
-                  items={weeklyByPlatform.map((s) => ({ label: t(`monitoring.sources.${s.source}`), dot: lineColors[s.source].dot }))}
+                  items={weeklyByPlatform.map((s, index) => ({ label: platformLabel(s.source), dot: lineColors[index].dot }))}
                 />
               </div>
             </section>
@@ -820,14 +822,14 @@ export default function VeillePage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {recentAnalyses.map((a) => {
-                      const chip = statusChip(a.status);
+                      const chip = statusChip(a.verdict ?? a.status);
                       return (
-                        <tr key={a.id} className="transition hover:bg-gray-50">
+                        <tr key={a.id} className="cursor-pointer transition hover:bg-gray-50" onClick={() => handleAnalyse(a)}>
                           <td className="max-w-[12rem] px-2 py-2.5">
-                            <p className="truncate font-semibold text-gray-900">{t(`monitoring.feedTitles.${a.titleKey}`)}</p>
-                            <p className="text-[10px] text-gray-400">{a.id}</p>
+                            <p className="truncate font-semibold text-gray-900">{a.title}</p>
+                            <p className="text-[10px] text-gray-400">{a.reference}</p>
                           </td>
-                          <td className="whitespace-nowrap px-2 py-2.5 text-gray-600">{a.analyst}</td>
+                          <td className="whitespace-nowrap px-2 py-2.5 text-gray-600">{a.analyst ?? tr("monitoring.automaticAnalysis", "Analyse automatique")}</td>
                           <td className="px-2 py-2.5 text-right">
                             <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold ${chip.className}`}>
                               {chip.label}
@@ -838,6 +840,9 @@ export default function VeillePage() {
                     })}
                   </tbody>
                 </table>
+                {overview && recentAnalyses.length === 0 && (
+                  <p className="px-2 py-6 text-center text-xs text-gray-500">{tr("monitoring.noAnalysis", "Aucun signal analysé pour le moment.")}</p>
+                )}
               </div>
             </section>
           </div>
@@ -853,9 +858,9 @@ export default function VeillePage() {
               </span>
             }
             stats={[
-              { label: tr("monitoring.today", "Aujourd'hui"), value: "225" },
-              { label: tr("monitoring.thisWeek", "Semaine"), value: "1 490" },
-              { label: tr("monitoring.thisMonth", "Mois"), value: "6 120" },
+              { label: tr("monitoring.last24h", "24 h"), value: fmtNumber(allRisks) },
+              { label: tr("monitoring.thisWeek", "7 jours"), value: fmtNumber(weeklyTotals.reduce((a, b) => a + b, 0)) },
+              { label: tr("monitoring.matching", "Correspondants"), value: fmtNumber(totalSignals) },
             ]}
           />
 
@@ -878,13 +883,14 @@ export default function VeillePage() {
                   </div>
                   <select
                     value={channelFilter}
-                    onChange={(event) => setChannelFilter(event.target.value as FeedSource | "all")}
+                    onChange={(event) => setChannelFilter(event.target.value)}
                     aria-label={t("monitoring.sources.allPlatforms")}
                     className="rounded-full border border-transparent bg-gray-100 px-4 py-2.5 text-sm text-gray-700 outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
                   >
-                    {sourceOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {t(`monitoring.sources.${option.labelKey}`)}
+                    <option value="all">{t("monitoring.sources.allPlatforms")}</option>
+                    {PLATFORM_FILTERS.map((platform) => (
+                      <option key={platform} value={platform}>
+                        {platformLabel(platform)}
                       </option>
                     ))}
                   </select>
@@ -922,7 +928,19 @@ export default function VeillePage() {
               </div>
 
               <div className="mt-4">
-                {filtered.length === 0 ? (
+                {signalsQuery.error ? (
+                  <div role="alert" className="rounded-2xl bg-gray-50 px-5 py-12 text-center">
+                    <p className="text-sm font-semibold text-gray-700">{tr("common.loadError", "Chargement impossible")}</p>
+                    <button type="button" onClick={signalsQuery.reload} className="mt-3 rounded-full bg-gray-900 px-4 py-2 text-xs font-bold text-white">
+                      {tr("common.retry", "Réessayer")}
+                    </button>
+                  </div>
+                ) : signalsQuery.loading ? (
+                  <p role="status" className="flex items-center justify-center gap-3 rounded-2xl bg-gray-50 px-5 py-12 text-sm text-gray-500">
+                    <i className="fa-solid fa-spinner fa-spin text-brand-red" aria-hidden="true" />
+                    {tr("common.loading", "Chargement…")}
+                  </p>
+                ) : filtered.length === 0 ? (
                   <div className="rounded-2xl bg-gray-50 px-5 py-12 text-center">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400 ring-1 ring-gray-200">
                       <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
@@ -933,7 +951,9 @@ export default function VeillePage() {
                 ) : (
                   <ul className="space-y-2">
                     {filtered.map((item) => {
-                      const style = riskStyle[item.risk];
+                      const style = riskStyle[item.risk_level];
+                      const meta = platformMeta(item.platform, tr("monitoring.otherPlatform", "Autre"));
+                      const confidence = item.confidence === null ? null : Math.round(item.confidence * 100);
                       return (
                         <li key={item.id}>
                           <article className="group flex flex-col gap-4 rounded-2xl p-3 ring-1 ring-transparent transition duration-300 hover:bg-gray-50 hover:ring-gray-200 lg:flex-row lg:items-center">
@@ -945,31 +965,37 @@ export default function VeillePage() {
                                 <div className="flex flex-wrap items-center gap-2">
                                   <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${style.chip}`}>
                                     <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-                                    {item.risk === "medium" ? t("monitoring.toMonitor") : t(`monitoring.risks.${item.risk}`)}
+                                    {item.risk_level === "medium" ? t("monitoring.toMonitor") : t(`monitoring.risks.${item.risk_level}`)}
                                   </span>
                                   <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
-                                    <i className={`${platformMeta[item.source].icon} text-[11px]`} aria-hidden="true" />
-                                    {t(`monitoring.sources.${item.source}`)}
+                                    <i className={`${meta.icon} text-[11px]`} aria-hidden="true" />
+                                    {item.source_name ?? meta.label}
                                   </span>
                                   <span className="text-xs text-gray-400">
-                                    · {t("monitoring.ago")} {t(`monitoring.times.${item.timeKey}`)}
+                                    · {item.reference} · {relativeTime(item.created_at)}
                                   </span>
                                 </div>
                                 <h4 className="mt-1.5 font-semibold leading-6 text-gray-900 transition group-hover:text-brand-red">
-                                  {t(`monitoring.feedTitles.${item.titleKey}`)}
+                                  {item.title}
                                 </h4>
                                 <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                                  <span>
-                                    <i className="fa-solid fa-share-nodes mr-1.5" aria-hidden="true" />
-                                    {t("monitoring.shares")} {item.shares}
-                                  </span>
-                                  <span>
-                                    <i className="fa-regular fa-eye mr-1.5" aria-hidden="true" />
-                                    {t("monitoring.views")} {item.views}
-                                  </span>
-                                  <span className="rounded-md bg-gray-100 px-2 py-0.5 font-semibold text-gray-600">
-                                    {t(`monitoring.categories.${item.categoryKey}`)}
-                                  </span>
+                                  {item.shares !== null && (
+                                    <span>
+                                      <i className="fa-solid fa-share-nodes mr-1.5" aria-hidden="true" />
+                                      {t("monitoring.shares")} {formatNumber(item.shares, { notation: "compact" })}
+                                    </span>
+                                  )}
+                                  {item.views !== null && (
+                                    <span>
+                                      <i className="fa-regular fa-eye mr-1.5" aria-hidden="true" />
+                                      {t("monitoring.views")} {formatNumber(item.views, { notation: "compact" })}
+                                    </span>
+                                  )}
+                                  {item.thematique && (
+                                    <span className="rounded-md bg-gray-100 px-2 py-0.5 font-semibold text-gray-600">
+                                      {THEMATIQUES_BY_KEY[item.thematique]?.label ?? item.thematique}
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -977,10 +1003,10 @@ export default function VeillePage() {
                               <div className="w-full min-w-[8rem] lg:w-32">
                                 <div className="mb-1.5 flex items-center justify-between text-xs">
                                   <span className="text-gray-500">{t("monitoring.aiConfidence")}</span>
-                                  <span className="font-bold text-gray-900">{item.confidence}%</span>
+                                  <span className="font-bold text-gray-900">{confidence === null ? "—" : `${confidence} %`}</span>
                                 </div>
                                 <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-                                  <div className="h-full rounded-full bg-gradient-to-r from-red-400 to-brand-red" style={{ width: `${item.confidence}%` }} />
+                                  <div className="h-full rounded-full bg-gradient-to-r from-red-400 to-brand-red" style={{ width: `${confidence ?? 0}%` }} />
                                 </div>
                               </div>
                               <button
@@ -1002,7 +1028,7 @@ export default function VeillePage() {
 
               <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-4 text-xs text-gray-500 md:flex-row md:items-center md:justify-between">
                 <span className="font-semibold">
-                  {t("monitoring.displayedSignals").replace("{shown}", String(filtered.length)).replace("{total}", String(items.length))}
+                  {t("monitoring.displayedSignals").replace("{shown}", String(filtered.length)).replace("{total}", String(totalSignals))}
                 </span>
                 <span className="inline-flex items-start gap-2 md:max-w-md">
                   <i className="fa-solid fa-circle-info mt-0.5 text-brand-red" aria-hidden="true" />
@@ -1040,7 +1066,7 @@ export default function VeillePage() {
                 {keywords.map((k) => (
                   <li key={k.id}>
                     <div className="flex items-center justify-between gap-3 text-sm">
-                      <span className="truncate font-semibold text-gray-800">{t(`monitoring.keywords.${k.labelKey}`)}</span>
+                      <span className="truncate font-semibold text-gray-800">{k.label}</span>
                       <span className="shrink-0 text-[11px] font-semibold text-gray-500">
                         {fmtNumber(k.hits)} {t("monitoring.hits")}
                       </span>
@@ -1055,7 +1081,7 @@ export default function VeillePage() {
                 className="flex items-center gap-2 pt-5"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  handleAddKeyword();
+                  void handleAddKeyword();
                 }}
               >
                 <input

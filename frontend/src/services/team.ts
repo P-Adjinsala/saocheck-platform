@@ -1,0 +1,381 @@
+import type { User, UserRole, UserStatus } from "../types/user";
+import { api, tokenStore, toSearch, type QueryParams } from "./api";
+import { clearApiCache, useApiQuery } from "./useApiQuery";
+
+/*
+ * Données du tableau de bord de l'équipe (routes authentifiées de l'API).
+ * Les types reprennent les réponses de l'API (noms en snake_case, sauf les publications en camelCase).
+ * Après une modification, `refreshTeamData()` vide le cache pour que les pages relisent les données.
+ */
+
+export type Period = "24h" | "7d" | "30d";
+export type RiskLevel = "low" | "medium" | "high" | "critical";
+export type Page<T> = { items: T[]; total: number };
+
+const PREFIX = "team:";
+
+/** Vide le cache des données de l'équipe (à appeler après une création, modification ou suppression). */
+export function refreshTeamData() {
+  clearApiCache(PREFIX);
+}
+
+function useTeamQuery<T>(path: string | null, query?: QueryParams, options?: { keepPrevious?: boolean }) {
+  const key = path === null ? null : `${PREFIX}${path}${toSearch(query)}`;
+  return useApiQuery<T>(key, (signal) => api.get<T>(path as string, { query, signal }), options);
+}
+
+/** Exécute une modification puis vide le cache des données de l'équipe. */
+async function mutate<T>(request: Promise<T>): Promise<T> {
+  const result = await request;
+  refreshTeamData();
+  return result;
+}
+
+/** Télécharge un fichier protégé (le jeton est joint) et l'ouvre dans un nouvel onglet ou l'enregistre. */
+export async function downloadProtectedFile(path: string, filename: string) {
+  const base = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/+$/, "");
+  const token = tokenStore.get();
+  const response = await fetch(`${base}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---------------------------------------------------------------------------
+// Tableau de bord et veille
+// ---------------------------------------------------------------------------
+
+export type AlertItem = {
+  id: string;
+  reference: string;
+  claim_id: string;
+  claim_reference: string;
+  risk_level: RiskLevel;
+  title: string;
+  message: string;
+  platform: string | null;
+  source_name: string | null;
+  confidence: number | null;
+  acknowledged: boolean;
+  acknowledged_at: string | null;
+  created_at: string;
+};
+
+export type Signal = {
+  id: string;
+  reference: string;
+  title: string;
+  claim_text: string;
+  thematique: string | null;
+  platform: string | null;
+  source_name: string | null;
+  url: string | null;
+  origin: "monitoring" | "team" | "public" | "analysis";
+  status: "pending" | "in_review" | "verified" | "dismissed";
+  risk_level: RiskLevel;
+  shares: number | null;
+  views: number | null;
+  confidence: number | null;
+  prediction: string | null;
+  verdict: string | null;
+  analyst: string | null;
+  investigation_id: string | null;
+  created_at: string;
+};
+
+export type DashboardOverview = {
+  period: Period;
+  contents: { value: number; change: number | null };
+  claims: { value: number; share: number | null };
+  alerts: { active: number; high: number };
+  confidence: { average: number | null; high: number; medium: number; low: number; count: number };
+  weekly: { date: string; count: number }[];
+  priority_alert: AlertItem | null;
+  latest_alerts: AlertItem[];
+  reports: {
+    id: string;
+    title: string;
+    status: string;
+    verdict: string | null;
+    thematique: string | null;
+    author: string | null;
+    updated_at: string;
+  }[];
+  sources: { id: string; name: string; platform: string | null; active: boolean; last_status: string }[];
+};
+
+export type Keyword = { id: string; term: string; active: boolean; created_at: string; hits: number; previous_hits: number };
+
+export type MonitoringOverview = {
+  period: Period;
+  risk_totals: Record<RiskLevel, number>;
+  trend: { start: string; total: number; priority: number }[];
+  platforms: { platform: string; volume: number; share: number; change: number | null }[];
+  weekly_days: string[];
+  weekly_by_platform: { platform: string; values: number[] }[];
+  by_thematique: { thematique: string; value: number }[];
+  recent_analyses: Signal[];
+  processing: { detected: number; analysed: number; in_progress: number; confirmed: number; dismissed: number };
+  keywords: Keyword[];
+};
+
+export type DashboardStats = {
+  active_sources: number;
+  open_investigations: number;
+  active_alerts: number;
+  high_alerts: number;
+  pending_claims: number;
+  fact_checks_awaiting_edition: number;
+  fact_checks_awaiting_chief: number;
+  new_submissions: number;
+  new_error_reports: number;
+  new_topic_suggestions: number;
+};
+
+export const useDashboardOverview = (period: Period) =>
+  useTeamQuery<DashboardOverview>("/dashboard/overview", { period }, { keepPrevious: true });
+export const useMonitoringOverview = (period: Period) =>
+  useTeamQuery<MonitoringOverview>("/dashboard/monitoring", { period }, { keepPrevious: true });
+export const useDashboardStats = () => useTeamQuery<DashboardStats>("/dashboard/stats");
+
+export type SignalFilters = {
+  q?: string;
+  status?: Signal["status"];
+  risk?: RiskLevel;
+  platform?: string;
+  origin?: Signal["origin"];
+  thematique?: string;
+  period?: Period;
+  limit?: number;
+  offset?: number;
+};
+
+export const useSignals = (filters: SignalFilters) => useTeamQuery<Page<Signal>>("/claims", filters, { keepPrevious: true });
+
+export type ClaimInput = {
+  title?: string;
+  claim_text: string;
+  thematique?: string;
+  platform?: string;
+  source_url?: string;
+  risk_level?: RiskLevel;
+  content_id?: string;
+};
+
+export type Claim = {
+  id: string;
+  reference: string;
+  title: string | null;
+  claim_text: string;
+  thematique: string | null;
+  platform: string | null;
+  source_url: string | null;
+  status: Signal["status"];
+  risk_level: RiskLevel;
+  created_at: string;
+};
+
+export const claimsApi = {
+  create: (input: ClaimInput) => mutate(api.post<Claim>("/claims", input)),
+  update: (id: string, input: Partial<Pick<Claim, "status" | "risk_level" | "thematique" | "title">>) =>
+    mutate(api.patch<Claim>(`/claims/${id}`, input)),
+};
+
+export const alertsApi = {
+  create: (input: { claim_id: string; risk_level: RiskLevel; message: string; title?: string }) =>
+    mutate(api.post<AlertItem>("/alerts", input)),
+  acknowledge: (id: string, acknowledged = true) => mutate(api.patch<AlertItem>(`/alerts/${id}`, { acknowledged })),
+};
+
+export const useKeywords = (period: Period) => useTeamQuery<Keyword[]>("/keywords", { period });
+
+export const keywordsApi = {
+  add: (term: string) => mutate(api.post<Keyword>("/keywords", { term })),
+  setActive: (id: string, active: boolean) => mutate(api.patch<Keyword>(`/keywords/${id}`, { active })),
+  remove: (id: string) => mutate(api.delete(`/keywords/${id}`)),
+};
+
+export type PlatformSettings = { alert_threshold: number; ai_enabled: boolean };
+
+export const usePlatformSettings = () => useTeamQuery<PlatformSettings>("/settings");
+export const settingsApi = {
+  update: (values: Partial<PlatformSettings>) => mutate(api.patch<PlatformSettings>("/settings", values)),
+};
+
+// ---------------------------------------------------------------------------
+// Sources
+// ---------------------------------------------------------------------------
+
+export type SourceItem = {
+  id: string;
+  name: string;
+  type: string;
+  url: string;
+  platform: string | null;
+  identifier: string | null;
+  category: string | null;
+  region: string | null;
+  frequency: "realtime" | "fifteenMinutes" | "hourly" | "daily";
+  active: boolean;
+  reliability_score: number;
+  has_credentials: boolean;
+  last_status: "never" | "ok" | "error";
+  last_error: string | null;
+  last_checked_at: string | null;
+  created_at: string;
+  contents_24h: number;
+  alerts_30d: number;
+};
+
+export type SourceEvent = {
+  id: string;
+  source_id: string;
+  source_name: string;
+  platform: string | null;
+  kind: "sync" | "alerts" | "error" | "test";
+  count: number;
+  message: string | null;
+  created_at: string;
+};
+
+export type SourcesOverview = {
+  total: number;
+  active: number;
+  average_reliability: number | null;
+  alerts_30d: number;
+  contents_24h: number;
+  events: SourceEvent[];
+};
+
+export type SourceInput = {
+  name: string;
+  type: string;
+  url: string;
+  platform: string;
+  identifier?: string;
+  category?: string;
+  region?: string;
+  frequency: SourceItem["frequency"];
+  credentials?: string;
+};
+
+export type SourceTestResult = {
+  ok: boolean;
+  skipped: boolean;
+  message: string;
+  steps: { label: string; ok: boolean; detail: string | null }[];
+};
+
+export const useSources = () => useTeamQuery<Page<SourceItem>>("/sources", { limit: 100 });
+export const useSourcesOverview = () => useTeamQuery<SourcesOverview>("/sources/overview");
+
+export const sourcesApi = {
+  create: (input: SourceInput) => mutate(api.post<SourceItem>("/sources", input)),
+  setActive: (id: string, active: boolean) => mutate(api.patch<SourceItem>(`/sources/${id}`, { active })),
+  test: (id: string) => mutate(api.post<SourceTestResult>(`/sources/${id}/test`)),
+  /** Sans `permanent`, la source est seulement désactivée. */
+  remove: (id: string, permanent = false) => mutate(api.delete(`/sources/${id}`, { query: { permanent } })),
+};
+
+// ---------------------------------------------------------------------------
+// Investigations
+// ---------------------------------------------------------------------------
+
+export type AnalysisMode = "text" | "audio" | "ocr" | "network";
+
+export type Investigation = {
+  id: string;
+  reference: string;
+  claim_id: string;
+  claim_reference: string;
+  title: string;
+  mode: AnalysisMode;
+  parameters: Record<string, unknown>;
+  assigned_to: string | null;
+  assignee: { id: string; full_name: string } | null;
+  status: "open" | "in_review" | "closed";
+  priority: "low" | "normal" | "high" | "urgent";
+  verdict: string | null;
+  decision: string | null;
+  files: { id: string; original_name: string; content_type: string; size: number; created_at: string }[];
+  created_at: string;
+  closed_at: string | null;
+};
+
+/** Nombre de vérifications répondant aux filtres (ex. mes articles publiés). */
+export const useFactCheckTotal = (query: QueryParams) =>
+  useTeamQuery<{ total: number }>("/fact-checks", { ...query, limit: 1 });
+
+export const useInvestigations = (query: QueryParams = {}) =>
+  useTeamQuery<Page<Investigation>>("/investigations", { limit: 20, ...query });
+
+export const investigationsApi = {
+  /** Outil d'analyse : texte, fichier (audio, document) ou comptes à cartographier. */
+  launch: (data: FormData) => mutate(api.post<Investigation>("/investigations/analyses", data)),
+  open: (claimId: string) => mutate(api.post<Investigation>("/investigations", { claim_id: claimId })),
+  update: (id: string, values: Partial<Pick<Investigation, "status" | "priority" | "verdict" | "decision" | "assigned_to">>) =>
+    mutate(api.patch<Investigation>(`/investigations/${id}`, values)),
+};
+
+// ---------------------------------------------------------------------------
+// Membres de l'équipe et profil
+// ---------------------------------------------------------------------------
+
+export type Member = {
+  id: string;
+  full_name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  is_active: boolean;
+  phone: string | null;
+  organization: string | null;
+  job_title: string | null;
+  avatar: string | null;
+  has_password: boolean;
+  last_login_at: string | null;
+  created_at: string;
+};
+
+export type Invitation = { sent: boolean; link: string | null; expires_at: string };
+
+export type MemberInput = {
+  full_name: string;
+  email: string;
+  role: UserRole;
+  status?: UserStatus;
+  access?: "invite" | "password";
+  password?: string;
+  phone?: string;
+  organization?: string;
+  job_title?: string;
+};
+
+export const useMembers = () => useTeamQuery<Page<Member>>("/users", { limit: 100 });
+export const useMember = (id: string | undefined) => useTeamQuery<Member>(id ? `/users/${id}` : null);
+
+export const membersApi = {
+  create: (input: MemberInput) => mutate(api.post<Member & { invitation: Invitation | null }>("/users", input)),
+  update: (id: string, input: Partial<MemberInput>) => mutate(api.patch<Member>(`/users/${id}`, input)),
+  /** Supprime un compte jamais utilisé ; un compte utilisé se désactive. */
+  remove: (id: string) => mutate(api.delete(`/users/${id}`)),
+  resendInvitation: (id: string) => mutate(api.post<Invitation>(`/users/${id}/invitation`)),
+};
+
+export type ProfileInput = Partial<
+  Pick<User, "full_name" | "phone" | "organization" | "job_title" | "bio" | "preferences"> & { avatar: string }
+>;
+
+export const profileApi = {
+  update: (input: ProfileInput) => api.patch<User>("/auth/me", input),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api.post("/auth/me/password", { current_password: currentPassword, new_password: newPassword }),
+  forgotPassword: (email: string) => api.post("/auth/password/forgot", { email }),
+  resetPassword: (token: string, password: string) => api.post("/auth/password/reset", { token, password }),
+};

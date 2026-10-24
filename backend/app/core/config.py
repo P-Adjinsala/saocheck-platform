@@ -1,23 +1,16 @@
 from functools import lru_cache
+from typing import Annotated, Literal
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import URL
+
+# Valeurs d'exemple refusées en production.
+_PLACEHOLDER_SECRETS = {"change-me", "replace-with-a-long-random-secret", ""}
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "SAOCheck AI"
-    APP_ENV: str = "development"
-    DEBUG: bool = True
-    API_V1_PREFIX: str = "/api/v1"
-
-    SECRET_KEY: str = "change-me"
-    ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
-
-    POSTGRES_SERVER: str = "localhost"
-    POSTGRES_PORT: int = 5432
-    POSTGRES_DB: str = "saocheck"
-    POSTGRES_USER: str = "saocheck"
-    POSTGRES_PASSWORD: str = "saocheck"
+    """Configuration lue dans les variables d'environnement (et le fichier .env en local)."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -26,12 +19,101 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    APP_NAME: str = "SaoCheck AI"
+    APP_ENV: Literal["development", "test", "production"] = "development"
+    DEBUG: bool = False
+    API_V1_PREFIX: str = "/api/v1"
+
+    # Origines autorisées à appeler l'API depuis un navigateur, séparées par des virgules.
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = Field(
+        default=["http://localhost:5173", "http://127.0.0.1:5173"],
+    )
+
+    SECRET_KEY: str = "change-me"
+    ALGORITHM: Literal["HS256", "HS384", "HS512"] = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60, ge=5, le=24 * 60)
+
+    POSTGRES_SERVER: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_DB: str = "saocheck"
+    POSTGRES_USER: str = "saocheck"
+    POSTGRES_PASSWORD: str = "saocheck"
+
+    # Adresse publique du tableau de bord, utilisée dans les liens des e-mails de notification.
+    DASHBOARD_URL: str = "http://localhost:5173/dashboard"
+    # Adresse publique du site, utilisée dans les liens d'invitation et de mot de passe oublié.
+    SITE_URL: str = "http://localhost:5173"
+    # Durée de validité d'un lien d'invitation ou de réinitialisation du mot de passe.
+    PASSWORD_LINK_HOURS: int = Field(default=72, ge=1, le=24 * 14)
+
+    # Clé de chiffrement des jetons d'accès des sources. Vide : dérivée de SECRET_KEY
+    # (changer SECRET_KEY rend alors les jetons enregistrés illisibles ; il faudra les saisir à nouveau).
+    CREDENTIALS_KEY: str = ""
+
+    # Fichiers joints aux soumissions du public (stockés sur le disque du serveur).
+    UPLOAD_DIR: str = "uploads"
+    MAX_UPLOAD_FILES: int = Field(default=5, ge=1, le=20)
+    MAX_UPLOAD_MB: int = Field(default=10, ge=1, le=100)
+    # Fichier analysé par l'équipe (enregistrement audio, image, document).
+    MAX_ANALYSIS_MB: int = Field(default=25, ge=1, le=200)
+
+    # Limite d'envois par adresse IP et par formulaire public.
+    RATE_LIMIT_PER_MINUTE: int = Field(default=5, ge=1)
+    RATE_LIMIT_PER_HOUR: int = Field(default=30, ge=1)
+    # Limite des tentatives de connexion et des demandes de mot de passe par adresse IP.
+    LOGIN_RATE_LIMIT_PER_MINUTE: int = Field(default=10, ge=1)
+    LOGIN_RATE_LIMIT_PER_HOUR: int = Field(default=60, ge=1)
+
+    # Notifications par e-mail : désactivées tant que SMTP_HOST ou NOTIFY_EMAILS est vide.
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = "SaoCheck <no-reply@saocheck.org>"
+    SMTP_STARTTLS: bool = True
+    NOTIFY_EMAILS: Annotated[list[str], NoDecode] = Field(default=[])
+
+    @field_validator("CORS_ORIGINS", "NOTIFY_EMAILS", mode="before")
+    @classmethod
+    def split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @model_validator(mode="after")
+    def check_production(self) -> "Settings":
+        """Refuse de démarrer en production avec une configuration dangereuse."""
+        if self.APP_ENV == "production":
+            if self.SECRET_KEY in _PLACEHOLDER_SECRETS or len(self.SECRET_KEY) < 32:
+                raise ValueError("SECRET_KEY doit contenir au moins 32 caractères aléatoires en production.")
+            if self.DEBUG:
+                raise ValueError("DEBUG doit être désactivé en production.")
+            if "*" in self.CORS_ORIGINS:
+                raise ValueError("CORS_ORIGINS ne peut pas contenir « * » en production.")
+        return self
+
     @property
-    def DATABASE_URL(self) -> str:
-        return (
-            "postgresql+psycopg2://"
-            f"{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+    def email_enabled(self) -> bool:
+        return bool(self.SMTP_HOST)
+
+    @property
+    def notifications_enabled(self) -> bool:
+        return bool(self.SMTP_HOST and self.NOTIFY_EMAILS)
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV == "production"
+
+    @property
+    def DATABASE_URL(self) -> URL:
+        # URL.create échappe les caractères spéciaux du mot de passe (@, :, /…).
+        return URL.create(
+            "postgresql+psycopg2",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_SERVER,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
         )
 
 

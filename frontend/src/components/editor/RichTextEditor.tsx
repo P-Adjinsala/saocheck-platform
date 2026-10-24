@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useTr } from "./useTr";
+import { countWords, htmlToText } from "../../utils/html";
 
 /**
  * Éditeur de texte riche léger (sans dépendance).
  * Produit du HTML simple : p, strong, em, u, s, h2, h3, blockquote, ul, ol, a.
  *
- * Important : avant d'afficher ce HTML sur le portail public, il doit être
- * nettoyé (par exemple avec DOMPurify) côté serveur ou côté client.
+ * Ce HTML est nettoyé par l'API (liste blanche de balises) avant d'être enregistré,
+ * puis affiché tel quel par le portail (components/public/RichText.tsx).
  */
 
 type Command =
@@ -32,24 +33,8 @@ interface RichTextEditorProps {
   invalid?: boolean;
 }
 
-export function htmlToText(html: string): string {
-  return html
-    .replace(/<(br|\/p|\/h[1-6]|\/li|\/blockquote)[^>]*>/gi, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-export function countWords(html: string): number {
-  const text = htmlToText(html);
-  return text ? text.split(" ").length : 0;
-}
+// Fonctions partagées avec le portail (affichage du HTML enregistré).
+export { countWords, htmlToText };
 
 export default function RichTextEditor({
   value,

@@ -1,0 +1,149 @@
+[
+  {
+    "lang": "fr",
+    "slug": "analyse-image-incident-frontalier",
+    "verdict": "hors-contexte",
+    "thematique": "securite",
+    "title": "Hors contexte : cette image ne montre pas un incident frontalier récent",
+    "excerpt": "L'image partagée date en réalité de 2019 et a été prise dans une autre région.",
+    "claim": "Une publication présente cette image comme celle d'un incident survenu récemment à la frontière.",
+    "context": "La publication circule depuis plusieurs jours et est présentée comme la preuve d'un événement actuel.",
+    "process": [
+      "Nous avons retrouvé l'origine de l'image par recherche inversée.",
+      "Nous avons comparé l'image aux archives disponibles.",
+      "Nous avons comparé les dates de première publication."
+    ],
+    "sources": [
+      {
+        "label": "Publication originale",
+        "type": "primaire"
+      },
+      {
+        "label": "Archive de la publication",
+        "type": "primaire"
+      }
+    ],
+    "originalPost": {
+      "platform": "Facebook"
+    },
+    "conclusion": "L'image date de 2019 et a été prise dans une autre région. Elle est présentée dans un contexte qui n'est pas le sien.",
+    "imageAlt": "Image partagée sur les réseaux sociaux à propos d'un incident frontalier",
+    "imageCaption": "Image analysée par SaoCheck",
+    "publishedAt": "2026-10-15"
+  },
+  {
+    "lang": "fr",
+    "slug": "taxe-monnaie-electronique",
+    "verdict": "faux",
+    "thematique": "economie",
+    "title": "Faux : aucune modification de la taxe sur la monnaie électronique n'a été votée",
+    "excerpt": "Aucune modification de la taxe sur la monnaie électronique n'a été votée à l'Assemblée nationale.",
+    "claim": "Une rumeur affirme que l'Assemblée nationale a voté une modification de la taxe sur la monnaie électronique.",
+    "context": "La rumeur circule sur les messageries et inquiète les utilisateurs de services de paiement mobile.",
+    "process": [
+      "Nous avons recherché les textes et comptes rendus de l'Assemblée nationale.",
+      "Nous avons comparé la rumeur aux documents officiels disponibles."
+    ],
+    "sources": [
+      {
+        "label": "Documents officiels de l'Assemblée nationale",
+        "type": "primaire"
+      }
+    ],
+    "conclusion": "Aucun texte voté ne modifie cette taxe. La rumeur n'est pas fondée.",
+    "imageAlt": "Illustration d'une rumeur sur la taxe sur la monnaie électronique",
+    "publishedAt": "2026-10-14"
+  },
+  {
+    "lang": "fr",
+    "slug": "calendrier-examens-d-etat",
+    "verdict": "vrai",
+    "thematique": "education",
+    "title": "Vrai : le calendrier des examens d'État est conforme aux déclarations du ministre",
+    "excerpt": "Le calendrier des examens d'État est officiel et conforme aux déclarations du ministre.",
+    "claim": "Un calendrier des examens d'État attribué au ministère de l'Éducation circule en ligne.",
+    "context": "Le calendrier est largement partagé avant le début de la période d'examens.",
+    "process": [
+      "Nous avons comparé le calendrier au communiqué officiel du ministère.",
+      "Nous avons comparé les dates avec les déclarations publiques du ministre."
+    ],
+    "sources": [
+      {
+        "label": "Communiqué du ministère de l'Éducation",
+        "type": "primaire"
+      }
+    ],
+    "conclusion": "Le calendrier correspond au communiqué officiel et aux déclarations du ministre.",
+    "imageAlt": "Communiqué du ministère de l'Éducation sur le calendrier des examens",
+    "publishedAt": "2026-08-04"
+  },
+  {
+    "lang": "fr",
+    "slug": "decret-bourses-d-etudes",
+    "verdict": "vrai",
+    "thematique": "education",
+    "title": "Vrai : le décret sur les bourses d'études qui circule sur WhatsApp est authentique",
+    "excerpt": "Le document circulant sur WhatsApp concernant les bourses d'études est authentique.",
+    "claim": "Un document présenté comme un décret officiel sur les bourses d'études circule sur WhatsApp.",
+    "context": "Le document est transmis en chaîne sans indication de source.",
+    "process": [
+      "Nous avons recherché le texte dans les publications officielles.",
+      "Nous avons comparé le document partagé à la version officielle."
+    ],
+    "sources": [
+      {
+        "label": "Publication officielle du décret",
+        "type": "primaire"
+      }
+    ],
+    "conclusion": "Le document partagé correspond au texte officiel.",
+    "imageAlt": "Document officiel relatif aux bourses d'études",
+    "publishedAt": "2026-08-02"
+  },
+  {
+    "lang": "fr",
+    "slug": "reseau-desinformation-climat",
+    "verdict": "faux",
+    "thematique": "environnement-climat",
+    "title": "Faux : un réseau de comptes coordonnés diffuse de fausses informations sur le climat",
+    "excerpt": "Analyse d'un réseau de comptes coordonnés diffusant de fausses informations sur le climat.",
+    "claim": "Plusieurs comptes diffusent les mêmes affirmations sur le climat présentées comme des faits établis.",
+    "context": "Les publications se ressemblent et apparaissent presque en même temps sur plusieurs comptes.",
+    "process": [
+      "Nous avons comparé les dates et les contenus des publications.",
+      "Nous avons confronté les affirmations aux données scientifiques disponibles."
+    ],
+    "sources": [
+      {
+        "label": "Données climatiques officielles",
+        "type": "primaire"
+      }
+    ],
+    "conclusion": "Les affirmations diffusées sont contredites par les données disponibles.",
+    "imageAlt": "Schéma d'un réseau de comptes coordonnés sur les réseaux sociaux",
+    "publishedAt": "2026-07-30"
+  },
+  {
+    "lang": "fr",
+    "slug": "promesses-electorales-debat-national",
+    "verdict": "non-prouve",
+    "thematique": "elections",
+    "title": "Non prouvé : les éléments disponibles ne permettent pas de trancher sur ces promesses électorales",
+    "excerpt": "Examen des déclarations publiques faites lors du dernier débat national.",
+    "claim": "Des promesses faites lors du dernier débat national sont présentées comme déjà engagées.",
+    "context": "Les déclarations sont reprises sans référence aux documents correspondants.",
+    "process": [
+      "Nous avons relu les déclarations publiques du débat.",
+      "Nous avons recherché des documents officiels confirmant ces engagements."
+    ],
+    "sources": [
+      {
+        "label": "Enregistrement du débat national",
+        "type": "primaire"
+      }
+    ],
+    "conclusion": "Aucun document disponible ne permet de confirmer ou d'infirmer ces engagements.",
+    "imageAlt": "Débat national sur les promesses électorales",
+    "publishedAt": "2026-07-28"
+  }
+]

@@ -1,73 +1,52 @@
-from typing import Literal
+from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
-
-UserRole = Literal[
-    "administrator",
-    "seniorFactChecker",
-    "mediaEditor",
-    "analyst",
-]
-
-
-UserStatus = Literal[
-    "active",
-    "pending",
-    "disabled",
-]
+from app.schemas.auth import FullName, OptionalShort, Password, UserRole, UserStatus
 
 
 class UserCreateAdmin(BaseModel):
     """
-    Schéma utilisé par l'administration pour créer
-    un nouvel utilisateur.
+    Création d'un membre depuis l'administration.
+
+    - access « invite » : le membre reçoit un lien pour choisir son mot de passe (compte en attente jusque-là) ;
+    - access « password » : l'administrateur fixe un mot de passe provisoire.
     """
 
-    full_name: str = Field(
-        min_length=2,
-        max_length=150,
-    )
-
+    full_name: FullName
     email: EmailStr
-
-    password: str = Field(
-        min_length=8,
-        max_length=72,
-    )
-
     role: UserRole = "analyst"
-
     status: UserStatus = "active"
+    access: Literal["invite", "password"] = "password"
+    password: Password | None = None
+    phone: Annotated[str, Field(max_length=40)] | None = None
+    organization: OptionalShort = None
+    job_title: OptionalShort = None
+
+    @model_validator(mode="after")
+    def password_required(self) -> "UserCreateAdmin":
+        if self.access == "password" and not self.password:
+            raise ValueError("Indiquez un mot de passe, ou choisissez l'invitation par e-mail.")
+        return self
 
 
 class UserUpdate(BaseModel):
-    """
-    Schéma utilisé pour modifier un utilisateur.
-    """
+    """Modification d'un membre depuis l'administration."""
 
-    full_name: str | None = Field(
-        default=None,
-        min_length=2,
-        max_length=150,
-    )
-
+    full_name: FullName | None = None
     email: EmailStr | None = None
-
     role: UserRole | None = None
-
     status: UserStatus | None = None
+    phone: Annotated[str, Field(max_length=40)] | None = None
+    organization: OptionalShort = None
+    job_title: OptionalShort = None
+    # Nouveau mot de passe provisoire (facultatif).
+    password: Password | None = None
 
 
 class UserAdminOut(BaseModel):
-    """
-    Représentation complète d'un utilisateur
-    destinée à l'interface d'administration.
-    """
-
-    model_config = ConfigDict(
-        from_attributes=True,
-    )
+    model_config = ConfigDict(from_attributes=True)
 
     id: str
     full_name: str
@@ -75,12 +54,28 @@ class UserAdminOut(BaseModel):
     role: UserRole
     status: UserStatus
     is_active: bool
+    phone: str | None
+    organization: str | None
+    job_title: str | None
+    avatar: str | None
+    # Faux tant qu'un membre invité n'a pas choisi son mot de passe.
+    has_password: bool
+    last_login_at: datetime | None
+    created_at: datetime
+
+
+class Invitation(BaseModel):
+    """Résultat d'une invitation : le lien n'est renvoyé que s'il n'a pas pu être envoyé par e-mail."""
+
+    sent: bool
+    link: str | None = None
+    expires_at: datetime
+
+
+class UserCreatedOut(UserAdminOut):
+    invitation: Invitation | None = None
 
 
 class UserListResponse(BaseModel):
-    """
-    Réponse paginée pour la liste des utilisateurs.
-    """
-
     items: list[UserAdminOut]
     total: int

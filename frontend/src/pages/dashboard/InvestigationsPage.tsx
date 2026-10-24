@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
+import { api, isApiError } from "../../services/api";
+import { investigationsApi, useInvestigations, type Claim, type Investigation } from "../../services/team";
+import { useRelativeTime } from "./useRelativeTime";
 
 /* ================================================================== */
 /* Configuration                                                       */
@@ -23,14 +27,6 @@ const examples = [
   { id: 4, categoryKey: "resourcesMining", sourceKey: "tiktokX", textKey: "goldDeposit" },
 ];
 
-// Historique de démonstration (en attente de l'API).
-const recentAnalyses: { id: string; mode: ModeId; title: string; time: string; verdict: string }[] = [
-  { id: "INV-118", mode: "audio", title: "Audio attribué au ministre de la Santé", time: "il y a 25 min", verdict: "faux" },
-  { id: "INV-117", mode: "ocr", title: "Faux communiqué du ministère de l'Éducation", time: "il y a 2 h", verdict: "faux" },
-  { id: "INV-116", mode: "text", title: "Hausse du prix du gasoil à N'Djamena", time: "il y a 5 h", verdict: "trompeur" },
-  { id: "INV-115", mode: "network", title: "Réseau de comptes autour d'un hashtag électoral", time: "hier", verdict: "non-prouve" },
-];
-
 const sourceOptions = ["social", "whatsapp", "localPress", "onlinePress", "tiktokX"];
 const geographyOptions = ["chad", "cameroon", "international"];
 
@@ -49,10 +45,10 @@ const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 const DOCUMENT_TYPES = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
 const WAVE_BARS = 32;
 
-const initialContent =
-  "Rumeur de fermeture totale du pont de Kousseri à la frontière entre N'Djamena et le Cameroun.";
 
 interface MediaFile {
+  /** Contenu envoyé à l'API. */
+  blob: Blob;
   name: string;
   size: number;
   type: string;
@@ -181,12 +177,35 @@ export default function InvestigationsPage() {
   const [source, setSource] = useState("social");
   const [depth, setDepth] = useState("standard");
   const [geography, setGeography] = useState("chad");
-  const [result, setResult] = useState<string | null>(null);
+  const [result, setResult] = useState<{ tone: "success" | "error"; title: string; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [mediaError, setMediaError] = useState("");
 
   /* ---------- Texte ---------- */
-  const [content, setContent] = useState(initialContent);
+  const [content, setContent] = useState("");
+
+  /* ---------- Signal de la veille à analyser (?claim=…) ---------- */
+  const [params] = useSearchParams();
+  const claimId = params.get("claim");
+  const highlightedId = params.get("id");
+  const [claim, setClaim] = useState<Claim | null>(null);
+  const history = useInvestigations({ limit: 6 });
+  const recentAnalyses: Investigation[] = history.data?.items ?? [];
+  const relativeTime = useRelativeTime();
+
+  useEffect(() => {
+    if (!claimId) return;
+    const controller = new AbortController();
+    api
+      .get<Claim>(`/claims/${encodeURIComponent(claimId)}`, { signal: controller.signal })
+      .then((loaded) => {
+        setClaim(loaded);
+        setMode("text");
+        setContent(loaded.source_url ? `${loaded.claim_text}\n${loaded.source_url}` : loaded.claim_text);
+      })
+      .catch(() => setClaim(null));
+    return () => controller.abort();
+  }, [claimId]);
 
   /* ---------- Audio ---------- */
   const [audio, setAudio] = useState<MediaFile | null>(null);
@@ -262,6 +281,7 @@ export default function InvestigationsPage() {
         const blob = new Blob(chunksRef.current, { type });
         const extension = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
         setAudio({
+          blob,
           name: `enregistrement-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-")}.${extension}`,
           size: blob.size,
           type,
@@ -333,7 +353,7 @@ export default function InvestigationsPage() {
       setMediaError(tr("investigations.audioTooLarge", "Le fichier audio dépasse 25 Mo."));
       return;
     }
-    setAudio({ name: file.name, size: file.size, type: file.type, url: URL.createObjectURL(file), origin: "uploaded" });
+    setAudio({ blob: file, name: file.name, size: file.size, type: file.type, url: URL.createObjectURL(file), origin: "uploaded" });
   }
 
   /* ================================================================ */
@@ -351,7 +371,7 @@ export default function InvestigationsPage() {
       setMediaError(tr("investigations.documentTooLarge", "Le fichier dépasse 10 Mo."));
       return;
     }
-    setDocument({ name: file.name, size: file.size, type: file.type, url: URL.createObjectURL(file), origin });
+    setDocument({ blob: file, name: file.name, size: file.size, type: file.type, url: URL.createObjectURL(file), origin });
   }
 
   function handleCamera(event: ChangeEvent<HTMLInputElement>) {
@@ -396,21 +416,54 @@ export default function InvestigationsPage() {
     network: tr("investigations.needSeed", "Ajoutez au moins un compte ou une publication."),
   };
 
-  function analyze(event: FormEvent) {
+  async function analyze(event: FormEvent) {
     event.preventDefault();
-    if (!ready) return;
+    if (!ready || loading) return;
 
     setLoading(true);
     setResult(null);
-
-    window.setTimeout(() => {
+    try {
+      let investigation: Investigation;
+      if (claim && mode === "text") {
+        // Signal déjà enregistré par la veille : on ouvre l'investigation sans le dupliquer.
+        investigation = await investigationsApi.open(claim.id);
+      } else {
+        const data = new FormData();
+        data.append("mode", mode);
+        data.append("text", mode === "network" ? seeds.map((seed) => seed.value).join("\n") : content.trim());
+        data.append(
+          "parameters",
+          JSON.stringify({
+            source_origin: source,
+            depth,
+            geography,
+            seeds: seeds.map((seed) => ({ platform: seed.platform, value: seed.value })),
+          }),
+        );
+        const media = mode === "audio" ? audio : mode === "ocr" ? document_ : null;
+        if (media) data.append("file", media.blob, media.name);
+        investigation = await investigationsApi.launch(data);
+      }
+      history.reload();
+      setResult({
+        tone: "success",
+        title: t("investigations.analysisCompleted"),
+        text: tr(
+          "investigations.saved",
+          "{reference} enregistrée sur le signal {claim} : elle apparaît dans la veille et dans les analyses récentes. L'équipe pose ensuite le verdict.",
+        )
+          .replace("{reference}", investigation.reference)
+          .replace("{claim}", investigation.claim_reference),
+      });
+    } catch (error) {
+      setResult({
+        tone: "error",
+        title: tr("investigations.failed", "Analyse non enregistrée"),
+        text: isApiError(error, 422) || isApiError(error, 413) ? error.message : tr("investigations.failedText", "Le serveur ne répond pas. Réessayez dans un instant."),
+      });
+    } finally {
       setLoading(false);
-      setResult(
-        `${t("investigations.analysisCompletedIn")} « ${t(`investigations.${activeMode.labelKey}`)} ». ${t(
-          "investigations.humanVerificationRecommended",
-        )}`,
-      );
-    }, 700);
+    }
   }
 
   function selectMode(nextMode: ModeId) {
@@ -458,6 +511,15 @@ export default function InvestigationsPage() {
           {/* Colonne principale                                               */}
           {/* ================================================================ */}
           <div className="min-w-0 space-y-6">
+            {claim && (
+              <p role="status" className="flex items-center gap-3 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 ring-1 ring-brand-red/20">
+                <i className="fa-solid fa-satellite-dish text-brand-red" aria-hidden="true" />
+                <span>
+                  {tr("investigations.fromSignal", "Analyse du signal")} <span className="font-bold">{claim.reference}</span>
+                  {claim.title ? ` · ${claim.title}` : ""}
+                </span>
+              </p>
+            )}
             {/* ---------- Bannière ---------- */}
             <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-8">
               <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
@@ -467,10 +529,12 @@ export default function InvestigationsPage() {
               <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div className="max-w-xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide ring-1 ring-white/25">Gemini 3.6 Flash</span>
+                    <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide ring-1 ring-white/25">
+                      {tr("investigations.modelChip", "Modèle CamemBERT · SaoCheck")}
+                    </span>
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold ring-1 ring-white/25">
-                      <span className="h-1.5 w-1.5 rounded-full bg-green-400 motion-safe:animate-pulse" />
-                      {t("investigations.operational")} (1.1s)
+                      <i className="fa-solid fa-user-check text-[10px]" aria-hidden="true" />
+                      {tr("investigations.humanVerdict", "Verdict posé par l'équipe")}
                     </span>
                   </div>
                   <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("investigations.title")}</h1>
@@ -871,13 +935,20 @@ export default function InvestigationsPage() {
 
               {/* Résultat */}
               {result && (
-                <div role="status" className="mt-6 flex items-start gap-3 rounded-2xl bg-green-50 p-4 text-sm text-green-900 ring-1 ring-green-200">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
-                    <i className="fa-solid fa-check text-xs" aria-hidden="true" />
+                <div
+                  role={result.tone === "error" ? "alert" : "status"}
+                  className={`mt-6 flex items-start gap-3 rounded-2xl p-4 text-sm ring-1 ${
+                    result.tone === "error" ? "bg-brand-light text-brand-red ring-brand-red/20" : "bg-green-50 text-green-900 ring-green-200"
+                  }`}
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${result.tone === "error" ? "bg-brand-red" : "bg-green-600"}`}
+                  >
+                    <i className={`fa-solid ${result.tone === "error" ? "fa-xmark" : "fa-check"} text-xs`} aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="font-bold">{t("investigations.analysisCompleted")}</p>
-                    <p className="mt-1 leading-relaxed">{result}</p>
+                    <p className="font-bold">{result.title}</p>
+                    <p className="mt-1 leading-relaxed">{result.text}</p>
                   </div>
                 </div>
               )}
@@ -1045,22 +1116,26 @@ export default function InvestigationsPage() {
               <SectionTitle
                 title={tr("investigations.recent", "Analyses récentes")}
                 action={
-                  <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-500">{recentAnalyses.length}</span>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-500">{history.data?.total ?? 0}</span>
                 }
               />
               <ul className="mt-4 space-y-1">
                 {recentAnalyses.map((a) => {
                   const m = modes.find((x) => x.id === a.mode) ?? modes[0];
-                  const verdict = VERDICTS_BY_KEY[a.verdict];
+                  const verdict = a.verdict ? VERDICTS_BY_KEY[a.verdict] : undefined;
                   return (
-                    <li key={a.id} className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50">
+                    <li
+                      key={a.id}
+                      className={`flex items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50 ${highlightedId === a.id ? "bg-brand-light" : ""}`}
+                    >
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm text-white ${m.tile}`}>
                         <i className={m.icon} aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-gray-900">{a.title}</p>
                         <p className="text-[11px] text-gray-400">
-                          {a.id} · {a.time}
+                          {a.reference} · {relativeTime(a.created_at)}
+                          {a.assignee ? ` · ${a.assignee.full_name}` : ""}
                         </p>
                       </div>
                       {verdict && (
@@ -1070,6 +1145,11 @@ export default function InvestigationsPage() {
                   );
                 })}
               </ul>
+              {history.data && recentAnalyses.length === 0 && (
+                <p className="mt-2 rounded-2xl bg-gray-50 p-4 text-center text-xs text-gray-500">
+                  {tr("investigations.noHistory", "Aucune analyse enregistrée pour le moment.")}
+                </p>
+              )}
             </section>
           </aside>
         </form>

@@ -76,6 +76,12 @@ const fr = {
     privacyPolicy: "Politique de confidentialité",
     networkError: "L'envoi a échoué. Vérifiez votre connexion et réessayez.",
   },
+  data: {
+    loading: "Chargement…",
+    errorTitle: "Impossible d'afficher ces informations",
+    errorText: "Le serveur ne répond pas pour le moment. Vérifiez votre connexion et réessayez.",
+    retry: "Réessayer",
+  },
 };
 
 export type PortalCommon = typeof fr;
@@ -147,6 +153,12 @@ const en: PortalCommon = {
     privacyPolicy: "Privacy policy",
     networkError: "Sending failed. Check your connection and try again.",
   },
+  data: {
+    loading: "Loading…",
+    errorTitle: "This information cannot be displayed",
+    errorText: "The server is not responding right now. Check your connection and try again.",
+    retry: "Try again",
+  },
 };
 
 const ar: PortalCommon = {
@@ -215,6 +227,12 @@ const ar: PortalCommon = {
     honeypot: "لا تملأ هذا الحقل",
     privacyPolicy: "سياسة الخصوصية",
     networkError: "تعذّر الإرسال. تحقّق من اتصالك وأعد المحاولة.",
+  },
+  data: {
+    loading: "جارٍ التحميل…",
+    errorTitle: "تعذّر عرض هذه المعلومات",
+    errorText: "الخادم لا يستجيب حاليًا. تحقّق من اتصالك وأعد المحاولة.",
+    retry: "إعادة المحاولة",
   },
 };
 

@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import RequireAuth from "./components/auth/RequireAuth";
+import { AuthProvider } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ROUTES } from "./constants/editorial";
 
@@ -18,6 +20,7 @@ import LierSourcePage from "./pages/dashboard/LierSourcePage";
 import ConfirmationSourcePage from "./pages/dashboard/ConfirmationSourcePage";
 import NouvelUtilisateurPage from "./pages/dashboard/NouvelUtilisateurPage";
 import PublicationsPage from "./pages/dashboard/PublicationsPage";
+import InboxPage from "./pages/dashboard/InboxPage";
 
 import PortailPublicPage from "./pages/public/PortailPublicPage";
 import VerificationsPage from "./pages/public/VerificationsPage";
@@ -50,17 +53,14 @@ function PlaceholderPage({ title }: { title: string }) {
     <div className="min-h-full bg-brand-bg flex items-center justify-center p-6">
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 max-w-xl w-full text-center">
         <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-brand-lightred flex items-center justify-center">
-          <i
-            className="fa-solid fa-screwdriver-wrench text-brand-red text-xl"
-            aria-hidden="true"
-          />
+          <i className="fa-solid fa-screwdriver-wrench text-brand-red text-xl" aria-hidden="true" />
         </div>
 
         <h1 className="text-xl font-bold text-gray-900 mb-2">{title}</h1>
 
         <p className="text-sm text-gray-500">
-          Cette fonctionnalité est enregistrée dans l’architecture de
-          SaoCheck-AI et sera implémentée prochainement.
+          Cette fonctionnalité est enregistrée dans l’architecture de SaoCheck-AI et sera implémentée
+          prochainement.
         </p>
       </div>
     </div>
@@ -70,202 +70,166 @@ function PlaceholderPage({ title }: { title: string }) {
 export default function App() {
   return (
     <LanguageProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* =========================================================
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* =========================================================
               SITE PUBLIC (arborescence du cahier de restructuration)
              ========================================================= */}
 
-          <Route path={ROUTES.home} element={<PortailPublicPage />} />
-          {/* Ancienne adresse de l'accueil public */}
-          <Route path="/portail" element={<Navigate to={ROUTES.home} replace />} />
+            <Route path={ROUTES.home} element={<PortailPublicPage />} />
+            {/* Ancienne adresse de l'accueil public */}
+            <Route path="/portail" element={<Navigate to={ROUTES.home} replace />} />
 
-          <Route path="/verifications" element={<VerificationsPage />} />
-          <Route path="/verifications/:id" element={<VerificationDetailPage />} />
-          <Route path="/a-propos" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
+            <Route path="/verifications" element={<VerificationsPage />} />
+            <Route path="/verifications/:id" element={<VerificationDetailPage />} />
+            <Route path="/a-propos" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
 
-          <Route path={ROUTES.verdicts} element={<NosVerdictsPage />} />
-          <Route path={ROUTES.methodologie} element={<MethodologiePage />} />
-          <Route path={ROUTES.sources} element={<NosSourcesPage />} />
-          <Route path={ROUTES.principes} element={<NosPrincipesPage />} />
-          <Route path={ROUTES.financement} element={<FinancementPage />} />
-          <Route path={ROUTES.presse} element={<PressePartenariatsPage />} />
-          <Route path={ROUTES.soumettre} element={<SoumettreInformationPage />} />
-          <Route path={ROUTES.corrections} element={<CorrectionsPage />} />
-          <Route path={ROUTES.partenaires} element={<PartenairesPage />} />
-          <Route path={ROUTES.proposerSujet} element={<ProposerSujetPage />} />
-          <Route path={ROUTES.politiqueCorrection} element={<PolitiqueCorrectionPage />} />
-          <Route path={ROUTES.education} element={<EducationPage />} />
-          <Route path={`${ROUTES.education}/:slug`} element={<EducationGuidePage />} />
-          <Route path={ROUTES.activites} element={<ActivitesPage />} />
-          <Route path={`${ROUTES.activites}/:slug`} element={<ActiviteDetailPage />} />
-          <Route path={ROUTES.saocheckWenaklabs} element={<SaoCheckWenaklabsPage />} />
-          <Route path={ROUTES.equipe} element={<EquipeEditorialePage />} />
-          <Route path={ROUTES.signalerErreur} element={<SignalerErreurPage />} />
-          <Route path={ROUTES.mentionsLegales} element={<MentionsLegalesPage />} />
-          <Route path={ROUTES.confidentialite} element={<PolitiqueConfidentialitePage />} />
+            <Route path={ROUTES.verdicts} element={<NosVerdictsPage />} />
+            <Route path={ROUTES.methodologie} element={<MethodologiePage />} />
+            <Route path={ROUTES.sources} element={<NosSourcesPage />} />
+            <Route path={ROUTES.principes} element={<NosPrincipesPage />} />
+            <Route path={ROUTES.financement} element={<FinancementPage />} />
+            <Route path={ROUTES.presse} element={<PressePartenariatsPage />} />
+            <Route path={ROUTES.soumettre} element={<SoumettreInformationPage />} />
+            <Route path={ROUTES.corrections} element={<CorrectionsPage />} />
+            <Route path={ROUTES.partenaires} element={<PartenairesPage />} />
+            <Route path={ROUTES.proposerSujet} element={<ProposerSujetPage />} />
+            <Route path={ROUTES.politiqueCorrection} element={<PolitiqueCorrectionPage />} />
+            <Route path={ROUTES.education} element={<EducationPage />} />
+            <Route path={`${ROUTES.education}/:slug`} element={<EducationGuidePage />} />
+            <Route path={ROUTES.activites} element={<ActivitesPage />} />
+            <Route path={`${ROUTES.activites}/:slug`} element={<ActiviteDetailPage />} />
+            <Route path={ROUTES.saocheckWenaklabs} element={<SaoCheckWenaklabsPage />} />
+            <Route path={ROUTES.equipe} element={<EquipeEditorialePage />} />
+            <Route path={ROUTES.signalerErreur} element={<SignalerErreurPage />} />
+            <Route path={ROUTES.mentionsLegales} element={<MentionsLegalesPage />} />
+            <Route path={ROUTES.confidentialite} element={<PolitiqueConfidentialitePage />} />
 
-          {/* =========================================================
+            {/* =========================================================
               AUTHENTIFICATION
              ========================================================= */}
 
-          <Route path="/connexion" element={<LoginPage />} />
-          <Route path="/inscription" element={<SignupPage />} />
+            <Route path="/connexion" element={<LoginPage />} />
+            <Route path="/inscription" element={<SignupPage />} />
 
-          <Route
-            path="/mot-de-passe-oublie"
-            element={<PlaceholderPage title="Mot de passe oublié" />}
-          />
-          <Route
-            path="/reinitialiser-mot-de-passe"
-            element={<PlaceholderPage title="Réinitialiser le mot de passe" />}
-          />
-          <Route
-            path="/verifier-email"
-            element={<PlaceholderPage title="Vérification de l’adresse e-mail" />}
-          />
+            <Route path="/mot-de-passe-oublie" element={<PlaceholderPage title="Mot de passe oublié" />} />
+            <Route
+              path="/reinitialiser-mot-de-passe"
+              element={<PlaceholderPage title="Réinitialiser le mot de passe" />}
+            />
+            <Route
+              path="/verifier-email"
+              element={<PlaceholderPage title="Vérification de l’adresse e-mail" />}
+            />
 
-          {/* =========================================================
-              TABLEAU DE BORD (inchangé)
-             ========================================================= */}
+            <Route element={<RequireAuth />}>
+              {/* =========================================================
+                TABLEAU DE BORD : accès réservé à l'équipe connectée
+               ========================================================= */}
 
-          <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
 
-          {/* Veille / Monitoring */}
-          <Route path="/veille" element={<VeillePage />} />
+              {/* Veille / Monitoring */}
+              <Route path="/veille" element={<VeillePage />} />
 
-          {/* Investigations */}
-          <Route path="/investigations" element={<InvestigationsPage />} />
-          <Route
-            path="/investigations/nouvelle"
-            element={<PlaceholderPage title="Nouvelle investigation" />}
-          />
-          <Route
-            path="/investigations/:id"
-            element={<PlaceholderPage title="Détail de l’investigation" />}
-          />
+              {/* Investigations */}
+              <Route path="/investigations" element={<InvestigationsPage />} />
+              <Route
+                path="/investigations/nouvelle"
+                element={<PlaceholderPage title="Nouvelle investigation" />}
+              />
+              <Route
+                path="/investigations/:id"
+                element={<PlaceholderPage title="Détail de l’investigation" />}
+              />
 
-          {/* Sources */}
-          <Route path="/publications" element={<PublicationsPage />} />
-          <Route path="/sources" element={<SourcesPage />} />
-          <Route path="/sources/nouvelle" element={<LierSourcePage />} />
-          <Route
-            path="/sources/confirmation"
-            element={<ConfirmationSourcePage />}
-          />
-          <Route
-            path="/sources/:id/modifier"
-            element={<PlaceholderPage title="Modifier une source" />}
-          />
-          <Route
-            path="/sources/:id"
-            element={<PlaceholderPage title="Détail de la source" />}
-          />
+              {/* Sources */}
+              <Route path="/publications" element={<PublicationsPage />} />
+              <Route path="/boite-de-reception" element={<InboxPage />} />
+              <Route path="/sources" element={<SourcesPage />} />
+              <Route path="/sources/nouvelle" element={<LierSourcePage />} />
+              <Route path="/sources/confirmation" element={<ConfirmationSourcePage />} />
+              <Route path="/sources/:id/modifier" element={<PlaceholderPage title="Modifier une source" />} />
+              <Route path="/sources/:id" element={<PlaceholderPage title="Détail de la source" />} />
 
-          {/* Soumission citoyenne */}
-          <Route path="/soumettre" element={<SoumettreFaitPage />} />
-          <Route
-            path="/soumettre/confirmation"
-            element={<ConfirmationSoumissionPage />}
-          />
+              {/* Soumission citoyenne */}
+              <Route path="/soumettre" element={<SoumettreFaitPage />} />
+              <Route path="/soumettre/confirmation" element={<ConfirmationSoumissionPage />} />
 
-          {/* =========================================================
-              ADMINISTRATION
-             ========================================================= */}
+              {/* =========================================================
+                ADMINISTRATION
+               ========================================================= */}
 
-          <Route path="/administration" element={<AdministrationPage />} />
+              {/* Réservé aux administrateurs */}
+              <Route element={<RequireAuth roles={["administrator"]} />}>
+                <Route path="/administration" element={<AdministrationPage />} />
 
-          {/* Utilisateurs */}
-          <Route
-            path="/administration/utilisateurs/nouveau"
-            element={<NouvelUtilisateurPage />}
-          />
-          <Route
-            path="/administration/utilisateurs/:id/modifier"
-            element={<NouvelUtilisateurPage />}
-          />
-          <Route
-            path="/administration/utilisateurs/:id"
-            element={<PlaceholderPage title="Détail de l’utilisateur" />}
-          />
+                {/* Utilisateurs */}
+                <Route path="/administration/utilisateurs/nouveau" element={<NouvelUtilisateurPage />} />
+                <Route path="/administration/utilisateurs/:id/modifier" element={<NouvelUtilisateurPage />} />
+                <Route
+                  path="/administration/utilisateurs/:id"
+                  element={<PlaceholderPage title="Détail de l’utilisateur" />}
+                />
 
-          {/* Rôles */}
-          <Route
-            path="/administration/roles"
-            element={<PlaceholderPage title="Gestion des rôles" />}
-          />
+                {/* Rôles */}
+                <Route path="/administration/roles" element={<PlaceholderPage title="Gestion des rôles" />} />
 
-          {/* Mots-clés */}
-          <Route
-            path="/administration/mots-cles"
-            element={<PlaceholderPage title="Gestion des mots-clés" />}
-          />
+                {/* Mots-clés */}
+                <Route
+                  path="/administration/mots-cles"
+                  element={<PlaceholderPage title="Gestion des mots-clés" />}
+                />
 
-          {/* Intelligence artificielle */}
-          <Route
-            path="/administration/ia"
-            element={
-              <PlaceholderPage title="Configuration de l’intelligence artificielle" />
-            }
-          />
+                {/* Intelligence artificielle */}
+                <Route
+                  path="/administration/ia"
+                  element={<PlaceholderPage title="Configuration de l’intelligence artificielle" />}
+                />
 
-          {/* Alertes */}
-          <Route
-            path="/administration/alertes"
-            element={<PlaceholderPage title="Configuration des alertes" />}
-          />
+                {/* Alertes */}
+                <Route
+                  path="/administration/alertes"
+                  element={<PlaceholderPage title="Configuration des alertes" />}
+                />
 
-          {/* Intégrations */}
-          <Route
-            path="/administration/integrations"
-            element={<PlaceholderPage title="Intégrations API" />}
-          />
+                {/* Intégrations */}
+                <Route
+                  path="/administration/integrations"
+                  element={<PlaceholderPage title="Intégrations API" />}
+                />
+              </Route>
 
-          {/* =========================================================
-              PARAMÈTRES
-             ========================================================= */}
+              {/* =========================================================
+                PARAMÈTRES
+               ========================================================= */}
 
-          <Route path="/parametres" element={<ParametresPage />} />
-          <Route
-            path="/parametres/profil"
-            element={<PlaceholderPage title="Profil utilisateur" />}
-          />
-          <Route
-            path="/parametres/securite"
-            element={<PlaceholderPage title="Sécurité du compte" />}
-          />
-          <Route
-            path="/parametres/notifications"
-            element={<PlaceholderPage title="Notifications" />}
-          />
-          <Route
-            path="/parametres/langue"
-            element={<PlaceholderPage title="Langue et préférences" />}
-          />
+              <Route path="/parametres" element={<ParametresPage />} />
+              <Route path="/parametres/profil" element={<PlaceholderPage title="Profil utilisateur" />} />
+              <Route path="/parametres/securite" element={<PlaceholderPage title="Sécurité du compte" />} />
+              <Route path="/parametres/notifications" element={<PlaceholderPage title="Notifications" />} />
+              <Route path="/parametres/langue" element={<PlaceholderPage title="Langue et préférences" />} />
+            </Route>
 
-          {/* =========================================================
+            {/* =========================================================
               PAGES SYSTÈME
              ========================================================= */}
 
-          <Route path="/403" element={<PlaceholderPage title="Accès refusé" />} />
-          <Route
-            path="/404"
-            element={<PlaceholderPage title="Page introuvable" />}
-          />
-          <Route path="/500" element={<PlaceholderPage title="Erreur serveur" />} />
-          <Route
-            path="/maintenance"
-            element={<PlaceholderPage title="Maintenance en cours" />}
-          />
+            <Route path="/403" element={<PlaceholderPage title="Accès refusé" />} />
+            <Route path="/404" element={<PlaceholderPage title="Page introuvable" />} />
+            <Route path="/500" element={<PlaceholderPage title="Erreur serveur" />} />
+            <Route path="/maintenance" element={<PlaceholderPage title="Maintenance en cours" />} />
 
-          {/* =========================================================
+            {/* =========================================================
               ROUTE PAR DÉFAUT
              ========================================================= */}
 
-          <Route path="*" element={<Navigate to="/404" replace />} />
-        </Routes>
-      </BrowserRouter>
+            <Route path="*" element={<Navigate to="/404" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </LanguageProvider>
   );
 }

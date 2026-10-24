@@ -12,8 +12,10 @@ import {
 } from "../../../components/editor/EditorFields";
 import { useTr } from "../../../components/editor/useTr";
 import { THEMATIQUES, THEMATIQUES_BY_KEY, VERDICTS, VERDICTS_BY_KEY } from "../../../constants/editorial";
-import { MEDIA_CATEGORIES, type MediaCategory } from "../../../data/mediaResources";
-import type { SourceType } from "../../../data/factChecks";
+import { MEDIA_TONE } from "../../../components/public/mediaTone";
+import { MEDIA_CATEGORIES, MEDIA_CATEGORY_LABELS, type MediaCategory } from "../../../data/mediaResources";
+import { useLocalized } from "../../../i18n/localized";
+import type { SourceType } from "../../../types/factCheck";
 import {
   MEDIA_ICONS,
   TYPE_ORDER,
@@ -27,6 +29,8 @@ import {
   type Publication,
   type PubType,
 } from "./model";
+import { needsChangeNote } from "./apiMapping";
+import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 
 /* ================================================================== */
 /* Configuration visuelle                                              */
@@ -41,11 +45,8 @@ export const TYPE_META: Record<PubType, { icon: string; cover: string }> = {
   rapport: { icon: "fa-chart-column", cover: "from-gray-800 via-gray-900 to-black" },
 };
 
-const CATEGORY_TONE: Record<MediaCategory, string> = {
-  Comprendre: "from-brand-red to-red-900",
-  Vérifier: "from-gray-700 to-gray-900",
-  "Se protéger": "from-red-800 to-gray-900",
-};
+// Couleur du visuel selon la rubrique : la même que sur le portail.
+const CATEGORY_TONE: Record<MediaCategory, string> = MEDIA_TONE;
 
 const SOURCE_TYPES: SourceType[] = ["primaire", "secondaire", "expert"];
 
@@ -53,23 +54,36 @@ const SOURCE_TYPES: SourceType[] = ["primaire", "secondaire", "expert"];
 /* Éditeur                                                             */
 /* ================================================================== */
 
-export type SaveAction = "save" | "review" | "publish";
+const URL_PATTERN = /^https?:\/\/\S+$/i;
+const isBadUrl = (value?: string) => Boolean(value && value.trim() && !URL_PATTERN.test(value.trim()));
+
+/** Actions du circuit qui mettent la publication en ligne : elle doit alors être complète. */
+const isPublishing = (action: WorkflowAction | null) =>
+  action?.factCheck === "publish" || action?.factCheck === "republish" || action?.status === "published";
 
 interface PublicationEditorProps {
   initial: Publication;
   isNew: boolean;
-  onSave: (publication: Publication, action: SaveAction) => void;
+  /** Action principale du circuit proposée à l'utilisateur (envoyer, transmettre, publier…). */
+  primaryAction: WorkflowAction | null;
+  /** Faux si le rôle de l'utilisateur ne permet pas de modifier la publication à cette étape. */
+  canSave: boolean;
+  /** Enregistre, puis exécute l'action éventuelle ; rejette avec un message lisible en cas d'échec. */
+  onSave: (publication: Publication, action: WorkflowAction | null) => Promise<void>;
   onClose: () => void;
 }
 
-export default function PublicationEditor({ initial, isNew, onSave, onClose }: PublicationEditorProps) {
+export default function PublicationEditor({ initial, isNew, primaryAction, canSave, onSave, onClose }: PublicationEditorProps) {
   const tr = useTr();
+  const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const [pub, setPub] = useState<Publication>(initial);
   const [dirty, setDirty] = useState(false);
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.slug));
   const [showErrors, setShowErrors] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [activeSection, setActiveSection] = useState("essentiel");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const kind = kindOf(pub.type);
@@ -158,7 +172,7 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
     function onKey(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
-        save("save");
+        if (canSave) void save(null);
       }
       if (event.key === "Escape") requestClose();
     }
@@ -171,20 +185,70 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
     else onClose();
   }
 
-  function save(action: SaveAction) {
-    if (!pub.title.trim()) {
-      setShowErrors(true);
-      goTo("essentiel");
-      return;
+  /** Problème qui empêche tout enregistrement (le reste est signalé par la liste de contrôle). */
+  function blockingProblem(action: WorkflowAction | null): { section: string; message: string } | null {
+    if (pub.title.trim().length < 5) {
+      return { section: "essentiel", message: tr("editor.err.title", "Indiquez un titre d'au moins 5 caractères.") };
     }
-    if (action === "publish" && !ready) {
-      setShowErrors(true);
+    const badUrl =
+      isBadUrl(pub.image.url) ||
+      (kind === "factcheck" &&
+        (isBadUrl(pub.originalPost.url) ||
+          isBadUrl(pub.originalPost.archiveUrl) ||
+          pub.sources.some((item) => isBadUrl(item.url)) ||
+          pub.evidence.some((item) => isBadUrl(item.image))));
+    if (badUrl) {
+      return { section: kind === "factcheck" ? "sources" : "image", message: tr("editor.err.url", "Un lien n'est pas une adresse web valide (https://…).") };
+    }
+    if (kind === "factcheck") {
+      const evidenceIncomplete = pub.evidence.some(
+        (item) => (item.alt.trim() || item.caption.trim() || item.source.trim() || item.image) && !(item.alt.trim() && item.caption.trim() && item.source.trim()),
+      );
+      if (evidenceIncomplete) {
+        return { section: "preuves", message: tr("editor.err.evidence", "Chaque preuve doit avoir une légende, un texte alternatif et une source.") };
+      }
+      if (pub.sources.some((item) => !item.label.trim() && item.url?.trim())) {
+        return { section: "sources", message: tr("editor.err.sourceLabel", "Chaque source doit avoir un intitulé.") };
+      }
+    }
+    if (needsChangeNote(pub) && (pub.change.reason.trim().length < 5 || pub.change.text.trim().length < 5)) {
+      return {
+        section: "corrections",
+        message: tr("editor.err.changeNote", "Cet article est publié : décrivez la correction ou la mise à jour avant d'enregistrer."),
+      };
+    }
+    if (isPublishing(action) && !ready) {
       const first = checks.find((c) => !c.ok);
-      if (first) goTo(first.section);
+      return { section: first?.section ?? "essentiel", message: tr("editor.notReady", "Complétez les éléments obligatoires pour publier.") };
+    }
+    return null;
+  }
+
+  async function save(action: WorkflowAction | null) {
+    if (saving) return;
+    const problem = blockingProblem(action);
+    if (problem) {
+      setShowErrors(true);
+      setError(problem.message);
+      goTo(problem.section);
       return;
     }
-    onSave({ ...pub, slug: pub.slug || slugify(pub.title) }, action);
-    setDirty(false);
+    setError("");
+    setSaving(true);
+    try {
+      await onSave({ ...pub, slug: pub.slug || slugify(pub.title) }, action);
+      setDirty(false);
+    } catch (failure) {
+      if (failure instanceof SavedButActionFailed) {
+        // Le contenu est enregistré (une nouvelle publication a maintenant son identifiant) ; l'action reste à refaire.
+        const { saved } = failure;
+        setPub((current) => ({ ...current, id: saved.id, stage: saved.stage, status: saved.status, authorId: saved.authorId, slug: saved.slug }));
+        setDirty(false);
+      }
+      setError(failure instanceof Error ? failure.message : tr("editor.err.save", "L'enregistrement a échoué."));
+    } finally {
+      setSaving(false);
+    }
   }
 
   const err = (condition: boolean) => (showErrors && condition ? invalidCls : "");
@@ -230,35 +294,41 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
           <option value="en">EN</option>
         </select>
 
-        <button
-          type="button"
-          onClick={() => save("save")}
-          title="Ctrl+S"
-          className="rounded-full px-4 py-2 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:ring-gray-900"
-        >
-          {tr("editor.saveDraft", "Enregistrer")}
-        </button>
-        {pub.status === "draft" && (
+        {canSave ? (
           <button
             type="button"
-            onClick={() => save("review")}
-            className="hidden rounded-full bg-gray-900 px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 md:inline-flex"
+            onClick={() => void save(null)}
+            disabled={saving}
+            title="Ctrl+S"
+            className="rounded-full px-4 py-2 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:ring-gray-900 disabled:opacity-60"
           >
-            {tr("publications.actions.toReview", "Envoyer en relecture")}
+            {saving ? <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" /> : tr("editor.saveDraft", "Enregistrer")}
+          </button>
+        ) : (
+          <span className="rounded-full bg-gray-100 px-3 py-2 text-xs font-bold text-gray-500">{tr("editor.readOnly", "Lecture seule à cette étape")}</span>
+        )}
+        {canSave && primaryAction && (
+          <button
+            type="button"
+            onClick={() => void save(primaryAction)}
+            disabled={saving}
+            title={isPublishing(primaryAction) && !ready ? tr("editor.notReady", "Complétez les éléments obligatoires pour publier.") : ""}
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-60 ${
+              isPublishing(primaryAction) ? (ready ? "bg-brand-red shadow-brand-red/25" : "bg-brand-red/50") : "bg-gray-900"
+            }`}
+          >
+            <i className={`fa-solid ${primaryAction.icon} text-xs`} aria-hidden="true" />
+            {primaryAction.label}
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => save("publish")}
-          title={ready ? "" : tr("editor.notReady", "Complétez les éléments obligatoires pour publier.")}
-          className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 ${
-            ready ? "bg-brand-red shadow-brand-red/25" : "bg-brand-red/50"
-          }`}
-        >
-          <i className="fa-solid fa-globe text-xs" aria-hidden="true" />
-          {tr("publications.actions.publish", "Publier")}
-        </button>
       </header>
+
+      {error && (
+        <p role="alert" className="flex shrink-0 items-center gap-3 border-b border-brand-red/10 bg-brand-light px-6 py-3 text-sm font-semibold text-brand-red">
+          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+          {error}
+        </p>
+      )}
 
       <div className="flex min-h-0 flex-1">
         {/* ============================ Sommaire ============================ */}
@@ -649,36 +719,71 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
                     </div>
                   </EditorSection>
 
-                  <EditorSection id="corrections" icon="fa-pen-to-square" title={tr("editor.s.corrections", "Corrections et mises à jour")} hint={tr("editor.s.correctionsHint", "Affichées en haut de l'article, conformément à la politique de correction.")}>
-                    <Repeater
-                      items={pub.corrections}
-                      onChange={(items) => patch({ corrections: items })}
-                      create={() => ({ date: new Date().toISOString().slice(0, 10), reason: "", text: "", kind: "correction" as const })}
-                      itemTitle={(item) => `${item.kind === "mise-a-jour" ? tr("editor.update", "Mise à jour") : tr("editor.correction", "Correction")} · ${item.date}`}
-                      addLabel={tr("editor.addCorrection", "Ajouter une correction")}
-                      emptyText={tr("editor.noCorrection", "Aucune correction.")}
-                      render={(item, update) => (
-                        <>
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <Field label={tr("editor.date", "Date")}>
-                              <input type="date" value={item.date} onChange={(e) => update({ date: e.target.value })} className={inputCls} />
-                            </Field>
-                            <Field label={tr("editor.kind", "Nature")}>
-                              <select value={item.kind ?? "correction"} onChange={(e) => update({ kind: e.target.value as "correction" | "mise-a-jour" })} className={inputCls}>
-                                <option value="correction">{tr("editor.correction", "Correction")}</option>
-                                <option value="mise-a-jour">{tr("editor.update", "Mise à jour")}</option>
-                              </select>
-                            </Field>
-                          </div>
-                          <Field label={tr("editor.reason", "Motif (interne)")}>
-                            <input value={item.reason} onChange={(e) => update({ reason: e.target.value })} className={inputCls} />
-                          </Field>
-                          <Field label={tr("editor.publicText", "Texte affiché aux lecteurs")}>
-                            <textarea rows={3} value={item.text} onChange={(e) => update({ text: e.target.value })} className={`${inputCls} resize-y`} />
-                          </Field>
-                        </>
-                      )}
-                    />
+                  <EditorSection
+                    id="corrections"
+                    icon="fa-pen-to-square"
+                    title={tr("editor.s.corrections", "Corrections et mises à jour")}
+                    hint={tr("editor.s.correctionsHint", "Affichées en haut de l'article, conformément à la politique de correction.")}
+                    required={needsChangeNote(pub)}
+                  >
+                    {pub.corrections.length > 0 ? (
+                      <ul className="space-y-2">
+                        {pub.corrections.map((item, index) => (
+                          <li key={`${item.date}-${index}`} className="rounded-2xl bg-gray-50 p-4 text-sm ring-1 ring-gray-200">
+                            <p className="text-xs font-bold text-gray-500">
+                              {item.kind === "mise-a-jour" ? tr("editor.update", "Mise à jour") : tr("editor.correction", "Correction")} ·{" "}
+                              {new Date(item.date).toLocaleDateString()}
+                            </p>
+                            <p className="mt-1 text-gray-800">{item.text}</p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {tr("editor.reason", "Motif (interne)")} : {item.reason}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm text-gray-500">{tr("editor.noCorrection", "Aucune correction.")}</p>
+                    )}
+
+                    {needsChangeNote(pub) ? (
+                      <div className="space-y-3 rounded-2xl bg-brand-light/60 p-4 ring-1 ring-brand-red/10">
+                        <p className="text-sm font-bold text-gray-900">
+                          {tr("editor.changeTitle", "Note pour cette modification")}
+                          <span className="ml-2 text-xs font-semibold text-gray-500">
+                            {tr("editor.changeHint", "Obligatoire : l'article est déjà publié. Un changement de verdict est toujours une correction.")}
+                          </span>
+                        </p>
+                        <Field label={tr("editor.kind", "Nature")}>
+                          <select
+                            value={pub.change.kind}
+                            onChange={(e) => patch({ change: { ...pub.change, kind: e.target.value as "correction" | "mise-a-jour" } })}
+                            className={inputCls}
+                          >
+                            <option value="correction">{tr("editor.correction", "Correction")}</option>
+                            <option value="mise-a-jour">{tr("editor.update", "Mise à jour")}</option>
+                          </select>
+                        </Field>
+                        <Field label={tr("editor.reason", "Motif (interne)")}>
+                          <input
+                            value={pub.change.reason}
+                            onChange={(e) => patch({ change: { ...pub.change, reason: e.target.value } })}
+                            className={`${inputCls} ${err(pub.change.reason.trim().length < 5)}`}
+                          />
+                        </Field>
+                        <Field label={tr("editor.publicText", "Texte affiché aux lecteurs")}>
+                          <textarea
+                            rows={3}
+                            value={pub.change.text}
+                            onChange={(e) => patch({ change: { ...pub.change, text: e.target.value } })}
+                            className={`${inputCls} resize-y ${err(pub.change.text.trim().length < 5)}`}
+                          />
+                        </Field>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500">
+                        {tr("editor.correctionsLater", "Après la publication, chaque modification de l'article demandera une note de correction ou de mise à jour.")}
+                      </p>
+                    )}
                   </EditorSection>
                 </>
               )}
@@ -701,7 +806,7 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
                             }`}
                           >
                             {active && <i className="fa-solid fa-circle-check absolute right-3 top-3" aria-hidden="true" />}
-                            {cat}
+                            {categoryLabels[cat]}
                           </button>
                         );
                       })}
@@ -793,7 +898,7 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
                           ) : (
                             <span className="rounded-full bg-gray-200 px-2.5 py-0.5 text-[11px] font-bold text-gray-500">{tr("editor.noVerdict", "Verdict ?")}</span>
                           ))}
-                        <span className="text-[11px] text-gray-500">{kind === "resource" ? pub.category : THEMATIQUES_BY_KEY[pub.thematique]?.label}</span>
+                        <span className="text-[11px] text-gray-500">{kind === "resource" ? categoryLabels[pub.category] : THEMATIQUES_BY_KEY[pub.thematique]?.label}</span>
                       </div>
                       <p className={`mt-2 line-clamp-2 font-display text-base font-bold leading-6 ${pub.title ? "text-gray-900" : "text-gray-300"}`}>
                         {pub.title || tr("editor.untitledPub", "Publication sans titre")}
@@ -887,7 +992,7 @@ export default function PublicationEditor({ initial, isNew, onSave, onClose }: P
                 type="button"
                 onClick={() => {
                   setConfirmClose(false);
-                  save("save");
+                  void save(null);
                 }}
                 className="rounded-full bg-brand-red px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25"
               >

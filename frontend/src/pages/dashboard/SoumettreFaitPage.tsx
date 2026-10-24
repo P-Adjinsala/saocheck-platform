@@ -2,6 +2,8 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
+import { isApiError } from "../../services/api";
+import { claimsApi } from "../../services/team";
 
 /* ================================================================== */
 /* Types et constantes                                                 */
@@ -28,15 +30,25 @@ const categories: { id: Category; icon: string }[] = [
 ];
 
 // Plateformes reconnues à partir du lien collé.
-const platforms: { pattern: RegExp; label: string; icon: string }[] = [
-  { pattern: /(^|\.)facebook\.com$|(^|\.)fb\.watch$/, label: "Facebook", icon: "fa-brands fa-facebook-f" },
-  { pattern: /(^|\.)(x|twitter)\.com$/, label: "X / Twitter", icon: "fa-brands fa-x-twitter" },
-  { pattern: /(^|\.)tiktok\.com$/, label: "TikTok", icon: "fa-brands fa-tiktok" },
-  { pattern: /(^|\.)(youtube\.com|youtu\.be)$/, label: "YouTube", icon: "fa-brands fa-youtube" },
-  { pattern: /(^|\.)(wa\.me|whatsapp\.com)$/, label: "WhatsApp", icon: "fa-brands fa-whatsapp" },
-  { pattern: /(^|\.)(t\.me|telegram\.org)$/, label: "Telegram", icon: "fa-brands fa-telegram" },
-  { pattern: /(^|\.)instagram\.com$/, label: "Instagram", icon: "fa-brands fa-instagram" },
+const platforms: { pattern: RegExp; key: string; label: string; icon: string }[] = [
+  { pattern: /(^|\.)facebook\.com$|(^|\.)fb\.watch$/, key: "facebook", label: "Facebook", icon: "fa-brands fa-facebook-f" },
+  { pattern: /(^|\.)(x|twitter)\.com$/, key: "twitter", label: "X / Twitter", icon: "fa-brands fa-x-twitter" },
+  { pattern: /(^|\.)tiktok\.com$/, key: "tiktok", label: "TikTok", icon: "fa-brands fa-tiktok" },
+  { pattern: /(^|\.)(youtube\.com|youtu\.be)$/, key: "youtube", label: "YouTube", icon: "fa-brands fa-youtube" },
+  { pattern: /(^|\.)(wa\.me|whatsapp\.com)$/, key: "whatsapp", label: "WhatsApp", icon: "fa-brands fa-whatsapp" },
+  { pattern: /(^|\.)(t\.me|telegram\.org)$/, key: "telegram", label: "Telegram", icon: "fa-brands fa-telegram" },
+  { pattern: /(^|\.)instagram\.com$/, key: "instagram", label: "Instagram", icon: "fa-brands fa-instagram" },
 ];
+
+// Catégories du formulaire → thématiques officielles (constants/editorial).
+const THEMATIQUE_OF: Record<Category, string | undefined> = {
+  politics: "politique-gouvernance",
+  economy: "economie",
+  education: "education",
+  security: "securite",
+  health: "sante",
+  other: undefined,
+};
 
 const TITLE_MAX = 160;
 const DESCRIPTION_MAX = 2000;
@@ -130,7 +142,7 @@ export default function SoumettreFaitPage() {
         ? tr("submission.qualityGood", "Bon")
         : tr("submission.qualityLow", "À compléter");
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setTouched(true);
 
@@ -144,9 +156,25 @@ export default function SoumettreFaitPage() {
     }
 
     setSubmitting(true);
-    window.setTimeout(() => {
-      navigate("/soumettre/confirmation", { state: form });
-    }, 450);
+    try {
+      const url = form.url.trim();
+      const claim = await claimsApi.create({
+        title: form.title.trim(),
+        claim_text: form.description.trim(),
+        thematique: THEMATIQUE_OF[form.category],
+        platform: urlInfo?.platform?.key ?? (url ? "website" : undefined),
+        source_url: url ? (url.startsWith("http") ? url : `https://${url}`) : undefined,
+        risk_level: form.urgency === "urgent" ? "high" : "medium",
+      });
+      navigate("/soumettre/confirmation", { state: { ...form, reference: claim.reference, id: claim.id } });
+    } catch (failure) {
+      setSubmitting(false);
+      setError(
+        isApiError(failure, 422)
+          ? tr("submission.invalidFields", "Vérifiez les informations : description de 5 caractères au moins et lien valide.")
+          : tr("submission.saveError", "L'envoi a échoué. Réessayez dans un instant."),
+      );
+    }
   }
 
   const journey = [

@@ -1,18 +1,21 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { LoadError, LoadingBlock } from "../../components/public/DataState";
 import NotFoundState from "../../components/public/NotFoundState";
 import PublicLayout from "../../components/public/PublicLayout";
 import { getEditorialVocabulary, ROUTES, useEditorialVocabulary } from "../../constants/editorial";
 import { usePortalCommon } from "../../content/public/common";
 import { verificationsContent } from "../../content/public/verifications";
 import { useLanguage } from "../../context/LanguageContext";
-import { factChecks, getFactCheckBySlug } from "../../data/factChecks";
 import { useFormatDate, useLocalized } from "../../i18n/localized";
 import { Reveal } from "../../components/public/motion";
 import ReadingProgress from "../../components/public/ReadingProgress";
+import RichText from "../../components/public/RichText";
 import useActiveSection from "../../components/public/section/useActiveSection";
 import usePageTitle from "../../components/public/usePageTitle";
+import { useFactCheck, useRelatedFactChecks } from "../../services/factChecks";
+import { countWords, htmlToText } from "../../utils/html";
 
 const card = "rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:shadow-md";
 
@@ -49,8 +52,10 @@ export default function VerificationDetailPage() {
   const common = usePortalCommon();
   const { verdictsByKey, thematiquesByKey } = useEditorialVocabulary();
   const formatDate = useFormatDate();
-  const factCheck = getFactCheckBySlug(id);
+  const { factCheck, notFound, error, reload } = useFactCheck(id);
   const verdict = factCheck ? verdictsByKey[factCheck.verdict] : undefined;
+  // Autres vérifications : même thématique d'abord, puis les plus récentes.
+  const others = useRelatedFactChecks(factCheck);
 
   const [copied, setCopied] = useState(false);
 
@@ -59,19 +64,21 @@ export default function VerificationDetailPage() {
   usePageTitle(factCheck?.title);
   const activeSection = useActiveSection(factCheck?.slug);
 
-  if (!factCheck || !verdict) {
+  if (notFound || (factCheck && !verdict)) {
     return <NotFoundState title={c.notFoundTitle} text={c.notFoundText} backTo={ROUTES.verifications} backLabel={c.backLabel} />;
   }
 
-  // Autres vérifications : même thématique d'abord, puis les plus récentes.
-  const others = factChecks
-    .filter((item) => item.slug !== factCheck.slug)
-    .sort((a, b) => {
-      const sameA = a.thematique === factCheck.thematique ? 1 : 0;
-      const sameB = b.thematique === factCheck.thematique ? 1 : 0;
-      return sameB - sameA || b.publishedAt.localeCompare(a.publishedAt);
-    })
-    .slice(0, 4);
+  if (!factCheck || !verdict) {
+    return (
+      <PublicLayout>
+        <main className="bg-gray-100 px-4 py-10 sm:px-6 lg:px-[1cm]">
+          <div className="mx-auto max-w-4xl">
+            {error ? <LoadError onRetry={reload} className="bg-white" /> : <LoadingBlock />}
+          </div>
+        </main>
+      </PublicLayout>
+    );
+  }
 
   const pageUrl = typeof window !== "undefined" ? window.location.href : "";
   const encodedUrl = encodeURIComponent(pageUrl);
@@ -120,14 +127,16 @@ export default function VerificationDetailPage() {
   }
 
   const thematique = thematiquesByKey[factCheck.thematique];
-  // Version de l'article dans une autre langue, publiée comme un article distinct (cahier, section 37).
-  const translation = factCheck.translationSlug ? getFactCheckBySlug(factCheck.translationSlug) : undefined;
+  // Version de l'article dans l'autre langue, publiée comme un article distinct (cahier, section 37).
+  // L'API ne renvoie son adresse que lorsque cette version est publiée.
+  const translation = factCheck.translationSlug
+    ? { slug: factCheck.translationSlug, lang: factCheck.lang === "fr" ? ("en" as const) : ("fr" as const) }
+    : undefined;
   const showLanguageNotice = factCheck.lang !== language;
 
-  const words = [factCheck.claim, factCheck.context, factCheck.conclusion, ...factCheck.process]
-    .join(" ")
-    .split(/\s+/)
-    .filter(Boolean).length;
+  // Le contexte et la conclusion sont en HTML (éditeur du tableau de bord) ; la conclusion sert aussi de résumé.
+  const conclusionText = htmlToText(factCheck.conclusion);
+  const words = countWords([factCheck.claim, factCheck.context, factCheck.conclusion, ...factCheck.process].join(" "));
   const readingMinutes = Math.max(1, Math.round(words / 200));
 
   // Sommaire
@@ -279,8 +288,8 @@ export default function VerificationDetailPage() {
               </div>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{c.evidenceShows}</p>
-                <p lang={factCheck.lang} className="mt-2 text-sm leading-6 text-white/95">
-                  {factCheck.conclusion}
+                <p lang={factCheck.lang} className="mt-2 line-clamp-4 text-sm leading-6 text-white/95">
+                  {conclusionText}
                 </p>
               </div>
               <div className="md:text-center">
@@ -355,12 +364,7 @@ export default function VerificationDetailPage() {
               {/* Contexte */}
               <Reveal as="section">
                 <Heading id="contexte">{c.context}</Heading>
-                <p
-                  lang={factCheck.lang}
-                  className="mt-5 text-base leading-8 text-gray-700 first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.85] first-letter:text-brand-red"
-                >
-                  {factCheck.context}
-                </p>
+                <RichText html={factCheck.context} lang={factCheck.lang} withDropCap className="mt-5 text-base leading-8 text-gray-700" />
               </Reveal>
 
               {/* Démarche de vérification */}
@@ -470,9 +474,7 @@ export default function VerificationDetailPage() {
                 <Heading id="conclusion">{c.conclusion}</Heading>
                 <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-red-900 p-7 text-white shadow-lg sm:p-9">
                   <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[22px] border-white/10" />
-                  <p lang={factCheck.lang} className="relative text-lg leading-8 text-white/95">
-                    {factCheck.conclusion}
-                  </p>
+                  <RichText html={factCheck.conclusion} lang={factCheck.lang} className="relative text-lg leading-8 text-white/95" />
                   <p className="relative mt-6 flex flex-wrap items-center gap-3">
                     <span className={`inline-flex rounded-full px-5 py-2 text-sm font-bold ${verdict.className}`}>
                       {c.verdictLabel(verdict.label)}

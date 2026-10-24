@@ -2,17 +2,12 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useTr } from "../../components/editor/useTr";
-import {
-  ROLES,
-  addMember,
-  emailTaken,
-  getMember,
-  initialsOf,
-  updateMember,
-  type AccessMode,
-  type UserRole,
-  type UserStatus,
-} from "../../data/teamStore";
+import { isApiError } from "../../services/api";
+import { membersApi, useMember, type Member, type MemberInput } from "../../services/team";
+import { ROLES, initialsOf, type UserRole, type UserStatus } from "../../types/user";
+import { useRoleInfo } from "./administration/roles";
+
+type AccessMode = "invite" | "password";
 
 /* ================================================================== */
 /* Configuration                                                       */
@@ -87,21 +82,88 @@ function Label({ text, error, children, className = "" }: { text: string; error?
 /* ================================================================== */
 
 export default function NouvelUtilisateurPage() {
+  const { id } = useParams<{ id: string }>();
+  const memberQuery = useMember(id);
+
+  if (!id) return <MemberForm />;
+  if (memberQuery.data) return <MemberForm key={memberQuery.data.id} id={id} existing={memberQuery.data} />;
+  if (memberQuery.error && !isApiError(memberQuery.error, 404)) {
+    return <MemberState kind="error" onRetry={memberQuery.reload} />;
+  }
+  return <MemberState kind={memberQuery.error ? "notFound" : "loading"} />;
+}
+
+/** Chargement, erreur ou membre introuvable (modification d'un compte). */
+function MemberState({ kind, onRetry }: { kind: "loading" | "error" | "notFound"; onRetry?: () => void }) {
   const navigate = useNavigate();
   const tr = useTr();
-  const { id } = useParams<{ id: string }>();
-  const existing = id ? getMember(id) : undefined;
+
+  if (kind === "loading") {
+    return (
+      <AppShell>
+        <div role="status" className="flex min-h-full items-center justify-center gap-3 bg-gray-100 p-6 text-sm text-gray-500">
+          <i className="fa-solid fa-spinner fa-spin text-brand-red" aria-hidden="true" />
+          {tr("common.loading", "Chargement…")}
+        </div>
+      </AppShell>
+    );
+  }
+
+  const notFound = kind === "notFound";
+  return (
+    <AppShell>
+      <div className="flex min-h-full items-center justify-center bg-gray-100 p-6">
+        <div className="max-w-md rounded-3xl bg-white p-8 text-center ring-1 ring-gray-200">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
+            <i className={`fa-solid ${notFound ? "fa-user-slash" : "fa-plug-circle-exclamation"}`} aria-hidden="true" />
+          </span>
+          <h1 className="mt-4 font-display text-xl font-bold text-gray-900">
+            {notFound ? tr("member.notFound", "Membre introuvable") : tr("common.loadError", "Chargement impossible")}
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            {notFound
+              ? tr("member.notFoundText", "Ce compte n'existe pas ou a été supprimé.")
+              : tr("common.loadErrorText", "Le serveur ne répond pas pour le moment. Réessayez dans un instant.")}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            {!notFound && onRetry && (
+              <button type="button" onClick={onRetry} className="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-bold text-white">
+                {tr("common.retry", "Réessayer")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate("/administration")}
+              className="rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25"
+            >
+              {tr("member.backToAdmin", "Retour à l'administration")}
+            </button>
+          </div>
+        </div>
+      </div>
+    </AppShell>
+  );
+}
+
+/* ================================================================== */
+/* Formulaire (création, ou modification d'un compte chargé)          */
+/* ================================================================== */
+
+function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
+  const navigate = useNavigate();
+  const tr = useTr();
+  const roleInfo = useRoleInfo();
   const isEdit = Boolean(id);
 
   const [form, setForm] = useState<FormData>(() => ({
-    name: existing?.name ?? "",
+    name: existing?.full_name ?? "",
     email: existing?.email ?? "",
     phone: existing?.phone ?? "",
     organization: existing?.organization ?? "",
-    jobTitle: existing?.jobTitle ?? "",
+    jobTitle: existing?.job_title ?? "",
     role: existing?.role ?? "analyst",
     status: existing?.status ?? "pending",
-    access: existing?.access ?? "invite",
+    access: existing && !existing.has_password ? "invite" : "password",
     password: "",
     confirmPassword: "",
   }));
@@ -109,46 +171,16 @@ export default function NouvelUtilisateurPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [resetPassword, setResetPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
 
-  const roleLabel = (role: UserRole) =>
-    ({
-      administrator: tr("administration.roles.administrator", "Administrateur"),
-      seniorFactChecker: tr("administration.roles.seniorFactChecker", "Fact-checker senior"),
-      mediaEditor: tr("administration.roles.mediaEditor", "Éditeur média"),
-      analyst: tr("administration.roles.analyst", "Analyste"),
-    })[role];
-
-  const roleDescription = (role: UserRole) =>
-    ({
-      administrator: tr("member.roleDesc.administrator", "Accès complet : membres, sources, configuration et publication."),
-      seniorFactChecker: tr("member.roleDesc.seniorFactChecker", "Mène les vérifications, attribue les verdicts et valide la publication."),
-      mediaEditor: tr("member.roleDesc.mediaEditor", "Rédige et édite les articles, guides et ressources."),
-      analyst: tr("member.roleDesc.analyst", "Suit la veille, qualifie les signaux et propose des sujets."),
-    })[role];
-
+  // Libellés, description et droits : source commune avec la page Administration (alignée sur l'API).
+  const roleLabel = (role: UserRole) => roleInfo[role].label;
+  const roleDescription = (role: UserRole) => roleInfo[role].description;
   const permissions: Record<UserRole, string[]> = {
-    administrator: [
-      tr("member.perm.manageMembers", "Gérer les membres et les rôles"),
-      tr("member.perm.configure", "Configurer l'IA, les alertes et les intégrations"),
-      tr("member.perm.sources", "Ajouter et retirer des sources de veille"),
-      tr("member.perm.publish", "Publier sur le portail public"),
-    ],
-    seniorFactChecker: [
-      tr("member.perm.investigate", "Utiliser l'atelier d'investigation"),
-      tr("member.perm.verdict", "Attribuer un verdict"),
-      tr("member.perm.validate", "Valider et publier les vérifications"),
-      tr("member.perm.corrections", "Publier les corrections"),
-    ],
-    mediaEditor: [
-      tr("member.perm.write", "Rédiger et modifier les publications"),
-      tr("member.perm.education", "Gérer les guides et ressources"),
-      tr("member.perm.review", "Envoyer en relecture"),
-    ],
-    analyst: [
-      tr("member.perm.monitoring", "Consulter la veille et les alertes"),
-      tr("member.perm.signals", "Qualifier les signaux"),
-      tr("member.perm.submit", "Soumettre des faits à vérifier"),
-    ],
+    administrator: roleInfo.administrator.permissions,
+    seniorFactChecker: roleInfo.seniorFactChecker.permissions,
+    mediaEditor: roleInfo.mediaEditor.permissions,
+    analyst: roleInfo.analyst.permissions,
   };
 
   const statusLabel = (status: UserStatus) =>
@@ -186,7 +218,6 @@ export default function NouvelUtilisateurPage() {
     if (!form.name.trim()) next.name = tr("member.err.name", "Le nom complet est obligatoire.");
     if (!form.email.trim()) next.email = tr("member.err.email", "L'adresse e-mail est obligatoire.");
     else if (!EMAIL.test(form.email.trim())) next.email = tr("member.err.emailInvalid", "Adresse e-mail non valide.");
-    else if (emailTaken(form.email, id)) next.email = tr("member.err.emailTaken", "Un membre utilise déjà cette adresse.");
     if (!form.organization.trim()) next.organization = tr("member.err.organization", "L'organisation est obligatoire.");
     if (needsPassword) {
       if (form.password.length < 8) next.password = tr("member.err.password", "Au moins 8 caractères.");
@@ -196,59 +227,55 @@ export default function NouvelUtilisateurPage() {
     return Object.keys(next).length === 0;
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!validate()) return;
     setSaving(true);
+    setFormError("");
 
-    const data = {
-      name: form.name.trim(),
+    const optional = (value: string) => value.trim() || undefined;
+    const data: MemberInput = {
+      full_name: form.name.trim(),
       email: form.email.trim().toLowerCase(),
-      phone: form.phone.trim(),
-      organization: form.organization.trim(),
-      jobTitle: form.jobTitle.trim(),
       role: form.role,
-      // Une invitation reste « en attente » jusqu'à la première connexion.
-      status: isEdit ? form.status : form.access === "invite" ? ("pending" as const) : ("active" as const),
-      access: isEdit ? (resetPassword ? ("password" as const) : form.access) : form.access,
+      phone: optional(form.phone),
+      organization: optional(form.organization),
+      job_title: optional(form.jobTitle),
     };
 
-    // NB : le mot de passe n'est jamais conservé dans le navigateur ; il sera transmis à l'API.
-    window.setTimeout(() => {
+    try {
       if (isEdit && id) {
-        updateMember(id, data);
-        navigate("/administration", { state: { flash: { kind: "updated", id, name: data.name } } });
+        await membersApi.update(id, { ...data, status: form.status, ...(resetPassword ? { password: form.password } : {}) });
+        navigate("/administration", { state: { flash: { kind: "updated", id, name: data.full_name } } });
       } else {
-        const created = addMember(data);
+        // Une invitation laisse le compte « en attente » jusqu'au choix du mot de passe.
+        const created = await membersApi.create({
+          ...data,
+          access: form.access,
+          status: form.access === "invite" ? "pending" : "active",
+          ...(form.access === "password" ? { password: form.password } : {}),
+        });
         navigate("/administration", {
-          state: { flash: { kind: data.access === "invite" ? "invited" : "created", id: created.id, name: data.name } },
+          state: {
+            flash: {
+              kind: form.access === "invite" ? "invited" : "created",
+              id: created.id,
+              name: data.full_name,
+              invitation: created.invitation,
+            },
+          },
         });
       }
-    }, 400);
-  }
-
-  /* ---------- Membre introuvable ---------- */
-  if (isEdit && !existing) {
-    return (
-      <AppShell>
-        <div className="flex min-h-full items-center justify-center bg-gray-100 p-6">
-          <div className="max-w-md rounded-3xl bg-white p-8 text-center ring-1 ring-gray-200">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
-              <i className="fa-solid fa-user-slash" aria-hidden="true" />
-            </span>
-            <h1 className="mt-4 font-display text-xl font-bold text-gray-900">{tr("member.notFound", "Membre introuvable")}</h1>
-            <p className="mt-1 text-sm text-gray-500">{tr("member.notFoundText", "Ce compte n'existe pas ou a été supprimé.")}</p>
-            <button
-              type="button"
-              onClick={() => navigate("/administration")}
-              className="mt-6 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25"
-            >
-              {tr("member.backToAdmin", "Retour à l'administration")}
-            </button>
-          </div>
-        </div>
-      </AppShell>
-    );
+    } catch (error) {
+      setSaving(false);
+      if (isApiError(error, 409)) {
+        setErrors((current) => ({ ...current, email: tr("member.err.emailTaken", "Un membre utilise déjà cette adresse.") }));
+      } else if (isApiError(error, 422)) {
+        setFormError(error.message);
+      } else {
+        setFormError(tr("member.err.save", "L'enregistrement a échoué. Vérifiez votre connexion et réessayez."));
+      }
+    }
   }
 
   const identityDone = Boolean(form.name.trim() && EMAIL.test(form.email.trim()) && form.organization.trim());
@@ -534,6 +561,12 @@ export default function NouvelUtilisateurPage() {
 
                 <span className="absolute bottom-10 left-5 top-10 w-px bg-gray-200" aria-hidden="true" />
               </div>
+
+              {formError && (
+                <p role="alert" className="mt-8 rounded-2xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
+                  {formError}
+                </p>
+              )}
 
               <div className="mt-8 flex flex-col-reverse gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
                 <button

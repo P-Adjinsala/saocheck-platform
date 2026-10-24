@@ -246,6 +246,7 @@ export function useEditorialVocabulary(): EditorialVocabulary {
 /* Versions françaises, pour le tableau de bord et tout code hors du portail public. */
 const FRENCH = getEditorialVocabulary("fr");
 export const VERDICTS: Verdict[] = FRENCH.verdicts;
-export const VERDICTS_BY_KEY = FRENCH.verdictsByKey;
+// Même type qu'avant la traduction (les écrans du tableau de bord lisent ces objets directement).
+export const VERDICTS_BY_KEY = FRENCH.verdictsByKey as Record<string, Verdict>;
 export const THEMATIQUES: Thematique[] = FRENCH.thematiques;
-export const THEMATIQUES_BY_KEY = FRENCH.thematiquesByKey;
+export const THEMATIQUES_BY_KEY = FRENCH.thematiquesByKey as Record<string, Thematique>;

@@ -108,7 +108,7 @@ export default function ContactPage() {
 
     try {
       const { website: _website, ...payload } = form;
-      await api.post("/contact", payload);
+      await api.post("/public/contact", payload);
       setStatus("success");
       setForm(initialForm);
     } catch (error) {
