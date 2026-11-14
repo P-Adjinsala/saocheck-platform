@@ -54,7 +54,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "download": "Télécharger",
       "online": "En ligne",
       "save": "Enregistrer",
-      "saving": "Enregistrement…"
+      "saving": "Enregistrement…",
+      "loadError": "Chargement impossible",
+      "loadErrorText": "Le serveur ne répond pas pour le moment. Réessayez dans un instant.",
+      "loading": "Chargement…",
+      "retry": "Réessayer"
     },
     "language": {
       "label": "Langue de l'interface"
@@ -110,7 +114,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       },
       "sourceStatus": {
         "connected": "Connectée",
-        "synchronizing": "Synchronisation…"
+        "synchronizing": "Synchronisation…",
+        "error": "Erreur de connexion",
+        "paused": "En pause",
+        "waiting": "En attente de collecte"
       },
       "stableConfidence": "Stable sur la période",
       "confidenceHigh": "Élevée",
@@ -121,7 +128,17 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "thisWeek": "sur les 7 derniers jours",
       "priorityAlert": "Alerte prioritaire",
       "viewAll": "Voir tout",
-      "live": "En direct"
+      "live": "En direct",
+      "analysesCount": "analyses automatiques",
+      "high": "Élevée",
+      "low": "Faible",
+      "noActiveAlert": "Aucune alerte en attente.",
+      "noAnalysis": "Aucune analyse automatique sur la période",
+      "noComparison": "Pas de période précédente à comparer",
+      "noReport": "Aucune vérification pour le moment.",
+      "noSource": "Aucune source de veille configurée.",
+      "signalsDetected": "Signaux à vérifier",
+      "vsPrevious": "par rapport à la période précédente"
     },
     "monitoring": {
       "title": "Veille",
@@ -233,7 +250,20 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "today": "Aujourd'hui",
       "thisWeek": "Semaine",
       "thisMonth": "Mois",
-      "latestSignals": "Derniers signaux"
+      "latestSignals": "Derniers signaux",
+      "activeSourcesCount": "{count} source(s) active(s)",
+      "automaticAnalysis": "Analyse automatique",
+      "collectedContents": "contenus collectés",
+      "keywordAdded": "Mot-clé ajouté à la veille : {term}",
+      "keywordError": "Le mot-clé n'a pas pu être ajouté.",
+      "keywordExists": "Ce mot-clé est déjà surveillé.",
+      "keywordForbidden": "Seuls les éditeurs et les administrateurs gèrent les mots-clés.",
+      "last24h": "24 h",
+      "matching": "Correspondants",
+      "noAnalysis": "Aucun signal analysé pour le moment.",
+      "otherPlatform": "Autre",
+      "sliceAverage": "Moyenne par tranche",
+      "weekTopPlatforms": "7 jours · plateformes principales"
     },
     "investigations": {
       "title": "Atelier d'investigation",
@@ -358,7 +388,14 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "settings": "Paramètres de l'analyse",
       "stopFirst": "Arrêtez l'enregistrement pour lancer l'analyse.",
       "tips": "Bonnes pratiques",
-      "recent": "Analyses récentes"
+      "recent": "Analyses récentes",
+      "failed": "Analyse non enregistrée",
+      "failedText": "Le serveur ne répond pas. Réessayez dans un instant.",
+      "fromSignal": "Analyse du signal",
+      "humanVerdict": "Verdict posé par l'équipe",
+      "modelChip": "Modèle CamemBERT · SaoCheck",
+      "noHistory": "Aucune analyse enregistrée pour le moment.",
+      "saved": "{reference} enregistrée sur le signal {claim} : elle apparaît dans la veille et dans les analyses récentes. L'équipe pose ensuite le verdict."
     },
     "settings": {
       "title": "Paramètres",
@@ -491,7 +528,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "testStarted": "Test du flux",
         "testSuccess": "réussi.",
         "source": "La source",
-        "deleted": "a été supprimée."
+        "deleted": "a été supprimée.",
+        "deactivatedInstead": "« {name} » a déjà collecté des contenus : elle est désactivée pour garder l'historique.",
+        "failed": "L'opération a échoué. Réessayez.",
+        "forbidden": "Seuls les administrateurs gèrent les sources."
       },
       "items": {
         "twitter": "Twitter / X",
@@ -548,7 +588,16 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "ok": "OK",
       "alertSplit": "Alertes par source",
       "connectTitle": "Élargir la veille",
-      "connectText": "Ajoutez une page, un groupe, un flux RSS ou une radio pour couvrir de nouveaux territoires."
+      "connectText": "Ajoutez une page, un groupe, un flux RSS ou une radio pour couvrir de nouveaux territoires.",
+      "collected24h": "contenus collectés en 24 h",
+      "connectionError": "Erreur de connexion",
+      "eventTest": "test de connexion",
+      "inError": "en erreur",
+      "last30days": "sur 30 jours",
+      "lastCollect": "Collecte",
+      "paused": "En pause",
+      "reliabilityHint": "estimée par l'équipe",
+      "waitingFirstCollect": "En attente de la première collecte"
     },
     "administration": {
       "aiHeadVerdict": "Verdict suggéré",
@@ -644,7 +693,34 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "memberInvited": "{name} a été ajouté(e) et invité(e) par e-mail.",
       "memberUpdated": "Le compte de {name} a été mis à jour.",
       "memberCreated": "Le compte de {name} a été créé.",
-      "undo": "Annuler"
+      "undo": "Annuler",
+      "addKeyword": "Ajouter",
+      "aiActive": "Analyse automatique activée",
+      "aiPaused": "Analyse automatique suspendue",
+      "aiStatus": "État des modèles",
+      "aiSwitch": "Analyse automatique des nouveaux contenus",
+      "alertsIntro": "Une alerte est levée automatiquement quand le score de risque d'un contenu atteint ce seuil. Un seuil plus bas signale davantage de contenus.",
+      "confirmDelete": "Supprimer définitivement le compte de {name} ?",
+      "copied": "Copié",
+      "copyLink": "Copier le lien",
+      "error": "L'opération a échoué. Réessayez.",
+      "hits24h": "mentions / 24 h",
+      "integrationsExample": "Dépôt d'une synchronisation",
+      "integrationsIntro": "Les collecteurs (X, Facebook, Telegram, flux RSS…) déposent les contenus de chaque source suivie dans la plateforme. Ils utilisent un compte de service ayant le rôle administrateur.",
+      "integrationsNote": "Chaque dépôt apparaît dans le journal de la source (page Sources). Les doublons sont ignorés et une erreur signalée par le collecteur marque la source en échec.",
+      "invitationLink": "Nouveau lien d'invitation pour {name} :",
+      "invitationSent": "Nouvelle invitation envoyée à {email}.",
+      "keywordPlaceholder": "Ex. : fraude électorale",
+      "keywordsIntro": "La veille compte les contenus collectés qui contiennent chacun de ces termes. Les plus fréquents apparaissent sur la page Veille.",
+      "memberInvitedLink": "{name} a été ajouté(e). Transmettez-lui ce lien pour choisir son mot de passe :",
+      "newKeyword": "Nouveau mot-clé",
+      "noKeyword": "Aucun mot-clé surveillé pour le moment.",
+      "pauseKeyword": "Suspendre",
+      "resendInvitation": "Renvoyer l'invitation",
+      "resumeKeyword": "Reprendre",
+      "rolesIntro": "Chaque vérification passe par trois personnes : le fact-checker la rédige, l'éditeur la relit, le rédacteur en chef la valide et la publie.",
+      "settingsSaved": "Réglages enregistrés.",
+      "you": "Vous"
     },
     "submission": {
       "title": "Soumettre un fait",
@@ -700,7 +776,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "urgentShort": "Urgent",
       "previewTitle": "Le titre de votre signalement",
       "previewDescription": "Le contexte apparaîtra ici au fil de la saisie.",
-      "whatNext": "Et ensuite ?"
+      "whatNext": "Et ensuite ?",
+      "invalidFields": "Vérifiez les informations : description de 5 caractères au moins et lien valide.",
+      "saveError": "L'envoi a échoué. Réessayez dans un instant."
     },
     "submissionConfirmation": {
       "title": "Fait soumis",
@@ -730,7 +808,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "nextStep": "Prochaine étape",
       "stepPublish": "Publication du verdict",
       "publishHint": "Une fois vérifié, le verdict est publié sur le portail.",
-      "monitoring": "Voir la veille"
+      "monitoring": "Voir la veille",
+      "priorityHigh": "Priorité haute · signalé comme urgent",
+      "priorityNormal": "Priorité normale",
+      "stepPriority": "Priorité enregistrée"
     },
     "sourceLink": {
       "title": "Lier une nouvelle source",
@@ -796,7 +877,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "preview": "Aperçu dans les sources",
       "tested": "Connexion testée",
       "untested": "Non testée",
-      "goodToKnow": "Bon à savoir"
+      "goodToKnow": "Bon à savoir",
+      "forbidden": "Seuls les administrateurs peuvent ajouter une source.",
+      "invalid": "L'adresse de la source n'est pas valide. Vérifiez l'identifiant saisi.",
+      "saveError": "L'enregistrement a échoué. Réessayez dans un instant.",
+      "testOnSave": "La connexion est testée à l'enregistrement."
     },
     "sourceConfirmation": {
       "title": "Source liée",
@@ -830,7 +915,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "daily": "demain"
       },
       "openMonitoring": "Ouvrir la veille",
-      "tip": "Vous pouvez suspendre, modifier ou retirer cette source à tout moment depuis la page Sources."
+      "tip": "Vous pouvez suspendre, modifier ou retirer cette source à tout moment depuis la page Sources.",
+      "collectorManaged": "Collecteur externe",
+      "connectionTest": "Test de connexion",
+      "testFailed": "À vérifier",
+      "testOk": "Connexion réussie",
+      "testUnavailable": "Le test n'a pas pu être lancé. Relancez-le depuis la page Sources (menu de la source, « Tester le flux »).",
+      "untested": "Non testée"
     },
     "navigation": {
       "dashboard": "Tableau de bord",
@@ -847,7 +938,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "closeMenu": "Fermer le menu",
       "newAlerts": "nouvelles alertes",
       "aiOnline": "Assistant IA en ligne",
-      "aiStatus": "État des modèles"
+      "aiStatus": "État des modèles",
+      "inbox": "Réception",
+      "pending": "en attente"
     },
     "publications": {
       "types": {
@@ -872,7 +965,15 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "more": "Plus d'actions",
         "edit": "Modifier",
         "duplicate": "Dupliquer",
-        "delete": "Supprimer"
+        "delete": "Supprimer",
+        "backToAuthor": "Renvoyer au fact-checker",
+        "backToDraft": "Renvoyer en brouillon",
+        "backToEdition": "Renvoyer en édition",
+        "open": "Ouvrir",
+        "republish": "Remettre en ligne",
+        "toChief": "Transmettre au rédacteur en chef",
+        "toEdition": "Envoyer en édition",
+        "unpublish": "Retirer du portail"
       },
       "defaultAuthor": "Équipe éditoriale",
       "toastCreated": "Publication créée.",
@@ -927,7 +1028,14 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "toastPublished": "Publication mise en ligne.",
       "toastToReview": "Envoyée en relecture.",
       "toastIncomplete": "Contenu incomplet : complétez-le avant de le publier.",
-      "noVerdict": "Sans verdict"
+      "noVerdict": "Sans verdict",
+      "confirm": "Confirmer",
+      "err": {
+        "generic": "L'opération a échoué. Réessayez dans un instant.",
+        "invalid": "Certaines informations ne sont pas valides. Vérifiez les champs saisis.",
+        "network": "Le serveur est injoignable. Vérifiez votre connexion."
+      },
+      "noteLabel": "Raison (visible par l'équipe dans l'historique)"
     },
     "editor": {
       "toolbar": "Mise en forme",
@@ -1107,8 +1215,100 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "team": "Équipe (vérifié, édité, validé)",
         "intro": "Introduction",
         "blocks": "Au moins une partie complète",
-        "body": "Corps de l'article"
-      }
+        "body": "Corps de l'article",
+        "factChecker": "Fact-checker renseigné"
+      },
+      "addCol": "+ colonne",
+      "addRow": "+ ligne",
+      "alignCenter": "Centrer",
+      "alignLeft": "Aligner à gauche",
+      "alignRight": "Aligner à droite",
+      "alt": "Texte alternatif",
+      "altMissing": "Décrivez l'image en quelques mots (texte alternatif).",
+      "altPlaceholder": "Description de l'image (obligatoire)",
+      "blockStyle": "Style du paragraphe",
+      "captionPlaceholder": "Légende et crédit (facultatif)",
+      "changeHint": "Obligatoire : l'article est déjà publié. Un changement de verdict est toujours une correction.",
+      "changeTitle": "Note pour cette modification",
+      "chooseFile": "Choisir un fichier",
+      "correctionsLater": "Après la publication, chaque modification de l'article demandera une note de correction ou de mise à jour.",
+      "delCol": "− colonne",
+      "delRow": "− ligne",
+      "delTable": "Supprimer le tableau",
+      "err": {
+        "changeNote": "Cet article est publié : décrivez la correction ou la mise à jour avant d'enregistrer.",
+        "evidence": "Chaque preuve doit avoir une légende, un texte alternatif et une source.",
+        "save": "L'enregistrement a échoué.",
+        "sourceLabel": "Chaque source doit avoir un intitulé.",
+        "title": "Indiquez un titre d'au moins 5 caractères.",
+        "url": "Un lien n'est pas une adresse web valide (https://…)."
+      },
+      "h4": "Titre 4",
+      "headerRow": "Ligne d'en-tête",
+      "imageHint": "Après l'insertion, cliquez sur l'image pour la placer à gauche, à droite ou au centre, et choisir sa taille.",
+      "imageMissing": "Ajoutez une image : un fichier ou une adresse web (https://…).",
+      "imageType": "Choisissez une image JPG, PNG, WEBP ou GIF.",
+      "imageUploadFailed": "L'envoi de l'image a échoué. Réessayez.",
+      "img": {
+        "center": "Image centrée",
+        "full": "100 % (largeur du texte)",
+        "left": "Image à gauche, texte à droite",
+        "remove": "Supprimer l'image",
+        "right": "Image à droite, texte à gauche",
+        "size": "Taille de l'image",
+        "wide": "Pleine largeur"
+      },
+      "insert": "Insérer",
+      "insertImage": "Insérer une image",
+      "justify": "Justifier",
+      "moreOptions": "Plus d'options",
+      "newShort": "Nouvelle",
+      "or": "ou",
+      "paragraph": "Paragraphe",
+      "pullquote": "Citation mise en avant",
+      "readOnly": "Lecture seule à cette étape",
+      "removeSource": "Retirer la source",
+      "rt": {
+        "highlight": "Surligner"
+      },
+      "separator": "Séparateur",
+      "setFeatured": "Définir l'image à la une",
+      "simple": {
+        "articlePlaceholder": "Rédigez votre article…",
+        "body": "Article",
+        "bodyPlaceholder": "Rédigez l'article : contexte, ce que vous avez trouvé, images à l'appui…",
+        "category": "Catégorie",
+        "changeNote": "Note de correction (obligatoire pour un article publié)",
+        "chooseVerdict": "Choisir…",
+        "claim": "Affirmation vérifiée",
+        "claimPlaceholder": "Ce qui circule, mot pour mot",
+        "featured": "Image à la une",
+        "lang": "Langue",
+        "process": "Comment nous avons vérifié (une étape par ligne)",
+        "processPlaceholder": "Recherche inversée de l'image\nAppel au ministère concerné",
+        "publish": "Publier",
+        "saveDraft": "Enregistrer le brouillon",
+        "sourceName": "Nom de la source",
+        "status": "Statut",
+        "summary": "Chapô : résumez l'article en une ou deux phrases",
+        "title": "Ajouter un titre",
+        "update": "Mettre à jour"
+      },
+      "simpleMode": "Mode simple",
+      "status": {
+        "archived": "Archivé",
+        "chief": "En validation (rédacteur en chef)",
+        "draft": "Brouillon",
+        "edition": "En relecture (éditeur)",
+        "published": "Publié",
+        "review": "En relecture",
+        "unpublished": "Retiré du portail"
+      },
+      "subscript": "Indice",
+      "superscript": "Exposant",
+      "table": "Insérer un tableau",
+      "tableTools": "Tableau :",
+      "uploading": "Envoi de l'image…"
     },
     "member": {
       "roleDesc": {
@@ -1131,7 +1331,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "review": "Envoyer en relecture",
         "monitoring": "Consulter la veille et les alertes",
         "signals": "Qualifier les signaux",
-        "submit": "Soumettre des faits à vérifier"
+        "submit": "Soumettre des faits à vérifier",
+        "drafts": "Rédiger des vérifications et les envoyer en édition",
+        "edit": "Modifier les vérifications en édition, les renvoyer ou les transmettre",
+        "everything": "Toutes les actions des autres rôles"
       },
       "weak": "Faible",
       "medium": "Moyen",
@@ -1143,7 +1346,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "emailTaken": "Un membre utilise déjà cette adresse.",
         "organization": "L'organisation est obligatoire.",
         "password": "Au moins 8 caractères.",
-        "confirm": "Les mots de passe ne correspondent pas."
+        "confirm": "Les mots de passe ne correspondent pas.",
+        "save": "L'enregistrement a échoué. Vérifiez votre connexion et réessayez."
       },
       "notFound": "Membre introuvable",
       "notFoundText": "Ce compte n'existe pas ou a été supprimé.",
@@ -1188,7 +1392,19 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "canDo": "Ce que ce rôle permet",
       "next": "Et ensuite ?",
       "nextInvite": "La personne reçoit un e-mail pour activer son compte. Elle apparaît « en attente » dans l'annuaire jusqu'à sa première connexion.",
-      "nextPassword": "Le compte est actif immédiatement. Demandez à la personne de changer son mot de passe à la première connexion."
+      "nextPassword": "Le compte est actif immédiatement. Demandez à la personne de changer son mot de passe à la première connexion.",
+      "roleInfo": {
+        "administrator": "Tous les droits, plus les membres, les sources de veille et les réglages.",
+        "analyst": "Suit la veille, enquête et rédige les vérifications, puis les envoie à l'éditeur.",
+        "mediaEditor": "Relit et améliore les vérifications, les transmet au rédacteur en chef et publie les guides.",
+        "seniorFactChecker": "Valide le verdict, publie les vérifications et publie les corrections."
+      },
+      "roleTitle": {
+        "administrator": "Administrateur",
+        "analyst": "Fact-checker",
+        "mediaEditor": "Éditeur",
+        "seniorFactChecker": "Rédacteur en chef"
+      }
     },
     "header": {
       "submitFact": "Soumettre un fait",
@@ -1215,7 +1431,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "syncText": "141 nouvelles publications collectées",
         "time5": "il y a 5 min",
         "time32": "il y a 32 min",
-        "time60": "il y a 1 h"
+        "time60": "il y a 1 h",
+        "alertsText": "{count} alerte(s) active(s), dont {high} de gravité élevée",
+        "alertsTitle": "Alertes à traiter",
+        "inboxText": "{count} envoi(s) à traiter dans la boîte de réception",
+        "inboxTitle": "Nouveaux envois du public",
+        "none": "Rien en attente pour le moment.",
+        "reviewCount": "{count} vérification(s) en attente dans le circuit éditorial"
       },
       "actions": {
         "linkSource": "Lier une source",
@@ -1402,6 +1624,57 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
           "title": "Partenaires"
         }
       }
+    },
+    "inbox": {
+      "analyse": "Analyser",
+      "anonymous": "Anonyme",
+      "article": "Article concerné",
+      "attachments": "pièce(s) jointe(s)",
+      "category": "Objet",
+      "claim": "Information",
+      "claimCreated": "Signal {reference} créé dans la veille.",
+      "contact": "Contact",
+      "empty": "Rien à traiter ici",
+      "emptyText": "Les nouveaux envois du portail apparaîtront dans cette liste.",
+      "explanation": "Explication",
+      "extra": "Précisions",
+      "failed": "L'opération a échoué. Réessayez dans un instant.",
+      "files": "Pièces jointes",
+      "filesOnly": "Pièces jointes",
+      "forbidden": "Votre rôle ne permet pas cette action.",
+      "items": "envoi(s)",
+      "kicker": "Portail public",
+      "link": "Lien",
+      "links": "Liens",
+      "message": "Message",
+      "openSignal": "Ouvrir le signal",
+      "reason": "Pourquoi ce sujet",
+      "source": "Source proposée",
+      "status": {
+        "all": "Tous",
+        "inProgress": "En cours",
+        "new": "Nouveau",
+        "processed": "Traité",
+        "rejected": "Écarté"
+      },
+      "statusChanged": "Statut mis à jour",
+      "statusFilter": "Filtrer par statut",
+      "statusLabel": "Statut",
+      "subtitle": "Informations à vérifier, signalements d'erreur, sujets et messages envoyés par le public depuis le portail.",
+      "tabs": {
+        "contact": "Messages de contact",
+        "errors": "Signalements d'erreur",
+        "submissions": "Informations à vérifier",
+        "topics": "Sujets proposés"
+      },
+      "title": "Boîte de réception",
+      "toClaim": "Créer un signal à vérifier",
+      "where": "Plateforme et date"
+    },
+    "source": {
+      "claim": "Signal de la veille",
+      "factCheck": "Article SaoCheck",
+      "reference": "Base de référence"
     }
   },
   "en": {
@@ -1452,7 +1725,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "download": "Download",
       "online": "Online",
       "save": "Save",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "loadError": "Unable to load",
+      "loadErrorText": "The server is not responding right now. Try again in a moment.",
+      "loading": "Loading…",
+      "retry": "Retry"
     },
     "language": {
       "label": "Interface language"
@@ -1508,7 +1785,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       },
       "sourceStatus": {
         "connected": "Connected",
-        "synchronizing": "Syncing…"
+        "synchronizing": "Syncing…",
+        "error": "Connection error",
+        "paused": "Paused",
+        "waiting": "Waiting for collection"
       },
       "stableConfidence": "Stable over the period",
       "confidenceHigh": "High",
@@ -1519,7 +1799,17 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "thisWeek": "over the last 7 days",
       "priorityAlert": "Priority alert",
       "viewAll": "View all",
-      "live": "Live"
+      "live": "Live",
+      "analysesCount": "automatic analyses",
+      "high": "High",
+      "low": "Low",
+      "noActiveAlert": "No pending alerts.",
+      "noAnalysis": "No automatic analysis over this period",
+      "noComparison": "No previous period to compare",
+      "noReport": "No fact-checks yet.",
+      "noSource": "No monitoring source configured.",
+      "signalsDetected": "Signals to verify",
+      "vsPrevious": "compared with the previous period"
     },
     "monitoring": {
       "title": "Monitoring",
@@ -1631,7 +1921,20 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "today": "Today",
       "thisWeek": "Week",
       "thisMonth": "Month",
-      "latestSignals": "Latest signals"
+      "latestSignals": "Latest signals",
+      "activeSourcesCount": "{count} active source(s)",
+      "automaticAnalysis": "Automatic analysis",
+      "collectedContents": "collected items",
+      "keywordAdded": "Keyword added to monitoring: {term}",
+      "keywordError": "The keyword could not be added.",
+      "keywordExists": "This keyword is already monitored.",
+      "keywordForbidden": "Only editors and administrators manage keywords.",
+      "last24h": "24 h",
+      "matching": "Matching",
+      "noAnalysis": "No signal analyzed yet.",
+      "otherPlatform": "Other",
+      "sliceAverage": "Average per slot",
+      "weekTopPlatforms": "7 days · main platforms"
     },
     "investigations": {
       "title": "Investigation workshop",
@@ -1756,7 +2059,14 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "settings": "Analysis settings",
       "stopFirst": "Stop the recording to run the analysis.",
       "tips": "Good practice",
-      "recent": "Recent analyses"
+      "recent": "Recent analyses",
+      "failed": "Analysis not saved",
+      "failedText": "The server is not responding. Try again in a moment.",
+      "fromSignal": "Signal analysis",
+      "humanVerdict": "Verdict given by the team",
+      "modelChip": "CamemBERT model · SaoCheck",
+      "noHistory": "No analysis saved yet.",
+      "saved": "{reference} saved on signal {claim}: it appears in monitoring and in recent analyses. The team then gives the verdict."
     },
     "settings": {
       "title": "Settings",
@@ -1889,7 +2199,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "testStarted": "Feed test for",
         "testSuccess": "succeeded.",
         "source": "The source",
-        "deleted": "has been deleted."
+        "deleted": "has been deleted.",
+        "deactivatedInstead": "“{name}” has already collected content: it is deactivated to keep the history.",
+        "failed": "The operation failed. Please try again.",
+        "forbidden": "Only administrators manage sources."
       },
       "items": {
         "twitter": "Twitter / X",
@@ -1946,7 +2259,16 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "ok": "OK",
       "alertSplit": "Alerts by source",
       "connectTitle": "Widen the monitoring",
-      "connectText": "Add a page, a group, an RSS feed or a radio station to cover new areas."
+      "connectText": "Add a page, a group, an RSS feed or a radio station to cover new areas.",
+      "collected24h": "items collected in 24 h",
+      "connectionError": "Connection error",
+      "eventTest": "connection test",
+      "inError": "in error",
+      "last30days": "over 30 days",
+      "lastCollect": "Collection",
+      "paused": "Paused",
+      "reliabilityHint": "estimated by the team",
+      "waitingFirstCollect": "Waiting for the first collection"
     },
     "administration": {
       "aiHeadVerdict": "Suggested verdict",
@@ -2042,7 +2364,34 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "memberInvited": "{name} has been added and invited by email.",
       "memberUpdated": "{name}'s account has been updated.",
       "memberCreated": "{name}'s account has been created.",
-      "undo": "Undo"
+      "undo": "Undo",
+      "addKeyword": "Add",
+      "aiActive": "Automatic analysis enabled",
+      "aiPaused": "Automatic analysis paused",
+      "aiStatus": "Model status",
+      "aiSwitch": "Automatic analysis of new content",
+      "alertsIntro": "An alert is raised automatically when a content's risk score reaches this threshold. A lower threshold flags more content.",
+      "confirmDelete": "Permanently delete {name}'s account?",
+      "copied": "Copied",
+      "copyLink": "Copy link",
+      "error": "The operation failed. Please try again.",
+      "hits24h": "mentions / 24 h",
+      "integrationsExample": "Sync upload",
+      "integrationsIntro": "Collectors (X, Facebook, Telegram, RSS feeds…) upload the content of each monitored source to the platform. They use a service account with the administrator role.",
+      "integrationsNote": "Each upload appears in the source's log (Sources page). Duplicates are ignored, and an error reported by the collector marks the source as failing.",
+      "invitationLink": "New invitation link for {name}:",
+      "invitationSent": "New invitation sent to {email}.",
+      "keywordPlaceholder": "E.g.: electoral fraud",
+      "keywordsIntro": "Monitoring counts the collected content containing each of these terms. The most frequent ones appear on the Monitoring page.",
+      "memberInvitedLink": "{name} has been added. Send them this link to choose a password:",
+      "newKeyword": "New keyword",
+      "noKeyword": "No keywords monitored yet.",
+      "pauseKeyword": "Pause",
+      "resendInvitation": "Resend invitation",
+      "resumeKeyword": "Resume",
+      "rolesIntro": "Each fact-check goes through three people: the fact-checker writes it, the editor reviews it, and the editor-in-chief approves and publishes it.",
+      "settingsSaved": "Settings saved.",
+      "you": "You"
     },
     "submission": {
       "title": "Submit a claim",
@@ -2098,7 +2447,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "urgentShort": "Urgent",
       "previewTitle": "Your report title",
       "previewDescription": "The context will appear here as you type.",
-      "whatNext": "What happens next?"
+      "whatNext": "What happens next?",
+      "invalidFields": "Check the information: description of at least 5 characters and a valid link.",
+      "saveError": "Sending failed. Try again in a moment."
     },
     "submissionConfirmation": {
       "title": "Claim submitted",
@@ -2128,7 +2479,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "nextStep": "Next step",
       "stepPublish": "Verdict published",
       "publishHint": "Once checked, the verdict is published on the portal.",
-      "monitoring": "View monitoring"
+      "monitoring": "View monitoring",
+      "priorityHigh": "High priority · flagged as urgent",
+      "priorityNormal": "Normal priority",
+      "stepPriority": "Priority recorded"
     },
     "sourceLink": {
       "title": "Link a new source",
@@ -2194,7 +2548,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "preview": "Preview in sources",
       "tested": "Connection tested",
       "untested": "Not tested",
-      "goodToKnow": "Good to know"
+      "goodToKnow": "Good to know",
+      "forbidden": "Only administrators can add a source.",
+      "invalid": "The source address is not valid. Check the identifier you entered.",
+      "saveError": "Saving failed. Try again in a moment.",
+      "testOnSave": "The connection is tested when saving."
     },
     "sourceConfirmation": {
       "title": "Source linked",
@@ -2228,7 +2586,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "daily": "tomorrow"
       },
       "openMonitoring": "Open monitoring",
-      "tip": "You can pause, edit or remove this source at any time from the Sources page."
+      "tip": "You can pause, edit or remove this source at any time from the Sources page.",
+      "collectorManaged": "External collector",
+      "connectionTest": "Connection test",
+      "testFailed": "To check",
+      "testOk": "Connection successful",
+      "testUnavailable": "The test could not be run. Run it again from the Sources page (source menu, “Test feed”).",
+      "untested": "Not tested"
     },
     "navigation": {
       "dashboard": "Dashboard",
@@ -2245,7 +2609,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "closeMenu": "Close menu",
       "newAlerts": "new alerts",
       "aiOnline": "AI assistant online",
-      "aiStatus": "Model status"
+      "aiStatus": "Model status",
+      "inbox": "Inbox",
+      "pending": "pending"
     },
     "publications": {
       "types": {
@@ -2270,7 +2636,15 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "more": "More actions",
         "edit": "Edit",
         "duplicate": "Duplicate",
-        "delete": "Delete"
+        "delete": "Delete",
+        "backToAuthor": "Send back to the fact-checker",
+        "backToDraft": "Send back to draft",
+        "backToEdition": "Send back for editing",
+        "open": "Open",
+        "republish": "Put back online",
+        "toChief": "Forward to the editor-in-chief",
+        "toEdition": "Send for editing",
+        "unpublish": "Remove from the portal"
       },
       "defaultAuthor": "Editorial team",
       "toastCreated": "Publication created.",
@@ -2325,7 +2699,14 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "toastPublished": "Publication is live.",
       "toastToReview": "Sent for review.",
       "toastIncomplete": "Incomplete content: complete it before publishing.",
-      "noVerdict": "No verdict"
+      "noVerdict": "No verdict",
+      "confirm": "Confirm",
+      "err": {
+        "generic": "The operation failed. Try again in a moment.",
+        "invalid": "Some information is not valid. Check the fields you entered.",
+        "network": "The server cannot be reached. Check your connection."
+      },
+      "noteLabel": "Reason (visible to the team in the history)"
     },
     "editor": {
       "toolbar": "Formatting",
@@ -2505,8 +2886,100 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "team": "Team (checked, edited, approved)",
         "intro": "Introduction",
         "blocks": "At least one complete section",
-        "body": "Article body"
-      }
+        "body": "Article body",
+        "factChecker": "Fact-checker filled in"
+      },
+      "addCol": "+ column",
+      "addRow": "+ row",
+      "alignCenter": "Center",
+      "alignLeft": "Align left",
+      "alignRight": "Align right",
+      "alt": "Alt text",
+      "altMissing": "Describe the image in a few words (alt text).",
+      "altPlaceholder": "Image description (required)",
+      "blockStyle": "Paragraph style",
+      "captionPlaceholder": "Caption and credit (optional)",
+      "changeHint": "Required: the article is already published. A change of verdict is always a correction.",
+      "changeTitle": "Note for this change",
+      "chooseFile": "Choose a file",
+      "correctionsLater": "Once published, each change to the article will require a correction or update note.",
+      "delCol": "− column",
+      "delRow": "− row",
+      "delTable": "Delete table",
+      "err": {
+        "changeNote": "This article is published: describe the correction or update before saving.",
+        "evidence": "Each piece of evidence needs a caption, alt text and a source.",
+        "save": "Saving failed.",
+        "sourceLabel": "Each source needs a title.",
+        "title": "Enter a title of at least 5 characters.",
+        "url": "A link is not a valid web address (https://…)."
+      },
+      "h4": "Heading 4",
+      "headerRow": "Header row",
+      "imageHint": "After inserting, click the image to place it left, right or centered, and choose its size.",
+      "imageMissing": "Add an image: a file or a web address (https://…).",
+      "imageType": "Choose a JPG, PNG, WEBP or GIF image.",
+      "imageUploadFailed": "The image upload failed. Please try again.",
+      "img": {
+        "center": "Centered image",
+        "full": "100% (text width)",
+        "left": "Image left, text right",
+        "remove": "Remove image",
+        "right": "Image right, text left",
+        "size": "Image size",
+        "wide": "Full width"
+      },
+      "insert": "Insert",
+      "insertImage": "Insert an image",
+      "justify": "Justify",
+      "moreOptions": "More options",
+      "newShort": "New",
+      "or": "or",
+      "paragraph": "Paragraph",
+      "pullquote": "Pull quote",
+      "readOnly": "Read-only at this stage",
+      "removeSource": "Remove source",
+      "rt": {
+        "highlight": "Highlight"
+      },
+      "separator": "Separator",
+      "setFeatured": "Set featured image",
+      "simple": {
+        "articlePlaceholder": "Write your article…",
+        "body": "Article",
+        "bodyPlaceholder": "Write the article: context, what you found, supporting images…",
+        "category": "Category",
+        "changeNote": "Correction note (required for a published article)",
+        "chooseVerdict": "Choose…",
+        "claim": "Claim checked",
+        "claimPlaceholder": "What is circulating, word for word",
+        "featured": "Featured image",
+        "lang": "Language",
+        "process": "How we checked (one step per line)",
+        "processPlaceholder": "Reverse image search\nCall to the ministry concerned",
+        "publish": "Publish",
+        "saveDraft": "Save draft",
+        "sourceName": "Source name",
+        "status": "Status",
+        "summary": "Standfirst: sum up the article in one or two sentences",
+        "title": "Add a title",
+        "update": "Update"
+      },
+      "simpleMode": "Simple mode",
+      "status": {
+        "archived": "Archived",
+        "chief": "Awaiting approval (editor-in-chief)",
+        "draft": "Draft",
+        "edition": "Under review (editor)",
+        "published": "Published",
+        "review": "Under review",
+        "unpublished": "Removed from the portal"
+      },
+      "subscript": "Subscript",
+      "superscript": "Superscript",
+      "table": "Insert a table",
+      "tableTools": "Table:",
+      "uploading": "Uploading image…"
     },
     "member": {
       "roleDesc": {
@@ -2529,7 +3002,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "review": "Send for review",
         "monitoring": "View monitoring and alerts",
         "signals": "Qualify signals",
-        "submit": "Submit claims to check"
+        "submit": "Submit claims to check",
+        "drafts": "Write fact-checks and send them for editing",
+        "edit": "Edit fact-checks under review, send them back or forward them",
+        "everything": "All actions of the other roles"
       },
       "weak": "Weak",
       "medium": "Medium",
@@ -2541,7 +3017,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "emailTaken": "A member already uses this address.",
         "organization": "Organisation is required.",
         "password": "At least 8 characters.",
-        "confirm": "Passwords do not match."
+        "confirm": "Passwords do not match.",
+        "save": "Saving failed. Check your connection and try again."
       },
       "notFound": "Member not found",
       "notFoundText": "This account does not exist or has been deleted.",
@@ -2586,7 +3063,19 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "canDo": "What this role allows",
       "next": "What happens next?",
       "nextInvite": "The person receives an email to activate their account. They appear as \"pending\" in the directory until their first login.",
-      "nextPassword": "The account is active immediately. Ask the person to change their password at first login."
+      "nextPassword": "The account is active immediately. Ask the person to change their password at first login.",
+      "roleInfo": {
+        "administrator": "All rights, plus members, monitoring sources and settings.",
+        "analyst": "Follows monitoring, investigates and writes fact-checks, then sends them to the editor.",
+        "mediaEditor": "Reviews and improves fact-checks, forwards them to the editor-in-chief and publishes guides.",
+        "seniorFactChecker": "Approves the verdict, publishes fact-checks and publishes corrections."
+      },
+      "roleTitle": {
+        "administrator": "Administrator",
+        "analyst": "Fact-checker",
+        "mediaEditor": "Editor",
+        "seniorFactChecker": "Editor-in-chief"
+      }
     },
     "header": {
       "submitFact": "Submit a claim",
@@ -2613,7 +3102,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "syncText": "141 new posts collected",
         "time5": "5 min ago",
         "time32": "32 min ago",
-        "time60": "1 h ago"
+        "time60": "1 h ago",
+        "alertsText": "{count} active alert(s), {high} of high severity",
+        "alertsTitle": "Alerts to handle",
+        "inboxText": "{count} submission(s) to handle in the inbox",
+        "inboxTitle": "New submissions from the public",
+        "none": "Nothing pending right now.",
+        "reviewCount": "{count} fact-check(s) waiting in the editorial workflow"
       },
       "actions": {
         "linkSource": "Link a source",
@@ -2800,6 +3295,57 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
           "title": "Partners"
         }
       }
+    },
+    "inbox": {
+      "analyse": "Analyze",
+      "anonymous": "Anonymous",
+      "article": "Article concerned",
+      "attachments": "attachment(s)",
+      "category": "Subject",
+      "claim": "Information",
+      "claimCreated": "Signal {reference} created in monitoring.",
+      "contact": "Contact",
+      "empty": "Nothing to handle here",
+      "emptyText": "New submissions from the portal will appear in this list.",
+      "explanation": "Explanation",
+      "extra": "Details",
+      "failed": "The operation failed. Try again in a moment.",
+      "files": "Attachments",
+      "filesOnly": "Attachments",
+      "forbidden": "Your role does not allow this action.",
+      "items": "submission(s)",
+      "kicker": "Public portal",
+      "link": "Link",
+      "links": "Links",
+      "message": "Message",
+      "openSignal": "Open signal",
+      "reason": "Why this topic",
+      "source": "Suggested source",
+      "status": {
+        "all": "All",
+        "inProgress": "In progress",
+        "new": "New",
+        "processed": "Handled",
+        "rejected": "Dismissed"
+      },
+      "statusChanged": "Status updated",
+      "statusFilter": "Filter by status",
+      "statusLabel": "Status",
+      "subtitle": "Information to check, error reports, topics and messages sent by the public from the portal.",
+      "tabs": {
+        "contact": "Contact messages",
+        "errors": "Error reports",
+        "submissions": "Information to check",
+        "topics": "Suggested topics"
+      },
+      "title": "Inbox",
+      "toClaim": "Create a signal to verify",
+      "where": "Platform and date"
+    },
+    "source": {
+      "claim": "Monitoring signal",
+      "factCheck": "SaoCheck article",
+      "reference": "Reference base"
     }
   },
   "ar": {
@@ -2850,7 +3396,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "download": "تنزيل",
       "online": "متصل",
       "save": "حفظ",
-      "saving": "جارٍ الحفظ…"
+      "saving": "جارٍ الحفظ…",
+      "loadError": "تعذّر التحميل",
+      "loadErrorText": "الخادم لا يستجيب حاليًا. حاول مجددًا بعد لحظات.",
+      "loading": "جارٍ التحميل…",
+      "retry": "إعادة المحاولة"
     },
     "language": {
       "label": "لغة الواجهة"
@@ -2906,7 +3456,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       },
       "sourceStatus": {
         "connected": "متصل",
-        "synchronizing": "جارٍ المزامنة…"
+        "synchronizing": "جارٍ المزامنة…",
+        "error": "خطأ في الاتصال",
+        "paused": "متوقف مؤقتًا",
+        "waiting": "في انتظار الجمع"
       },
       "stableConfidence": "مستقرة خلال الفترة",
       "confidenceHigh": "مرتفعة",
@@ -2917,7 +3470,17 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "thisWeek": "خلال الأيام السبعة الماضية",
       "priorityAlert": "تنبيه ذو أولوية",
       "viewAll": "عرض الكل",
-      "live": "مباشر"
+      "live": "مباشر",
+      "analysesCount": "تحليلات آلية",
+      "high": "مرتفعة",
+      "low": "منخفضة",
+      "noActiveAlert": "لا توجد تنبيهات معلّقة.",
+      "noAnalysis": "لا يوجد تحليل آلي خلال هذه الفترة",
+      "noComparison": "لا توجد فترة سابقة للمقارنة",
+      "noReport": "لا توجد تحققات حتى الآن.",
+      "noSource": "لم يُضبط أي مصدر للمتابعة.",
+      "signalsDetected": "إشارات للتحقق",
+      "vsPrevious": "مقارنة بالفترة السابقة"
     },
     "monitoring": {
       "title": "الرصد",
@@ -3029,7 +3592,20 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "today": "اليوم",
       "thisWeek": "الأسبوع",
       "thisMonth": "الشهر",
-      "latestSignals": "أحدث الإشارات"
+      "latestSignals": "أحدث الإشارات",
+      "activeSourcesCount": "{count} مصدر(مصادر) نشط(ة)",
+      "automaticAnalysis": "التحليل الآلي",
+      "collectedContents": "محتويات مجمَّعة",
+      "keywordAdded": "أُضيفت الكلمة المفتاحية إلى المتابعة: {term}",
+      "keywordError": "تعذّرت إضافة الكلمة المفتاحية.",
+      "keywordExists": "هذه الكلمة المفتاحية متابَعة بالفعل.",
+      "keywordForbidden": "يدير الكلمات المفتاحية المحررون والمسؤولون فقط.",
+      "last24h": "24 ساعة",
+      "matching": "المطابِقة",
+      "noAnalysis": "لم تُحلَّل أي إشارة حتى الآن.",
+      "otherPlatform": "أخرى",
+      "sliceAverage": "المتوسط لكل فترة",
+      "weekTopPlatforms": "7 أيام · المنصات الرئيسية"
     },
     "investigations": {
       "title": "ورشة التحقيق",
@@ -3154,7 +3730,14 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "settings": "إعدادات التحليل",
       "stopFirst": "أوقف التسجيل لبدء التحليل.",
       "tips": "ممارسات جيدة",
-      "recent": "أحدث التحليلات"
+      "recent": "أحدث التحليلات",
+      "failed": "لم يُحفظ التحليل",
+      "failedText": "الخادم لا يستجيب. حاول مجددًا بعد لحظات.",
+      "fromSignal": "تحليل الإشارة",
+      "humanVerdict": "الحكم الذي أصدره الفريق",
+      "modelChip": "نموذج CamemBERT · ساوتشيك",
+      "noHistory": "لا توجد تحليلات محفوظة حتى الآن.",
+      "saved": "حُفظ {reference} على الإشارة {claim}: يظهر في المتابعة وفي التحليلات الأخيرة، ثم يصدر الفريق الحكم."
     },
     "settings": {
       "title": "الإعدادات",
@@ -3287,7 +3870,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "testStarted": "اختبار تدفق",
         "testSuccess": "ناجح.",
         "source": "المصدر",
-        "deleted": "تم حذفه."
+        "deleted": "تم حذفه.",
+        "deactivatedInstead": "«{name}» جمع محتويات بالفعل: تم تعطيله للحفاظ على السجل.",
+        "failed": "فشلت العملية. حاول مرة أخرى.",
+        "forbidden": "يدير المصادر المسؤولون فقط."
       },
       "items": {
         "twitter": "تويتر / إكس",
@@ -3344,7 +3930,16 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "ok": "جيد",
       "alertSplit": "التنبيهات حسب المصدر",
       "connectTitle": "توسيع نطاق الرصد",
-      "connectText": "أضف صفحة أو مجموعة أو تدفق RSS أو إذاعة لتغطية مناطق جديدة."
+      "connectText": "أضف صفحة أو مجموعة أو تدفق RSS أو إذاعة لتغطية مناطق جديدة.",
+      "collected24h": "محتويات مجمَّعة خلال 24 ساعة",
+      "connectionError": "خطأ في الاتصال",
+      "eventTest": "اختبار الاتصال",
+      "inError": "بها خطأ",
+      "last30days": "خلال 30 يومًا",
+      "lastCollect": "الجمع",
+      "paused": "متوقف مؤقتًا",
+      "reliabilityHint": "حسب تقدير الفريق",
+      "waitingFirstCollect": "في انتظار أول عملية جمع"
     },
     "administration": {
       "aiHeadVerdict": "الحكم المقترح",
@@ -3440,7 +4035,34 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "memberInvited": "تمت إضافة {name} ودعوته بالبريد الإلكتروني.",
       "memberUpdated": "تم تحديث حساب {name}.",
       "memberCreated": "تم إنشاء حساب {name}.",
-      "undo": "تراجع"
+      "undo": "تراجع",
+      "addKeyword": "إضافة",
+      "aiActive": "التحليل الآلي مُفعَّل",
+      "aiPaused": "التحليل الآلي متوقف مؤقتًا",
+      "aiStatus": "حالة النماذج",
+      "aiSwitch": "التحليل الآلي للمحتويات الجديدة",
+      "alertsIntro": "يُطلَق تنبيه تلقائيًا عندما تبلغ درجة خطورة المحتوى هذا الحد. كلما انخفض الحد زاد عدد المحتويات المُبلَّغ عنها.",
+      "confirmDelete": "هل تريد حذف حساب {name} نهائيًا؟",
+      "copied": "تم النسخ",
+      "copyLink": "نسخ الرابط",
+      "error": "فشلت العملية. حاول مرة أخرى.",
+      "hits24h": "إشارة / 24 ساعة",
+      "integrationsExample": "إيداع مزامنة",
+      "integrationsIntro": "تودِع أدوات الجمع (إكس، فيسبوك، تيليغرام، خلاصات RSS…) محتويات كل مصدر متابَع في المنصة، وتستخدم حساب خدمة بدور المسؤول.",
+      "integrationsNote": "يظهر كل إيداع في سجل المصدر (صفحة المصادر). تُتجاهَل المحتويات المكررة، ويُعلَّم المصدر بالفشل عند خطأ تُبلغ عنه أداة الجمع.",
+      "invitationLink": "رابط دعوة جديد لـ {name}:",
+      "invitationSent": "أُرسلت دعوة جديدة إلى {email}.",
+      "keywordPlaceholder": "مثال: تزوير انتخابي",
+      "keywordsIntro": "تحصي المتابعة المحتويات المجمَّعة التي تتضمن كل مصطلح من هذه المصطلحات، وتظهر الأكثر تكرارًا في صفحة المتابعة.",
+      "memberInvitedLink": "تمت إضافة {name}. أرسل إليه هذا الرابط لاختيار كلمة المرور:",
+      "newKeyword": "كلمة مفتاحية جديدة",
+      "noKeyword": "لا توجد كلمات مفتاحية متابَعة حاليًا.",
+      "pauseKeyword": "إيقاف مؤقت",
+      "resendInvitation": "إعادة إرسال الدعوة",
+      "resumeKeyword": "استئناف",
+      "rolesIntro": "يمر كل تحقق عبر ثلاثة أشخاص: يكتبه مدقق الحقائق، ويراجعه المحرر، ويعتمده رئيس التحرير وينشره.",
+      "settingsSaved": "تم حفظ الإعدادات.",
+      "you": "أنت"
     },
     "submission": {
       "title": "إرسال معلومة",
@@ -3496,7 +4118,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "urgentShort": "عاجل",
       "previewTitle": "عنوان بلاغك",
       "previewDescription": "سيظهر السياق هنا أثناء الكتابة.",
-      "whatNext": "ماذا بعد؟"
+      "whatNext": "ماذا بعد؟",
+      "invalidFields": "تحقق من المعلومات: وصف من 5 أحرف على الأقل ورابط صالح.",
+      "saveError": "فشل الإرسال. حاول مجددًا بعد لحظات."
     },
     "submissionConfirmation": {
       "title": "تم إرسال المعلومة",
@@ -3526,7 +4150,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "nextStep": "الخطوة التالية",
       "stepPublish": "نشر الحكم",
       "publishHint": "بعد التحقق، يُنشر الحكم على البوابة.",
-      "monitoring": "عرض الرصد"
+      "monitoring": "عرض الرصد",
+      "priorityHigh": "أولوية عالية · مُعلَّم كعاجل",
+      "priorityNormal": "أولوية عادية",
+      "stepPriority": "تم تسجيل الأولوية"
     },
     "sourceLink": {
       "title": "ربط مصدر جديد",
@@ -3592,7 +4219,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "preview": "معاينة في المصادر",
       "tested": "تم اختبار الاتصال",
       "untested": "لم يُختبر",
-      "goodToKnow": "معلومة مفيدة"
+      "goodToKnow": "معلومة مفيدة",
+      "forbidden": "يمكن للمسؤولين فقط إضافة مصدر.",
+      "invalid": "عنوان المصدر غير صالح. تحقق من المعرّف المدخل.",
+      "saveError": "فشل الحفظ. حاول مجددًا بعد لحظات.",
+      "testOnSave": "يُختبر الاتصال عند الحفظ."
     },
     "sourceConfirmation": {
       "title": "تم ربط المصدر",
@@ -3626,7 +4257,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "daily": "غدًا"
       },
       "openMonitoring": "فتح الرصد",
-      "tip": "يمكنك إيقاف هذا المصدر مؤقتًا أو تعديله أو حذفه في أي وقت من صفحة المصادر."
+      "tip": "يمكنك إيقاف هذا المصدر مؤقتًا أو تعديله أو حذفه في أي وقت من صفحة المصادر.",
+      "collectorManaged": "أداة جمع خارجية",
+      "connectionTest": "اختبار الاتصال",
+      "testFailed": "يحتاج إلى تحقق",
+      "testOk": "تم الاتصال بنجاح",
+      "testUnavailable": "تعذّر تشغيل الاختبار. أعد تشغيله من صفحة المصادر (قائمة المصدر، «اختبار الخلاصة»).",
+      "untested": "لم يُختبر"
     },
     "navigation": {
       "dashboard": "لوحة التحكم",
@@ -3643,7 +4280,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "closeMenu": "إغلاق القائمة",
       "newAlerts": "تنبيهات جديدة",
       "aiOnline": "المساعد الذكي متصل",
-      "aiStatus": "حالة النماذج"
+      "aiStatus": "حالة النماذج",
+      "inbox": "الوارد",
+      "pending": "قيد الانتظار"
     },
     "publications": {
       "types": {
@@ -3668,7 +4307,15 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "more": "المزيد من الإجراءات",
         "edit": "تعديل",
         "duplicate": "تكرار",
-        "delete": "حذف"
+        "delete": "حذف",
+        "backToAuthor": "إعادة إلى مدقق الحقائق",
+        "backToDraft": "إعادة إلى المسودة",
+        "backToEdition": "إعادة إلى التحرير",
+        "open": "فتح",
+        "republish": "إعادة النشر",
+        "toChief": "تمرير إلى رئيس التحرير",
+        "toEdition": "إرسال إلى التحرير",
+        "unpublish": "سحب من البوابة"
       },
       "defaultAuthor": "فريق التحرير",
       "toastCreated": "تم إنشاء المنشور.",
@@ -3723,7 +4370,14 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "toastPublished": "تم نشر المنشور.",
       "toastToReview": "أُرسل للمراجعة.",
       "toastIncomplete": "محتوى غير مكتمل: أكمله قبل النشر.",
-      "noVerdict": "بلا حكم"
+      "noVerdict": "بلا حكم",
+      "confirm": "تأكيد",
+      "err": {
+        "generic": "فشلت العملية. حاول مجددًا بعد لحظات.",
+        "invalid": "بعض المعلومات غير صالحة. تحقق من الحقول المدخلة.",
+        "network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك."
+      },
+      "noteLabel": "السبب (مرئي للفريق في السجل)"
     },
     "editor": {
       "toolbar": "التنسيق",
@@ -3903,8 +4557,100 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "team": "الفريق (تحقق، تحرير، مصادقة)",
         "intro": "المقدمة",
         "blocks": "جزء مكتمل واحد على الأقل",
-        "body": "متن المقال"
-      }
+        "body": "متن المقال",
+        "factChecker": "تم تحديد مدقق الحقائق"
+      },
+      "addCol": "+ عمود",
+      "addRow": "+ صف",
+      "alignCenter": "توسيط",
+      "alignLeft": "محاذاة لليسار",
+      "alignRight": "محاذاة لليمين",
+      "alt": "النص البديل",
+      "altMissing": "صِف الصورة في بضع كلمات (النص البديل).",
+      "altPlaceholder": "وصف الصورة (إلزامي)",
+      "blockStyle": "نمط الفقرة",
+      "captionPlaceholder": "التعليق والمصدر (اختياري)",
+      "changeHint": "إلزامي: المقال منشور بالفعل. تغيير الحكم يُعدّ دائمًا تصحيحًا.",
+      "changeTitle": "ملاحظة حول هذا التعديل",
+      "chooseFile": "اختر ملفًا",
+      "correctionsLater": "بعد النشر، سيتطلب كل تعديل على المقال ملاحظة تصحيح أو تحديث.",
+      "delCol": "− عمود",
+      "delRow": "− صف",
+      "delTable": "حذف الجدول",
+      "err": {
+        "changeNote": "هذا المقال منشور: صِف التصحيح أو التحديث قبل الحفظ.",
+        "evidence": "يجب أن يكون لكل دليل تعليق ونص بديل ومصدر.",
+        "save": "فشل الحفظ.",
+        "sourceLabel": "يجب أن يكون لكل مصدر عنوان.",
+        "title": "أدخل عنوانًا من 5 أحرف على الأقل.",
+        "url": "أحد الروابط ليس عنوان ويب صالحًا (https://…)."
+      },
+      "h4": "عنوان 4",
+      "headerRow": "صف العناوين",
+      "imageHint": "بعد الإدراج، انقر على الصورة لوضعها يسارًا أو يمينًا أو في الوسط، واختيار حجمها.",
+      "imageMissing": "أضف صورة: ملفًا أو عنوان ويب (https://…).",
+      "imageType": "اختر صورة بصيغة JPG أو PNG أو WEBP أو GIF.",
+      "imageUploadFailed": "فشل رفع الصورة. حاول مرة أخرى.",
+      "img": {
+        "center": "صورة في الوسط",
+        "full": "100٪ (عرض النص)",
+        "left": "الصورة يسارًا والنص يمينًا",
+        "remove": "حذف الصورة",
+        "right": "الصورة يمينًا والنص يسارًا",
+        "size": "حجم الصورة",
+        "wide": "عرض كامل"
+      },
+      "insert": "إدراج",
+      "insertImage": "إدراج صورة",
+      "justify": "ضبط",
+      "moreOptions": "خيارات إضافية",
+      "newShort": "جديد",
+      "or": "أو",
+      "paragraph": "فقرة",
+      "pullquote": "اقتباس بارز",
+      "readOnly": "للقراءة فقط في هذه المرحلة",
+      "removeSource": "إزالة المصدر",
+      "rt": {
+        "highlight": "تظليل"
+      },
+      "separator": "فاصل",
+      "setFeatured": "تعيين الصورة الرئيسية",
+      "simple": {
+        "articlePlaceholder": "اكتب مقالك…",
+        "body": "المقال",
+        "bodyPlaceholder": "اكتب المقال: السياق، وما توصلت إليه، والصور الداعمة…",
+        "category": "الفئة",
+        "changeNote": "ملاحظة التصحيح (إلزامية للمقال المنشور)",
+        "chooseVerdict": "اختر…",
+        "claim": "الادعاء الذي تم التحقق منه",
+        "claimPlaceholder": "ما يتم تداوله، حرفيًا",
+        "featured": "الصورة الرئيسية",
+        "lang": "اللغة",
+        "process": "كيف تحققنا (خطوة في كل سطر)",
+        "processPlaceholder": "بحث عكسي عن الصورة\nاتصال بالوزارة المعنية",
+        "publish": "نشر",
+        "saveDraft": "حفظ المسودة",
+        "sourceName": "اسم المصدر",
+        "status": "الحالة",
+        "summary": "المقدمة: لخّص المقال في جملة أو جملتين",
+        "title": "أضف عنوانًا",
+        "update": "تحديث"
+      },
+      "simpleMode": "الوضع المبسّط",
+      "status": {
+        "archived": "مؤرشف",
+        "chief": "قيد الاعتماد (رئيس التحرير)",
+        "draft": "مسودة",
+        "edition": "قيد المراجعة (المحرر)",
+        "published": "منشور",
+        "review": "قيد المراجعة",
+        "unpublished": "مسحوب من البوابة"
+      },
+      "subscript": "نص سفلي",
+      "superscript": "نص علوي",
+      "table": "إدراج جدول",
+      "tableTools": "الجدول:",
+      "uploading": "جارٍ رفع الصورة…"
     },
     "member": {
       "roleDesc": {
@@ -3927,7 +4673,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "review": "الإرسال للمراجعة",
         "monitoring": "الاطلاع على الرصد والتنبيهات",
         "signals": "تصنيف الإشارات",
-        "submit": "إرسال معلومات للتحقق"
+        "submit": "إرسال معلومات للتحقق",
+        "drafts": "كتابة التحققات وإرسالها للتحرير",
+        "edit": "تعديل التحققات قيد التحرير أو إعادتها أو تمريرها",
+        "everything": "جميع إجراءات الأدوار الأخرى"
       },
       "weak": "ضعيفة",
       "medium": "متوسطة",
@@ -3939,7 +4688,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "emailTaken": "هذا العنوان مستخدم من قبل عضو آخر.",
         "organization": "المؤسسة إلزامية.",
         "password": "8 أحرف على الأقل.",
-        "confirm": "كلمتا المرور غير متطابقتين."
+        "confirm": "كلمتا المرور غير متطابقتين.",
+        "save": "فشل الحفظ. تحقق من اتصالك وحاول مرة أخرى."
       },
       "notFound": "العضو غير موجود",
       "notFoundText": "هذا الحساب غير موجود أو تم حذفه.",
@@ -3984,7 +4734,19 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "canDo": "ما يتيحه هذا الدور",
       "next": "ماذا بعد؟",
       "nextInvite": "يتلقى الشخص بريدًا إلكترونيًا لتفعيل حسابه. ويظهر «قيد الانتظار» في الدليل حتى أول تسجيل دخول.",
-      "nextPassword": "الحساب نشط فورًا. اطلب من الشخص تغيير كلمة مروره عند أول تسجيل دخول."
+      "nextPassword": "الحساب نشط فورًا. اطلب من الشخص تغيير كلمة مروره عند أول تسجيل دخول.",
+      "roleInfo": {
+        "administrator": "جميع الصلاحيات، إضافة إلى الأعضاء ومصادر المتابعة والإعدادات.",
+        "analyst": "يتابع الرصد ويحقق ويكتب التحققات ثم يرسلها إلى المحرر.",
+        "mediaEditor": "يراجع التحققات ويحسّنها ويمررها إلى رئيس التحرير، وينشر الأدلة.",
+        "seniorFactChecker": "يعتمد الحكم وينشر التحققات والتصحيحات."
+      },
+      "roleTitle": {
+        "administrator": "مسؤول",
+        "analyst": "مدقق حقائق",
+        "mediaEditor": "محرر",
+        "seniorFactChecker": "رئيس التحرير"
+      }
     },
     "header": {
       "submitFact": "إرسال معلومة",
@@ -4011,7 +4773,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "syncText": "تم جمع 141 منشورًا جديدًا",
         "time5": "منذ 5 دقائق",
         "time32": "منذ 32 دقيقة",
-        "time60": "منذ ساعة"
+        "time60": "منذ ساعة",
+        "alertsText": "{count} تنبيه(ات) نشط(ة)، منها {high} عالية الخطورة",
+        "alertsTitle": "تنبيهات للمعالجة",
+        "inboxText": "{count} إرسال(ات) للمعالجة في صندوق الوارد",
+        "inboxTitle": "إرسالات جديدة من الجمهور",
+        "none": "لا شيء معلّق حاليًا.",
+        "reviewCount": "{count} تحقق(ات) في انتظار المسار التحريري"
       },
       "actions": {
         "linkSource": "ربط مصدر",
@@ -4198,6 +4966,57 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
           "title": "الشركاء"
         }
       }
+    },
+    "inbox": {
+      "analyse": "تحليل",
+      "anonymous": "مجهول",
+      "article": "المقال المعني",
+      "attachments": "مرفق(ات)",
+      "category": "الموضوع",
+      "claim": "المعلومة",
+      "claimCreated": "تم إنشاء الإشارة {reference} في المتابعة.",
+      "contact": "جهة الاتصال",
+      "empty": "لا شيء للمعالجة هنا",
+      "emptyText": "ستظهر الإرسالات الجديدة من البوابة في هذه القائمة.",
+      "explanation": "الشرح",
+      "extra": "تفاصيل",
+      "failed": "فشلت العملية. حاول مجددًا بعد لحظات.",
+      "files": "المرفقات",
+      "filesOnly": "المرفقات",
+      "forbidden": "دورك لا يسمح بهذا الإجراء.",
+      "items": "إرسال(ات)",
+      "kicker": "البوابة العامة",
+      "link": "الرابط",
+      "links": "الروابط",
+      "message": "الرسالة",
+      "openSignal": "فتح الإشارة",
+      "reason": "سبب اقتراح الموضوع",
+      "source": "المصدر المقترح",
+      "status": {
+        "all": "الكل",
+        "inProgress": "قيد المعالجة",
+        "new": "جديد",
+        "processed": "تمت المعالجة",
+        "rejected": "مستبعد"
+      },
+      "statusChanged": "تم تحديث الحالة",
+      "statusFilter": "التصفية حسب الحالة",
+      "statusLabel": "الحالة",
+      "subtitle": "معلومات للتحقق، وبلاغات أخطاء، ومواضيع ورسائل أرسلها الجمهور عبر البوابة.",
+      "tabs": {
+        "contact": "رسائل التواصل",
+        "errors": "بلاغات الأخطاء",
+        "submissions": "معلومات للتحقق",
+        "topics": "مواضيع مقترحة"
+      },
+      "title": "صندوق الوارد",
+      "toClaim": "إنشاء إشارة للتحقق",
+      "where": "المنصة والتاريخ"
+    },
+    "source": {
+      "claim": "إشارة من المتابعة",
+      "factCheck": "مقال ساوتشيك",
+      "reference": "قاعدة المرجع"
     }
   }
 };

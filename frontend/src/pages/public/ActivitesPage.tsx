@@ -48,7 +48,7 @@ export default function ActivitesPage() {
           </header>
 
           {/* Cartes d'activités */}
-          <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {activityCategories.map((category, index) => {
               const isHighlight = index === HIGHLIGHTED_INDEX;
               return (

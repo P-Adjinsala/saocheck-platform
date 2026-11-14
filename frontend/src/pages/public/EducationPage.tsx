@@ -212,7 +212,7 @@ export default function EducationPage() {
           {/* En bref */}
           <section className="mt-10" aria-label={c.briefs}>
             <SectionLabel>{c.briefs}</SectionLabel>
-            <ul className="mt-4 grid gap-6 md:grid-cols-3">
+            <ul className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-3">
               {briefs.map((resource, index) => (
                 <Reveal as="li" key={resource.slug} delay={index * 90}>
                   <Link to={resourcePath(resource.slug)} className="group flex items-center gap-3">
@@ -232,10 +232,10 @@ export default function EducationPage() {
           </section>
 
           {/* Tous les guides et colonne latérale */}
-          <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_20rem]">
+          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <section aria-label={c.allGuides}>
               <SectionLabel>{c.allGuides}</SectionLabel>
-              <ul className="mt-5 grid gap-x-6 gap-y-8 sm:grid-cols-2">
+              <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
                 {visible.map((resource, index) => (
                   <Reveal as="li" key={resource.slug} delay={(index % 2) * 100}>
                     <Link to={resourcePath(resource.slug)} className="group block">

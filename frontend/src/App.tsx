@@ -1,5 +1,5 @@
 import "./styles/affichage-ordinateur.css";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import RequireAuth from "./components/auth/RequireAuth";
 import { AuthProvider } from "./context/AuthContext";
@@ -8,6 +8,9 @@ import { ROUTES } from "./constants/editorial";
 
 import LoginPage from "./pages/auth/LoginPage";
 import SignupPage from "./pages/auth/SignupPage";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
+import StatusPage from "./pages/StatusPage";
 
 import DashboardPage from "./pages/dashboard/DashboardPage";
 import VeillePage from "./pages/dashboard/VeillePage";
@@ -50,23 +53,10 @@ import ProposerSujetPage from "./pages/public/ProposerSujetPage";
 import MentionsLegalesPage from "./pages/public/MentionsLegalesPage";
 import PolitiqueConfidentialitePage from "./pages/public/PolitiqueConfidentialitePage";
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <div className="min-h-full bg-brand-bg flex items-center justify-center p-6">
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8 max-w-xl w-full text-center">
-        <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-brand-lightred flex items-center justify-center">
-          <i className="fa-solid fa-screwdriver-wrench text-brand-red text-xl" aria-hidden="true" />
-        </div>
-
-        <h1 className="text-xl font-bold text-gray-900 mb-2">{title}</h1>
-
-        <p className="text-sm text-gray-500">
-          Cette fonctionnalité est enregistrée dans l’architecture de SaoCheck-AI et sera implémentée
-          prochainement.
-        </p>
-      </div>
-    </div>
-  );
+/** Anciennes adresses de détail : renvoient vers la page qui affiche réellement l'élément. */
+function RedirectWithId({ to }: { to: (id: string) => string }) {
+  const { id = "" } = useParams();
+  return <Navigate to={to(id)} replace />;
 }
 
 export default function App() {
@@ -117,15 +107,9 @@ export default function App() {
             <Route path="/connexion" element={<LoginPage />} />
             <Route path="/inscription" element={<SignupPage />} />
 
-            <Route path="/mot-de-passe-oublie" element={<PlaceholderPage title="Mot de passe oublié" />} />
-            <Route
-              path="/reinitialiser-mot-de-passe"
-              element={<PlaceholderPage title="Réinitialiser le mot de passe" />}
-            />
-            <Route
-              path="/verifier-email"
-              element={<PlaceholderPage title="Vérification de l’adresse e-mail" />}
-            />
+            <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+            <Route path="/reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
+            <Route path="/verifier-email" element={<Navigate to="/connexion" replace />} />
 
             <Route element={<RequireAuth />}>
               {/* =========================================================
@@ -139,14 +123,8 @@ export default function App() {
 
               {/* Investigations */}
               <Route path="/investigations" element={<InvestigationsPage />} />
-              <Route
-                path="/investigations/nouvelle"
-                element={<PlaceholderPage title="Nouvelle investigation" />}
-              />
-              <Route
-                path="/investigations/:id"
-                element={<PlaceholderPage title="Détail de l’investigation" />}
-              />
+              <Route path="/investigations/nouvelle" element={<Navigate to="/investigations" replace />} />
+              <Route path="/investigations/:id" element={<RedirectWithId to={(id) => `/investigations?id=${encodeURIComponent(id)}`} />} />
 
               {/* Sources */}
               <Route path="/publications" element={<PublicationsPage />} />
@@ -154,8 +132,8 @@ export default function App() {
               <Route path="/sources" element={<SourcesPage />} />
               <Route path="/sources/nouvelle" element={<LierSourcePage />} />
               <Route path="/sources/confirmation" element={<ConfirmationSourcePage />} />
-              <Route path="/sources/:id/modifier" element={<PlaceholderPage title="Modifier une source" />} />
-              <Route path="/sources/:id" element={<PlaceholderPage title="Détail de la source" />} />
+              <Route path="/sources/:id/modifier" element={<Navigate to="/sources" replace />} />
+              <Route path="/sources/:id" element={<Navigate to="/sources" replace />} />
 
               {/* Soumission citoyenne */}
               <Route path="/soumettre" element={<SoumettreFaitPage />} />
@@ -172,37 +150,22 @@ export default function App() {
                 {/* Utilisateurs */}
                 <Route path="/administration/utilisateurs/nouveau" element={<NouvelUtilisateurPage />} />
                 <Route path="/administration/utilisateurs/:id/modifier" element={<NouvelUtilisateurPage />} />
-                <Route
-                  path="/administration/utilisateurs/:id"
-                  element={<PlaceholderPage title="Détail de l’utilisateur" />}
-                />
+                <Route path="/administration/utilisateurs/:id" element={<RedirectWithId to={(id) => `/administration/utilisateurs/${encodeURIComponent(id)}/modifier`} />} />
 
                 {/* Rôles */}
-                <Route path="/administration/roles" element={<PlaceholderPage title="Gestion des rôles" />} />
+                <Route path="/administration/roles" element={<Navigate to="/administration" replace />} />
 
                 {/* Mots-clés */}
-                <Route
-                  path="/administration/mots-cles"
-                  element={<PlaceholderPage title="Gestion des mots-clés" />}
-                />
+                <Route path="/administration/mots-cles" element={<Navigate to="/administration" replace />} />
 
                 {/* Intelligence artificielle */}
-                <Route
-                  path="/administration/ia"
-                  element={<PlaceholderPage title="Configuration de l’intelligence artificielle" />}
-                />
+                <Route path="/administration/ia" element={<Navigate to="/administration" replace />} />
 
                 {/* Alertes */}
-                <Route
-                  path="/administration/alertes"
-                  element={<PlaceholderPage title="Configuration des alertes" />}
-                />
+                <Route path="/administration/alertes" element={<Navigate to="/administration" replace />} />
 
                 {/* Intégrations */}
-                <Route
-                  path="/administration/integrations"
-                  element={<PlaceholderPage title="Intégrations API" />}
-                />
+                <Route path="/administration/integrations" element={<Navigate to="/administration" replace />} />
               </Route>
 
               {/* =========================================================
@@ -210,20 +173,20 @@ export default function App() {
                ========================================================= */}
 
               <Route path="/parametres" element={<ParametresPage />} />
-              <Route path="/parametres/profil" element={<PlaceholderPage title="Profil utilisateur" />} />
-              <Route path="/parametres/securite" element={<PlaceholderPage title="Sécurité du compte" />} />
-              <Route path="/parametres/notifications" element={<PlaceholderPage title="Notifications" />} />
-              <Route path="/parametres/langue" element={<PlaceholderPage title="Langue et préférences" />} />
+              <Route path="/parametres/profil" element={<Navigate to="/parametres" replace />} />
+              <Route path="/parametres/securite" element={<Navigate to="/parametres" replace />} />
+              <Route path="/parametres/notifications" element={<Navigate to="/parametres" replace />} />
+              <Route path="/parametres/langue" element={<Navigate to="/parametres" replace />} />
             </Route>
 
             {/* =========================================================
               PAGES SYSTÈME
              ========================================================= */}
 
-            <Route path="/403" element={<PlaceholderPage title="Accès refusé" />} />
-            <Route path="/404" element={<PlaceholderPage title="Page introuvable" />} />
-            <Route path="/500" element={<PlaceholderPage title="Erreur serveur" />} />
-            <Route path="/maintenance" element={<PlaceholderPage title="Maintenance en cours" />} />
+            <Route path="/403" element={<StatusPage code="403" />} />
+            <Route path="/404" element={<StatusPage code="404" />} />
+            <Route path="/500" element={<StatusPage code="500" />} />
+            <Route path="/maintenance" element={<StatusPage code="maintenance" />} />
 
             {/* =========================================================
               ROUTE PAR DÉFAUT

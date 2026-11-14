@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LOGO_URL } from "../../constants/brand";
 import { ROUTES } from "../../constants/editorial";
+import { authContent } from "../../content/auth";
+import { useLocalized } from "../../i18n/localized";
 
 /**
  * Cadre commun des pages de connexion et d'inscription : carte arrondie en deux parties,
@@ -20,6 +22,7 @@ export default function AuthShell({
   switchTo: string;
   children: ReactNode;
 }) {
+  const c = useLocalized(authContent).shell;
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 sm:p-8">
       <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:min-h-[40rem] lg:grid-cols-2">
@@ -37,7 +40,7 @@ export default function AuthShell({
 
           <Link
             to={ROUTES.home}
-            aria-label="SaoCheck, retour au site"
+            aria-label={c.logoLabel}
             className="relative rounded-2xl bg-white px-5 py-3 shadow-lg"
           >
             <img src={LOGO_URL} alt="SaoCheck" className="h-9 w-auto object-contain" />
@@ -61,7 +64,7 @@ export default function AuthShell({
             to={ROUTES.home}
             className="relative mt-10 text-xs text-white/75 transition-colors hover:text-white"
           >
-            ← Retour au site
+            {c.backToSite}
           </Link>
         </aside>
 
@@ -71,11 +74,11 @@ export default function AuthShell({
 
           <p className="mt-10 flex flex-wrap justify-center gap-x-3 gap-y-1 text-center text-xs text-gray-500">
             <Link to={ROUTES.confidentialite} className="hover:text-brand-red">
-              Politique de confidentialité
+              {c.privacy}
             </Link>
             <span aria-hidden="true">•</span>
             <Link to={ROUTES.mentionsLegales} className="hover:text-brand-red">
-              Mentions légales
+              {c.legal}
             </Link>
           </p>
         </section>

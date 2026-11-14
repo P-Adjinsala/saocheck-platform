@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import RichTextEditor from "../../../components/editor/RichTextEditor";
 import { ImageField, inputCls, invalidCls } from "../../../components/editor/EditorFields";
 import { useTr } from "../../../components/editor/useTr";
-import { THEMATIQUES, VERDICTS, VERDICTS_BY_KEY } from "../../../constants/editorial";
+import { useEditorialVocabulary } from "../../../constants/editorial";
 import type { SourceType } from "../../../types/factCheck";
 import { needsChangeNote } from "./apiMapping";
 import { TYPE_ORDER, checklist, kindOf, slugify, type Publication, type PubType } from "./model";
@@ -52,7 +52,8 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
   const isFactCheck = kindOf(pub.type) === "factcheck";
   const missing = useMemo(() => checklist(pub, tr).filter((c) => !c.ok), [pub, tr]);
   const isMissing = (key: string) => showErrors && missing.some((c) => c.key === key);
-  const verdict = VERDICTS_BY_KEY[pub.verdict];
+  const vocab = useEditorialVocabulary();
+  const verdict = vocab.verdictsByKey[pub.verdict];
 
   function patch(values: Partial<Publication>) {
     setPub((current) => {
@@ -416,7 +417,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     className={`${inputCls} font-semibold ${err(!pub.verdict)}`}
                   >
                     <option value="">{tr("editor.simple.chooseVerdict", "Choisir…")}</option>
-                    {VERDICTS.map((v) => (
+                    {vocab.verdicts.map((v) => (
                       <option key={v.key} value={v.key}>
                         {v.label}
                       </option>
@@ -434,7 +435,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                 aria-label={tr("editor.thematique", "Thématique principale")}
                 className={inputCls}
               >
-                {THEMATIQUES.map((th) => (
+                {vocab.thematiques.map((th) => (
                   <option key={th.key} value={th.key}>
                     {th.label}
                   </option>

@@ -90,7 +90,7 @@ export default function AboutPage() {
           <div className="mx-auto max-w-6xl">
             <SectionTitle>{c.purposeTitle}</SectionTitle>
 
-            <div className="mt-14 grid items-center gap-12 lg:grid-cols-2">
+            <div className="mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
               <div className="text-center">
                 <p className="mx-auto max-w-lg text-lg leading-9 text-gray-800">{c.purposeText}</p>
                 <Link
@@ -107,7 +107,7 @@ export default function AboutPage() {
                   <div
                     key={tile}
                     className={`pt-float overflow-hidden rounded-[2rem] border border-gray-200 bg-brand-light shadow-md ${
-                      index === 1 ? "h-64 w-32 sm:h-80 sm:w-40" : "mt-8 h-52 w-28 sm:h-64 sm:w-36"
+                      index === 1 ? "h-56 w-28 sm:h-80 sm:w-40" : "mt-8 h-44 w-24 sm:h-64 sm:w-36"
                     }`}
                     style={{ animationDelay: `${index * 1.2}s` }}
                   >

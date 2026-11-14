@@ -11,7 +11,7 @@ import {
   invalidCls,
 } from "../../../components/editor/EditorFields";
 import { useTr } from "../../../components/editor/useTr";
-import { THEMATIQUES, THEMATIQUES_BY_KEY, VERDICTS, VERDICTS_BY_KEY } from "../../../constants/editorial";
+import { useEditorialVocabulary } from "../../../constants/editorial";
 import { MEDIA_TONE } from "../../../components/public/mediaTone";
 import { MEDIA_CATEGORIES, MEDIA_CATEGORY_LABELS, type MediaCategory } from "../../../data/mediaResources";
 import { useLocalized } from "../../../i18n/localized";
@@ -220,7 +220,8 @@ export default function FullEditor({
   }
 
   const err = (condition: boolean) => (showErrors && condition ? invalidCls : "");
-  const verdict = VERDICTS_BY_KEY[pub.verdict];
+  const vocab = useEditorialVocabulary();
+  const verdict = vocab.verdictsByKey[pub.verdict];
   const ring = 2 * Math.PI * 26;
 
   /* ================================================================ */
@@ -411,7 +412,7 @@ export default function FullEditor({
                       }
                       className={inputCls}
                     >
-                      {THEMATIQUES.map((th) => (
+                      {vocab.thematiques.map((th) => (
                         <option key={th.key} value={th.key}>
                           {th.label}
                         </option>
@@ -427,7 +428,7 @@ export default function FullEditor({
                   <div>
                     <p className="text-sm font-semibold text-gray-700">{tr("editor.secondary", "Thématiques secondaires")}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {THEMATIQUES.filter((th) => th.key !== pub.thematique).map((th) => {
+                      {vocab.thematiques.filter((th) => th.key !== pub.thematique).map((th) => {
                         const on = pub.secondaryThematiques.includes(th.key);
                         return (
                           <button
@@ -480,7 +481,7 @@ export default function FullEditor({
                     required
                   >
                     <div role="radiogroup" aria-label={tr("editor.s.verdict", "Verdict")} className="grid gap-3 sm:grid-cols-2">
-                      {VERDICTS.map((v) => {
+                      {vocab.verdicts.map((v) => {
                         const active = pub.verdict === v.key;
                         return (
                           <button
@@ -877,7 +878,7 @@ export default function FullEditor({
                           ) : (
                             <span className="rounded-full bg-gray-200 px-2.5 py-0.5 text-[0.6875rem] font-bold text-gray-500">{tr("editor.noVerdict", "Verdict ?")}</span>
                           ))}
-                        <span className="text-[0.6875rem] text-gray-500">{kind === "resource" ? categoryLabels[pub.category] : THEMATIQUES_BY_KEY[pub.thematique]?.label}</span>
+                        <span className="text-[0.6875rem] text-gray-500">{kind === "resource" ? categoryLabels[pub.category] : vocab.thematiquesByKey[pub.thematique]?.label}</span>
                       </div>
                       <p className={`mt-2 line-clamp-2 font-display text-base font-bold leading-6 ${pub.title ? "text-gray-900" : "text-gray-300"}`}>
                         {pub.title || tr("editor.untitledPub", "Publication sans titre")}
