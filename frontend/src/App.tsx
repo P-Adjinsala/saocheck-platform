@@ -1,4 +1,5 @@
 import "./styles/affichage-ordinateur.css";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 
 import RequireAuth from "./components/auth/RequireAuth";
@@ -6,52 +7,56 @@ import { AuthProvider } from "./context/AuthContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ROUTES } from "./constants/editorial";
 
-import LoginPage from "./pages/auth/LoginPage";
-import SignupPage from "./pages/auth/SignupPage";
-import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
-import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
 import StatusPage from "./pages/StatusPage";
 
-import DashboardPage from "./pages/dashboard/DashboardPage";
-import VeillePage from "./pages/dashboard/VeillePage";
-import InvestigationsPage from "./pages/dashboard/InvestigationsPage";
-import SourcesPage from "./pages/dashboard/SourcesPage";
-import AdministrationPage from "./pages/dashboard/AdministrationPage";
-import ParametresPage from "./pages/dashboard/ParametresPage";
-import SoumettreFaitPage from "./pages/dashboard/SoumettreFaitPage";
-import ConfirmationSoumissionPage from "./pages/dashboard/ConfirmationSoumissionPage";
-import LierSourcePage from "./pages/dashboard/LierSourcePage";
-import ConfirmationSourcePage from "./pages/dashboard/ConfirmationSourcePage";
-import NouvelUtilisateurPage from "./pages/dashboard/NouvelUtilisateurPage";
-import PublicationsPage from "./pages/dashboard/PublicationsPage";
-import InboxPage from "./pages/dashboard/InboxPage";
-
 import PortailPublicPage from "./pages/public/PortailPublicPage";
-import VerificationsPage from "./pages/public/VerificationsPage";
-import VerificationDetailPage from "./pages/public/VerificationDetailPage";
-import AboutPage from "./pages/public/AboutPage";
-import ContactPage from "./pages/public/ContactPage";
-import MethodologiePage from "./pages/public/MethodologiePage";
-import NosVerdictsPage from "./pages/public/NosVerdictsPage";
-import NosPrincipesPage from "./pages/public/NosPrincipesPage";
-import PolitiqueCorrectionPage from "./pages/public/PolitiqueCorrectionPage";
-import NosSourcesPage from "./pages/public/NosSourcesPage";
-import SaoCheckWenaklabsPage from "./pages/public/SaoCheckWenaklabsPage";
-import FinancementPage from "./pages/public/FinancementPage";
-import SignalerErreurPage from "./pages/public/SignalerErreurPage";
-import EquipeEditorialePage from "./pages/public/EquipeEditorialePage";
-import PressePartenariatsPage from "./pages/public/PressePartenariatsPage";
-import EducationPage from "./pages/public/EducationPage";
-import EducationGuidePage from "./pages/public/EducationGuidePage";
-import ActivitesPage from "./pages/public/ActivitesPage";
-import ActiviteDetailPage from "./pages/public/ActiviteDetailPage";
-import PublicationPage from "./pages/public/PublicationPage";
-import SoumettreInformationPage from "./pages/public/SoumettreInformationPage";
-import CorrectionsPage from "./pages/public/CorrectionsPage";
-import PartenairesPage from "./pages/public/PartenairesPage";
-import ProposerSujetPage from "./pages/public/ProposerSujetPage";
-import MentionsLegalesPage from "./pages/public/MentionsLegalesPage";
-import PolitiqueConfidentialitePage from "./pages/public/PolitiqueConfidentialitePage";
+
+/*
+ * Chaque page est chargée seulement quand on l'ouvre : un visiteur du portail ne télécharge
+ * ni le tableau de bord ni l'éditeur. L'accueil reste dans le fichier principal pour s'afficher tout de suite.
+ */
+const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
+const SignupPage = lazy(() => import("./pages/auth/SignupPage"));
+const ForgotPasswordPage = lazy(() => import("./pages/auth/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage"));
+const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
+const VeillePage = lazy(() => import("./pages/dashboard/VeillePage"));
+const InvestigationsPage = lazy(() => import("./pages/dashboard/InvestigationsPage"));
+const SourcesPage = lazy(() => import("./pages/dashboard/SourcesPage"));
+const AdministrationPage = lazy(() => import("./pages/dashboard/AdministrationPage"));
+const ParametresPage = lazy(() => import("./pages/dashboard/ParametresPage"));
+const SoumettreFaitPage = lazy(() => import("./pages/dashboard/SoumettreFaitPage"));
+const ConfirmationSoumissionPage = lazy(() => import("./pages/dashboard/ConfirmationSoumissionPage"));
+const LierSourcePage = lazy(() => import("./pages/dashboard/LierSourcePage"));
+const ConfirmationSourcePage = lazy(() => import("./pages/dashboard/ConfirmationSourcePage"));
+const NouvelUtilisateurPage = lazy(() => import("./pages/dashboard/NouvelUtilisateurPage"));
+const PublicationsPage = lazy(() => import("./pages/dashboard/PublicationsPage"));
+const InboxPage = lazy(() => import("./pages/dashboard/InboxPage"));
+const VerificationsPage = lazy(() => import("./pages/public/VerificationsPage"));
+const VerificationDetailPage = lazy(() => import("./pages/public/VerificationDetailPage"));
+const AboutPage = lazy(() => import("./pages/public/AboutPage"));
+const ContactPage = lazy(() => import("./pages/public/ContactPage"));
+const MethodologiePage = lazy(() => import("./pages/public/MethodologiePage"));
+const NosVerdictsPage = lazy(() => import("./pages/public/NosVerdictsPage"));
+const NosPrincipesPage = lazy(() => import("./pages/public/NosPrincipesPage"));
+const PolitiqueCorrectionPage = lazy(() => import("./pages/public/PolitiqueCorrectionPage"));
+const NosSourcesPage = lazy(() => import("./pages/public/NosSourcesPage"));
+const SaoCheckWenaklabsPage = lazy(() => import("./pages/public/SaoCheckWenaklabsPage"));
+const FinancementPage = lazy(() => import("./pages/public/FinancementPage"));
+const SignalerErreurPage = lazy(() => import("./pages/public/SignalerErreurPage"));
+const EquipeEditorialePage = lazy(() => import("./pages/public/EquipeEditorialePage"));
+const PressePartenariatsPage = lazy(() => import("./pages/public/PressePartenariatsPage"));
+const EducationPage = lazy(() => import("./pages/public/EducationPage"));
+const EducationGuidePage = lazy(() => import("./pages/public/EducationGuidePage"));
+const ActivitesPage = lazy(() => import("./pages/public/ActivitesPage"));
+const ActiviteDetailPage = lazy(() => import("./pages/public/ActiviteDetailPage"));
+const PublicationPage = lazy(() => import("./pages/public/PublicationPage"));
+const SoumettreInformationPage = lazy(() => import("./pages/public/SoumettreInformationPage"));
+const CorrectionsPage = lazy(() => import("./pages/public/CorrectionsPage"));
+const PartenairesPage = lazy(() => import("./pages/public/PartenairesPage"));
+const ProposerSujetPage = lazy(() => import("./pages/public/ProposerSujetPage"));
+const MentionsLegalesPage = lazy(() => import("./pages/public/MentionsLegalesPage"));
+const PolitiqueConfidentialitePage = lazy(() => import("./pages/public/PolitiqueConfidentialitePage"));
 
 /** Anciennes adresses de détail : renvoient vers la page qui affiche réellement l'élément. */
 function RedirectWithId({ to }: { to: (id: string) => string }) {
@@ -64,6 +69,7 @@ export default function App() {
     <LanguageProvider>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<div className="min-h-screen bg-gray-100" aria-busy="true" />}>
           <Routes>
             {/* =========================================================
               SITE PUBLIC (arborescence du cahier de restructuration)
@@ -194,6 +200,7 @@ export default function App() {
 
             <Route path="*" element={<Navigate to="/404" replace />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </LanguageProvider>
