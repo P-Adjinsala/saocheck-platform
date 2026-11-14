@@ -45,7 +45,7 @@ export default function SectionShell({
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
@@ -63,7 +63,7 @@ export default function SectionShell({
           <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
             <span
               aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/70"
+              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
             />
             <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
             <span className="pt-rise relative inline-flex rounded-full bg-white px-4 py-1 text-xs font-semibold text-brand-red shadow-sm">

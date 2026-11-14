@@ -9,11 +9,11 @@ export default function EngagementBanner({ block }: { block: ContentBlock }) {
     <section className="pt-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12">
       <span
         aria-hidden="true"
-        className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[28px] border-white/10 motion-safe:animate-spin [animation-duration:60s]"
+        className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[1.75rem] border-white/10 motion-safe:animate-spin [animation-duration:60s]"
       />
       <span aria-hidden="true" className="pt-float absolute -bottom-16 left-10 h-44 w-44 rounded-full bg-white/10 blur-xl" />
       <div className="relative max-w-3xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{block.title}</p>
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{block.title}</p>
         {block.paras?.map((text, index) => (
           <p
             key={text}

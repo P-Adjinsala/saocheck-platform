@@ -13,3 +13,10 @@ build/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+_sauvegarde*/
+.env
+.venv/
+uploads/
+ai_models/
+*.joblib

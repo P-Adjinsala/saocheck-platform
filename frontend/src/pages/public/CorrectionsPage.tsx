@@ -116,7 +116,7 @@ export default function CorrectionsPage() {
           </ul>
         ) : (
           <div className="relative mt-8 overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
-            <span aria-hidden="true" className="absolute -left-10 -top-10 h-36 w-36 rounded-full border-[16px] border-brand-red/10" />
+            <span aria-hidden="true" className="absolute -left-10 -top-10 h-36 w-36 rounded-full border-[1rem] border-brand-red/10" />
             <span aria-hidden="true" className="absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
             <p className="relative font-display text-xl font-bold text-gray-900">{c.emptyTitle}</p>
             <p className="relative mx-auto mt-2 max-w-md text-sm leading-6 text-gray-600">{c.emptyText}</p>
@@ -132,7 +132,7 @@ export default function CorrectionsPage() {
         >
           <span
             aria-hidden="true"
-            className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[18px] border-white/10 transition-transform duration-500 group-hover:scale-125"
+            className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[1.125rem] border-white/10 transition-transform duration-500 group-hover:scale-125"
           />
           <span className="relative block font-display text-xl font-bold">{c.reportTitle}</span>
           <span className="relative mt-2 block text-sm leading-6 text-white/85">{c.reportText}</span>

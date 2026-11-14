@@ -55,8 +55,8 @@ function ResourceCard({ resource, tr }: { resource: MediaResource; tr: Tr }) {
         className={`relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-gradient-to-br ${MEDIA_TONE[resource.category]}`}
       >
         <span className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125" />
-        <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full border-[10px] border-white/15 transition-transform duration-700 group-hover:rotate-45" />
-        <span className="material-symbols-outlined relative text-[60px] text-white transition-transform duration-300 group-hover:scale-110">
+        <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full border-[0.625rem] border-white/15 transition-transform duration-700 group-hover:rotate-45" />
+        <span className="material-symbols-outlined relative text-[3.75rem] text-white transition-transform duration-300 group-hover:scale-110">
           {resource.icon}
         </span>
       </Link>
@@ -169,7 +169,7 @@ export default function MediaEducationSection() {
         to={ROUTES.education}
         aria-label={tr("portal.home.education.ctaAria", "Voir toutes les ressources")}
         title={tr("portal.home.education.cta", "Toutes les ressources")}
-        className="absolute bottom-8 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-red text-white shadow-xl transition duration-300 hover:scale-110 sm:right-8 lg:right-[1cm]"
+        className="absolute bottom-8 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-red text-white shadow-xl transition duration-300 hover:scale-110 sm:right-8 lg:right-[2.375rem]"
       >
         <ArrowRightIcon className="h-6 w-6" />
       </Link>

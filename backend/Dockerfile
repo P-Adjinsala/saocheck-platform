@@ -12,7 +12,9 @@ RUN pip install -r requirements.txt
 COPY . .
 
 # L'application ne tourne pas en root.
-RUN useradd --create-home --uid 1000 saocheck && mkdir -p /app/uploads && chown -R saocheck /app
+# uploads et ai_models existent dans l'image avec le bon propriétaire : les volumes Docker montés à ces
+# emplacements en héritent et restent accessibles en écriture.
+RUN useradd --create-home --uid 1000 saocheck && mkdir -p /app/uploads /app/ai_models && chown -R saocheck /app
 USER saocheck
 
 EXPOSE 8000

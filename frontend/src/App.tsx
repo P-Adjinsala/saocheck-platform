@@ -1,3 +1,4 @@
+import "./styles/affichage-ordinateur.css";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import RequireAuth from "./components/auth/RequireAuth";
@@ -41,6 +42,7 @@ import EducationPage from "./pages/public/EducationPage";
 import EducationGuidePage from "./pages/public/EducationGuidePage";
 import ActivitesPage from "./pages/public/ActivitesPage";
 import ActiviteDetailPage from "./pages/public/ActiviteDetailPage";
+import PublicationPage from "./pages/public/PublicationPage";
 import SoumettreInformationPage from "./pages/public/SoumettreInformationPage";
 import CorrectionsPage from "./pages/public/CorrectionsPage";
 import PartenairesPage from "./pages/public/PartenairesPage";
@@ -101,6 +103,7 @@ export default function App() {
             <Route path={`${ROUTES.education}/:slug`} element={<EducationGuidePage />} />
             <Route path={ROUTES.activites} element={<ActivitesPage />} />
             <Route path={`${ROUTES.activites}/:slug`} element={<ActiviteDetailPage />} />
+            <Route path={`${ROUTES.activites}/publications/:slug`} element={<PublicationPage />} />
             <Route path={ROUTES.saocheckWenaklabs} element={<SaoCheckWenaklabsPage />} />
             <Route path={ROUTES.equipe} element={<EquipeEditorialePage />} />
             <Route path={ROUTES.signalerErreur} element={<SignalerErreurPage />} />

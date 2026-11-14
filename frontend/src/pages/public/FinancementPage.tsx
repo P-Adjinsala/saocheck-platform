@@ -67,9 +67,9 @@ export default function FinancementPage() {
 
         {/* Projet de jumelages */}
         <Reveal className="relative mt-8 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
-          <span aria-hidden="true" className="pt-float absolute -right-16 -top-16 h-56 w-56 rounded-full border-[24px] border-white/10" />
+          <span aria-hidden="true" className="pt-float absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.5rem] border-white/10" />
           <div className="relative max-w-3xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{c.projectEyebrow}</p>
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.projectEyebrow}</p>
             <h3 className="mt-2 font-display text-2xl font-extrabold leading-8">{c.projectTitle}</h3>
             {c.projectParas.map((text, index) => (
               <p key={text} className={`${index === 0 ? "mt-4" : "mt-3"} text-sm leading-7 text-white/90`}>

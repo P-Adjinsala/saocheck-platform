@@ -84,7 +84,7 @@ export default function ProposerSujetPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-6xl rounded-[2rem] bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
           <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             {/* Texte */}

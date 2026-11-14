@@ -129,3 +129,18 @@ def test_fact_check_html_is_cleaned_and_public(client):
     team_list = client.get(f"{API}/fact-checks", headers=chief).json()
     assert team_list["items"][0]["views"] == 1
     assert team_list["items"][0]["conclusion"] == COMPLETE["conclusion"]
+
+
+def test_author_name_sent_by_the_form_is_accepted(client):
+    """Le formulaire envoie toujours authorName (rempli ou vide) : la création ne doit pas échouer."""
+    create_user("writer@example.com")
+    writer = auth_headers(client, "writer@example.com")
+
+    named = client.post(f"{API}/publications", json={**GUIDE, "authorName": "Rédaction SaoCheck"}, headers=writer)
+    assert named.status_code == 201, named.text
+    assert named.json()["authorName"] == "Rédaction SaoCheck"
+
+    other_guide = {**GUIDE, "title": "Un autre guide de vérification", "authorName": None}
+    empty = client.post(f"{API}/publications", json=other_guide, headers=writer)
+    assert empty.status_code == 201, empty.text
+    assert empty.json()["authorName"] == "Test User"

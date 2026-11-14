@@ -63,7 +63,7 @@ export default function VerdictsSection() {
                   </span>
                   <span className="relative mt-6 block">
                     <span className="block font-display text-xl font-bold leading-6">{verdict.label}</span>
-                    <span className="mt-0.5 block text-[11px] font-medium text-white/60 transition-colors duration-500 group-hover:text-white/85">
+                    <span className="mt-0.5 block text-[0.6875rem] font-medium text-white/60 transition-colors duration-500 group-hover:text-white/85">
                       {count}{" "}
                       {count > 1
                         ? tr("portal.home.verdicts.checksMany", "vérifications")

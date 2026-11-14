@@ -65,9 +65,9 @@ export default function HeroSection() {
   ] as const;
 
   return (
-    <section className="relative flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brand-light px-4 py-6 sm:px-6 sm:py-8 lg:px-[1cm] lg:py-10">
+    <section className="relative flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brand-light px-4 py-6 sm:px-6 sm:py-8 lg:px-[2.375rem] lg:py-10">
       {/* Anneaux décoratifs */}
-      <span aria-hidden="true" className="pt-float-slow absolute -left-8 top-8 h-32 w-32 rounded-full border-[14px] border-white/70" />
+      <span aria-hidden="true" className="pt-float-slow absolute -left-8 top-8 h-32 w-32 rounded-full border-[0.875rem] border-white/70" />
       <span
         aria-hidden="true"
         className="pt-float absolute bottom-6 right-6 hidden h-16 w-16 rounded-full border-8 border-white/70 lg:block"
@@ -138,7 +138,7 @@ export default function HeroSection() {
         </div>
 
         {/* Image : elle épouse la forme du panneau rouge (bord diagonal) ; un liseré rouge reste visible */}
-        <div className="relative min-h-[420px] sm:min-h-[480px] lg:min-h-0">
+        <div className="relative min-h-[26.25rem] sm:min-h-[30rem] lg:min-h-0">
           <div className="absolute inset-0 bg-gradient-to-br from-brand-red to-red-900 lg:[clip-path:polygon(9%_0,100%_0,100%_100%,-5%_100%)]" />
 
           <div className="absolute inset-0 overflow-hidden lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]">
@@ -152,7 +152,7 @@ export default function HeroSection() {
           {/* Anneau décoratif */}
           <span
             aria-hidden="true"
-            className="pt-float pointer-events-none absolute -top-10 right-10 h-40 w-40 rounded-full border-[14px] border-white/30"
+            className="pt-float pointer-events-none absolute -top-10 right-10 h-40 w-40 rounded-full border-[0.875rem] border-white/30"
           />
         </div>
       </div>

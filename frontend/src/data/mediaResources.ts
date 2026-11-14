@@ -4,6 +4,14 @@ import { ROUTES } from "../constants/editorial";
 import { useLanguage } from "../context/LanguageContext";
 import type { Language } from "../i18n";
 import type { Localized } from "../i18n/localized";
+import {
+  RESOURCE_TYPES,
+  usePublishedPublication,
+  usePublishedPublications,
+  type PublicPublication,
+  type PublicPublicationCard,
+  type PublicResourceBlock,
+} from "../services/publicPublications";
 
 // Guides d'éducation aux médias et à l'information (cahier : rubrique EMI).
 // Les intitulés suivent les sous-rubriques du cahier ; les textes sont des guides pratiques
@@ -945,10 +953,70 @@ export function getMediaResources(language: Language): MediaResource[] {
   return RESOURCES.map((resource) => ({ ...resource, ...TEXTS[language][resource.slug] }));
 }
 
-/** Guides dans la langue choisie par le visiteur. */
+/* ------------------------------------------------------------------ */
+/* Guides, cours et ressources publiés depuis le tableau de bord        */
+/* ------------------------------------------------------------------ */
+
+/** Texte de chaque paragraphe d'un HTML nettoyé par l'API (les guides affichent du texte simple). */
+function paragraphs(html?: string): string[] {
+  if (!html?.trim()) return [];
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const parts = Array.from(doc.body.children).map((element) => element.textContent?.trim() ?? "");
+  const texts = parts.length ? parts : [doc.body.textContent?.trim() ?? ""];
+  return texts.filter(Boolean);
+}
+
+function toBlock(block: PublicResourceBlock): ContentBlock {
+  const items = (block.listItems ?? []).map((item) => item.trim()).filter(Boolean);
+  return {
+    title: block.title?.trim() ?? "",
+    paras: paragraphs(block.paras),
+    highlight: block.highlight?.trim() || undefined,
+    list: items.length ? { intro: block.listIntro?.trim() || undefined, items } : undefined,
+    after: paragraphs(block.after),
+    subs: block.subs?.length ? block.subs.map(toBlock) : undefined,
+    cta: block.ctaLabel?.trim() && block.ctaTo?.trim() ? { label: block.ctaLabel.trim(), to: block.ctaTo.trim() } : undefined,
+  };
+}
+
+const asCategory = (value?: string | null): MediaCategory =>
+  MEDIA_CATEGORIES.includes(value as MediaCategory) ? (value as MediaCategory) : "comprendre";
+
+/** Carte ou fiche complète d'une publication → guide affichable par les pages Éducation. */
+export function toMediaResource(publication: PublicPublicationCard | PublicPublication): MediaResource {
+  const content = "content" in publication ? publication.content : undefined;
+  const intro = content ? paragraphs(content.intro) : [];
+  return {
+    slug: publication.slug,
+    category: asCategory(publication.category),
+    icon: publication.icon || "menu_book",
+    title: publication.title,
+    description: publication.summary ?? "",
+    intro: intro.length ? intro : publication.summary ? [publication.summary] : [],
+    blocks: (content?.blocks ?? []).map(toBlock).filter((block) => block.title || block.paras?.length),
+  };
+}
+
+/** Guides du site, puis ceux publiés depuis le tableau de bord (les plus récents d'abord). */
 export function useMediaResources(): MediaResource[] {
   const { language } = useLanguage();
-  return useMemo(() => getMediaResources(language), [language]);
+  const published = usePublishedPublications(RESOURCE_TYPES);
+  return useMemo(() => {
+    const own = getMediaResources(language);
+    const known = new Set<string>(own.map((item) => item.slug));
+    const fromTeam = (published.data ?? []).filter((item) => !known.has(item.slug)).map(toMediaResource);
+    return [...own, ...fromTeam];
+  }, [language, published.data]);
+}
+
+/** Un guide publié depuis le tableau de bord, avec son contenu complet. */
+export function usePublishedGuide(slug: string | null) {
+  const query = usePublishedPublication(slug);
+  const resource = useMemo(
+    () => (query.data && RESOURCE_TYPES.includes(query.data.type) ? toMediaResource(query.data) : undefined),
+    [query.data],
+  );
+  return { resource, loading: Boolean(slug) && query.data === undefined && !query.error };
 }
 
 // Temps de lecture estimé (environ 200 mots par minute), au minimum 1 minute.

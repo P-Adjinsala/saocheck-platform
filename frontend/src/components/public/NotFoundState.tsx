@@ -21,7 +21,7 @@ export default function NotFoundState({
         <div className="pt-rise relative mx-auto max-w-xl overflow-hidden rounded-[2rem] bg-white px-8 py-14 text-center shadow-xl">
           <span
             aria-hidden="true"
-            className="pt-float-slow absolute -left-10 -top-10 h-36 w-36 rounded-full border-[16px] border-brand-light"
+            className="pt-float-slow absolute -left-10 -top-10 h-36 w-36 rounded-full border-[1rem] border-brand-light"
           />
           <span
             aria-hidden="true"

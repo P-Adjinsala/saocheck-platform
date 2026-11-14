@@ -19,7 +19,7 @@ export default function BlockBody({ block, showCta = true }: { block: ContentBlo
   return (
     <div>
       {block.paras?.map((text) => (
-        <p key={text} className="mt-3 text-[15px] leading-7 text-gray-700 first:mt-0">
+        <p key={text} className="mt-3 text-[0.9375rem] leading-7 text-gray-700 first:mt-0">
           {text}
         </p>
       ))}
@@ -45,7 +45,7 @@ export default function BlockBody({ block, showCta = true }: { block: ContentBlo
       )}
 
       {block.after?.map((text) => (
-        <p key={text} className="mt-4 text-[15px] leading-7 text-gray-700">
+        <p key={text} className="mt-4 text-[0.9375rem] leading-7 text-gray-700">
           {text}
         </p>
       ))}

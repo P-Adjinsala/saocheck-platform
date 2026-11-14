@@ -53,12 +53,12 @@ const CONTACT_CATEGORIES: Record<string, string> = {
   correction: "Correction",
 };
 
-const card = "rounded-3xl bg-white p-5 ring-1 ring-gray-200 sm:p-6";
+const card = "rounded-xl bg-white p-5 ring-1 ring-gray-200 sm:p-6";
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{label}</dt>
+      <dt className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{label}</dt>
       <dd className="mt-1 whitespace-pre-line text-sm leading-6 text-gray-800">{children}</dd>
     </div>
   );
@@ -200,7 +200,7 @@ export default function InboxPage() {
                       onClick={() => void download(it, file)}
                       className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-900 hover:text-white"
                     >
-                      <i className="fa-solid fa-download text-[10px]" aria-hidden="true" />
+                      <i className="fa-solid fa-download text-[0.625rem]" aria-hidden="true" />
                       {file.original_name}
                     </button>
                   ))}
@@ -255,7 +255,7 @@ export default function InboxPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           <header>
             <p className="text-xs font-bold uppercase tracking-widest text-brand-red">{tr("inbox.kicker", "Portail public")}</p>
             <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
@@ -312,7 +312,7 @@ export default function InboxPage() {
           {notice && (
             <div
               role={notice.tone === "error" ? "alert" : "status"}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-sm ring-1 ${
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-lg px-5 py-3.5 text-sm ring-1 ${
                 notice.tone === "error" ? "bg-brand-light text-brand-red ring-brand-red/20" : "bg-white text-gray-800 ring-gray-200"
               }`}
             >
@@ -350,7 +350,7 @@ export default function InboxPage() {
             </p>
           ) : items.length === 0 ? (
             <div className={`${card} text-center`}>
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-brand-light text-xl text-brand-red">
                 <i className="fa-regular fa-envelope-open" aria-hidden="true" />
               </span>
               <p className="mt-4 font-display text-lg font-bold text-gray-900">{tr("inbox.empty", "Rien à traiter ici")}</p>
@@ -370,7 +370,7 @@ export default function InboxPage() {
                       aria-expanded={open}
                       className="flex w-full items-start gap-4 text-left"
                     >
-                      <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLE[item.status]}`}>
+                      <span className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wide ${STATUS_STYLE[item.status]}`}>
                         {statusLabel(item.status)}
                       </span>
                       <span className="min-w-0 flex-1">

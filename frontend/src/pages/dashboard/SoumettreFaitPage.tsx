@@ -55,7 +55,7 @@ const DESCRIPTION_MAX = 2000;
 const DESCRIPTION_GOOD = 80; // longueur à partir de laquelle la description est jugée utile
 
 const field =
-  "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-lg border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 const fieldError = "bg-brand-light ring-2 ring-brand-red/30";
 
 function analyseUrl(value: string): { valid: boolean; host: string; platform?: (typeof platforms)[number] } | null {
@@ -189,15 +189,15 @@ export default function SoumettreFaitPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ Bannière ============================ */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-9">
+          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-9">
             <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
             <span className="pointer-events-none absolute -right-4 -top-8 h-40 w-40 rounded-full border border-white/10" />
             <span className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-white/5" />
             <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div className="max-w-xl">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest ring-1 ring-white/25">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-widest ring-1 ring-white/25">
                   <i className="fa-solid fa-bullhorn" aria-hidden="true" />
                   {tr("submission.kicker", "Nouveau signalement")}
                 </span>
@@ -207,7 +207,7 @@ export default function SoumettreFaitPage() {
               <div className="hidden shrink-0 items-center gap-3 md:flex" aria-hidden="true">
                 {journey.map((step, i) => (
                   <div key={step.icon} className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
                       <i className={`fa-solid ${step.icon}`} />
                     </span>
                     {i < journey.length - 1 && <span className="h-px w-5 bg-white/40" />}
@@ -217,9 +217,9 @@ export default function SoumettreFaitPage() {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
             {/* ============================ Formulaire ============================ */}
-            <form onSubmit={submit} noValidate className="rounded-3xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+            <form onSubmit={submit} noValidate className="rounded-xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
               <div className="relative space-y-9">
 
                 {/* 1. L'information */}
@@ -232,7 +232,7 @@ export default function SoumettreFaitPage() {
                   <label className="block">
                     <span className="flex items-center justify-between text-sm font-semibold text-gray-700">
                       {t("submission.factTitle")}
-                      <span className={`text-[11px] font-semibold tabular-nums ${form.title.length > TITLE_MAX * 0.9 ? "text-brand-red" : "text-gray-400"}`}>
+                      <span className={`text-[0.6875rem] font-semibold tabular-nums ${form.title.length > TITLE_MAX * 0.9 ? "text-brand-red" : "text-gray-400"}`}>
                         {form.title.length}/{TITLE_MAX}
                       </span>
                     </span>
@@ -259,7 +259,7 @@ export default function SoumettreFaitPage() {
                             role="radio"
                             aria-checked={active}
                             onClick={() => update("category", c.id)}
-                            className={`group flex items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
+                            className={`group flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
                               active ? "bg-gray-900 text-white shadow-md" : "bg-gray-50 text-gray-700 ring-1 ring-gray-200 hover:bg-white hover:shadow-sm"
                             }`}
                           >
@@ -330,7 +330,7 @@ export default function SoumettreFaitPage() {
 
                   <div className="mt-5">
                     <span className="text-sm font-semibold text-gray-700">{tr("submission.urgency", "Urgence")}</span>
-                    <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-2 rounded-2xl bg-gray-100 p-1 sm:max-w-md">
+                    <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-2 rounded-lg bg-gray-100 p-1 sm:max-w-md">
                       {(["normal", "urgent"] as Urgency[]).map((u) => {
                         const active = form.urgency === u;
                         return (
@@ -367,7 +367,7 @@ export default function SoumettreFaitPage() {
                   <label className="block">
                     <span className="flex items-center justify-between text-sm font-semibold text-gray-700">
                       {t("submission.descriptionLabel")}
-                      <span className="text-[11px] font-semibold tabular-nums text-gray-400">
+                      <span className="text-[0.6875rem] font-semibold tabular-nums text-gray-400">
                         {form.description.length}/{DESCRIPTION_MAX}
                       </span>
                     </span>
@@ -389,7 +389,7 @@ export default function SoumettreFaitPage() {
                       style={{ width: `${Math.min(100, (form.description.trim().length / DESCRIPTION_GOOD) * 100)}%` }}
                     />
                   </div>
-                  <p className="mt-1.5 text-[11px] text-gray-400">
+                  <p className="mt-1.5 text-[0.6875rem] text-gray-400">
                     {form.description.trim().length >= DESCRIPTION_GOOD
                       ? tr("submission.contextGood", "Contexte suffisant, merci !")
                       : tr("submission.contextMore", "Quelques détails de plus aideront l'équipe.")}
@@ -401,7 +401,7 @@ export default function SoumettreFaitPage() {
               </div>
 
               {error && (
-                <div role="alert" className="mt-7 flex items-start gap-3 rounded-2xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
+                <div role="alert" className="mt-7 flex items-start gap-3 rounded-lg bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
                   <i className="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true" />
                   <span>{error}</span>
                 </div>
@@ -432,7 +432,7 @@ export default function SoumettreFaitPage() {
             {/* ============================ Panneau latéral ============================ */}
             <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
               {/* Complétude */}
-              <section className="rounded-3xl bg-white p-6 ring-1 ring-gray-200">
+              <section className="rounded-xl bg-white p-6 ring-1 ring-gray-200">
                 <div className="flex items-center gap-4">
                   <div className="relative h-20 w-20 shrink-0">
                     <svg viewBox="0 0 72 72" className="h-full w-full -rotate-90" aria-hidden="true">
@@ -455,7 +455,7 @@ export default function SoumettreFaitPage() {
                     </span>
                   </div>
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">{tr("submission.quality", "Qualité du signalement")}</p>
+                    <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">{tr("submission.quality", "Qualité du signalement")}</p>
                     <p className="font-display text-xl font-extrabold text-gray-900">{quality}</p>
                   </div>
                 </div>
@@ -463,7 +463,7 @@ export default function SoumettreFaitPage() {
                   {checks.map((c) => (
                     <li key={c.label} className="flex items-center gap-2.5 text-sm">
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] transition ${
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[0.625rem] transition ${
                           c.ok ? "bg-green-500 text-white" : "bg-gray-100 text-gray-300"
                         }`}
                       >
@@ -476,17 +476,17 @@ export default function SoumettreFaitPage() {
               </section>
 
               {/* Aperçu en direct */}
-              <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
+              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
                 <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
-                <p className="relative text-[11px] font-bold uppercase tracking-widest text-white/60">{tr("submission.preview", "Aperçu pour l'équipe")}</p>
-                <div className="relative mt-4 rounded-2xl bg-white p-4 text-gray-900 shadow-xl">
+                <p className="relative text-[0.6875rem] font-bold uppercase tracking-widest text-white/60">{tr("submission.preview", "Aperçu pour l'équipe")}</p>
+                <div className="relative mt-4 rounded-lg bg-white p-4 text-gray-900 shadow-xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-2.5 py-1 text-[10px] font-bold text-brand-red">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-2.5 py-1 text-[0.625rem] font-bold text-brand-red">
                       <i className={`fa-solid ${categories.find((c) => c.id === form.category)?.icon}`} aria-hidden="true" />
                       {t(`submission.categories.${form.category}`)}
                     </span>
                     {form.urgency === "urgent" && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-red px-2.5 py-1 text-[10px] font-bold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-brand-red px-2.5 py-1 text-[0.625rem] font-bold text-white">
                         <i className="fa-solid fa-bolt" aria-hidden="true" />
                         {tr("submission.urgentShort", "Urgent")}
                       </span>
@@ -499,7 +499,7 @@ export default function SoumettreFaitPage() {
                     {form.description || tr("submission.previewDescription", "Le contexte apparaîtra ici au fil de la saisie.")}
                   </p>
                   {urlInfo?.valid && (
-                    <p className="mt-3 flex items-center gap-2 truncate border-t border-gray-100 pt-3 text-[11px] font-semibold text-gray-500">
+                    <p className="mt-3 flex items-center gap-2 truncate border-t border-gray-100 pt-3 text-[0.6875rem] font-semibold text-gray-500">
                       <i className={urlInfo.platform?.icon ?? "fa-solid fa-globe"} aria-hidden="true" />
                       {urlInfo.host}
                     </p>
@@ -508,7 +508,7 @@ export default function SoumettreFaitPage() {
               </section>
 
               {/* Parcours */}
-              <section className="rounded-3xl bg-white p-6 ring-1 ring-gray-200">
+              <section className="rounded-xl bg-white p-6 ring-1 ring-gray-200">
                 <h2 className="font-display text-base font-bold tracking-tight text-gray-900">{tr("submission.whatNext", "Et ensuite ?")}</h2>
                 <ol className="relative mt-4 space-y-4">
                   <span className="absolute bottom-3 left-[1.05rem] top-3 w-px bg-gray-200" aria-hidden="true" />

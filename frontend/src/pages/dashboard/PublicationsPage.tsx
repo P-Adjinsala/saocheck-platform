@@ -45,7 +45,7 @@ const STATUS_STYLE: Record<PubStatus, { icon: string; chip: string; dot: string;
 };
 
 const field =
-  "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-lg border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
 const initials = (name: string) =>
   name
@@ -60,7 +60,7 @@ const initials = (name: string) =>
 /* ================================================================== */
 
 function Chip({ className, children }: { className: string; children: ReactNode }) {
-  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${className}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${className}`}>{children}</span>;
 }
 
 /* ================================================================== */
@@ -379,7 +379,7 @@ export default function PublicationsPage() {
           <i className="fa-solid fa-ellipsis-vertical" aria-hidden="true" />
         </button>
         {menuFor === p.id && (
-          <div role="menu" onClick={(e) => e.stopPropagation()} className="absolute right-0 top-full z-30 mt-2 w-56 rounded-2xl bg-white p-1.5 text-gray-700 shadow-xl ring-1 ring-gray-200">
+          <div role="menu" onClick={(e) => e.stopPropagation()} className="absolute right-0 top-full z-30 mt-2 w-56 rounded-lg bg-white p-1.5 text-gray-700 shadow-xl ring-1 ring-gray-200">
             {[
               {
                 icon: canEdit(p, user) ? "fa-pen" : "fa-eye",
@@ -430,7 +430,7 @@ export default function PublicationsPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-[1500px] space-y-7 p-4 md:p-6 lg:p-8">
+        <div className="space-y-7 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
           <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -463,13 +463,13 @@ export default function PublicationsPage() {
                   type="button"
                   onClick={() => setStatusFilter(active ? "all" : s)}
                   aria-pressed={active}
-                  className={`group relative overflow-hidden rounded-3xl p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                  className={`group relative overflow-hidden rounded-xl p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
                     active ? "bg-gray-900 text-white shadow-lg" : "bg-white ring-1 ring-gray-200"
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`flex h-10 w-10 items-center justify-center rounded-2xl transition ${
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg transition ${
                         active ? "bg-white/15 text-white" : `${STATUS_STYLE[s].chip} group-hover:scale-110`
                       }`}
                     >
@@ -490,9 +490,9 @@ export default function PublicationsPage() {
           </section>
 
           {/* ============================ À la une + file de relecture ============================ */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             {featured ? (
-              <article className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${TYPE_STYLE[featured.type].cover} p-7 text-white shadow-lg sm:p-8`}>
+              <article className={`relative overflow-hidden rounded-xl bg-gradient-to-br ${TYPE_STYLE[featured.type].cover} p-7 text-white shadow-lg sm:p-8`}>
                 <i className={`fa-solid ${TYPE_STYLE[featured.type].icon} pointer-events-none absolute -bottom-8 -right-4 text-[11rem] text-white/10`} aria-hidden="true" />
                 <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-white/10" />
                 <div className="relative flex items-start justify-between gap-3">
@@ -512,7 +512,7 @@ export default function PublicationsPage() {
                 <p className="relative mt-2 max-w-xl text-sm leading-relaxed text-white/80">{featured.summary}</p>
                 <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/80">
                   <span className="inline-flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[10px] font-bold text-white">{initials(featured.author)}</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-[0.625rem] font-bold text-white">{initials(featured.author)}</span>
                     {featured.author}
                   </span>
                   <span>
@@ -530,12 +530,12 @@ export default function PublicationsPage() {
                 </div>
               </article>
             ) : (
-              <div className="flex items-center justify-center rounded-3xl bg-white p-10 text-sm text-gray-400 ring-1 ring-gray-200">
+              <div className="flex items-center justify-center rounded-xl bg-white p-10 text-sm text-gray-400 ring-1 ring-gray-200">
                 {tr("publications.noFeatured", "Aucune publication en ligne pour l'instant.")}
               </div>
             )}
 
-            <section className="flex flex-col rounded-3xl bg-white p-6 ring-1 ring-gray-200">
+            <section className="flex flex-col rounded-xl bg-white p-6 ring-1 ring-gray-200">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-lg font-bold tracking-tight text-gray-900">{tr("publications.reviewQueue", "À relire")}</h2>
                 <Chip className="bg-amber-50 text-amber-700">{reviewQueue.length}</Chip>
@@ -548,13 +548,13 @@ export default function PublicationsPage() {
               ) : (
                 <ul className="mt-4 space-y-2">
                   {reviewQueue.map((p) => (
-                    <li key={p.id} className="group flex items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50">
+                    <li key={p.id} className="group flex items-center gap-3 rounded-lg p-2 transition hover:bg-gray-50">
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm text-white ${TYPE_STYLE[p.type].cover}`}>
                         <i className={`fa-solid ${TYPE_STYLE[p.type].icon}`} aria-hidden="true" />
                       </span>
                       <button type="button" onClick={() => openEdit(p)} className="min-w-0 flex-1 text-left">
                         <p className="truncate text-sm font-semibold text-gray-900 group-hover:text-brand-red">{p.title}</p>
-                        <p className="text-[11px] text-gray-400">
+                        <p className="text-[0.6875rem] text-gray-400">
                           {p.author} · {fmtDate(p.updatedAt)}
                         </p>
                       </button>
@@ -563,7 +563,7 @@ export default function PublicationsPage() {
                           type="button"
                           onClick={() => void runAction(p, nextOf(p)!)}
                           disabled={busy}
-                          className="shrink-0 rounded-full bg-brand-red px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5"
+                          className="shrink-0 rounded-full bg-brand-red px-3 py-1.5 text-[0.6875rem] font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5"
                         >
                           {nextOf(p)!.label}
                         </button>
@@ -574,11 +574,11 @@ export default function PublicationsPage() {
               )}
               <div className="mt-auto grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
                 <div>
-                  <p className="text-[11px] text-gray-400">{tr("publications.totalViews", "Lectures cumulées")}</p>
+                  <p className="text-[0.6875rem] text-gray-400">{tr("publications.totalViews", "Lectures cumulées")}</p>
                   <p className="font-display text-xl font-extrabold text-gray-900">{numberFmt.format(totalViews)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] text-gray-400">{tr("publications.total", "Contenus")}</p>
+                  <p className="text-[0.6875rem] text-gray-400">{tr("publications.total", "Contenus")}</p>
                   <p className="font-display text-xl font-extrabold text-gray-900">{items.length}</p>
                 </div>
               </div>
@@ -586,7 +586,7 @@ export default function PublicationsPage() {
           </div>
 
           {/* ============================ Barre d'outils ============================ */}
-          <section className="space-y-3 rounded-3xl bg-white p-4 ring-1 ring-gray-200 sm:p-5">
+          <section className="space-y-3 rounded-xl bg-white p-4 ring-1 ring-gray-200 sm:p-5">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
               <div className="relative flex-1">
                 <i className="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400" aria-hidden="true" />
@@ -598,7 +598,7 @@ export default function PublicationsPage() {
                   aria-label={tr("publications.search", "Rechercher un titre, un auteur, une thématique…")}
                   className={`${field} rounded-full pl-10 pr-12`}
                 />
-                <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-gray-400 ring-1 ring-gray-200 sm:block">/</kbd>
+                <kbd className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-md bg-white px-1.5 py-0.5 text-[0.625rem] font-bold text-gray-400 ring-1 ring-gray-200 sm:block">/</kbd>
               </div>
               <div className="flex items-center gap-2">
                 <select
@@ -646,7 +646,7 @@ export default function PublicationsPage() {
                   >
                     {ty !== "all" && <i className={`fa-solid ${TYPE_STYLE[ty].icon}`} aria-hidden="true" />}
                     {ty === "all" ? tr("publications.allTypes", "Tous les types") : typeLabel(ty)}
-                    <span className={`rounded-full px-1.5 text-[10px] ${active ? "bg-white/25" : "bg-white"}`}>{ty === "all" ? items.length : countByType(ty)}</span>
+                    <span className={`rounded-full px-1.5 text-[0.625rem] ${active ? "bg-white/25" : "bg-white"}`}>{ty === "all" ? items.length : countByType(ty)}</span>
                   </button>
                 );
               })}
@@ -669,7 +669,7 @@ export default function PublicationsPage() {
           </p>
 
           {loadState !== "ready" ? (
-            <div role={loadState === "error" ? "alert" : "status"} className="rounded-3xl bg-white p-12 text-center ring-1 ring-gray-200">
+            <div role={loadState === "error" ? "alert" : "status"} className="rounded-xl bg-white p-12 text-center ring-1 ring-gray-200">
               {loadState === "loading" ? (
                 <p className="flex items-center justify-center gap-3 text-sm text-gray-500">
                   <i className="fa-solid fa-spinner fa-spin text-brand-red" aria-hidden="true" />
@@ -695,8 +695,8 @@ export default function PublicationsPage() {
               )}
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-3xl bg-white p-12 text-center ring-1 ring-gray-200">
-              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
+            <div className="rounded-xl bg-white p-12 text-center ring-1 ring-gray-200">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-brand-light text-xl text-brand-red">
                 <i className="fa-regular fa-folder-open" aria-hidden="true" />
               </span>
               <p className="mt-4 font-display text-lg font-bold text-gray-900">{tr("publications.emptyTitle", "Aucune publication")}</p>
@@ -713,9 +713,9 @@ export default function PublicationsPage() {
               </div>
             </div>
           ) : view === "grid" ? (
-            <section className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
+            <section className="grid gap-5 md:grid-cols-2 min-[1152px]:grid-cols-3">
               {filtered.map((p) => (
-                <article key={p.id} className="group flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
+                <article key={p.id} className="group flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
                   {/* Couverture */}
                   <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${TYPE_STYLE[p.type].cover}`}>
                     <i
@@ -736,7 +736,7 @@ export default function PublicationsPage() {
                       </Chip>
                       {p.type === "verification" && (
                         <Chip className={`${VERDICTS_BY_KEY[p.verdict]?.className ?? "bg-white/90 text-gray-500"} shadow-sm`}>
-                          <i className="fa-solid fa-scale-balanced text-[9px]" aria-hidden="true" />
+                          <i className="fa-solid fa-scale-balanced text-[0.5625rem]" aria-hidden="true" />
                           {VERDICTS_BY_KEY[p.verdict]?.label ?? tr("publications.noVerdict", "Sans verdict")}
                         </Chip>
                       )}
@@ -744,14 +744,14 @@ export default function PublicationsPage() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand-red">{THEMATIQUES_BY_KEY[p.thematique]?.label}</p>
+                    <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-red">{THEMATIQUES_BY_KEY[p.thematique]?.label}</p>
                     <button type="button" onClick={() => openEdit(p)} className="mt-1.5 text-left">
                       <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-gray-900 transition group-hover:text-brand-red">{p.title}</h3>
                     </button>
                     <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-gray-600">{p.summary}</p>
 
                     <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[10px] font-bold text-white">{initials(p.author)}</span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[0.625rem] font-bold text-white">{initials(p.author)}</span>
                       <span className="min-w-0 flex-1 truncate font-semibold text-gray-700">{p.author}</span>
                       <span className="shrink-0">{fmtDate(p.updatedAt)}</span>
                     </div>
@@ -780,7 +780,7 @@ export default function PublicationsPage() {
                               : "text-gray-600 ring-1 ring-gray-300 hover:bg-gray-900 hover:text-white hover:ring-gray-900"
                           }`}
                         >
-                          <i className={`fa-solid ${nextOf(p)!.icon} text-[10px]`} aria-hidden="true" />
+                          <i className={`fa-solid ${nextOf(p)!.icon} text-[0.625rem]`} aria-hidden="true" />
                           {nextOf(p)!.label}
                         </button>
                       )}
@@ -790,10 +790,10 @@ export default function PublicationsPage() {
               ))}
             </section>
           ) : (
-            <section className="overflow-x-auto rounded-3xl bg-white p-3 ring-1 ring-gray-200 sm:p-4">
+            <section className="overflow-x-auto rounded-xl bg-white p-3 ring-1 ring-gray-200 sm:p-4">
               <table className="w-full min-w-[56rem] border-separate border-spacing-y-1 text-left text-sm">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wider text-gray-400">
+                  <tr className="text-[0.625rem] uppercase tracking-wider text-gray-400">
                     <th className="px-3 pb-2 font-bold">{tr("publications.colTitle", "Publication")}</th>
                     <th className="px-3 pb-2 font-bold">{tr("publications.colTheme", "Thématique")}</th>
                     <th className="px-3 pb-2 font-bold">{tr("publications.colStatus", "Statut")}</th>
@@ -805,14 +805,14 @@ export default function PublicationsPage() {
                 <tbody>
                   {filtered.map((p) => (
                     <tr key={p.id} className="group transition hover:bg-gray-50">
-                      <td className="max-w-[24rem] rounded-l-2xl px-3 py-3">
+                      <td className="max-w-[24rem] rounded-l-lg px-3 py-3">
                         <button type="button" onClick={() => openEdit(p)} className="flex w-full items-center gap-3 text-left">
                           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm text-white ${TYPE_STYLE[p.type].cover}`}>
                             <i className={`fa-solid ${TYPE_STYLE[p.type].icon}`} aria-hidden="true" />
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate font-semibold text-gray-900 group-hover:text-brand-red">{p.title}</span>
-                            <span className="flex items-center gap-2 text-[11px] text-gray-400">
+                            <span className="flex items-center gap-2 text-[0.6875rem] text-gray-400">
                               {typeLabel(p.type)} · {readingMinutes(p)} min
                               {p.type === "verification" && VERDICTS_BY_KEY[p.verdict] && (
                                 <span className={`rounded-full px-2 py-0.5 font-bold ${VERDICTS_BY_KEY[p.verdict].className}`}>{VERDICTS_BY_KEY[p.verdict].label}</span>
@@ -830,14 +830,14 @@ export default function PublicationsPage() {
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-600">{p.author}</td>
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{fmtDate(p.updatedAt)}</td>
-                      <td className="rounded-r-2xl px-3 py-3">
+                      <td className="rounded-r-lg px-3 py-3">
                         <div className="flex items-center justify-end gap-2">
                           {nextOf(p) && (
                             <button
                               type="button"
                               onClick={() => void runAction(p, nextOf(p)!)}
                               disabled={busy}
-                              className="rounded-full px-3 py-1.5 text-[11px] font-bold text-gray-600 ring-1 ring-gray-300 transition hover:bg-gray-900 hover:text-white hover:ring-gray-900"
+                              className="rounded-full px-3 py-1.5 text-[0.6875rem] font-bold text-gray-600 ring-1 ring-gray-300 transition hover:bg-gray-900 hover:text-white hover:ring-gray-900"
                             >
                               {nextOf(p)!.label}
                             </button>
@@ -870,8 +870,8 @@ export default function PublicationsPage() {
       {/* ============================ Confirmation de suppression ============================ */}
       {toConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-[2px]" onClick={() => setToConfirm(null)}>
-          <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
+          <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-2xl">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-brand-light text-xl text-brand-red">
               <i className="fa-solid fa-trash-can" aria-hidden="true" />
             </span>
             <h2 className="mt-4 font-display text-lg font-bold text-gray-900">{tr("publications.confirmTitle", "Supprimer cette publication ?")}</h2>
@@ -905,7 +905,7 @@ export default function PublicationsPage() {
               e.preventDefault();
               if (note.trim()) void runAction(noteFor.pub, noteFor.action, note.trim());
             }}
-            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl"
           >
             <h2 id="note-title" className="font-display text-lg font-bold text-gray-900">
               {noteFor.action.label}

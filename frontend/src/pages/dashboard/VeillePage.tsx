@@ -61,7 +61,7 @@ const dots: CSSProperties = {
   WebkitMaskImage: "linear-gradient(to left, black, transparent)",
 };
 
-const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
+const card = "rounded-xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
 
 /** Courbe lissée (Catmull-Rom → Bézier) passant par tous les points. */
 function smoothPath(points: { x: number; y: number }[]) {
@@ -94,7 +94,7 @@ function SectionBand({
   aside?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-white px-5 py-3.5 ring-1 ring-gray-200 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3 rounded-lg bg-white px-5 py-3.5 ring-1 ring-gray-200 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-red text-white shadow-md shadow-brand-red/25">
           <i className={`fa-solid ${icon} text-sm`} aria-hidden="true" />
@@ -128,7 +128,7 @@ function CardTitle({ title, subtitle, action }: { title: string; subtitle?: stri
 
 function Legend({ items: entries }: { items: { label: string; dot: string }[] }) {
   return (
-    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-gray-500">
+    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.6875rem] text-gray-500">
       {entries.map((e) => (
         <li key={e.label} className="inline-flex items-center gap-1.5">
           <span className={`h-2.5 w-2.5 rounded-full ${e.dot}`} />
@@ -144,11 +144,11 @@ function TrendBadge({ value, inverted = false }: { value: number | null; inverte
   const up = value >= 0;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${
         inverted ? "bg-white/15 text-white ring-1 ring-white/30" : up ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
       }`}
     >
-      <i className={`fa-solid ${up ? "fa-arrow-trend-up" : "fa-arrow-trend-down"} text-[9px]`} aria-hidden="true" />
+      <i className={`fa-solid ${up ? "fa-arrow-trend-up" : "fa-arrow-trend-down"} text-[0.5625rem]`} aria-hidden="true" />
       {up ? "+" : ""}
       {value}%
     </span>
@@ -380,9 +380,9 @@ export default function VeillePage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-[1600px] space-y-5 p-4 md:p-6 lg:p-8">
+        <div className="space-y-5 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
-          <header className="flex flex-col gap-5 pb-1 xl:flex-row xl:items-end xl:justify-between">
+          <header className="flex flex-col gap-5 pb-1 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
                 {t("monitoring.title")}
@@ -426,7 +426,7 @@ export default function VeillePage() {
           {notice && (
             <div
               role="status"
-              className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
+              className="flex items-center justify-between gap-4 rounded-lg bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
             >
               <span className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand-red">
@@ -458,15 +458,15 @@ export default function VeillePage() {
             ]}
           />
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Indicateurs 2 × 2 */}
-            <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:col-span-2">
+            <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:col-span-2">
               {kpis.map((kpi, index) => {
                 const featured = index === 0;
                 return (
                   <article
                     key={kpi.key}
-                    className={`group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1 ${
+                    className={`group relative flex flex-col justify-between overflow-hidden rounded-xl p-6 transition duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1 ${
                       featured
                         ? "bg-gradient-to-br from-brand-red via-red-800 to-red-950 text-white shadow-lg shadow-brand-red/20"
                         : "bg-white text-gray-900 ring-1 ring-gray-200"
@@ -479,7 +479,7 @@ export default function VeillePage() {
                     )}
                     <div className="relative flex items-start justify-between">
                       <span
-                        className={`flex h-12 w-12 items-center justify-center rounded-2xl transition duration-300 ${
+                        className={`flex h-12 w-12 items-center justify-center rounded-lg transition duration-300 ${
                           featured ? "bg-white text-brand-red" : "bg-gray-100 text-gray-700 group-hover:bg-brand-red group-hover:text-white"
                         }`}
                       >
@@ -491,7 +491,7 @@ export default function VeillePage() {
                       <p className={`text-sm font-semibold ${featured ? "text-white/85" : "text-gray-600"}`}>{kpi.label}</p>
                       <div className="mt-1 flex items-end gap-3">
                         <p className="font-display text-5xl font-extrabold tracking-tight">{kpi.value}</p>
-                        <p className={`mb-2 max-w-[9rem] text-[11px] leading-tight ${featured ? "text-white/70" : "text-gray-500"}`}>
+                        <p className={`mb-2 max-w-[9rem] text-[0.6875rem] leading-tight ${featured ? "text-white/70" : "text-gray-500"}`}>
                           {kpi.hint}
                         </p>
                       </div>
@@ -502,12 +502,12 @@ export default function VeillePage() {
             </section>
 
             {/* Répartition par plateforme */}
-            <section className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-b from-white via-white to-brand-light p-6 ring-1 ring-gray-200">
+            <section className="relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-b from-white via-white to-brand-light p-6 ring-1 ring-gray-200">
               <CardTitle
                 title={tr("monitoring.platformSplit", "Répartition par plateforme")}
                 subtitle={tr("monitoring.platformSplitHint", "Volume de signaux des dernières 24 h")}
               />
-              <div className="relative mx-auto mt-5 w-full max-w-[210px]">
+              <div className="relative mx-auto mt-5 w-full max-w-[13.125rem]">
                 <svg viewBox="0 0 120 120" className="w-full -rotate-90" role="img" aria-label={tr("monitoring.platformSplit", "Répartition par plateforme")}>
                   {slices.map((s) => {
                     const dimmed = focusedSlice && focusedSlice.source !== s.source;
@@ -536,7 +536,7 @@ export default function VeillePage() {
                   <p className="font-display text-3xl font-extrabold tracking-tight text-gray-900">
                     {focusedSlice ? `${formatNumber(focusedSlice.share)} %` : fmtNumber(platformVolume)}
                   </p>
-                  <p className="text-[11px] font-semibold text-gray-500">
+                  <p className="text-[0.6875rem] font-semibold text-gray-500">
                     {focusedSlice ? platformLabel(focusedSlice.source) : tr("monitoring.signals", "signaux")}
                   </p>
                 </div>
@@ -584,9 +584,9 @@ export default function VeillePage() {
             ]}
           />
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Détection de tendances : barres groupées */}
-            <section className={`${card} flex flex-col xl:col-span-2`}>
+            <section className={`${card} flex flex-col lg:col-span-2`}>
               <CardTitle
                 title={t("monitoring.trendDetection")}
                 subtitle={t("monitoring.detectedSignalVolume")}
@@ -600,7 +600,7 @@ export default function VeillePage() {
                 }
               />
               <div className="mt-6 flex min-h-[15rem] flex-1 gap-3">
-                <div className="flex flex-col justify-between pb-6 text-right text-[10px] font-semibold text-gray-400">
+                <div className="flex flex-col justify-between pb-6 text-right text-[0.625rem] font-semibold text-gray-400">
                   {[100, 75, 50, 25, 0].map((v) => (
                     <span key={v} className="leading-none">
                       {v}
@@ -621,19 +621,19 @@ export default function VeillePage() {
                           <div className="relative flex w-full flex-1 items-end justify-center gap-1 sm:gap-1.5">
                             {active && (
                               <span
-                                className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-gray-900 px-2.5 py-1.5 text-[10px] font-semibold text-white shadow-lg"
+                                className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl bg-gray-900 px-2.5 py-1.5 text-[0.625rem] font-semibold text-white shadow-lg"
                                 style={{ bottom: `${bar.total}%` }}
                               >
                                 {bar.rawTotal} · <span className="text-red-300">{bar.rawPriority}</span>
                               </span>
                             )}
-                            <span className="w-full max-w-[22px] rounded-full bg-red-300 transition duration-300" style={{ height: `${bar.total}%` }} />
+                            <span className="w-full max-w-[1.375rem] rounded-full bg-red-300 transition duration-300" style={{ height: `${bar.total}%` }} />
                             <span
-                              className={`w-full max-w-[22px] rounded-full bg-red-950 transition duration-300 ${active ? "ring-4 ring-red-950/15" : ""}`}
+                              className={`w-full max-w-[1.375rem] rounded-full bg-red-950 transition duration-300 ${active ? "ring-4 ring-red-950/15" : ""}`}
                               style={{ height: `${bar.priority}%` }}
                             />
                           </div>
-                          <span className={`h-4 text-[11px] font-semibold ${active ? "text-gray-900" : "text-gray-400"}`}>
+                          <span className={`h-4 text-[0.6875rem] font-semibold ${active ? "text-gray-900" : "text-gray-400"}`}>
                             {bar.label === "now" ? t("monitoring.now") : bar.label}
                           </span>
                         </div>
@@ -695,7 +695,7 @@ export default function VeillePage() {
                   </div>
                   {hoveredDay !== null && (
                     <div
-                      className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-2 rounded-xl bg-gray-900 px-3 py-2 text-[10px] text-white shadow-lg"
+                      className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 -translate-y-2 rounded-xl bg-gray-900 px-3 py-2 text-[0.625rem] text-white shadow-lg"
                       style={{ left: `${Math.min(Math.max((xAt(hoveredDay) / lineW) * 100, 18), 82)}%` }}
                     >
                       <p className="mb-1 font-bold capitalize">{weekDays[hoveredDay]}</p>
@@ -709,7 +709,7 @@ export default function VeillePage() {
                   )}
                 </div>
 
-                <div className="mt-2 flex justify-between text-[11px] font-semibold capitalize text-gray-400">
+                <div className="mt-2 flex justify-between text-[0.6875rem] font-semibold capitalize text-gray-400">
                   {weekDays.map((day, i) => (
                     <span key={day + i} className={hoveredDay === i ? "text-gray-900" : ""}>
                       {day}
@@ -737,14 +737,14 @@ export default function VeillePage() {
             ]}
           />
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Jauge : taux de traitement */}
             <section className={`${card} flex flex-col`}>
               <CardTitle
                 title={tr("monitoring.processingRate", "Taux de traitement")}
                 subtitle={tr("monitoring.processingRateHint", "Signaux analysés sur signaux détectés")}
               />
-              <div className="relative mx-auto mt-6 w-full max-w-[260px]">
+              <div className="relative mx-auto mt-6 w-full max-w-[16.25rem]">
                 <svg viewBox="0 0 200 112" className="w-full overflow-visible" role="img" aria-label={`${processedRate}%`}>
                   <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e5e7eb" strokeWidth="18" strokeLinecap="round" />
                   <path
@@ -765,12 +765,12 @@ export default function VeillePage() {
                 </div>
               </div>
               <div className="mt-auto grid grid-cols-2 gap-3 pt-6">
-                <div className="rounded-2xl bg-gray-50 p-3 text-center">
-                  <p className="text-[11px] text-gray-500">{tr("monitoring.detected", "Détectés")}</p>
+                <div className="rounded-lg bg-gray-50 p-3 text-center">
+                  <p className="text-[0.6875rem] text-gray-500">{tr("monitoring.detected", "Détectés")}</p>
                   <p className="font-display text-lg font-extrabold text-gray-900">{fmtNumber(processing.detected)}</p>
                 </div>
-                <div className="rounded-2xl bg-brand-light p-3 text-center">
-                  <p className="text-[11px] text-brand-red/80">{tr("monitoring.analysed", "Analysés")}</p>
+                <div className="rounded-lg bg-brand-light p-3 text-center">
+                  <p className="text-[0.6875rem] text-brand-red/80">{tr("monitoring.analysed", "Analysés")}</p>
                   <p className="font-display text-lg font-extrabold text-brand-red">{fmtNumber(processing.analysed)}</p>
                 </div>
               </div>
@@ -798,7 +798,7 @@ export default function VeillePage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 flex justify-between text-[10px] font-semibold text-gray-400">
+              <div className="mt-3 flex justify-between text-[0.625rem] font-semibold text-gray-400">
                 {[0, 0.25, 0.5, 0.75, 1].map((r) => (
                   <span key={r}>{Math.round(thematiqueScale * r)}</span>
                 ))}
@@ -806,7 +806,7 @@ export default function VeillePage() {
             </section>
 
             {/* Tableau : analyses récentes */}
-            <section className={`${card} flex flex-col lg:col-span-2 xl:col-span-1`}>
+            <section className={`${card} flex flex-col lg:col-span-1`}>
               <CardTitle
                 title={tr("monitoring.recentAnalyses", "Analyses récentes")}
                 subtitle={tr("monitoring.recentAnalysesHint", "Derniers signaux traités par l'équipe")}
@@ -814,7 +814,7 @@ export default function VeillePage() {
               <div className="-mx-2 mt-4 overflow-x-auto">
                 <table className="w-full min-w-[22rem] text-left text-xs">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-gray-400">
+                    <tr className="text-[0.625rem] uppercase tracking-wide text-gray-400">
                       <th className="px-2 pb-2 font-bold">{tr("monitoring.signal", "Signal")}</th>
                       <th className="px-2 pb-2 font-bold">{tr("monitoring.analyst", "Analyste")}</th>
                       <th className="px-2 pb-2 text-right font-bold">{tr("monitoring.status", "Statut")}</th>
@@ -827,11 +827,11 @@ export default function VeillePage() {
                         <tr key={a.id} className="cursor-pointer transition hover:bg-gray-50" onClick={() => handleAnalyse(a)}>
                           <td className="max-w-[12rem] px-2 py-2.5">
                             <p className="truncate font-semibold text-gray-900">{a.title}</p>
-                            <p className="text-[10px] text-gray-400">{a.reference}</p>
+                            <p className="text-[0.625rem] text-gray-400">{a.reference}</p>
                           </td>
                           <td className="whitespace-nowrap px-2 py-2.5 text-gray-600">{a.analyst ?? tr("monitoring.automaticAnalysis", "Analyse automatique")}</td>
                           <td className="px-2 py-2.5 text-right">
-                            <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold ${chip.className}`}>
+                            <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[0.625rem] font-bold ${chip.className}`}>
                               {chip.label}
                             </span>
                           </td>
@@ -852,7 +852,7 @@ export default function VeillePage() {
             icon="fa-rss"
             title={t("monitoring.realtimeFeed")}
             aside={
-              <span className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-bold text-green-700">
+              <span className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-[0.625rem] font-bold text-green-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
                 {t("monitoring.autoRefresh")}
               </span>
@@ -864,9 +864,9 @@ export default function VeillePage() {
             ]}
           />
 
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Flux */}
-            <section className={`${card} xl:col-span-2`}>
+            <section className={`${card} lg:col-span-2`}>
               <CardTitle title={tr("monitoring.latestSignals", "Derniers signaux")} subtitle={t("monitoring.emergingContent")} />
 
               <div className="mt-5 space-y-3">
@@ -910,7 +910,7 @@ export default function VeillePage() {
                         }`}
                       >
                         {t(`monitoring.risks.${option.labelKey}`)}
-                        <span className={`rounded-full px-1.5 text-[10px] ${active ? "bg-white/20" : "bg-white"}`}>{riskCount(option.value)}</span>
+                        <span className={`rounded-full px-1.5 text-[0.625rem] ${active ? "bg-white/20" : "bg-white"}`}>{riskCount(option.value)}</span>
                       </button>
                     );
                   })}
@@ -929,19 +929,19 @@ export default function VeillePage() {
 
               <div className="mt-4">
                 {signalsQuery.error ? (
-                  <div role="alert" className="rounded-2xl bg-gray-50 px-5 py-12 text-center">
+                  <div role="alert" className="rounded-lg bg-gray-50 px-5 py-12 text-center">
                     <p className="text-sm font-semibold text-gray-700">{tr("common.loadError", "Chargement impossible")}</p>
                     <button type="button" onClick={signalsQuery.reload} className="mt-3 rounded-full bg-gray-900 px-4 py-2 text-xs font-bold text-white">
                       {tr("common.retry", "Réessayer")}
                     </button>
                   </div>
                 ) : signalsQuery.loading ? (
-                  <p role="status" className="flex items-center justify-center gap-3 rounded-2xl bg-gray-50 px-5 py-12 text-sm text-gray-500">
+                  <p role="status" className="flex items-center justify-center gap-3 rounded-lg bg-gray-50 px-5 py-12 text-sm text-gray-500">
                     <i className="fa-solid fa-spinner fa-spin text-brand-red" aria-hidden="true" />
                     {tr("common.loading", "Chargement…")}
                   </p>
                 ) : filtered.length === 0 ? (
-                  <div className="rounded-2xl bg-gray-50 px-5 py-12 text-center">
+                  <div className="rounded-lg bg-gray-50 px-5 py-12 text-center">
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-gray-400 ring-1 ring-gray-200">
                       <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
                     </div>
@@ -956,19 +956,19 @@ export default function VeillePage() {
                       const confidence = item.confidence === null ? null : Math.round(item.confidence * 100);
                       return (
                         <li key={item.id}>
-                          <article className="group flex flex-col gap-4 rounded-2xl p-3 ring-1 ring-transparent transition duration-300 hover:bg-gray-50 hover:ring-gray-200 lg:flex-row lg:items-center">
+                          <article className="group flex flex-col gap-4 rounded-lg p-3 ring-1 ring-transparent transition duration-300 hover:bg-gray-50 hover:ring-gray-200 lg:flex-row lg:items-center">
                             <div className="flex min-w-0 flex-1 items-start gap-4">
-                              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${style.tile}`}>
+                              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${style.tile}`}>
                                 <i className={`fa-solid ${style.icon}`} aria-hidden="true" />
                               </span>
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${style.chip}`}>
+                                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wide ${style.chip}`}>
                                     <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
                                     {item.risk_level === "medium" ? t("monitoring.toMonitor") : t(`monitoring.risks.${item.risk_level}`)}
                                   </span>
                                   <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
-                                    <i className={`${meta.icon} text-[11px]`} aria-hidden="true" />
+                                    <i className={`${meta.icon} text-[0.6875rem]`} aria-hidden="true" />
                                     {item.source_name ?? meta.label}
                                   </span>
                                   <span className="text-xs text-gray-400">
@@ -980,7 +980,7 @@ export default function VeillePage() {
                                 </h4>
                                 {item.match && (
                                   <p
-                                    className="mt-1.5 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-light px-3 py-1 text-[11px] font-semibold text-brand-red"
+                                    className="mt-1.5 inline-flex max-w-full items-center gap-2 rounded-full bg-brand-light px-3 py-1 text-[0.6875rem] font-semibold text-brand-red"
                                     title={item.match.title}
                                   >
                                     <i className="fa-solid fa-clone" aria-hidden="true" />
@@ -1028,7 +1028,7 @@ export default function VeillePage() {
                                 className="inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-gray-700 ring-1 ring-gray-300 transition duration-300 hover:bg-brand-red hover:text-white hover:ring-brand-red"
                               >
                                 {t("monitoring.analyze")}
-                                <i className="fa-solid fa-arrow-right text-[10px]" aria-hidden="true" />
+                                <i className="fa-solid fa-arrow-right text-[0.625rem]" aria-hidden="true" />
                               </button>
                             </div>
                           </article>
@@ -1054,7 +1054,7 @@ export default function VeillePage() {
             <section className={`${card} flex flex-col`}>
               <CardTitle title={t("monitoring.monitoredKeywords")} subtitle={t("monitoring.currentlyMonitored")} />
               <div className="my-4 flex flex-1 items-center">
-              <div className="relative mx-auto h-52 w-full max-w-[280px]" aria-hidden="true">
+              <div className="relative mx-auto h-52 w-full max-w-[17.5rem]" aria-hidden="true">
                 {keywords.map((k, i) => {
                   const size = 44 + Math.sqrt(k.hits / maxHits) * 76;
                   return (
@@ -1080,7 +1080,7 @@ export default function VeillePage() {
                   <li key={k.id}>
                     <div className="flex items-center justify-between gap-3 text-sm">
                       <span className="truncate font-semibold text-gray-800">{k.label}</span>
-                      <span className="shrink-0 text-[11px] font-semibold text-gray-500">
+                      <span className="shrink-0 text-[0.6875rem] font-semibold text-gray-500">
                         {fmtNumber(k.hits)} {t("monitoring.hits")}
                       </span>
                     </div>

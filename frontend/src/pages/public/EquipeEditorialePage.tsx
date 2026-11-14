@@ -109,7 +109,7 @@ export default function EquipeEditorialePage() {
 
           {/* Contact */}
           <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
-            <span aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[24px] border-white/10" />
+            <span aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.5rem] border-white/10" />
             <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>
                 <h2 className="font-display text-2xl font-extrabold">{c.contactTitle}</h2>

@@ -22,7 +22,7 @@ export default function AuthShell({
 }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 sm:p-8">
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:min-h-[640px] lg:grid-cols-2">
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:min-h-[40rem] lg:grid-cols-2">
         {/* Panneau coloré */}
         <aside className="relative flex flex-col items-center justify-center overflow-hidden rounded-b-[2.5rem] bg-gradient-to-br from-brand-red to-red-900 px-8 py-12 text-center text-white lg:rounded-b-none lg:rounded-r-[9rem] lg:px-14 lg:py-16">
           {/* Formes décoratives */}

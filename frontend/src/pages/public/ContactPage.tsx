@@ -125,7 +125,7 @@ export default function ContactPage() {
           <aside className="pt-rise relative z-10 overflow-hidden rounded-3xl bg-brand-red p-8 text-white shadow-xl lg:absolute lg:-left-12 lg:top-10 lg:w-72">
             <span
               aria-hidden="true"
-              className="pt-float pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full border-[14px] border-white/10"
+              className="pt-float pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full border-[0.875rem] border-white/10"
             />
             <h1 className="font-display text-2xl font-bold tracking-tight">{c.heading}</h1>
 
@@ -188,7 +188,7 @@ export default function ContactPage() {
           {/* Carte blanche : formulaire */}
           <section
             aria-labelledby="contact-form-title"
-            className="pt-rise rounded-3xl bg-white px-6 py-10 shadow-lg sm:px-10 lg:min-h-[560px] lg:pl-[19rem] lg:pr-12"
+            className="pt-rise rounded-3xl bg-white px-6 py-10 shadow-lg sm:px-10 lg:min-h-[35rem] lg:pl-[19rem] lg:pr-12"
             style={{ animationDelay: ".1s" }}
           >
             <h2 id="contact-form-title" className="font-display text-2xl font-bold tracking-tight text-gray-900">

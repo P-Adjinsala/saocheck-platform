@@ -5,7 +5,7 @@ import { api, isApiError } from "../../services/api";
 /* Champs réutilisables de l'espace d'édition. */
 
 export const inputCls =
-  "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-lg border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 export const invalidCls = "bg-brand-light ring-2 ring-brand-red/30";
 
 /* ------------------------------------------------------------------ */
@@ -31,10 +31,10 @@ export function EditorSection({
 }) {
   const tr = useTr();
   return (
-    <section id={id} className="scroll-mt-24 rounded-3xl bg-white p-6 ring-1 ring-gray-200 sm:p-7">
+    <section id={id} className="scroll-mt-24 rounded-xl bg-white p-6 ring-1 ring-gray-200 sm:p-7">
       <header className="flex items-start gap-4">
         <span
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors ${
             done ? "bg-brand-red text-white shadow-md shadow-brand-red/25" : "bg-gray-100 text-gray-500"
           }`}
         >
@@ -44,7 +44,7 @@ export function EditorSection({
           <h2 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold tracking-tight text-gray-900">
             {title}
             {required && (
-              <span className="rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-red">
+              <span className="rounded-full bg-brand-light px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-brand-red">
                 {tr("editor.required", "Obligatoire")}
               </span>
             )}
@@ -80,7 +80,7 @@ export function Field({
     <label className={`block ${className}`}>
       <span className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-700">
         {label}
-        {counter && <span className="text-[11px] font-semibold tabular-nums text-gray-400">{counter}</span>}
+        {counter && <span className="text-[0.6875rem] font-semibold tabular-nums text-gray-400">{counter}</span>}
       </span>
       {hint && <span className="mt-0.5 block text-xs text-gray-400">{hint}</span>}
       <span className="mt-2 block">{children}</span>
@@ -144,11 +144,11 @@ export function StringListEditor({
       {items.map((item, index) => (
         <div key={index} className="group flex items-start gap-2">
           <span
-            className={`mt-2.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+            className={`mt-2.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold ${
               numbered ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-400"
             }`}
           >
-            {numbered ? index + 1 : <i className="fa-solid fa-circle text-[5px]" aria-hidden="true" />}
+            {numbered ? index + 1 : <i className="fa-solid fa-circle text-[0.3125rem]" aria-hidden="true" />}
           </span>
           {multiline ? (
             <textarea
@@ -210,14 +210,14 @@ export function Repeater<T>({
   return (
     <div className="space-y-3">
       {items.length === 0 && emptyText && (
-        <p className="rounded-2xl border-2 border-dashed border-gray-200 px-4 py-5 text-center text-sm text-gray-400">{emptyText}</p>
+        <p className="rounded-lg border-2 border-dashed border-gray-200 px-4 py-5 text-center text-sm text-gray-400">{emptyText}</p>
       )}
       {items.map((item, index) => {
         const isOpen = open === index;
         return (
-          <div key={index} className={`overflow-hidden rounded-2xl ring-1 transition ${isOpen ? "bg-gray-50 ring-gray-300" : "bg-white ring-gray-200 hover:ring-gray-300"}`}>
+          <div key={index} className={`overflow-hidden rounded-lg ring-1 transition ${isOpen ? "bg-gray-50 ring-gray-300" : "bg-white ring-gray-200 hover:ring-gray-300"}`}>
             <div className="flex items-center gap-3 px-4 py-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[11px] font-bold text-white">{index + 1}</span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[0.6875rem] font-bold text-white">{index + 1}</span>
               <button
                 type="button"
                 onClick={() => setOpen(isOpen ? null : index)}
@@ -278,11 +278,14 @@ export function ImageField({
   onChange,
   withCaption = true,
   altRequired = true,
+  compact = false,
 }: {
   value: ImageValue;
   onChange: (value: ImageValue) => void;
   withCaption?: boolean;
   altRequired?: boolean;
+  /** Version étroite (colonne latérale) : l'image, puis sa description une fois choisie. */
+  compact?: boolean;
 }) {
   const tr = useTr();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -313,9 +316,54 @@ export function ImageField({
     }
   }
 
+  if (compact) {
+    return (
+      <div className="space-y-2">
+        <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-lg bg-gray-100 ring-1 ring-gray-200">
+          {value.url ? (
+            <>
+              <img src={value.url} alt={value.alt} className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => onChange({ ...value, url: "" })}
+                aria-label={tr("editor.removeImage", "Retirer l'image")}
+                className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-gray-700 shadow transition hover:bg-brand-red hover:text-white"
+              >
+                <i className="fa-solid fa-xmark text-xs" aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => inputRef.current?.click()}
+              className="flex h-full w-full flex-col items-center justify-center gap-2 text-gray-400 transition hover:bg-brand-light hover:text-brand-red disabled:cursor-wait"
+            >
+              <i className={`fa-solid ${uploading ? "fa-spinner fa-spin" : "fa-image"} text-2xl`} aria-hidden="true" />
+              <span className="text-xs font-bold">
+                {uploading ? tr("editor.uploading", "Envoi de l'image…") : tr("editor.setFeatured", "Définir l'image à la une")}
+              </span>
+            </button>
+          )}
+          <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={handleFile} className="hidden" />
+        </div>
+        {value.url && (
+          <input
+            value={value.alt}
+            onChange={(e) => onChange({ ...value, alt: e.target.value })}
+            placeholder={tr("editor.altPlaceholder", "Description de l'image (obligatoire)")}
+            aria-label={tr("editor.altText", "Texte alternatif")}
+            className={`${inputCls} ${altRequired && !value.alt.trim() ? invalidCls : ""}`}
+          />
+        )}
+        {error && <p className="text-xs font-semibold text-brand-red">{error}</p>}
+      </div>
+    );
+  }
+
   return (
-    <div className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-gray-100 ring-1 ring-gray-200">
+    <div className="grid gap-4 sm:grid-cols-[11.25rem_minmax(0,1fr)]">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-gray-100 ring-1 ring-gray-200">
         {value.url ? (
           <>
             <img src={value.url} alt={value.alt} className="h-full w-full object-cover" />

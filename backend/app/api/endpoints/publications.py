@@ -145,12 +145,13 @@ def create_publication(payload: PublicationCreate, db: DbSession, user: CurrentU
     if values.get("slug") and db.scalar(select(Publication.id).where(Publication.slug == values["slug"])):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cette adresse (slug) est déjà utilisée")
     values["slug"] = values.get("slug") or _unique_slug(db, rules.slugify(payload.title))
+    # Nom d'auteur affiché : celui saisi, sinon le nom du compte (une seule fois dans values).
+    values["author_name"] = values.get("author_name") or user.full_name
     publication = Publication(
         **values,
         type=payload.type,
         status="draft",
         author_id=user.id,
-        author_name=values.get("author_name") or user.full_name,
     )
     db.add(publication)
     db.commit()

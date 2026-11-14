@@ -16,7 +16,7 @@ import { ROUTES } from "../../constants/editorial";
 import { activeSocials } from "../../data/contactInfo";
 import { usePortalCommon } from "../../content/public/common";
 import { educationContent } from "../../content/public/education";
-import { MEDIA_CATEGORY_LABELS, readingMinutes, resourcePath, useMediaResources } from "../../data/mediaResources";
+import { MEDIA_CATEGORY_LABELS, readingMinutes, resourcePath, useMediaResources, usePublishedGuide } from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
 
 function blockWords(block: ContentBlock): number {
@@ -61,7 +61,7 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
       {nested && <p className="font-display text-base font-bold text-gray-900">{block.title}</p>}
 
       {block.paras?.map((text) => (
-        <p key={text} className="mt-3 text-[15px] leading-7 text-gray-700 first:mt-0">
+        <p key={text} className="mt-3 text-[0.9375rem] leading-7 text-gray-700 first:mt-0">
           {text}
         </p>
       ))}
@@ -74,7 +74,7 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
 
       {block.list && (
         <div className="mt-4">
-          {block.list.intro && <p className="text-[15px] leading-7 text-gray-700">{block.list.intro}</p>}
+          {block.list.intro && <p className="text-[0.9375rem] leading-7 text-gray-700">{block.list.intro}</p>}
           <ul className="mt-3 space-y-2">
             {block.list.items.map((item) => (
               <li
@@ -89,7 +89,7 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
       )}
 
       {block.after?.map((text) => (
-        <p key={text} className="mt-4 text-[15px] leading-7 text-gray-700">
+        <p key={text} className="mt-4 text-[0.9375rem] leading-7 text-gray-700">
           {text}
         </p>
       ))}
@@ -122,7 +122,7 @@ function Chapter({ block, index }: { block: ContentBlock; index: number }) {
           <span className="block font-display text-xl font-bold leading-7 text-brand-red">
             {guide.chapterTitle(index + 1, stripNumber(block.title))}
           </span>
-          <span className="mt-2 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+          <span className="mt-2 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">
             {guide.points(points)} · {minutes} min
           </span>
         </span>
@@ -169,17 +169,28 @@ export default function EducationGuidePage() {
   const common = usePortalCommon();
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
-  const resource = mediaResources.find((item) => item.slug === slug);
+  const own = mediaResources.find((item) => item.slug === slug && item.blocks.length > 0);
+  // Guide publié depuis le tableau de bord : son contenu complet est lu dans l'API.
+  const published = usePublishedGuide(own ? null : (slug ?? null));
+  const resource = own ?? published.resource;
 
   // Le retour en haut de page à chaque navigation est géré par PublicLayout.
   usePageTitle(resource?.title);
+
+  if (!resource && published.loading) {
+    return (
+      <PublicLayout>
+        <main className="min-h-[60vh] bg-gray-100" aria-busy="true" />
+      </PublicLayout>
+    );
+  }
 
   if (!resource) {
     return <NotFoundState title={guide.notFoundTitle} text={guide.notFoundText} backTo={ROUTES.education} backLabel={guide.backLabel} />;
   }
 
   const minutes = readingMinutes(resource);
-  const index = mediaResources.findIndex((item) => item.slug === resource.slug);
+  const index = Math.max(0, mediaResources.findIndex((item) => item.slug === resource.slug));
   const previous = mediaResources[(index - 1 + mediaResources.length) % mediaResources.length];
   const next = mediaResources[(index + 1) % mediaResources.length];
   const others = mediaResources.filter((item) => item.slug !== resource.slug).slice(0, 5);
@@ -187,7 +198,7 @@ export default function EducationGuidePage() {
   return (
     <PublicLayout>
       <ReadingProgress />
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
@@ -203,7 +214,7 @@ export default function EducationGuidePage() {
           <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
             <span
               aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/70"
+              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
             />
             <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
             <p className="pt-rise relative inline-flex rounded-full bg-white px-4 py-1 text-xs font-semibold text-brand-red shadow-sm">
@@ -224,8 +235,8 @@ export default function EducationGuidePage() {
                 className={`relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br ${MEDIA_TONE[resource.category]} shadow-lg`}
               >
                 <span className="pt-float absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10" />
-                <span className="pt-float-slow absolute -bottom-16 left-10 h-48 w-48 rounded-full border-[22px] border-white/15" />
-                <span className="pt-pop material-symbols-outlined relative text-[110px] text-white">{resource.icon}</span>
+                <span className="pt-float-slow absolute -bottom-16 left-10 h-48 w-48 rounded-full border-[1.375rem] border-white/15" />
+                <span className="pt-pop material-symbols-outlined relative text-[6.875rem] text-white">{resource.icon}</span>
               </div>
 
               {/* Introduction */}
@@ -239,7 +250,7 @@ export default function EducationGuidePage() {
 
               {/* Ce que vous allez apprendre */}
               <h2 className="mt-9 font-display text-xl font-bold text-gray-900">{guide.learnTitle}</h2>
-              <ul className="mt-4 grid gap-x-8 gap-y-2.5 text-[15px] text-gray-700 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-gray-700 sm:grid-cols-2">
                 {resource.blocks.map((block, blockIndex) => (
                   <li key={block.title}>
                     <a href={`#partie-${blockIndex + 1}`} className="group flex items-start gap-3 transition-colors hover:text-brand-red">
@@ -280,7 +291,7 @@ export default function EducationGuidePage() {
                     to={resourcePath(item.slug)}
                     className="group rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                   >
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">{label}</span>
+                    <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">{label}</span>
                     <span className="mt-2 block font-display text-lg font-bold leading-6 text-gray-900 group-hover:text-brand-red">
                       {item.title}
                     </span>
@@ -312,7 +323,7 @@ export default function EducationGuidePage() {
                   </span>
                   <div>
                     <p className="font-display text-lg font-bold leading-6 text-gray-900">{guide.team}</p>
-                    <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">{guide.teamRole}</p>
+                    <p className="mt-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">{guide.teamRole}</p>
                   </div>
                 </div>
                 {activeSocials.length > 0 && (
@@ -346,7 +357,7 @@ export default function EducationGuidePage() {
                         <span className="block text-sm font-semibold leading-5 text-gray-900 transition-colors group-hover:text-brand-red">
                           {item.title}
                         </span>
-                        <span className="mt-1 block text-[11px] text-gray-500">
+                        <span className="mt-1 block text-[0.6875rem] text-gray-500">
                           {categoryLabels[item.category]} · {c.shortTime(readingMinutes(item))}
                         </span>
                       </Link>

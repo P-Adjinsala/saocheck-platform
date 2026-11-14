@@ -177,7 +177,7 @@ export default function SoumettreInformationPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-6xl rounded-[2rem] bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
           <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             {/* Texte */}
@@ -451,7 +451,7 @@ export default function SoumettreInformationPage() {
                             )}
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-medium text-gray-800">{file.name}</span>
-                              <span className="block text-[11px] text-gray-500">{c.fileSize((file.size / (1024 * 1024)).toFixed(1))}</span>
+                              <span className="block text-[0.6875rem] text-gray-500">{c.fileSize((file.size / (1024 * 1024)).toFixed(1))}</span>
                             </span>
                             <button
                               type="button"

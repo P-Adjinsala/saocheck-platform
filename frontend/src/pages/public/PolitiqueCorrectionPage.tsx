@@ -44,7 +44,7 @@ export default function PolitiqueCorrectionPage() {
           ))}
         </ul>
         {scope.after?.map((text) => (
-          <p key={text} className="mt-5 max-w-3xl text-[15px] leading-7 text-gray-700">
+          <p key={text} className="mt-5 max-w-3xl text-[0.9375rem] leading-7 text-gray-700">
             {text}
           </p>
         ))}
@@ -114,7 +114,7 @@ export default function PolitiqueCorrectionPage() {
         as="section"
         className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-red-900 p-8 text-white shadow-xl sm:p-10"
       >
-        <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[22px] border-white/10" />
+        <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[1.375rem] border-white/10" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl font-extrabold">{final.title}</h2>

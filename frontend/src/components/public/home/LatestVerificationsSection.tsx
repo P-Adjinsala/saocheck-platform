@@ -98,7 +98,7 @@ export default function LatestVerificationsSection() {
 
   return (
     <section className="relative overflow-hidden bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <span aria-hidden="true" className="absolute -right-24 top-10 h-72 w-72 rounded-full border-[28px] border-brand-red/5" />
+      <span aria-hidden="true" className="absolute -right-24 top-10 h-72 w-72 rounded-full border-[1.75rem] border-brand-red/5" />
 
       <div className="relative mx-auto max-w-7xl">
         <SectionHeading
@@ -130,7 +130,7 @@ export default function LatestVerificationsSection() {
                     }`}
                   >
                     {tab.label}
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] ${isActive ? "bg-white/20" : "bg-white text-gray-500"}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[0.6875rem] ${isActive ? "bg-white/20" : "bg-white text-gray-500"}`}>
                       {tab.count}
                     </span>
                   </button>

@@ -9,8 +9,9 @@ Revision ID: 0005_ai
 """
 
 import sqlalchemy as sa
-from alembic import op
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision = "0005_ai"
 down_revision = "0004_dashboard"

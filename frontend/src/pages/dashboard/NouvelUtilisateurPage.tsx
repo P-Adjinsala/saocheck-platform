@@ -34,7 +34,7 @@ const ROLE_STYLE: Record<UserRole, { icon: string; gradient: string; dot: string
 };
 
 const field =
-  "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-lg border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 const fieldError = "bg-brand-light ring-2 ring-brand-red/30";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -113,8 +113,8 @@ function MemberState({ kind, onRetry }: { kind: "loading" | "error" | "notFound"
   return (
     <AppShell>
       <div className="flex min-h-full items-center justify-center bg-gray-100 p-6">
-        <div className="max-w-md rounded-3xl bg-white p-8 text-center ring-1 ring-gray-200">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-xl text-brand-red">
+        <div className="max-w-md rounded-xl bg-white p-8 text-center ring-1 ring-gray-200">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-brand-light text-xl text-brand-red">
             <i className={`fa-solid ${notFound ? "fa-user-slash" : "fa-plug-circle-exclamation"}`} aria-hidden="true" />
           </span>
           <h1 className="mt-4 font-display text-xl font-bold text-gray-900">
@@ -286,16 +286,16 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
+          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
             <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50" />
             <span className="pointer-events-none absolute -bottom-20 right-28 h-40 w-40 rounded-full bg-red-300/30" />
             <nav aria-label={tr("member.breadcrumb", "Fil d'Ariane")} className="relative flex items-center gap-2 text-xs font-semibold text-gray-500">
               <button type="button" onClick={() => navigate("/administration")} className="transition hover:text-brand-red">
                 {tr("administration.title", "Console d'administration")}
               </button>
-              <i className="fa-solid fa-chevron-right text-[9px]" aria-hidden="true" />
+              <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
               <span className="text-gray-800">{isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}</span>
             </nav>
             <div className="relative mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -320,9 +320,9 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
             {/* ============================ Formulaire ============================ */}
-            <form onSubmit={submit} noValidate className="rounded-3xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+            <form onSubmit={submit} noValidate className="rounded-xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
               <div className="relative space-y-9">
                 {/* 1. Identité */}
                 <Step index={1} title={tr("member.identity", "Identité")} hint={tr("member.identityHint", "Les informations visibles par le reste de l'équipe.")} done={identityDone}>
@@ -389,11 +389,11 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                           role="radio"
                           aria-checked={active}
                           onClick={() => update("role", role)}
-                          className={`group flex items-start gap-3 rounded-2xl p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+                          className={`group flex items-start gap-3 rounded-lg p-4 text-left transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${
                             active ? "bg-white shadow-lg ring-2 ring-gray-900" : "bg-gray-50 ring-1 ring-gray-200"
                           }`}
                         >
-                          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-sm ${ROLE_STYLE[role].gradient}`}>
+                          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm ${ROLE_STYLE[role].gradient}`}>
                             <i className={`fa-solid ${ROLE_STYLE[role].icon}`} aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -408,7 +408,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                     })}
                   </div>
                   {form.role === "administrator" && (
-                    <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+                    <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
                       <i className="fa-solid fa-triangle-exclamation mt-0.5" aria-hidden="true" />
                       {tr("member.adminWarning", "Ce rôle donne un accès complet. Réservez-le aux responsables de la plateforme.")}
                     </p>
@@ -442,7 +442,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                             role="radio"
                             aria-checked={active}
                             onClick={() => update("access", mode)}
-                            className={`flex items-start gap-3 rounded-2xl p-4 text-left transition duration-300 ${
+                            className={`flex items-start gap-3 rounded-lg p-4 text-left transition duration-300 ${
                               active ? "bg-gray-900 text-white shadow-lg" : "bg-gray-50 text-gray-700 ring-1 ring-gray-200 hover:bg-white hover:shadow-sm"
                             }`}
                           >
@@ -461,7 +461,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                     <div className="space-y-4">
                       <div>
                         <p className="text-sm font-semibold text-gray-700">{tr("member.status", "Statut du compte")}</p>
-                        <div role="radiogroup" className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-gray-100 p-1 sm:max-w-md">
+                        <div role="radiogroup" className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1 sm:max-w-md">
                           {(["active", "pending", "disabled"] as UserStatus[]).map((s) => (
                             <button
                               key={s}
@@ -492,7 +492,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                   )}
 
                   {needsPassword && (
-                    <div className="mt-4 grid gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 sm:grid-cols-2">
+                    <div className="mt-4 grid gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 sm:grid-cols-2">
                       <Label text={`${tr("member.password", "Mot de passe")} *`} error={errors.password}>
                         <div className="relative">
                           <input
@@ -563,7 +563,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
               </div>
 
               {formError && (
-                <p role="alert" className="mt-8 rounded-2xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
+                <p role="alert" className="mt-8 rounded-lg bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
                   {formError}
                 </p>
               )}
@@ -596,10 +596,10 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
             {/* ============================ Panneau latéral ============================ */}
             <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
               {/* Carte du membre */}
-              <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
+              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
                 <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
-                <p className="relative text-[10px] font-bold uppercase tracking-widest text-white/60">{tr("member.preview", "Aperçu dans l'annuaire")}</p>
-                <div className="relative mt-4 rounded-2xl bg-white p-5 text-gray-900 shadow-xl">
+                <p className="relative text-[0.625rem] font-bold uppercase tracking-widest text-white/60">{tr("member.preview", "Aperçu dans l'annuaire")}</p>
+                <div className="relative mt-4 rounded-lg bg-white p-5 text-gray-900 shadow-xl">
                   <div className="flex items-center gap-4">
                     <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-display text-lg font-extrabold text-white ring-4 ring-gray-100 ${style.gradient}`}>
                       {form.name.trim() ? initialsOf(form.name) : <i className="fa-solid fa-user text-base" aria-hidden="true" />}
@@ -610,12 +610,12 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-bold text-gray-700">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-[0.6875rem] font-bold text-gray-700">
                       <span className={`h-2 w-2 rounded-full ${style.dot}`} />
                       {roleLabel(form.role)}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${
                         shownStatus === "active" ? "bg-green-50 text-green-700" : shownStatus === "pending" ? "bg-amber-50 text-amber-700" : "bg-gray-100 text-gray-500"
                       }`}
                     >
@@ -630,20 +630,20 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
               </section>
 
               {/* Permissions */}
-              <section className="rounded-3xl bg-white p-6 ring-1 ring-gray-200">
+              <section className="rounded-xl bg-white p-6 ring-1 ring-gray-200">
                 <div className="flex items-center gap-3">
                   <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white ${style.gradient}`}>
                     <i className={`fa-solid ${style.icon}`} aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("member.canDo", "Ce que ce rôle permet")}</p>
+                    <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("member.canDo", "Ce que ce rôle permet")}</p>
                     <p className="font-display text-base font-bold text-gray-900">{roleLabel(form.role)}</p>
                   </div>
                 </div>
                 <ul className="mt-4 space-y-2.5">
                   {permissions[form.role].map((perm) => (
                     <li key={perm} className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 text-[10px] text-green-700">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 text-[0.625rem] text-green-700">
                         <i className="fa-solid fa-check" aria-hidden="true" />
                       </span>
                       {perm}
@@ -653,7 +653,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
               </section>
 
               {!isEdit && (
-                <section className="rounded-3xl bg-brand-light p-6 ring-1 ring-brand-red/10">
+                <section className="rounded-xl bg-brand-light p-6 ring-1 ring-brand-red/10">
                   <p className="flex items-center gap-2 text-sm font-bold text-brand-red">
                     <i className="fa-solid fa-circle-info" aria-hidden="true" />
                     {tr("member.next", "Et ensuite ?")}

@@ -9,6 +9,8 @@ import { usePortalCommon } from "../../content/public/common";
 import { activitesContent } from "../../content/public/activites";
 import { activityPath, useActivityCategories } from "../../data/activities";
 import { useLocalized } from "../../i18n/localized";
+import PublishedArticles from "../../components/public/PublishedArticles";
+import { ARTICLE_TYPES, usePublishedPublications } from "../../services/publicPublications";
 
 // Page d'une catégorie d'activités (formations, sensibilisation, campagnes…).
 // Même cadre que les rubriques du site : carte blanche sur fond gris et bandeau titre.
@@ -18,6 +20,9 @@ export default function ActiviteDetailPage() {
   const common = usePortalCommon();
   const activityCategories = useActivityCategories();
   const category = activityCategories.find((item) => item.slug === slug);
+  // Catégorie « Publications » : les articles et rapports publiés depuis le tableau de bord.
+  const articles = usePublishedPublications(ARTICLE_TYPES, slug === "publications");
+  const published = articles.data ?? [];
   usePageTitle(category?.title);
 
   if (!category) {
@@ -28,7 +33,7 @@ export default function ActiviteDetailPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
@@ -46,14 +51,14 @@ export default function ActiviteDetailPage() {
           <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
             <span
               aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[18px] border-white/70"
+              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
             />
             <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
             <span
               aria-hidden="true"
               className="pt-pop relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md"
             >
-              <span className="material-symbols-outlined text-[34px]">{category.icon}</span>
+              <span className="material-symbols-outlined text-[2.125rem]">{category.icon}</span>
             </span>
             <h1 className="pt-rise relative mx-auto mt-5 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
               {category.title}
@@ -66,6 +71,11 @@ export default function ActiviteDetailPage() {
           <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
             {/* Activités de la catégorie */}
             <section aria-label={detail.itemsLabel(category.title)}>
+              {published.length > 0 && (
+                <div className={category.items.length > 0 ? "mb-10" : ""}>
+                  <PublishedArticles items={published} />
+                </div>
+              )}
               {category.items.length > 0 ? (
                 <ol className="relative space-y-6 border-l-2 border-gray-100 pl-8">
                   {category.items.map((item, index) => (
@@ -95,7 +105,7 @@ export default function ActiviteDetailPage() {
                     </Reveal>
                   ))}
                 </ol>
-              ) : (
+              ) : published.length > 0 || articles.loading ? null : (
                 <Reveal className="relative overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
                   <span aria-hidden="true" className="pt-float absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
                   <span
@@ -116,7 +126,7 @@ export default function ActiviteDetailPage() {
 
             {/* Autres catégories */}
             <aside aria-label={detail.othersTitle} className="lg:sticky lg:top-28 lg:self-start">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{detail.othersTitle}</p>
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{detail.othersTitle}</p>
               <ul className="mt-4 space-y-3">
                 {others.map((item, index) => (
                   <Reveal as="li" key={item.slug} delay={index * 70}>
@@ -128,7 +138,7 @@ export default function ActiviteDetailPage() {
                         aria-hidden="true"
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-300 group-hover:bg-brand-red group-hover:text-white"
                       >
-                        <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
+                        <span className="material-symbols-outlined text-[1.375rem]">{item.icon}</span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-sm font-bold text-gray-900">{item.title}</span>

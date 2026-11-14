@@ -49,7 +49,7 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
           {/* Icône dans le rail */}
           <span className="flex w-[4.5rem] shrink-0 justify-center">
             <span
-              className={`flex h-9 w-9 items-center justify-center rounded-xl text-[15px] transition-all duration-300 ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl text-[0.9375rem] transition-all duration-300 ${
                 isActive ? "bg-white text-gray-600 shadow-md shadow-gray-700/20" : "text-white/70 group-hover:bg-white/15 group-hover:text-white"
               }`}
             >
@@ -79,7 +79,7 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
             )}
             <span className="truncate">{tr(item.labelKey, item.fallback)}</span>
             {(badges[item.to] ?? item.badge) ? (
-              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1.5 text-[10px] font-extrabold text-white">
+              <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-red px-1.5 text-[0.625rem] font-extrabold text-white">
                 {badges[item.to] ?? item.badge}
                 <span className="sr-only"> {tr("navigation.pending", "en attente")}</span>
               </span>
@@ -121,7 +121,7 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
                 navigate("/dashboard");
                 onClose?.();
               }}
-              className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md shadow-gray-700/20 transition hover:scale-105"
+              className="relative flex h-10 w-10 items-center justify-center rounded-lg bg-white text-brand-red shadow-md shadow-gray-700/20 transition hover:scale-105"
               aria-label={tr("navigation.dashboard", "Tableau de bord")}
             >
               <i className="fa-solid fa-check" aria-hidden="true" />
@@ -130,7 +130,7 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
           </span>
           <span className="min-w-0 flex-1 pl-5">
             <span className="block font-display text-xl font-extrabold leading-tight tracking-tight">SaoCheck.AI</span>
-            <span className="mt-0.5 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.16em] text-white/65">Fact-checking Chad</span>
+            <span className="mt-0.5 block whitespace-nowrap text-[0.5625rem] font-bold uppercase tracking-[0.16em] text-white/65">Fact-checking Chad</span>
           </span>
           <button
             type="button"

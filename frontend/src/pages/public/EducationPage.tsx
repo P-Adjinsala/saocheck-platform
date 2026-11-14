@@ -22,7 +22,7 @@ import { useLocalized } from "../../i18n/localized";
 function SectionLabel({ children }: { children: string }) {
   return (
     <div className="border-b border-gray-200 pb-2">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-700">{children}</h2>
+      <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-700">{children}</h2>
     </div>
   );
 }
@@ -128,7 +128,7 @@ export default function EducationPage() {
           {/* Grand visuel à la une */}
           <section aria-label={c.featured} className="mt-6">
             <article
-              className="pt-rise relative flex min-h-[380px] items-end overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red text-white sm:min-h-[420px]"
+              className="pt-rise relative flex min-h-[23.75rem] items-end overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red text-white sm:min-h-[26.25rem]"
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
               onFocus={() => setPaused(true)}
@@ -137,19 +137,19 @@ export default function EducationPage() {
             >
               <span
                 aria-hidden="true"
-                className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[28px] border-white/10 motion-safe:animate-spin [animation-duration:80s]"
+                className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[1.75rem] border-white/10 motion-safe:animate-spin [animation-duration:80s]"
               />
               <span aria-hidden="true" className="pt-float absolute right-24 top-24 h-40 w-40 rounded-full bg-white/10 blur-xl" />
               <span
                 key={`icon-${current.slug}`}
                 aria-hidden="true"
-                className="pt-fade material-symbols-outlined absolute bottom-6 right-10 hidden text-[260px] leading-none text-white/10 sm:block"
+                className="pt-fade material-symbols-outlined absolute bottom-6 right-10 hidden text-[16.25rem] leading-none text-white/10 sm:block"
               >
                 {current.icon}
               </span>
 
               <div key={current.slug} className="pt-rise relative w-full max-w-2xl p-6 sm:p-10" aria-live="polite">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80">{categoryLabels[current.category]}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/80">{categoryLabels[current.category]}</p>
                 <h2 className="mt-3 font-display text-3xl font-semibold leading-tight sm:text-4xl">{current.title}</h2>
                 <p className="mt-4 max-w-xl text-sm leading-6 text-white/80">{current.description}</p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-4 text-xs text-white/75">
@@ -216,12 +216,12 @@ export default function EducationPage() {
               {briefs.map((resource, index) => (
                 <Reveal as="li" key={resource.slug} delay={index * 90}>
                   <Link to={resourcePath(resource.slug)} className="group flex items-center gap-3">
-                    <Tile resource={resource} className="h-14 w-[4.5rem] shrink-0 rounded-md text-[28px]" />
+                    <Tile resource={resource} className="h-14 w-[4.5rem] shrink-0 rounded-md text-[1.75rem]" />
                     <span>
                       <span className="line-clamp-2 text-sm font-semibold leading-5 text-gray-900 group-hover:text-brand-red">
                         {resource.title}
                       </span>
-                      <span className="mt-1 block text-[11px] text-gray-500">
+                      <span className="mt-1 block text-[0.6875rem] text-gray-500">
                         {categoryLabels[resource.category]} · {c.shortTime(readingMinutes(resource))}
                       </span>
                     </span>
@@ -241,9 +241,9 @@ export default function EducationPage() {
                     <Link to={resourcePath(resource.slug)} className="group block">
                       <Tile
                         resource={resource}
-                        className="aspect-[4/3] w-full rounded-xl text-[64px] transition-transform duration-500 group-hover:scale-[1.02]"
+                        className="aspect-[4/3] w-full rounded-xl text-[4rem] transition-transform duration-500 group-hover:scale-[1.02]"
                       />
-                      <span className="mt-2 block text-[11px] text-gray-500">
+                      <span className="mt-2 block text-[0.6875rem] text-gray-500">
                         {categoryLabels[resource.category]} · {c.readingTime(readingMinutes(resource))}
                       </span>
                       <span className="mt-1 block font-display text-base font-semibold leading-6 text-gray-900 group-hover:text-brand-red">
@@ -265,7 +265,7 @@ export default function EducationPage() {
                       <span className="block text-sm font-semibold leading-5 text-gray-900 group-hover:text-brand-red">
                         {resource.title}
                       </span>
-                      <span className="mt-1.5 block text-[11px] text-gray-500">
+                      <span className="mt-1.5 block text-[0.6875rem] text-gray-500">
                         {categoryLabels[resource.category]} · {c.shortTime(readingMinutes(resource))}
                       </span>
                     </Link>

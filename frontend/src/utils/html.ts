@@ -11,8 +11,11 @@ export function htmlToText(html: string): string {
     .replace(/&nbsp;/g, " ")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&apos;/g, "'")
     .replace(/&quot;/g, '"')
+    // Entités numériques : le nettoyeur de l'API écrit l'apostrophe « &#x27; » (hexadécimal).
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
     .replace(/&amp;/g, "&") // en dernier, pour ne pas décoder deux fois
     .replace(/\s+/g, " ")
     .trim();

@@ -232,9 +232,9 @@ function downloadText(filename: string, content: string) {
 /* Éléments visuels réutilisables                                      */
 /* ================================================================== */
 
-const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg sm:p-7";
+const card = "rounded-xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg sm:p-7";
 const field =
-  "mt-2 w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "mt-2 w-full rounded-lg border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20 disabled:cursor-not-allowed disabled:opacity-60";
 const invalidField = "bg-white ring-2 ring-brand-red/40";
 
 function inputClass(error?: string, extra = ""): string {
@@ -713,7 +713,7 @@ function SettingsView({ user }: { user: User }) {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
           <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -740,7 +740,7 @@ function SettingsView({ user }: { user: User }) {
           {feedback && (
             <div
               role={feedback.tone === "error" ? "alert" : "status"}
-              className={`flex items-center gap-3 rounded-2xl bg-white px-5 py-3.5 text-sm font-semibold text-gray-800 shadow-sm ring-1 ${
+              className={`flex items-center gap-3 rounded-lg bg-white px-5 py-3.5 text-sm font-semibold text-gray-800 shadow-sm ring-1 ${
                 feedback.tone === "error" ? "ring-brand-red/30" : "ring-green-200"
               }`}
             >
@@ -808,7 +808,7 @@ function SettingsView({ user }: { user: User }) {
                   </button>
 
                   {photoMenuOpen && (
-                    <div role="menu" className="absolute left-1/2 top-full z-20 mt-3 w-60 -translate-x-1/2 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-gray-200">
+                    <div role="menu" className="absolute left-1/2 top-full z-20 mt-3 w-60 -translate-x-1/2 rounded-lg bg-white p-2 shadow-xl ring-1 ring-gray-200">
                       <button
                         type="button"
                         role="menuitem"
@@ -829,7 +829,7 @@ function SettingsView({ user }: { user: User }) {
                           {t("settings.removePhoto")}
                         </button>
                       )}
-                      <p className="px-3 pb-1 pt-2 text-[11px] text-gray-400">{t("settings.photoFormats")}</p>
+                      <p className="px-3 pb-1 pt-2 text-[0.6875rem] text-gray-400">{t("settings.photoFormats")}</p>
                     </div>
                   )}
 
@@ -857,7 +857,7 @@ function SettingsView({ user }: { user: User }) {
                 <div className="min-w-0 flex-1 text-center sm:text-left">
                   <div className="flex flex-wrap items-center justify-center gap-2 pr-8 sm:justify-start">
                     <h2 className="font-display text-2xl font-extrabold tracking-tight text-gray-900">{user.full_name}</h2>
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_TONE[user.status]}`}>
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${STATUS_TONE[user.status]}`}>
                       <i className="fa-solid fa-circle-check" aria-hidden="true" />
                       {statusLabel}
                     </span>
@@ -900,18 +900,18 @@ function SettingsView({ user }: { user: User }) {
                   <p className="text-xs font-semibold text-gray-400">{t("settings.accountStatus")}</p>
                   <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900">{statusLabel}</p>
                 </div>
-                <span className={`mb-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${STATUS_TONE[user.status]}`}>{roleLabel}</span>
+                <span className={`mb-1 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${STATUS_TONE[user.status]}`}>{roleLabel}</span>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-3">
                 {accountTiles.map((tile) => (
                   <div
                     key={tile.icon}
-                    className="group flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-white p-3 text-center shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:ring-brand-red/40"
+                    className="group flex flex-col items-center justify-center gap-1.5 rounded-lg bg-white p-3 text-center shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:ring-brand-red/40"
                   >
                     <i className={`fa-solid ${tile.icon} text-lg text-gray-700 transition group-hover:text-brand-red`} aria-hidden="true" />
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">{tile.label}</span>
-                    <span className="text-[11px] font-semibold leading-tight text-gray-700">{tile.value}</span>
+                    <span className="text-[0.625rem] font-semibold uppercase tracking-wide text-gray-400">{tile.label}</span>
+                    <span className="text-[0.6875rem] font-semibold leading-tight text-gray-700">{tile.value}</span>
                   </div>
                 ))}
               </div>
@@ -1082,7 +1082,7 @@ function SettingsView({ user }: { user: User }) {
                             >
                               <span className={`h-3 w-3 rounded-full transition ${on ? "bg-brand-red" : "bg-transparent"}`} />
                             </span>
-                            <div className={`flex items-center gap-4 rounded-2xl p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${item.tone}`}>
+                            <div className={`flex items-center gap-4 rounded-lg p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${item.tone}`}>
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm">
                                 <i className={`fa-solid ${item.icon}`} aria-hidden="true" />
                               </span>
@@ -1091,7 +1091,7 @@ function SettingsView({ user }: { user: User }) {
                                 <p className="mt-0.5 text-xs text-gray-500">{item.text}</p>
                               </div>
                               <span
-                                className={`hidden rounded-md px-2 py-0.5 text-[10px] font-bold uppercase sm:inline ${
+                                className={`hidden rounded-md px-2 py-0.5 text-[0.625rem] font-bold uppercase sm:inline ${
                                   on ? "bg-green-600 text-white" : "bg-gray-300 text-gray-700"
                                 }`}
                               >
@@ -1135,7 +1135,7 @@ function SettingsView({ user }: { user: User }) {
                             aria-checked={active}
                             disabled={savingPrefs}
                             onClick={() => chooseLanguage(l.value)}
-                            className={`relative flex flex-col items-start gap-3 rounded-2xl p-5 text-start transition duration-300 hover:-translate-y-1 hover:shadow-lg disabled:cursor-wait disabled:hover:translate-y-0 ${
+                            className={`relative flex flex-col items-start gap-3 rounded-lg p-5 text-start transition duration-300 hover:-translate-y-1 hover:shadow-lg disabled:cursor-wait disabled:hover:translate-y-0 ${
                               active ? "bg-gradient-to-br from-brand-red to-red-900 text-white shadow-md shadow-brand-red/25" : "bg-gray-50 ring-1 ring-gray-200"
                             }`}
                           >
@@ -1161,7 +1161,7 @@ function SettingsView({ user }: { user: User }) {
                         );
                       })}
                     </div>
-                    <p className="mt-5 flex items-center gap-3 rounded-2xl bg-brand-light px-4 py-3 text-sm text-gray-700" dir={language === "ar" ? "rtl" : "ltr"}>
+                    <p className="mt-5 flex items-center gap-3 rounded-lg bg-brand-light px-4 py-3 text-sm text-gray-700" dir={language === "ar" ? "rtl" : "ltr"}>
                       <i className="fa-solid fa-circle-info text-brand-red" aria-hidden="true" />
                       {currentLanguage.status}
                     </p>
@@ -1173,8 +1173,8 @@ function SettingsView({ user }: { user: User }) {
                   <div>
                     <p className="text-sm text-gray-500">{t("settings.securityHint")}</p>
 
-                    <div className="mt-5 flex items-center gap-4 rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200">
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-gray-700 shadow-sm">
+                    <div className="mt-5 flex items-center gap-4 rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white text-gray-700 shadow-sm">
                         <i className="fa-solid fa-laptop text-lg" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -1183,15 +1183,15 @@ function SettingsView({ user }: { user: User }) {
                           {remembered ? t("settings.sessionRemembered") : t("settings.sessionTab")} • {t("settings.lastLogin")} : {lastLogin}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-[11px] font-bold text-green-700">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-[0.6875rem] font-bold text-green-700">
                         <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
                         {t("common.active")}
                       </span>
                     </div>
 
-                    <form onSubmit={changePassword} noValidate className="mt-4 rounded-2xl bg-brand-light/60 p-5">
+                    <form onSubmit={changePassword} noValidate className="mt-4 rounded-lg bg-brand-light/60 p-5">
                       <div className="flex items-start gap-4">
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-red shadow-sm">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white text-brand-red shadow-sm">
                           <i className="fa-solid fa-key text-lg" aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
@@ -1287,7 +1287,7 @@ function SettingsView({ user }: { user: User }) {
                       ].map((pref) => (
                         <li
                           key={pref.icon}
-                          className="flex items-center gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
+                          className="flex items-center gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
                         >
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm">
                             <i className={`fa-solid ${pref.icon}`} aria-hidden="true" />
@@ -1296,7 +1296,7 @@ function SettingsView({ user }: { user: User }) {
                             <p className="text-sm font-bold text-gray-900">{pref.title}</p>
                             <p className="mt-0.5 text-xs text-gray-500">{pref.text}</p>
                           </div>
-                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${pref.badgeTone}`}>{pref.badge}</span>
+                          <span className={`rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${pref.badgeTone}`}>{pref.badge}</span>
                         </li>
                       ))}
                     </ul>
@@ -1306,7 +1306,7 @@ function SettingsView({ user }: { user: User }) {
             </section>
 
             {/* Carte rôle (couleur pleine) */}
-            <section className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20">
+            <section className="relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20">
               <span className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border border-white/15" />
               <span className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full border border-white/15" />
               <span className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/5" />
@@ -1320,7 +1320,7 @@ function SettingsView({ user }: { user: User }) {
                 {ROLE_PERMISSIONS[user.role].map((perm) => (
                   <li key={perm} className="flex items-start gap-3 text-sm">
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15">
-                      <i className="fa-solid fa-check text-[10px]" aria-hidden="true" />
+                      <i className="fa-solid fa-check text-[0.625rem]" aria-hidden="true" />
                     </span>
                     {t(`member.perm.${perm}`)}
                   </li>
@@ -1328,7 +1328,7 @@ function SettingsView({ user }: { user: User }) {
               </ul>
 
               <div className="relative mt-auto pt-8">
-                <div className="rounded-2xl bg-white/10 p-4 text-sm leading-relaxed text-white/85 ring-1 ring-white/15 backdrop-blur-sm">
+                <div className="rounded-lg bg-white/10 p-4 text-sm leading-relaxed text-white/85 ring-1 ring-white/15 backdrop-blur-sm">
                   {t(`member.roleDesc.${user.role}`)}
                 </div>
               </div>

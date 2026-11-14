@@ -7,7 +7,9 @@ import { ROUTES, THEMATIQUES } from "../../constants/editorial";
 import { activitesContent } from "../../content/public/activites";
 import { activityPath, useActivityCategories } from "../../data/activities";
 import { useMediaResources } from "../../data/mediaResources";
+import PublishedArticles, { publishedArticlesContent } from "../../components/public/PublishedArticles";
 import { useLocalized } from "../../i18n/localized";
+import { ARTICLE_TYPES, usePublishedPublications } from "../../services/publicPublications";
 
 // Deuxième carte mise en avant, comme dans le modèle.
 const HIGHLIGHTED_INDEX = 1;
@@ -16,6 +18,9 @@ export default function ActivitesPage() {
   const c = useLocalized(activitesContent);
   const activityCategories = useActivityCategories();
   const guides = useMediaResources();
+  const articles = usePublishedPublications(ARTICLE_TYPES);
+  const latest = (articles.data ?? []).slice(0, 3);
+  const a = useLocalized(publishedArticlesContent);
   usePageTitle(c.title);
 
   // Chiffres réels du site : catégories d'activités, guides pratiques et thématiques couvertes.
@@ -84,7 +89,7 @@ export default function ActivitesPage() {
                         }`}
                       />
                       <span
-                        className={`material-symbols-outlined relative text-[72px] transition-transform duration-500 group-hover:scale-110 ${
+                        className={`material-symbols-outlined relative text-[4.5rem] transition-transform duration-500 group-hover:scale-110 ${
                           isHighlight ? "text-white" : "text-brand-red"
                         }`}
                       >
@@ -124,6 +129,25 @@ export default function ActivitesPage() {
               </Link>
             </Reveal>
           </ul>
+
+          {/* Articles et rapports publiés depuis le tableau de bord (affichés dès qu'il y en a un) */}
+          {latest.length > 0 && (
+            <section aria-label={a.title} className="mt-16">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <span className="inline-block rounded-md rounded-tl-none bg-brand-red/10 px-4 py-1 text-xs font-semibold text-brand-red">
+                    {a.eyebrow}
+                  </span>
+                  <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">{a.title}</h2>
+                  <p className="mt-2 max-w-2xl text-base leading-7 text-gray-600">{a.intro}</p>
+                </div>
+                <PillLink to={activityPath("publications")}>{a.seeAll}</PillLink>
+              </div>
+              <div className="mt-8">
+                <PublishedArticles items={latest} />
+              </div>
+            </section>
+          )}
 
           {/* Chiffres */}
           <Reveal

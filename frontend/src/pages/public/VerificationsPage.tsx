@@ -181,7 +181,7 @@ export default function VerificationsPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           {/* Titre et filtres */}
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -284,7 +284,7 @@ export default function VerificationsPage() {
             <section className="mt-10 grid gap-8 lg:grid-cols-[1.75fr_1fr]" aria-label={c.featured}>
               <Link
                 to={href(featured)}
-                className="pt-rise group relative flex min-h-[340px] items-end overflow-hidden rounded-3xl bg-gray-900 lg:min-h-[430px]"
+                className="pt-rise group relative flex min-h-[21.25rem] items-end overflow-hidden rounded-3xl bg-gray-900 lg:min-h-[26.875rem]"
               >
                 {featured.image && (
                   <img

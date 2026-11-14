@@ -43,7 +43,7 @@ const hatch: CSSProperties = {
   backgroundImage: "repeating-linear-gradient(135deg, rgb(209 213 219) 0 2px, transparent 2px 8px)",
 };
 
-const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
+const card = "rounded-xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
 
 function ArrowCapsule({ inverted = false }: { inverted?: boolean }) {
   return (
@@ -211,9 +211,9 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-[1600px] space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ===================== En-tête ===================== */}
-          <header className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+          <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
                 {t("dashboard.title")}
@@ -264,7 +264,7 @@ export default function DashboardPage() {
 
           {/* Données indisponibles */}
           {overview.error ? (
-            <div role="alert" className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-brand-red/20">
+            <div role="alert" className="flex items-center justify-between gap-4 rounded-lg bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-brand-red/20">
               <span className="flex items-center gap-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand-red">
                   <i className="fa-solid fa-plug-circle-exclamation text-xs" aria-hidden="true" />
@@ -278,7 +278,7 @@ export default function DashboardPage() {
           ) : null}
 
           {/* ===================== Indicateurs ===================== */}
-          <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {kpis.map((kpi, index) => {
               const featured = index === 0;
               return (
@@ -286,7 +286,7 @@ export default function DashboardPage() {
                   key={kpi.key}
                   type="button"
                   onClick={() => navigate(kpi.to)}
-                  className={`group relative overflow-hidden rounded-3xl p-6 text-left transition duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1.5 ${
+                  className={`group relative overflow-hidden rounded-xl p-6 text-left transition duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1.5 ${
                     featured
                       ? "bg-gradient-to-br from-brand-red via-red-800 to-red-950 text-white shadow-lg shadow-brand-red/20"
                       : "bg-white text-gray-900 ring-1 ring-gray-200"
@@ -309,7 +309,7 @@ export default function DashboardPage() {
                     }`}
                   >
                     <span
-                      className={`flex h-5 w-6 items-center justify-center rounded-md text-[10px] ring-1 ${
+                      className={`flex h-5 w-6 items-center justify-center rounded-md text-[0.625rem] ring-1 ${
                         featured ? "ring-white/40" : "text-brand-red ring-brand-red/30"
                       }`}
                     >
@@ -323,7 +323,7 @@ export default function DashboardPage() {
           </section>
 
           {/* ========= Ligne 2 : tendance · alerte prioritaire · rapports ========= */}
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-1 gap-5 lg:grid-cols-4">
             {/* Tendance hebdomadaire */}
             <article className={`${card} lg:col-span-2`}>
               <CardTitle
@@ -350,10 +350,10 @@ export default function DashboardPage() {
                           onFocus={() => setHoveredBar(i)}
                           onBlur={() => setHoveredBar(null)}
                           style={{ height: `${Math.max(ratio * 100, 12)}%`, ...(isLow ? hatch : {}) }}
-                          className={`relative w-full max-w-[52px] rounded-full outline-none transition duration-300 motion-safe:hover:scale-x-110 focus-visible:ring-4 focus-visible:ring-brand-red/30 ${tone}`}
+                          className={`relative w-full max-w-[3.25rem] rounded-full outline-none transition duration-300 motion-safe:hover:scale-x-110 focus-visible:ring-4 focus-visible:ring-brand-red/30 ${tone}`}
                         >
                           {active && (
-                            <span className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-bold text-white shadow">
+                            <span className="absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[0.625rem] font-bold text-white shadow">
                               {value}
                             </span>
                           )}
@@ -373,7 +373,7 @@ export default function DashboardPage() {
               <CardTitle title={tr("dashboard.priorityAlert", "Alerte prioritaire")} />
               {topAlert ? (
                 <>
-                  <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-light px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-red">
+                  <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-light px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wide text-brand-red">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full rounded-full bg-brand-red opacity-60 motion-safe:animate-ping" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-red" />
@@ -407,7 +407,7 @@ export default function DashboardPage() {
                   </div>
                 </>
               ) : (
-                <p className="mt-6 flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+                <p className="mt-6 flex flex-1 flex-col items-center justify-center gap-2 rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500">
                   <i className="fa-solid fa-shield-heart text-2xl text-gray-300" aria-hidden="true" />
                   {data ? tr("dashboard.noActiveAlert", "Aucune alerte en attente.") : tr("common.loading", "Chargement…")}
                 </p>
@@ -428,26 +428,26 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => navigate("/publications")}
-                        className="group flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-gray-50"
+                        className="group flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-gray-50"
                       >
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand-red transition duration-300 group-hover:bg-brand-red group-hover:text-white">
                           <i className={`fa-solid ${REPORT_ICONS[report.status] ?? "fa-file-lines"} text-sm`} aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-gray-900">{report.title}</span>
-                          <span className="mt-0.5 block truncate text-[11px] text-gray-500">
+                          <span className="mt-0.5 block truncate text-[0.6875rem] text-gray-500">
                             {verdict && <span className="font-semibold text-gray-800">{verdict.label} · </span>}
                             {tr(`dashboard.factCheckStatus.${report.status}`, FACT_CHECK_STATUS[report.status] ?? report.status)}
                             {report.author ? ` · ${report.author}` : ""}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[11px] text-gray-400">{relativeTime(report.updated_at)}</span>
+                        <span className="shrink-0 text-[0.6875rem] text-gray-400">{relativeTime(report.updated_at)}</span>
                       </button>
                     </li>
                   );
                 })}
                 {data && data.reports.length === 0 && (
-                  <li className="rounded-2xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+                  <li className="rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500">
                     {tr("dashboard.noReport", "Aucune vérification pour le moment.")}
                   </li>
                 )}
@@ -456,7 +456,7 @@ export default function DashboardPage() {
           </section>
 
           {/* ========= Ligne 3 : alertes · confiance IA · sources ========= */}
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-1 gap-5 lg:grid-cols-4">
             {/* Dernières alertes */}
             <article className={`${card} lg:col-span-2`}>
               <CardTitle
@@ -465,7 +465,7 @@ export default function DashboardPage() {
                 action={
                   <PillButton onClick={() => navigate("/veille")}>
                     {t("dashboard.viewMonitoring")}
-                    <i className="fa-solid fa-arrow-right text-[10px]" aria-hidden="true" />
+                    <i className="fa-solid fa-arrow-right text-[0.625rem]" aria-hidden="true" />
                   </PillButton>
                 }
               />
@@ -503,7 +503,7 @@ export default function DashboardPage() {
                     const critical = PRIORITY_RISKS.has(alert.risk_level);
                     return (
                       <li key={alert.id}>
-                        <div className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-gray-50">
+                        <div className="flex items-center gap-3 rounded-lg p-2.5 transition hover:bg-gray-50">
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                               critical ? "bg-brand-light text-brand-red" : "bg-orange-50 text-orange-600"
@@ -516,7 +516,7 @@ export default function DashboardPage() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-gray-900">{alert.title}</p>
-                            <p className="mt-0.5 truncate text-[11px] text-gray-500">
+                            <p className="mt-0.5 truncate text-[0.6875rem] text-gray-500">
                               {[alert.reference, alert.source_name ?? (alert.platform && platformMeta(alert.platform).label), relativeTime(alert.created_at)]
                                 .filter(Boolean)
                                 .join(" · ")}
@@ -531,7 +531,7 @@ export default function DashboardPage() {
                             </p>
                           </div>
                           <span
-                            className={`hidden shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ring-1 sm:inline ${
+                            className={`hidden shrink-0 rounded-md px-2 py-0.5 text-[0.625rem] font-bold uppercase ring-1 sm:inline ${
                               critical ? "text-brand-red ring-brand-red/30" : "text-orange-600 ring-orange-300"
                             }`}
                           >
@@ -549,7 +549,7 @@ export default function DashboardPage() {
                     );
                   })
                 ) : (
-                  <li className="rounded-2xl bg-gray-50 p-8 text-center text-sm text-gray-500">
+                  <li className="rounded-lg bg-gray-50 p-8 text-center text-sm text-gray-500">
                     <i className="fa-solid fa-magnifying-glass mb-2 block text-2xl text-gray-300" aria-hidden="true" />
                     {t("dashboard.noAlertFound")}
                   </li>
@@ -560,7 +560,7 @@ export default function DashboardPage() {
             {/* Confiance IA */}
             <article className={`${card} flex flex-col`}>
               <CardTitle title={t("dashboard.averageConfidence")} />
-              <div className="relative mx-auto mt-6 w-full max-w-[240px] text-brand-red">
+              <div className="relative mx-auto mt-6 w-full max-w-[15rem] text-brand-red">
                 <svg viewBox="0 0 200 110" className="w-full" role="img" aria-label={`${t("dashboard.averageConfidence")} ${confidenceValue}`}>
                   <defs>
                     <pattern id="dash-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -596,7 +596,7 @@ export default function DashboardPage() {
             </article>
 
             {/* Sources actives (carte sombre, comme le « Time Tracker » du modèle) */}
-            <article className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
+            <article className="relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
               <span className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full border border-white/10" />
               <span className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 rounded-full border border-white/10" />
               <span className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-white/5" />
@@ -606,7 +606,7 @@ export default function DashboardPage() {
                   <h2 className="font-display text-lg font-bold tracking-tight">{t("dashboard.activeSources")}</h2>
                   <p className="mt-0.5 text-xs text-white/60">{t("dashboard.monitoringConnections")}</p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wide">
                   <span className="h-1.5 w-1.5 rounded-full bg-green-400 motion-safe:animate-pulse" />
                   {tr("dashboard.live", "En direct")}
                 </span>
@@ -625,14 +625,14 @@ export default function DashboardPage() {
                   return (
                     <li
                       key={source.id}
-                      className="flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-2.5 backdrop-blur-sm transition hover:bg-white/15"
+                      className="flex items-center gap-3 rounded-lg bg-white/10 px-3 py-2.5 backdrop-blur-sm transition hover:bg-white/15"
                     >
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
                         <i className={`${platformMeta(source.platform).icon} text-sm`} aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold">{source.name}</p>
-                        <p className={`text-[11px] ${ok ? "text-green-300" : "text-orange-300"}`}>{status}</p>
+                        <p className={`text-[0.6875rem] ${ok ? "text-green-300" : "text-orange-300"}`}>{status}</p>
                       </div>
                       <i
                         className={`fa-solid ${ok ? "fa-circle-check text-green-300" : "fa-circle-exclamation text-orange-300"} text-sm`}
@@ -642,7 +642,7 @@ export default function DashboardPage() {
                   );
                 })}
                 {data && data.sources.length === 0 && (
-                  <li className="rounded-2xl bg-white/10 px-3 py-4 text-center text-xs text-white/75">
+                  <li className="rounded-lg bg-white/10 px-3 py-4 text-center text-xs text-white/75">
                     {tr("dashboard.noSource", "Aucune source de veille configurée.")}
                   </li>
                 )}

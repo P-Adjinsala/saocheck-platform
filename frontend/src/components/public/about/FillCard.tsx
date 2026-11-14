@@ -33,7 +33,7 @@ export default function FillCard({
             aria-hidden="true"
             className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-500 group-hover:rotate-6"
           >
-            <span className="material-symbols-outlined text-[26px]">{icon}</span>
+            <span className="material-symbols-outlined text-[1.625rem]">{icon}</span>
           </span>
         ) : (
           <span />

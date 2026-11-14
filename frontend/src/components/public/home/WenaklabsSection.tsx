@@ -48,7 +48,7 @@ export default function WenaklabsSection() {
 
   return (
     <section className="relative overflow-hidden bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <span aria-hidden="true" className="absolute -left-24 bottom-10 h-72 w-72 rounded-full border-[28px] border-brand-red/5" />
+      <span aria-hidden="true" className="absolute -left-24 bottom-10 h-72 w-72 rounded-full border-[1.75rem] border-brand-red/5" />
 
       <div className="relative mx-auto max-w-7xl">
         <SectionHeading
@@ -85,7 +85,7 @@ export default function WenaklabsSection() {
                         aria-hidden="true"
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-500 group-hover:rotate-6"
                       >
-                        <span className="material-symbols-outlined text-[26px]">{fact.icon}</span>
+                        <span className="material-symbols-outlined text-[1.625rem]">{fact.icon}</span>
                       </span>
                       <div>
                         <h3 className="font-display text-base font-bold leading-6 text-gray-900 transition-colors duration-500 group-hover:text-white">

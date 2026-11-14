@@ -21,9 +21,9 @@ export default function MethodologiePage() {
         <div className="min-w-0">
           {/* Introduction */}
           <div className="relative overflow-hidden rounded-3xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
-            <span aria-hidden="true" className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[18px] border-brand-red/10" />
+            <span aria-hidden="true" className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[1.125rem] border-brand-red/10" />
             <p className="relative font-display text-xl font-semibold leading-8 text-gray-900">{c.introLead}</p>
-            <p className="relative mt-4 text-[15px] leading-7 text-gray-700">{c.introText}</p>
+            <p className="relative mt-4 text-[0.9375rem] leading-7 text-gray-700">{c.introText}</p>
           </div>
 
           {/* Les neuf étapes */}
@@ -58,7 +58,7 @@ export default function MethodologiePage() {
         {/* Colonne latérale */}
         <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label={c.summaryLabel}>
           <nav className="rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200" aria-label={c.stepsLabel}>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.stepsHeading(blocks.length)}</p>
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.stepsHeading(blocks.length)}</p>
             <ul className="mt-3 space-y-1">
               {blocks.map((block, index) => {
                 const id = stepId(index);

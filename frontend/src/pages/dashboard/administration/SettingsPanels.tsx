@@ -68,7 +68,7 @@ export function RolesPanel() {
       </p>
       <ul className="mt-5 grid gap-4 md:grid-cols-2">
         {ROLES.map((role) => (
-          <li key={role} className="rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200">
+          <li key={role} className="rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200">
             <p className="font-display text-base font-bold text-gray-900">{roles[role].label}</p>
             <p className="text-xs font-semibold text-brand-red">{roles[role].title}</p>
             <p className="mt-2 text-sm text-gray-600">{roles[role].description}</p>
@@ -157,11 +157,11 @@ export function KeywordsPanel({ query, onNotice }: { query: ApiQuery<Keyword[]>;
           <Loading />
         </div>
       ) : (query.data ?? []).length === 0 ? (
-        <p className="mt-5 rounded-2xl bg-gray-50 p-6 text-center text-sm text-gray-500">
+        <p className="mt-5 rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500">
           {tr("administration.noKeyword", "Aucun mot-clé surveillé pour le moment.")}
         </p>
       ) : (
-        <ul className="mt-5 divide-y divide-gray-100 rounded-2xl ring-1 ring-gray-200">
+        <ul className="mt-5 divide-y divide-gray-100 rounded-lg ring-1 ring-gray-200">
           {(query.data ?? []).map((keyword) => (
             <li key={keyword.id} className="flex items-center gap-3 px-4 py-3">
               <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${keyword.active ? "text-gray-900" : "text-gray-400 line-through"}`}>
@@ -237,8 +237,8 @@ function SettingRow({
   onChange: () => void;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gray-900 text-white">
+    <div className="flex items-center gap-4 rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gray-900 text-white">
         <i className={`fa-solid ${icon}`} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ export function AiPanel({ query, onNotice }: { query: ApiQuery<PlatformSettings>
         onChange={() => void save({ ai_verdict_enabled: !verdictEnabled })}
       />
 
-      <div className="rounded-2xl bg-white p-5 ring-1 ring-gray-200">
+      <div className="rounded-lg bg-white p-5 ring-1 ring-gray-200">
         <div className="flex flex-wrap items-center gap-3">
           <p className="flex-1 text-sm font-bold text-gray-900">{tr("administration.aiStatus", "État des modèles")}</p>
           <button
@@ -333,12 +333,12 @@ export function AiPanel({ query, onNotice }: { query: ApiQuery<PlatformSettings>
         ) : (
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{tr("administration.aiModel", "Modèle de phrases")}</dt>
+              <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-500">{tr("administration.aiModel", "Modèle de phrases")}</dt>
               <dd className="mt-1 break-all font-semibold text-gray-900">{info.encoder === "hashing" ? tr("administration.aiLexical", "Comparaison lexicale") : info.encoder}</dd>
               {info.degraded && <dd className="mt-1 text-xs text-brand-red">{info.detail}</dd>}
             </div>
             <div>
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{tr("administration.aiIndexed", "Éléments comparés")}</dt>
+              <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-500">{tr("administration.aiIndexed", "Éléments comparés")}</dt>
               <dd className="mt-1 text-gray-700">
                 {tr("administration.aiIndexedDetail", "{reference} claims de référence · {fact_check} articles · {claim} signaux")
                   .replace("{reference}", String(info.indexed.reference))
@@ -347,7 +347,7 @@ export function AiPanel({ query, onNotice }: { query: ApiQuery<PlatformSettings>
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{tr("administration.aiClassifiers", "Classifieurs")}</dt>
+              <dt className="text-[0.6875rem] font-bold uppercase tracking-wider text-gray-500">{tr("administration.aiClassifiers", "Classifieurs")}</dt>
               {!info.classifiers ? (
                 <dd className="mt-1 text-gray-600">
                   {tr("administration.aiNotTrained", "Aucun classifieur entraîné : lancez « python -m scripts.train_ai_models » sur le serveur.")}
@@ -366,7 +366,7 @@ export function AiPanel({ query, onNotice }: { query: ApiQuery<PlatformSettings>
                         <span key={name} className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
                           <span className="font-bold">{tr(key, fallback)}</span>
                           F1 {head.macro_f1.toFixed(2)}
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${head.reliable ? "bg-green-100 text-green-800" : "bg-gray-300 text-gray-700"}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-[0.625rem] font-bold ${head.reliable ? "bg-green-100 text-green-800" : "bg-gray-300 text-gray-700"}`}>
                             {head.reliable ? tr("administration.aiReliable", "fiable") : tr("administration.aiUnreliable", "non fiable")}
                           </span>
                         </span>
@@ -419,7 +419,7 @@ export function AlertsPanel({ query, onNotice }: { query: ApiQuery<PlatformSetti
           "Une alerte est levée automatiquement quand le score de risque d'un contenu atteint ce seuil. Un seuil plus bas signale davantage de contenus.",
         )}
       </p>
-      <div className="rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200">
+      <div className="rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200">
         <label htmlFor="alert-threshold" className="flex items-baseline justify-between text-sm font-bold text-gray-900">
           {tr("administration.alertThreshold", "Seuil d'alerte")}
           <span className="font-display text-2xl font-extrabold text-brand-red">{threshold} %</span>
@@ -434,7 +434,7 @@ export function AlertsPanel({ query, onNotice }: { query: ApiQuery<PlatformSetti
           onChange={(event) => setThreshold(Number(event.target.value))}
           className="mt-4 w-full accent-brand-red"
         />
-        <div className="mt-1 flex justify-between text-[11px] text-gray-400">
+        <div className="mt-1 flex justify-between text-[0.6875rem] text-gray-400">
           <span>50 %</span>
           <span>100 %</span>
         </div>
@@ -465,7 +465,7 @@ export function IntegrationsPanel() {
           "Les collecteurs (X, Facebook, Telegram, flux RSS…) déposent les contenus de chaque source suivie dans la plateforme. Ils utilisent un compte de service ayant le rôle administrateur.",
         )}
       </p>
-      <div className="rounded-2xl bg-gray-900 p-5 font-mono text-xs leading-6 text-gray-100">
+      <div className="rounded-lg bg-gray-900 p-5 font-mono text-xs leading-6 text-gray-100">
         <p className="text-gray-400"># {tr("administration.integrationsExample", "Dépôt d'une synchronisation")}</p>
         <p>POST /api/v1/contents/batch</p>
         <p>{'{ "source_id": "…", "items": [{ "external_id": "…", "text": "…", "url": "…", "shares": 120, "views": 4500 }] }'}</p>

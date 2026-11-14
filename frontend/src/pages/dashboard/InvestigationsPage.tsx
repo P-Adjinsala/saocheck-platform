@@ -4,7 +4,7 @@ import AnalysisPanel, { SimilarList, useAiText } from "../../components/ai/Analy
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
-import { aiApi, SIMILAR_MIN_LENGTH, useSimilar } from "../../services/ai";
+import { aiApi, encoderKind, SIMILAR_MIN_LENGTH, useAIStatus, useSimilar } from "../../services/ai";
 import { api, isApiError } from "../../services/api";
 import { investigationsApi, useInvestigations, type Claim, type Investigation } from "../../services/team";
 import { useDebouncedValue } from "../../utils/useDebouncedValue";
@@ -78,8 +78,8 @@ const URL_PATTERN = /^https?:\/\/\S+$/i;
 /* Éléments réutilisables                                              */
 /* ================================================================== */
 
-const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
-const fieldLabel = "mb-2 block text-[11px] font-bold uppercase tracking-wider text-gray-500";
+const card = "rounded-xl bg-white p-6 ring-1 ring-gray-200 transition-shadow duration-300 hover:shadow-lg";
+const fieldLabel = "mb-2 block text-[0.6875rem] font-bold uppercase tracking-wider text-gray-500";
 
 function SectionTitle({ title, action }: { title: string; action?: ReactNode }) {
   return (
@@ -132,12 +132,12 @@ function Dropzone({
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
-      className={`flex h-full flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition duration-300 ${
+      className={`flex h-full flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition duration-300 ${
         dragging ? "border-brand-red bg-brand-light" : "border-gray-300 bg-gray-50 hover:border-brand-red/50 hover:bg-white"
       }`}
     >
       <span
-        className={`flex h-14 w-14 items-center justify-center rounded-2xl text-xl shadow-sm transition duration-300 ${
+        className={`flex h-14 w-14 items-center justify-center rounded-lg text-xl shadow-sm transition duration-300 ${
           dragging ? "scale-110 bg-brand-red text-white" : "bg-white text-brand-red"
         }`}
       >
@@ -174,6 +174,9 @@ export default function InvestigationsPage() {
     const value = t(key);
     return !value || value === key ? fallback : value;
   };
+
+  // Badge du bandeau : le moteur réellement utilisé par le serveur (comparaison lexicale ou CamemBERT).
+  const lexicalEngine = encoderKind(useAIStatus().data) === "lexical";
 
   /* ---------- État général ---------- */
   const [mode, setMode] = useState<ModeId>("text");
@@ -547,13 +550,13 @@ export default function InvestigationsPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <form onSubmit={analyze} className="mx-auto grid max-w-[1500px] grid-cols-1 gap-6 p-4 md:p-6 lg:p-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <form onSubmit={analyze} className="grid grid-cols-1 gap-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
           {/* ================================================================ */}
           {/* Colonne principale                                               */}
           {/* ================================================================ */}
           <div className="min-w-0 space-y-6">
             {claim && (
-              <p role="status" className="flex items-center gap-3 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 ring-1 ring-brand-red/20">
+              <p role="status" className="flex items-center gap-3 rounded-lg bg-white px-5 py-3.5 text-sm text-gray-800 ring-1 ring-brand-red/20">
                 <i className="fa-solid fa-satellite-dish text-brand-red" aria-hidden="true" />
                 <span>
                   {tr("investigations.fromSignal", "Analyse du signal")} <span className="font-bold">{claim.reference}</span>
@@ -562,7 +565,7 @@ export default function InvestigationsPage() {
               </p>
             )}
             {/* ---------- Bannière ---------- */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-8">
+            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-8">
               <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
               <span className="pointer-events-none absolute -right-6 -top-10 h-44 w-44 rounded-full border border-white/10" />
               <span className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/5" />
@@ -570,11 +573,13 @@ export default function InvestigationsPage() {
               <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div className="max-w-xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wide ring-1 ring-white/25">
-                      {tr("investigations.modelChip", "Modèle CamemBERT · SaoCheck")}
+                    <span className="rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold tracking-wide ring-1 ring-white/25">
+                      {lexicalEngine
+                        ? tr("ai.lexicalChip", "Comparaison lexicale · SaoCheck")
+                        : tr("investigations.modelChip", "Modèle CamemBERT · SaoCheck")}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold ring-1 ring-white/25">
-                      <i className="fa-solid fa-user-check text-[10px]" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold ring-1 ring-white/25">
+                      <i className="fa-solid fa-user-check text-[0.625rem]" aria-hidden="true" />
                       {tr("investigations.humanVerdict", "Verdict posé par l'équipe")}
                     </span>
                   </div>
@@ -600,7 +605,7 @@ export default function InvestigationsPage() {
                     return (
                       <span
                         key={m.id}
-                        className={`absolute flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-sm motion-safe:animate-[pulse_4s_ease-in-out_infinite] ${spots[i]}`}
+                        className={`absolute flex h-11 w-11 items-center justify-center rounded-lg bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-sm motion-safe:animate-[pulse_4s_ease-in-out_infinite] ${spots[i]}`}
                         style={{ animationDelay: `${i * 0.8}s` }}
                       >
                         <i className={m.icon} />
@@ -623,22 +628,22 @@ export default function InvestigationsPage() {
                       type="button"
                       onClick={() => selectMode(item.id)}
                       aria-pressed={active}
-                      className={`group relative flex flex-col items-center rounded-3xl bg-white p-5 text-center transition duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
+                      className={`group relative flex flex-col items-center rounded-xl bg-white p-5 text-center transition duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
                         active ? "shadow-lg ring-2 ring-brand-red" : "ring-1 ring-gray-200"
                       }`}
                     >
                       {active && (
-                        <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-red text-[10px] text-white">
+                        <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-red text-[0.625rem] text-white">
                           <i className="fa-solid fa-check" aria-hidden="true" />
                         </span>
                       )}
                       <span
-                        className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br text-xl text-white shadow-md transition duration-300 group-hover:scale-110 ${item.tile}`}
+                        className={`flex h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-br text-xl text-white shadow-md transition duration-300 group-hover:scale-110 ${item.tile}`}
                       >
                         <i className={item.icon} aria-hidden="true" />
                       </span>
                       <span className="mt-3 text-sm font-bold text-gray-900">{t(`investigations.${item.labelKey}`)}</span>
-                      <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-gray-500">
+                      <span className="mt-1 line-clamp-2 text-[0.6875rem] leading-snug text-gray-500">
                         {t(`investigations.${item.descriptionKey}`)}
                       </span>
                     </button>
@@ -659,13 +664,13 @@ export default function InvestigationsPage() {
                     <p className="text-xs text-gray-500">{t("investigations.contentLabel")}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-gray-100 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                <span className="rounded-full bg-gray-100 px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-gray-500">
                   {t("investigations.activeMode")} : <span className="text-gray-900">{t(`investigations.${activeMode.shortLabelKey}`)}</span>
                 </span>
               </div>
 
               {mediaError && (
-                <p role="alert" className="mt-4 flex items-start gap-2 rounded-2xl bg-brand-light px-4 py-3 text-sm text-brand-red">
+                <p role="alert" className="mt-4 flex items-start gap-2 rounded-lg bg-brand-light px-4 py-3 text-sm text-brand-red">
                   <i className="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true" />
                   {mediaError}
                 </p>
@@ -687,7 +692,7 @@ export default function InvestigationsPage() {
                         rows={6}
                         placeholder={t("investigations.contentPlaceholder")}
                         aria-label={t("investigations.contentLabel")}
-                        className="w-full resize-none rounded-2xl border border-transparent bg-gray-100 p-4 pr-24 text-sm leading-relaxed text-gray-800 outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
+                        className="w-full resize-none rounded-lg border border-transparent bg-gray-100 p-4 pr-24 text-sm leading-relaxed text-gray-800 outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
                       />
                       {content && (
                         <button
@@ -718,7 +723,7 @@ export default function InvestigationsPage() {
                     {/* Masquée après le lancement : les mêmes résultats figurent dans l'analyse ci-dessous. */}
                     {similarText && result?.tone !== "success" && (
                       <div className="mt-4" aria-live="polite">
-                        <p className="mb-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        <p className="mb-2.5 flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-500">
                           <i className="fa-solid fa-clone" aria-hidden="true" />
                           {aiText("liveTitle", "Déjà vérifié ? Rumeurs proches")}
                         </p>
@@ -736,9 +741,9 @@ export default function InvestigationsPage() {
                 {mode === "audio" && (
                   <div>
                     {audio && !recording ? (
-                      <div className="rounded-2xl bg-gradient-to-br from-brand-light to-white p-5 ring-1 ring-brand-red/15">
+                      <div className="rounded-lg bg-gradient-to-br from-brand-light to-white p-5 ring-1 ring-brand-red/15">
                         <div className="flex items-center gap-4">
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-red text-white shadow-md">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-red text-white shadow-md">
                             <i className={`fa-solid ${audio.origin === "recorded" ? "fa-microphone" : "fa-file-audio"}`} aria-hidden="true" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -765,7 +770,7 @@ export default function InvestigationsPage() {
                       <div className="grid gap-4 md:grid-cols-2">
                         {/* Enregistrer */}
                         <div
-                          className={`flex flex-col items-center justify-center rounded-2xl p-6 text-center transition duration-300 ${
+                          className={`flex flex-col items-center justify-center rounded-lg p-6 text-center transition duration-300 ${
                             recording ? "bg-gradient-to-br from-brand-red to-red-950 text-white shadow-lg" : "bg-gray-50 ring-1 ring-gray-200"
                           }`}
                         >
@@ -784,7 +789,7 @@ export default function InvestigationsPage() {
                           <p className={`mt-3 font-display text-2xl font-extrabold tabular-nums ${recording ? "text-white" : "text-gray-900"}`}>
                             {formatDuration(elapsed)}
                           </p>
-                          <p className={`text-[11px] ${recording ? "text-white/70" : "text-gray-500"}`}>
+                          <p className={`text-[0.6875rem] ${recording ? "text-white/70" : "text-gray-500"}`}>
                             {recording
                               ? tr("investigations.recordingNow", "Enregistrement en cours…")
                               : `${tr("investigations.maxDuration", "Durée maximale")} : ${formatDuration(MAX_RECORDING_SECONDS)}`}
@@ -823,7 +828,7 @@ export default function InvestigationsPage() {
                 {mode === "ocr" && (
                   <div>
                     {document_ ? (
-                      <div className="grid gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 sm:grid-cols-[180px_minmax(0,1fr)]">
+                      <div className="grid gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 sm:grid-cols-[11.25rem_minmax(0,1fr)]">
                         <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 sm:aspect-square">
                           {document_.type.startsWith("image/") ? (
                             <img src={document_.url} alt={document_.name} className="h-full w-full object-cover" />
@@ -952,7 +957,7 @@ export default function InvestigationsPage() {
                     </div>
 
                     {seeds.length === 0 ? (
-                      <div className="mt-4 flex items-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 p-5 text-sm text-gray-400">
+                      <div className="mt-4 flex items-center gap-3 rounded-lg border-2 border-dashed border-gray-200 p-5 text-sm text-gray-400">
                         <i className="fa-solid fa-diagram-project text-xl" aria-hidden="true" />
                         {tr("investigations.noSeed", "Aucun point de départ pour l'instant.")}
                       </div>
@@ -963,13 +968,13 @@ export default function InvestigationsPage() {
                           const platform = networkPlatforms.find((p) => p.id === seed.platform);
                           return (
                             <li key={seed.id} className="relative">
-                              <span className="absolute -left-8 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-brand-red text-[10px] font-bold text-white ring-4 ring-white">
+                              <span className="absolute -left-8 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-brand-red text-[0.625rem] font-bold text-white ring-4 ring-white">
                                 {i + 1}
                               </span>
-                              <div className="flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3 ring-1 ring-gray-200 transition hover:bg-white hover:shadow-sm">
+                              <div className="flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 ring-1 ring-gray-200 transition hover:bg-white hover:shadow-sm">
                                 <i className={`${platform?.icon ?? ""} w-4 text-center text-gray-600`} aria-hidden="true" />
                                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800">{seed.value}</span>
-                                <span className="hidden text-[11px] text-gray-400 sm:inline">{platform?.label}</span>
+                                <span className="hidden text-[0.6875rem] text-gray-400 sm:inline">{platform?.label}</span>
                                 <button
                                   type="button"
                                   onClick={() => setSeeds((current) => current.filter((s) => s.id !== seed.id))}
@@ -992,7 +997,7 @@ export default function InvestigationsPage() {
               {result && (
                 <div
                   role={result.tone === "error" ? "alert" : "status"}
-                  className={`mt-6 flex items-start gap-3 rounded-2xl p-4 text-sm ring-1 ${
+                  className={`mt-6 flex items-start gap-3 rounded-lg p-4 text-sm ring-1 ${
                     result.tone === "error" ? "bg-brand-light text-brand-red ring-brand-red/20" : "bg-green-50 text-green-900 ring-green-200"
                   }`}
                 >
@@ -1015,14 +1020,14 @@ export default function InvestigationsPage() {
                     {analysed.reference} · {analysed.title}
                   </p>
                   {analysisError && (
-                    <p role="alert" className="mb-4 rounded-2xl bg-brand-light px-4 py-3 text-sm text-brand-red">
+                    <p role="alert" className="mb-4 rounded-lg bg-brand-light px-4 py-3 text-sm text-brand-red">
                       {analysisError}
                     </p>
                   )}
                   {analysed.analysis ? (
                     <AnalysisPanel analysis={analysed.analysis} onReanalyze={reanalyze} busy={reanalyzing} />
                   ) : (
-                    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-gray-200">
+                    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 p-4 text-sm text-gray-600 ring-1 ring-gray-200">
                       <i className="fa-solid fa-brain text-gray-400" aria-hidden="true" />
                       <span className="flex-1">{aiText("none", "Pas encore d'analyse automatique pour cette affirmation.")}</span>
                       <button
@@ -1046,7 +1051,7 @@ export default function InvestigationsPage() {
               <div className="-mx-2 mt-4 overflow-x-auto">
                 <table className="w-full min-w-[40rem] border-separate border-spacing-y-1 text-left text-sm">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-gray-400">
+                    <tr className="text-[0.625rem] uppercase tracking-wider text-gray-400">
                       <th className="px-3 pb-2 font-bold">{tr("investigations.rumor", "Rumeur")}</th>
                       <th className="px-3 pb-2 font-bold">{tr("investigations.category", "Catégorie")}</th>
                       <th className="px-3 pb-2 font-bold">{tr("investigations.origin", "Origine")}</th>
@@ -1065,7 +1070,7 @@ export default function InvestigationsPage() {
                             selected ? "bg-brand-red text-white shadow-md shadow-brand-red/25" : "hover:bg-gray-50"
                           }`}
                         >
-                          <td className="max-w-[22rem] rounded-l-2xl px-3 py-3">
+                          <td className="max-w-[22rem] rounded-l-lg px-3 py-3">
                             <p className={`truncate font-semibold ${selected ? "text-white" : "text-gray-900"}`}>« {text} »</p>
                           </td>
                           <td className="px-3 py-3">
@@ -1081,9 +1086,9 @@ export default function InvestigationsPage() {
                           <td className={`whitespace-nowrap px-3 py-3 text-xs ${selected ? "text-white/80" : "text-gray-500"}`}>
                             {t(`investigations.exampleSources.${example.sourceKey}`)}
                           </td>
-                          <td className="rounded-r-2xl px-3 py-3 text-right">
+                          <td className="rounded-r-lg px-3 py-3 text-right">
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.6875rem] font-bold transition ${
                                 selected ? "bg-white text-brand-red" : "text-gray-500 ring-1 ring-gray-300 group-hover:bg-gray-900 group-hover:text-white group-hover:ring-gray-900"
                               }`}
                             >
@@ -1103,7 +1108,7 @@ export default function InvestigationsPage() {
           {/* ================================================================ */}
           {/* Panneau latéral                                                  */}
           {/* ================================================================ */}
-          <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
+          <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
             {/* Paramètres d'analyse + lancement */}
             <section className={card}>
               <SectionTitle title={tr("investigations.settings", "Paramètres de l'analyse")} />
@@ -1177,12 +1182,12 @@ export default function InvestigationsPage() {
                 {loading ? t("investigations.analyzing") : t("investigations.launchAnalysis")}
               </button>
               {!ready && !loading && (
-                <p className="mt-2 text-center text-[11px] text-gray-400">{recording ? tr("investigations.stopFirst", "Arrêtez l'enregistrement pour lancer l'analyse.") : missingHint[mode]}</p>
+                <p className="mt-2 text-center text-[0.6875rem] text-gray-400">{recording ? tr("investigations.stopFirst", "Arrêtez l'enregistrement pour lancer l'analyse.") : missingHint[mode]}</p>
               )}
             </section>
 
             {/* Conseils selon l'outil */}
-            <section className="rounded-3xl bg-brand-light p-6 ring-1 ring-brand-red/10">
+            <section className="rounded-xl bg-brand-light p-6 ring-1 ring-brand-red/10">
               <div className="flex items-center gap-2 text-brand-red">
                 <i className="fa-solid fa-lightbulb" aria-hidden="true" />
                 <h2 className="font-display text-sm font-bold uppercase tracking-wider">{tr("investigations.tips", "Bonnes pratiques")}</h2>
@@ -1202,7 +1207,7 @@ export default function InvestigationsPage() {
               <SectionTitle
                 title={tr("investigations.recent", "Analyses récentes")}
                 action={
-                  <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-bold text-gray-500">{history.data?.total ?? 0}</span>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[0.625rem] font-bold text-gray-500">{history.data?.total ?? 0}</span>
                 }
               />
               <ul className="mt-4 space-y-1">
@@ -1222,27 +1227,27 @@ export default function InvestigationsPage() {
                       role="button"
                       tabIndex={0}
                       aria-label={`${aiText("showAnalysis", "Afficher l'analyse")} ${a.reference}`}
-                      className={`flex cursor-pointer items-center gap-3 rounded-2xl p-2 transition hover:bg-gray-50 ${highlightedId === a.id ? "bg-brand-light" : ""}`}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg p-2 transition hover:bg-gray-50 ${highlightedId === a.id ? "bg-brand-light" : ""}`}
                     >
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-sm text-white ${m.tile}`}>
                         <i className={m.icon} aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-gray-900">{a.title}</p>
-                        <p className="text-[11px] text-gray-400">
+                        <p className="text-[0.6875rem] text-gray-400">
                           {a.reference} · {relativeTime(a.created_at)}
                           {a.assignee ? ` · ${a.assignee.full_name}` : ""}
                         </p>
                       </div>
                       {verdict && (
-                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${verdict.className}`}>{verdict.label}</span>
+                        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[0.625rem] font-bold ${verdict.className}`}>{verdict.label}</span>
                       )}
                     </li>
                   );
                 })}
               </ul>
               {history.data && recentAnalyses.length === 0 && (
-                <p className="mt-2 rounded-2xl bg-gray-50 p-4 text-center text-xs text-gray-500">
+                <p className="mt-2 rounded-lg bg-gray-50 p-4 text-center text-xs text-gray-500">
                   {tr("investigations.noHistory", "Aucune analyse enregistrée pour le moment.")}
                 </p>
               )}

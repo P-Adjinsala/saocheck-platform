@@ -38,7 +38,7 @@ export default function WenaklabsOrbit({ size = "md", initiativeLabel }: { size?
       >
         <span aria-hidden="true" className="pt-pulse-ring absolute inset-0 rounded-full border-2 border-white/40" />
         <img src={LOGO_URL} alt="SaoCheck" className={`w-auto object-contain ${s.logo}`} />
-        <span className="mt-2 text-[11px] font-semibold text-gray-500">{initiativeLabel ?? common.initiative}</span>
+        <span className="mt-2 text-[0.6875rem] font-semibold text-gray-500">{initiativeLabel ?? common.initiative}</span>
       </div>
     </div>
   );

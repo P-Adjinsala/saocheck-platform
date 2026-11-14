@@ -68,7 +68,7 @@ const iconBtn =
   "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-500 transition duration-300 hover:bg-white hover:text-gray-900 hover:shadow-sm";
 
 const panel =
-  "absolute right-0 top-full z-50 mt-3 origin-top-right rounded-3xl bg-white shadow-2xl shadow-gray-900/15 ring-1 ring-gray-200 motion-safe:animate-[hd-in_.18s_ease-out]";
+  "absolute right-0 top-full z-50 mt-3 origin-top-right rounded-xl bg-white shadow-2xl shadow-gray-900/15 ring-1 ring-gray-200 motion-safe:animate-[hd-in_.18s_ease-out]";
 
 export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = false }: DashboardHeaderProps) {
   const navigate = useNavigate();
@@ -164,7 +164,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
   const toggle = (next: Exclude<Menu, null>) => setMenu((current) => (current === next ? null : next));
 
   return (
-    <header className="relative z-20 flex h-[4.5rem] shrink-0 items-center gap-2 bg-gray-100/90 px-4 backdrop-blur md:h-20 md:gap-3 md:px-8">
+    <header className="relative z-20 flex h-[4.5rem] shrink-0 items-center gap-2 bg-gray-100/90 px-3 backdrop-blur md:h-20 md:gap-3 md:px-5">
       <style>{"@keyframes hd-in { from { opacity: 0; transform: translateY(-6px) scale(.98) } to { opacity: 1; transform: none } }"}</style>
 
       {/* Menu mobile */}
@@ -189,7 +189,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
         className="group hidden h-11 w-full max-w-sm items-center gap-3 rounded-full bg-white pl-5 pr-1.5 text-sm text-gray-400 shadow-sm ring-1 ring-gray-200/70 transition duration-300 hover:shadow-md hover:ring-gray-300 sm:flex"
       >
         <span className="flex-1 text-left">{tr("header.search", "Rechercher…")}</span>
-        <kbd className="hidden rounded-full bg-gray-100 px-2 py-1 font-sans text-[10px] font-bold text-gray-500 lg:inline">Ctrl K</kbd>
+        <kbd className="hidden rounded-full bg-gray-100 px-2 py-1 font-sans text-[0.625rem] font-bold text-gray-500 lg:inline">Ctrl K</kbd>
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition group-hover:bg-gray-600 group-hover:text-white">
           <i className="fa-solid fa-magnifying-glass text-xs" aria-hidden="true" />
         </span>
@@ -211,7 +211,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
             aria-label={tr("header.language", "Langue")}
           >
             {currentLang.code}
-            <i className={`fa-solid fa-chevron-down text-[9px] text-gray-400 transition ${menu === "language" ? "rotate-180" : ""}`} aria-hidden="true" />
+            <i className={`fa-solid fa-chevron-down text-[0.5625rem] text-gray-400 transition ${menu === "language" ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
           {menu === "language" && (
             <div className={`${panel} w-44 p-2`} role="menu">
@@ -225,11 +225,11 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                     setLanguage(l.value);
                     setMenu(null);
                   }}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-sm transition ${
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
                     l.value === language ? "bg-gray-100 font-bold text-gray-900" : "text-gray-700 hover:bg-gray-50"
                   }`}
                 >
-                  <span className="w-6 text-[11px] font-extrabold">{l.code}</span>
+                  <span className="w-6 text-[0.6875rem] font-extrabold">{l.code}</span>
                   <span className="flex-1 text-left">{l.label}</span>
                   {l.value === language && <i className="fa-solid fa-check text-xs" aria-hidden="true" />}
                 </button>
@@ -252,7 +252,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
           >
             <i className="fa-regular fa-bell" aria-hidden="true" />
             {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-red px-1 text-[10px] font-extrabold text-white ring-2 ring-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand-red px-1 text-[0.625rem] font-extrabold text-white ring-2 ring-white">
                 {unread}
               </span>
             )}
@@ -287,9 +287,9 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                           setMenu(null);
                           navigate(n.to);
                         }}
-                        className="flex w-full items-start gap-3 rounded-2xl px-3 py-3 text-left transition hover:bg-gray-50"
+                        className="flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left transition hover:bg-gray-50"
                       >
-                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-sm ${n.tone}`}>
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm ${n.tone}`}>
                           <i className={`fa-solid ${n.icon}`} aria-hidden="true" />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -311,7 +311,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                 className="flex w-full items-center justify-center gap-2 border-t border-gray-100 py-3 text-xs font-bold text-gray-700 transition hover:bg-gray-50 hover:text-brand-red"
               >
                 {tr("header.seeAll", "Tout voir dans la veille")}
-                <i className="fa-solid fa-arrow-right text-[10px]" aria-hidden="true" />
+                <i className="fa-solid fa-arrow-right text-[0.625rem]" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -327,8 +327,8 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-brand-red transition duration-300 group-hover:rotate-90">
               <i className="fa-solid fa-plus text-xs" aria-hidden="true" />
             </span>
-            <span className="hidden xl:inline">{tr("header.submitFact", "Soumettre un fait")}</span>
-            <span className="xl:hidden">{tr("header.submitShort", "Soumettre")}</span>
+            <span className="hidden lg:inline">{tr("header.submitFact", "Soumettre un fait")}</span>
+            <span className="lg:hidden">{tr("header.submitShort", "Soumettre")}</span>
           </button>
         )}
 
@@ -356,15 +356,15 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
             </span>
             <span className="hidden text-left md:block">
               <span className="block max-w-[10rem] truncate text-sm font-bold text-gray-900">{profile.name}</span>
-              <span className="block text-[11px] text-gray-400">{roleLabel}</span>
+              <span className="block text-[0.6875rem] text-gray-400">{roleLabel}</span>
             </span>
-            <i className={`fa-solid fa-chevron-down hidden text-[10px] text-gray-400 transition md:block ${menu === "profile" ? "rotate-180" : ""}`} aria-hidden="true" />
+            <i className={`fa-solid fa-chevron-down hidden text-[0.625rem] text-gray-400 transition md:block ${menu === "profile" ? "rotate-180" : ""}`} aria-hidden="true" />
           </button>
           {menu === "profile" && (
             <div className={`${panel} w-64 p-2`} role="menu">
-              <div className="mb-1 rounded-2xl bg-gradient-to-br from-gray-500 to-gray-600 p-4 text-white">
+              <div className="mb-1 rounded-lg bg-gradient-to-br from-gray-500 to-gray-600 p-4 text-white">
                 <p className="truncate text-sm font-bold">{profile.name}</p>
-                <p className="text-[11px] text-white/70">{roleLabel}</p>
+                <p className="text-[0.6875rem] text-white/70">{roleLabel}</p>
               </div>
               {[
                 { icon: "fa-user", label: tr("header.myProfile", "Mon profil"), to: "/parametres" },
@@ -375,7 +375,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                   type="button"
                   role="menuitem"
                   onClick={() => navigate(item.to)}
-                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-brand-red"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 hover:text-brand-red"
                 >
                   <i className={`fa-solid ${item.icon} w-4 text-center text-gray-400`} aria-hidden="true" />
                   {item.label}
@@ -388,7 +388,7 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
                   logout();
                   navigate("/connexion", { replace: true });
                 }}
-                className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-bold text-brand-red transition hover:bg-brand-light"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-bold text-brand-red transition hover:bg-brand-light"
               >
                 <i className="fa-solid fa-right-from-bracket w-4 text-center" aria-hidden="true" />
                 {tr("navigation.logout", "Déconnexion")}
@@ -467,7 +467,7 @@ function CommandPalette({ onClose, tr }: { onClose: () => void; tr: (key: string
         aria-label={tr("header.search", "Rechercher…")}
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
-        className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-gray-200 motion-safe:animate-[hd-in_.18s_ease-out]"
+        className="w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-gray-200 motion-safe:animate-[hd-in_.18s_ease-out]"
       >
         <div className="flex items-center gap-3 border-b border-gray-100 px-5">
           <i className="fa-solid fa-magnifying-glass text-gray-400" aria-hidden="true" />
@@ -482,7 +482,7 @@ function CommandPalette({ onClose, tr }: { onClose: () => void; tr: (key: string
             aria-controls="palette-list"
             aria-activedescendant={flat[active] ? `palette-${flat[active].to}` : undefined}
           />
-          <kbd className="rounded-full bg-gray-100 px-2 py-1 font-sans text-[10px] font-bold text-gray-500">Esc</kbd>
+          <kbd className="rounded-full bg-gray-100 px-2 py-1 font-sans text-[0.625rem] font-bold text-gray-500">Esc</kbd>
         </div>
         <div id="palette-list" role="listbox" className="max-h-80 overflow-y-auto p-2">
           {groups.length === 0 && (
@@ -490,7 +490,7 @@ function CommandPalette({ onClose, tr }: { onClose: () => void; tr: (key: string
           )}
           {groups.map((group) => (
             <div key={group.title} className="pb-1">
-              <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">{group.title}</p>
+              <p className="px-3 pb-1 pt-2 text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{group.title}</p>
               {group.items.map((item) => {
                 index += 1;
                 const i = index;
@@ -504,7 +504,7 @@ function CommandPalette({ onClose, tr }: { onClose: () => void; tr: (key: string
                     aria-selected={selected}
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(item)}
-                    className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm transition ${
+                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${
                       selected ? "bg-gray-100 font-bold text-gray-900" : "text-gray-700"
                     }`}
                   >

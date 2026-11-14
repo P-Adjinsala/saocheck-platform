@@ -22,7 +22,7 @@ export default function ActivitiesSection() {
   return (
     <section className="relative overflow-hidden bg-brand-light px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       {/* Anneaux décoratifs */}
-      <span aria-hidden="true" className="pt-float-slow absolute -left-10 top-12 h-36 w-36 rounded-full border-[16px] border-white/70" />
+      <span aria-hidden="true" className="pt-float-slow absolute -left-10 top-12 h-36 w-36 rounded-full border-[1rem] border-white/70" />
       <span aria-hidden="true" className="pt-float absolute -bottom-16 right-10 h-52 w-52 rounded-full bg-white/50" />
 
       <div className="relative mx-auto max-w-7xl">
@@ -52,7 +52,7 @@ export default function ActivitiesSection() {
                     aria-hidden="true"
                     className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-brand-red transition duration-500 group-hover:rotate-6 group-hover:bg-white"
                   >
-                    <span className="material-symbols-outlined text-[28px]">{activity.icon}</span>
+                    <span className="material-symbols-outlined text-[1.75rem]">{activity.icon}</span>
                   </span>
                   <span className="font-display text-sm font-bold text-gray-300 transition-colors duration-500 group-hover:text-white/60">
                     {String(index + 1).padStart(2, "0")}

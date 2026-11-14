@@ -81,7 +81,7 @@ export default function SuccessScene({ orbit, kicker, title, message, children }
   );
 
   return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-gray-900 via-red-950 to-brand-red px-6 pb-10 pt-12 text-center text-white shadow-2xl shadow-brand-red/20 sm:px-10">
+    <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red px-6 pb-10 pt-12 text-center text-white shadow-2xl shadow-brand-red/20 sm:px-10">
       <style>{KEYFRAMES}</style>
 
       {/* Décor */}
@@ -103,7 +103,7 @@ export default function SuccessScene({ orbit, kicker, title, message, children }
         {orbit.map((icon, i) => (
           <span
             key={icon}
-            className="sc-orbit absolute flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 text-sm text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm"
+            className="sc-orbit absolute flex h-10 w-10 items-center justify-center rounded-lg bg-white/15 text-sm text-white shadow-lg ring-1 ring-white/25 backdrop-blur-sm"
             style={{ "--r": "92px", "--start": `${(360 / orbit.length) * i}deg`, "--speed": "18s" } as CSSProperties}
             aria-hidden="true"
           >
@@ -140,7 +140,7 @@ export default function SuccessScene({ orbit, kicker, title, message, children }
         </div>
       </div>
 
-      <p className="sc-rise relative mt-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest ring-1 ring-white/25" style={rise(0.6)}>
+      <p className="sc-rise relative mt-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-widest ring-1 ring-white/25" style={rise(0.6)}>
         <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
         {kicker}
       </p>

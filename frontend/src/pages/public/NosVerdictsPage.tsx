@@ -63,7 +63,7 @@ export default function NosVerdictsPage() {
         >
           <span
             aria-hidden="true"
-            className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[18px] border-white/10 transition-transform duration-500 group-hover:scale-125"
+            className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[1.125rem] border-white/10 transition-transform duration-500 group-hover:scale-125"
           />
           <span className="relative block font-display text-xl font-bold">{c.howTitle}</span>
           <span className="relative mt-2 block text-sm leading-6 text-white/85">{c.howText}</span>

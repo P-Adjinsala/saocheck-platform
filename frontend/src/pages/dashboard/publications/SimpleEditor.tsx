@@ -1,0 +1,569 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import RichTextEditor from "../../../components/editor/RichTextEditor";
+import { ImageField, inputCls, invalidCls } from "../../../components/editor/EditorFields";
+import { useTr } from "../../../components/editor/useTr";
+import { THEMATIQUES, VERDICTS, VERDICTS_BY_KEY } from "../../../constants/editorial";
+import type { SourceType } from "../../../types/factCheck";
+import { needsChangeNote } from "./apiMapping";
+import { TYPE_ORDER, checklist, kindOf, slugify, type Publication, type PubType } from "./model";
+import { findBlockingProblem, isPublishing } from "./validation";
+import { SavedButActionFailed, type WorkflowAction } from "./workflow";
+
+/*
+ * Éditeur simple, sur le modèle de WordPress.
+ *  - Au centre : le titre, le chapô, puis le texte, avec des images dans le corps de l'article.
+ *  - À droite : Publier, Verdict, Catégorie, Image à la une, Sources.
+ * Rien d'autre à l'écran. Les champs avancés (publication d'origine, preuves, droit de réponse,
+ * équipe, adresse de la page) restent dans l'éditeur complet, ouvert par « Plus d'options ».
+ * Les données enregistrées et les règles de publication sont celles de l'éditeur complet.
+ */
+
+interface SimpleEditorProps {
+  initial: Publication;
+  initialDirty?: boolean;
+  isNew: boolean;
+  primaryAction: WorkflowAction | null;
+  canSave: boolean;
+  onSave: (publication: Publication, action: WorkflowAction | null) => Promise<void>;
+  onClose: () => void;
+  /** Ouvre l'éditeur complet avec la saisie en cours ; `remember` : retenir ce choix. */
+  onSwitchMode: (current: Publication, dirty: boolean, remember?: boolean) => void;
+}
+
+/** Les guides, cours et ressources (découpés en parties) restent dans l'éditeur complet. */
+export const supportsSimpleMode = (type: PubType) => kindOf(type) !== "resource";
+
+/** Parties de l'éditeur complet absentes d'ici. */
+const FULL_ONLY = new Set(["preuves", "reponse", "equipe"]);
+
+export default function SimpleEditor({ initial, initialDirty = false, isNew, primaryAction, canSave, onSave, onClose, onSwitchMode }: SimpleEditorProps) {
+  const tr = useTr();
+  const [pub, setPub] = useState<Publication>(initial);
+  const [dirty, setDirty] = useState(initialDirty);
+  const [slugTouched] = useState(Boolean(initial.slug));
+  const [showErrors, setShowErrors] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<{ message: string; fullOnly: boolean } | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const titleRef = useAutoGrow(pub.title);
+  const summaryRef = useAutoGrow(pub.summary);
+
+  const isFactCheck = kindOf(pub.type) === "factcheck";
+  const missing = useMemo(() => checklist(pub, tr).filter((c) => !c.ok), [pub, tr]);
+  const isMissing = (key: string) => showErrors && missing.some((c) => c.key === key);
+  const verdict = VERDICTS_BY_KEY[pub.verdict];
+
+  function patch(values: Partial<Publication>) {
+    setPub((current) => {
+      const next = { ...current, ...values };
+      if (values.title !== undefined && !slugTouched && !current.publishedAt) next.slug = slugify(values.title);
+      return next;
+    });
+    setDirty(true);
+    setError(null);
+  }
+
+  const typeLabel = (type: PubType) =>
+    ({
+      verification: tr("publications.types.verification", "Vérification"),
+      article: tr("publications.types.article", "Article"),
+      guide: tr("publications.types.guide", "Guide"),
+      cours: tr("publications.types.cours", "Cours"),
+      ressource: tr("publications.types.ressource", "Ressource"),
+      rapport: tr("publications.types.rapport", "Rapport"),
+    })[type];
+
+  const stage = isFactCheck ? (pub.stage ?? "draft") : pub.status;
+  const statusLabel = (
+    {
+      draft: tr("editor.status.draft", "Brouillon"),
+      edition: tr("editor.status.edition", "En relecture (éditeur)"),
+      review: tr("editor.status.review", "En relecture"),
+      chief_review: tr("editor.status.chief", "En validation (rédacteur en chef)"),
+      published: tr("editor.status.published", "Publié"),
+      unpublished: tr("editor.status.unpublished", "Retiré du portail"),
+      archived: tr("editor.status.archived", "Archivé"),
+    } as Record<string, string>
+  )[stage];
+
+  /* ---------- Raccourcis : Ctrl+S enregistre, Échap ferme ---------- */
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        if (canSave) void save(null);
+      }
+      if (event.key === "Escape" && !confirmClose) requestClose();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
+  function requestClose() {
+    if (dirty) setConfirmClose(true);
+    else onClose();
+  }
+
+  function goTo(section: string) {
+    const target = scrollRef.current?.querySelector<HTMLElement>(`[data-section="${section}"]`);
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.querySelector<HTMLElement>("input, textarea, select, [contenteditable='true']")?.focus({ preventScroll: true });
+  }
+
+  async function save(action: WorkflowAction | null) {
+    if (saving) return;
+    const problem = findBlockingProblem(pub, action, tr);
+    if (problem) {
+      setShowErrors(true);
+      setError({ message: problem.message, fullOnly: FULL_ONLY.has(problem.section) });
+      goTo(problem.section);
+      return;
+    }
+    setError(null);
+    setSaving(true);
+    try {
+      await onSave({ ...pub, slug: pub.slug || slugify(pub.title) }, action);
+      setDirty(false);
+    } catch (failure) {
+      if (failure instanceof SavedButActionFailed) {
+        const { saved } = failure;
+        setPub((current) => ({ ...current, id: saved.id, stage: saved.stage, status: saved.status, authorId: saved.authorId, slug: saved.slug }));
+        setDirty(false);
+      }
+      setError({ message: failure instanceof Error ? failure.message : tr("editor.err.save", "L'enregistrement a échoué."), fullOnly: false });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const err = (condition: boolean) => (showErrors && condition ? invalidCls : "");
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-gray-100" role="dialog" aria-modal="true" aria-label={tr("editor.title", "Espace d'édition")}>
+      {/* ============================ Barre supérieure ============================ */}
+      <header className="flex shrink-0 items-center gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-6">
+        <button
+          type="button"
+          onClick={requestClose}
+          aria-label={tr("editor.back", "Retour aux publications")}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-500 ring-1 ring-gray-200 transition hover:bg-gray-900 hover:text-white"
+        >
+          <i className="fa-solid fa-arrow-left" aria-hidden="true" />
+        </button>
+        <p className="min-w-0 flex-1 truncate text-sm font-bold text-gray-900">
+          {isNew ? `${tr("editor.newShort", "Nouvelle")} ${typeLabel(pub.type).toLowerCase()}` : typeLabel(pub.type)}
+        </p>
+        <span className={`hidden text-xs font-semibold md:inline ${dirty ? "text-amber-600" : "text-gray-400"}`}>
+          {dirty ? tr("editor.unsaved", "Modifications non enregistrées") : tr("editor.saved", "Enregistré")}
+        </span>
+        {canSave && primaryAction && (
+          <button
+            type="button"
+            onClick={() => void save(primaryAction)}
+            disabled={saving}
+            aria-label={primaryAction.label}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-60 ${
+              isPublishing(primaryAction) ? "bg-brand-red shadow-brand-red/25" : "bg-gray-900"
+            }`}
+          >
+            <i className={`fa-solid ${primaryAction.icon}`} aria-hidden="true" />
+            <span className="hidden sm:inline">{primaryAction.label}</span>
+          </button>
+        )}
+      </header>
+
+      {error && (
+        <div role="alert" className="flex shrink-0 flex-wrap items-center gap-3 border-b border-brand-red/10 bg-brand-light px-6 py-3 text-sm font-semibold text-brand-red">
+          <i className="fa-solid fa-circle-exclamation" aria-hidden="true" />
+          <span className="flex-1">{error.message}</span>
+          {error.fullOnly && (
+            <button type="button" onClick={() => onSwitchMode(pub, dirty)} className="rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-red ring-1 ring-brand-red/20">
+              {tr("editor.moreOptions", "Plus d'options")}
+            </button>
+          )}
+        </div>
+      )}
+
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+        <div className="grid gap-5 px-3 py-4 md:px-4 lg:px-5 lg:py-5 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
+          {/* ============================ Rédaction ============================ */}
+          <article className="min-w-0 rounded-xl bg-white px-4 py-5 shadow-sm ring-1 ring-gray-200 sm:px-6 sm:py-7">
+            <div data-section="essentiel">
+              <textarea
+                ref={titleRef}
+                value={pub.title}
+                rows={1}
+                maxLength={140}
+                onChange={(e) => patch({ title: e.target.value.replace(/\n/g, " ") })}
+                placeholder={tr("editor.simple.title", "Ajouter un titre")}
+                aria-label={tr("editor.titleField", "Titre")}
+                className={`w-full resize-none overflow-hidden rounded-xl border-0 bg-transparent px-0 font-display text-3xl font-extrabold leading-tight text-gray-900 outline-none placeholder:text-gray-300 ${err(pub.title.trim().length < 10)}`}
+              />
+              <textarea
+                ref={summaryRef}
+                value={pub.summary}
+                rows={1}
+                maxLength={280}
+                onChange={(e) => patch({ summary: e.target.value })}
+                placeholder={tr("editor.simple.summary", "Chapô : résumez l'article en une ou deux phrases")}
+                aria-label={tr("editor.excerpt", "Résumé (chapô)")}
+                className={`mt-3 w-full resize-none overflow-hidden rounded-xl border-0 bg-transparent px-0 text-lg leading-8 text-gray-600 outline-none placeholder:text-gray-300 ${err(pub.summary.trim().length < 20)}`}
+              />
+            </div>
+
+            <div className="mt-8 space-y-7">
+              {isFactCheck ? (
+                <>
+                  <Part section="affirmation" label={tr("editor.simple.claim", "Affirmation vérifiée")} missing={isMissing("claim")}>
+                    <RichTextEditor
+                      value={pub.claim}
+                      onChange={(html) => patch({ claim: html })}
+                      variant="compact"
+                      minHeight={70}
+                      showWordCount={false}
+                      ariaLabel={tr("editor.simple.claim", "Affirmation vérifiée")}
+                      placeholder={tr("editor.simple.claimPlaceholder", "Ce qui circule, mot pour mot")}
+                      invalid={isMissing("claim")}
+                    />
+                  </Part>
+                  <Part section="contexte" label={tr("editor.simple.body", "Article")} missing={isMissing("context")}>
+                    <RichTextEditor
+                      value={pub.context}
+                      onChange={(html) => patch({ context: html })}
+                      minHeight={320}
+                      allowImages
+                      showWordCount={false}
+                      ariaLabel={tr("editor.simple.body", "Article")}
+                      placeholder={tr("editor.simple.bodyPlaceholder", "Rédigez l'article : contexte, ce que vous avez trouvé, images à l'appui…")}
+                      invalid={isMissing("context")}
+                    />
+                  </Part>
+                  <Part section="demarche" label={tr("editor.simple.process", "Comment nous avons vérifié (une étape par ligne)")} missing={isMissing("process")}>
+                    <textarea
+                      value={pub.process.join("\n")}
+                      rows={Math.max(3, pub.process.length + 1)}
+                      onChange={(e) => patch({ process: e.target.value.split("\n") })}
+                      placeholder={tr("editor.simple.processPlaceholder", "Recherche inversée de l'image\nAppel au ministère concerné")}
+                      aria-label={tr("editor.s.process", "Comment nous avons vérifié")}
+                      className={`${inputCls} resize-y leading-7 ${err(isMissing("process"))}`}
+                    />
+                  </Part>
+                  <Part section="conclusion" label={tr("editor.s.conclusion", "Conclusion")} missing={isMissing("conclusion")}>
+                    <RichTextEditor
+                      value={pub.conclusion}
+                      onChange={(html) => patch({ conclusion: html })}
+                      variant="compact"
+                      minHeight={90}
+                      showWordCount={false}
+                      ariaLabel={tr("editor.s.conclusion", "Conclusion")}
+                      invalid={isMissing("conclusion")}
+                    />
+                  </Part>
+                </>
+              ) : (
+                <div data-section="corps">
+                  <RichTextEditor
+                    value={pub.body}
+                    onChange={(html) => patch({ body: html })}
+                    minHeight={460}
+                    allowImages
+                    showWordCount={false}
+                    ariaLabel={tr("editor.s.body", "Corps du texte")}
+                    placeholder={tr("editor.simple.articlePlaceholder", "Rédigez votre article…")}
+                    invalid={isMissing("body")}
+                  />
+                </div>
+              )}
+
+              {/* Un article déjà publié ne se modifie qu'avec une note visible des lecteurs. */}
+              {needsChangeNote(pub) && (
+                <div data-section="corrections" className="space-y-3 rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200">
+                  <p className="text-sm font-bold text-gray-900">{tr("editor.simple.changeNote", "Note de correction (obligatoire pour un article publié)")}</p>
+                  <div className="grid gap-3 sm:grid-cols-[9.375rem_minmax(0,1fr)]">
+                    <select
+                      value={pub.change.kind}
+                      onChange={(e) => patch({ change: { ...pub.change, kind: e.target.value as "correction" | "mise-a-jour" } })}
+                      aria-label={tr("editor.kind", "Nature")}
+                      className={inputCls}
+                    >
+                      <option value="correction">{tr("editor.correction", "Correction")}</option>
+                      <option value="mise-a-jour">{tr("editor.update", "Mise à jour")}</option>
+                    </select>
+                    <input
+                      value={pub.change.reason}
+                      onChange={(e) => patch({ change: { ...pub.change, reason: e.target.value } })}
+                      placeholder={tr("editor.reason", "Motif (interne)")}
+                      aria-label={tr("editor.reason", "Motif (interne)")}
+                      className={`${inputCls} ${err(pub.change.reason.trim().length < 5)}`}
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={pub.change.text}
+                    onChange={(e) => patch({ change: { ...pub.change, text: e.target.value } })}
+                    placeholder={tr("editor.publicText", "Texte affiché aux lecteurs")}
+                    aria-label={tr("editor.publicText", "Texte affiché aux lecteurs")}
+                    className={`${inputCls} resize-y ${err(pub.change.text.trim().length < 5)}`}
+                  />
+                </div>
+              )}
+            </div>
+          </article>
+
+          {/* ============================ Colonne de droite ============================ */}
+          <aside className="space-y-4">
+            {/* ---------- Publier ---------- */}
+            <Box section="publication" title={tr("editor.simple.publish", "Publier")}>
+              <dl className="space-y-2.5 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-gray-500">{tr("editor.simple.status", "Statut")}</dt>
+                  <dd className="text-right font-semibold text-gray-900">{statusLabel}</dd>
+                </div>
+                {isNew && (
+                  <div className="flex items-center justify-between gap-3">
+                    <dt className="text-gray-500">{tr("editor.type", "Type")}</dt>
+                    <dd>
+                      <select
+                        value={pub.type}
+                        onChange={(e) => {
+                          const next = e.target.value as PubType;
+                          if (supportsSimpleMode(next)) patch({ type: next });
+                          else onSwitchMode({ ...pub, type: next }, true, false);
+                        }}
+                        aria-label={tr("editor.type", "Type")}
+                        className="rounded-lg border-0 bg-gray-100 py-1 pl-2 pr-7 text-sm font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-brand-red/20"
+                      >
+                        {TYPE_ORDER.map((ty) => (
+                          <option key={ty} value={ty}>
+                            {typeLabel(ty)}
+                          </option>
+                        ))}
+                      </select>
+                    </dd>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-gray-500">{tr("editor.simple.lang", "Langue")}</dt>
+                  <dd>
+                    <select
+                      value={pub.lang}
+                      onChange={(e) => patch({ lang: e.target.value as "fr" | "en" })}
+                      aria-label={tr("editor.lang", "Langue de la publication")}
+                      className="rounded-lg border-0 bg-gray-100 py-1 pl-2 pr-7 text-sm font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-brand-red/20"
+                    >
+                      <option value="fr">Français</option>
+                      <option value="en">English</option>
+                    </select>
+                  </dd>
+                </div>
+              </dl>
+
+              {showErrors && missing.length > 0 && (
+                <ul className="mt-4 space-y-1 border-t border-gray-100 pt-3">
+                  {missing.map((c) => (
+                    <li key={c.key}>
+                      <button type="button" onClick={() => goTo(c.section)} className="flex items-center gap-2 text-left text-xs font-semibold text-brand-red hover:underline">
+                        <i className="fa-solid fa-circle-exclamation text-[0.625rem]" aria-hidden="true" />
+                        {c.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {canSave ? (
+                <div className="mt-5 space-y-2">
+                  {primaryAction && (
+                    <button
+                      type="button"
+                      onClick={() => void save(primaryAction)}
+                      disabled={saving}
+                      className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-60 ${
+                        isPublishing(primaryAction) ? "bg-brand-red shadow-brand-red/25" : "bg-gray-900"
+                      }`}
+                    >
+                      <i className={`fa-solid ${primaryAction.icon} text-xs`} aria-hidden="true" />
+                      {primaryAction.label}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void save(null)}
+                    disabled={saving}
+                    title="Ctrl+S"
+                    className="flex w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-gray-600 ring-1 ring-gray-200 transition hover:text-gray-900 hover:ring-gray-900 disabled:opacity-60"
+                  >
+                    {saving && <i className="fa-solid fa-spinner fa-spin" aria-hidden="true" />}
+                    {pub.status === "published" ? tr("editor.simple.update", "Mettre à jour") : tr("editor.simple.saveDraft", "Enregistrer le brouillon")}
+                  </button>
+                </div>
+              ) : (
+                <p className="mt-5 rounded-full bg-gray-100 px-3 py-2 text-center text-xs font-bold text-gray-500">{tr("editor.readOnly", "Lecture seule à cette étape")}</p>
+              )}
+            </Box>
+
+            {/* ---------- Verdict ---------- */}
+            {isFactCheck && (
+              <Box section="verdict" title={tr("editor.s.verdict", "Verdict")} missing={showErrors && !pub.verdict}>
+                <div className="flex items-center gap-2.5">
+                  <span className={`h-3 w-3 shrink-0 rounded-full ${verdict ? verdict.solid : "bg-gray-200"}`} aria-hidden="true" />
+                  <select
+                    value={pub.verdict}
+                    onChange={(e) => patch({ verdict: e.target.value })}
+                    aria-label={tr("editor.s.verdict", "Verdict")}
+                    className={`${inputCls} font-semibold ${err(!pub.verdict)}`}
+                  >
+                    <option value="">{tr("editor.simple.chooseVerdict", "Choisir…")}</option>
+                    {VERDICTS.map((v) => (
+                      <option key={v.key} value={v.key}>
+                        {v.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </Box>
+            )}
+
+            {/* ---------- Catégorie ---------- */}
+            <Box section="thematique" title={tr("editor.simple.category", "Catégorie")}>
+              <select
+                value={pub.thematique}
+                onChange={(e) => patch({ thematique: e.target.value, secondaryThematiques: pub.secondaryThematiques.filter((k) => k !== e.target.value) })}
+                aria-label={tr("editor.thematique", "Thématique principale")}
+                className={inputCls}
+              >
+                {THEMATIQUES.map((th) => (
+                  <option key={th.key} value={th.key}>
+                    {th.label}
+                  </option>
+                ))}
+              </select>
+            </Box>
+
+            {/* ---------- Image à la une ---------- */}
+            <Box section="image" title={tr("editor.simple.featured", "Image à la une")}>
+              <ImageField value={pub.image} onChange={(image) => patch({ image })} withCaption={false} compact />
+            </Box>
+
+            {/* ---------- Sources ---------- */}
+            {isFactCheck && (
+              <Box section="sources" title={tr("editor.nav.sources", "Sources")} missing={isMissing("sources")}>
+                <ul className="space-y-2">
+                  {pub.sources.map((source, index) => {
+                    const update = (values: Partial<typeof source>) =>
+                      patch({ sources: pub.sources.map((item, i) => (i === index ? { ...item, ...values } : item)) });
+                    return (
+                      <li key={index} className="space-y-1.5 rounded-lg bg-gray-50 p-2.5 ring-1 ring-gray-200">
+                        <div className="flex items-center gap-1">
+                          <input
+                            value={source.label}
+                            onChange={(e) => update({ label: e.target.value })}
+                            placeholder={tr("editor.simple.sourceName", "Nom de la source")}
+                            aria-label={tr("editor.sourceLabel", "Intitulé de la source")}
+                            className="min-w-0 flex-1 rounded-lg border-0 bg-white px-2.5 py-1.5 text-sm text-gray-900 outline-none ring-1 ring-gray-200 focus:ring-2 focus:ring-brand-red/20"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => patch({ sources: pub.sources.filter((_, i) => i !== index) })}
+                            aria-label={tr("editor.removeSource", "Retirer la source")}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-brand-light hover:text-brand-red"
+                          >
+                            <i className="fa-solid fa-xmark text-xs" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <input
+                          type="url"
+                          value={source.url ?? ""}
+                          onChange={(e) => update({ url: e.target.value })}
+                          placeholder="https://…"
+                          aria-label={tr("editor.sourceUrl", "Lien")}
+                          className="w-full rounded-lg border-0 bg-white px-2.5 py-1.5 text-xs text-gray-700 outline-none ring-1 ring-gray-200 focus:ring-2 focus:ring-brand-red/20"
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => patch({ sources: [...pub.sources, { label: "", url: "", type: "primaire" as SourceType, interest: "" }] })}
+                  className="mt-2.5 inline-flex items-center gap-2 text-xs font-bold text-brand-red transition hover:text-red-800"
+                >
+                  <i className="fa-solid fa-plus" aria-hidden="true" />
+                  {tr("editor.addSource", "Ajouter une source")}
+                </button>
+              </Box>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onSwitchMode(pub, dirty)}
+              className="flex w-full items-center justify-center gap-2 py-2 text-xs font-semibold text-gray-500 transition hover:text-gray-900"
+            >
+              <i className="fa-solid fa-sliders" aria-hidden="true" />
+              {tr("editor.moreOptions", "Plus d'options")}
+            </button>
+          </aside>
+        </div>
+      </div>
+
+      {/* Confirmation de fermeture */}
+      {confirmClose && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-[2px]" onClick={() => setConfirmClose(false)}>
+          <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-2xl">
+            <h2 className="font-display text-lg font-bold text-gray-900">{tr("editor.leaveTitle", "Quitter sans enregistrer ?")}</h2>
+            <p className="mt-1 text-sm text-gray-500">{tr("editor.leaveText", "Vos dernières modifications seront perdues.")}</p>
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <button type="button" onClick={onClose} className="rounded-full px-4 py-2.5 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:bg-gray-50">
+                {tr("editor.leave", "Quitter")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmClose(false);
+                  void save(null);
+                }}
+                className="rounded-full bg-brand-red px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25"
+              >
+                {tr("editor.saveDraft", "Enregistrer")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Zone de texte qui s'agrandit avec son contenu. */
+function useAutoGrow(value: string) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight}px`;
+  }, [value]);
+  return ref;
+}
+
+/** Partie du texte : un libellé discret au-dessus du champ. */
+function Part({ section, label, missing, children }: { section: string; label: string; missing?: boolean; children: ReactNode }) {
+  return (
+    <section data-section={section}>
+      <p className={`mb-2 text-xs font-bold uppercase tracking-wider ${missing ? "text-brand-red" : "text-gray-400"}`}>{label}</p>
+      {children}
+    </section>
+  );
+}
+
+/** Boîte de la colonne de droite. */
+function Box({ section, title, missing, children }: { section: string; title: string; missing?: boolean; children: ReactNode }) {
+  return (
+    <section data-section={section} className={`rounded-xl bg-white p-5 ring-1 ${missing ? "ring-2 ring-brand-red/40" : "ring-gray-200"}`}>
+      <h2 className="mb-3 text-sm font-bold text-gray-900">{title}</h2>
+      {children}
+    </section>
+  );
+}

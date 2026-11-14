@@ -74,7 +74,7 @@ function sourceUrl(channel: Channel, identifier: string): string {
 const SOURCE_TYPES: Record<Channel, SourceInput["type"]> = { twitter: "social_media", facebook: "social_media", telegram: "telegram", rss: "rss" };
 
 const field =
-  "w-full rounded-2xl border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-lg border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 const fieldError = "bg-brand-light ring-2 ring-brand-red/30";
 
 /* ================================================================== */
@@ -206,16 +206,16 @@ export default function LierSourcePage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-7 text-white shadow-lg sm:p-8">
+          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-7 text-white shadow-lg sm:p-8">
             <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
             <span className="pointer-events-none absolute -right-4 -top-8 h-40 w-40 rounded-full border border-white/10" />
             <nav aria-label={tr("sourceLink.breadcrumb", "Fil d'Ariane")} className="relative flex items-center gap-2 text-xs font-semibold text-white/60">
               <button type="button" onClick={() => navigate("/sources")} className="transition hover:text-white">
                 {t("sources.title")}
               </button>
-              <i className="fa-solid fa-chevron-right text-[9px]" aria-hidden="true" />
+              <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
               <span className="text-white">{t("sourceLink.title")}</span>
             </nav>
             <div className="relative mt-3 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -227,7 +227,7 @@ export default function LierSourcePage() {
                 {CHANNELS.map((c) => (
                   <span
                     key={c.id}
-                    className={`flex h-11 w-11 items-center justify-center rounded-2xl ring-1 ring-white/25 transition duration-300 ${
+                    className={`flex h-11 w-11 items-center justify-center rounded-lg ring-1 ring-white/25 transition duration-300 ${
                       form.channel === c.id ? "scale-110 bg-white text-brand-red shadow-lg" : "bg-white/10 text-white"
                     }`}
                   >
@@ -238,9 +238,9 @@ export default function LierSourcePage() {
             </div>
           </section>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
             {/* ============================ Formulaire ============================ */}
-            <form onSubmit={handleSubmit} noValidate className="rounded-3xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
+            <form onSubmit={handleSubmit} noValidate className="rounded-xl bg-white p-6 ring-1 ring-gray-200 sm:p-8">
               <div className="relative space-y-9">
                 {/* 1. Canal */}
                 <Step index={1} title={t("sourceLink.channelLabel")} hint={tr("sourceLink.channelHint", "Où la source publie-t-elle ?")} done>
@@ -254,12 +254,12 @@ export default function LierSourcePage() {
                           role="radio"
                           aria-checked={active}
                           onClick={() => update("channel", c.id)}
-                          className={`group relative flex flex-col items-center gap-2 rounded-2xl p-4 text-sm font-bold transition duration-300 hover:-translate-y-1 hover:shadow-lg ${
+                          className={`group relative flex flex-col items-center gap-2 rounded-lg p-4 text-sm font-bold transition duration-300 hover:-translate-y-1 hover:shadow-lg ${
                             active ? "bg-white shadow-lg ring-2 ring-gray-900" : "bg-gray-50 text-gray-700 ring-1 ring-gray-200"
                           }`}
                         >
                           {active && <i className="fa-solid fa-circle-check absolute right-2.5 top-2.5 text-gray-900" aria-hidden="true" />}
-                          <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-lg shadow-sm transition duration-300 group-hover:scale-110 ${c.tile}`}>
+                          <span className={`flex h-12 w-12 items-center justify-center rounded-lg text-lg shadow-sm transition duration-300 group-hover:scale-110 ${c.tile}`}>
                             <i className={c.icon} aria-hidden="true" />
                           </span>
                           {t(`sourceLink.channels.${c.id}`)}
@@ -295,7 +295,7 @@ export default function LierSourcePage() {
                     <label className="block">
                       <span className="text-sm font-semibold text-gray-700">{t("sourceLink.identifierLabel")} *</span>
                       <div
-                        className={`mt-2 flex items-center rounded-2xl bg-gray-100 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-red/20 ${
+                        className={`mt-2 flex items-center rounded-lg bg-gray-100 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-red/20 ${
                           errors.identifier ? fieldError : ""
                         }`}
                       >
@@ -335,7 +335,7 @@ export default function LierSourcePage() {
                           role="radio"
                           aria-checked={active}
                           onClick={() => update("category", c.id)}
-                          className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
+                          className={`flex items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
                             active ? "bg-gray-900 text-white shadow-md" : "bg-gray-50 text-gray-700 ring-1 ring-gray-200 hover:bg-white"
                           }`}
                         >
@@ -360,7 +360,7 @@ export default function LierSourcePage() {
                           form.region === r ? "bg-brand-red text-white shadow-sm shadow-brand-red/25" : "bg-gray-100 text-gray-600 hover:bg-brand-light hover:text-brand-red"
                         }`}
                       >
-                        <i className="fa-solid fa-location-dot text-[10px]" aria-hidden="true" />
+                        <i className="fa-solid fa-location-dot text-[0.625rem]" aria-hidden="true" />
                         {regionLabel(r)}
                       </button>
                     ))}
@@ -370,7 +370,7 @@ export default function LierSourcePage() {
                 {/* 4. Synchronisation */}
                 <Step index={4} title={tr("sourceLink.sync", "Synchronisation")} hint={tr("sourceLink.syncHint", "Fréquence de collecte et accès éventuel à l'API de la plateforme.")} done>
                   <p className="text-sm font-semibold text-gray-700">{t("sourceLink.frequencyLabel")}</p>
-                  <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1 sm:grid-cols-4">
+                  <div role="radiogroup" className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-gray-100 p-1 sm:grid-cols-4">
                     {FREQUENCIES.map((f) => (
                       <button
                         key={f.id}
@@ -417,7 +417,7 @@ export default function LierSourcePage() {
               </div>
 
               {submitError && (
-                <p role="alert" className="mt-8 rounded-2xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
+                <p role="alert" className="mt-8 rounded-lg bg-brand-light px-4 py-3 text-sm font-semibold text-brand-red">
                   {submitError}
                 </p>
               )}
@@ -447,28 +447,28 @@ export default function LierSourcePage() {
 
             {/* ============================ Panneau latéral ============================ */}
             <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-              <section className="rounded-3xl bg-white p-6 ring-1 ring-gray-200">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("sourceLink.preview", "Aperçu dans les sources")}</p>
-                <div className="mt-4 rounded-3xl bg-gray-50 p-5 ring-1 ring-gray-100">
+              <section className="rounded-xl bg-white p-6 ring-1 ring-gray-200">
+                <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("sourceLink.preview", "Aperçu dans les sources")}</p>
+                <div className="mt-4 rounded-xl bg-gray-50 p-5 ring-1 ring-gray-100">
                   <div className="flex items-start justify-between">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-lg shadow-sm ${channel.tile}`}>
+                    <span className={`flex h-12 w-12 items-center justify-center rounded-lg text-lg shadow-sm ${channel.tile}`}>
                       <i className={channel.icon} aria-hidden="true" />
                     </span>
                     <span
-                      className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[0.6875rem] font-bold text-amber-700"
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                       {tr("sourceLink.untested", "Non testée")}
                     </span>
                   </div>
                   <p className={`mt-4 font-display text-base font-bold ${form.name ? "text-gray-900" : "text-gray-300"}`}>{form.name || t("sourceLink.namePlaceholder")}</p>
-                  <p className="mt-0.5 truncate text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                  <p className="mt-0.5 truncate text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">
                     {t(`sourceLink.channels.${form.channel}`)}
                     {form.identifier && ` · ${channel.prefix}${form.identifier.replace(/^@/, "")}`}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-gray-600 ring-1 ring-gray-200">{t(`sourceLink.categories.${form.category}`)}</span>
-                    <span className="rounded-md bg-brand-light px-2 py-0.5 text-[11px] font-semibold text-brand-red">
+                    <span className="rounded-md bg-white px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-600 ring-1 ring-gray-200">{t(`sourceLink.categories.${form.category}`)}</span>
+                    <span className="rounded-md bg-brand-light px-2 py-0.5 text-[0.6875rem] font-semibold text-brand-red">
                       <i className="fa-solid fa-location-dot mr-1" aria-hidden="true" />
                       {regionLabel(form.region)}
                     </span>
@@ -478,7 +478,7 @@ export default function LierSourcePage() {
                     {t(`sourceLink.frequencies.${form.frequency}`)}
                     {form.token && (
                       <span className="ml-auto inline-flex items-center gap-1 font-semibold text-gray-700">
-                        <i className="fa-solid fa-key text-[10px]" aria-hidden="true" />
+                        <i className="fa-solid fa-key text-[0.625rem]" aria-hidden="true" />
                         API
                       </span>
                     )}
@@ -486,7 +486,7 @@ export default function LierSourcePage() {
                 </div>
               </section>
 
-              <section className="rounded-3xl bg-brand-light p-6 ring-1 ring-brand-red/10">
+              <section className="rounded-xl bg-brand-light p-6 ring-1 ring-brand-red/10">
                 <p className="flex items-center gap-2 text-sm font-bold text-brand-red">
                   <i className={channel.icon} aria-hidden="true" />
                   {tr("sourceLink.goodToKnow", "Bon à savoir")}

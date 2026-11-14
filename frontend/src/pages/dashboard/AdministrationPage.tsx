@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
+import { encoderKind, useAIStatus } from "../../services/ai";
 import { isApiError } from "../../services/api";
 import {
   membersApi,
@@ -45,7 +46,7 @@ const statusTone: Record<UserStatus, { chip: string; dot: string }> = {
 /* Éléments réutilisables                                              */
 /* ================================================================== */
 
-const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200";
+const card = "rounded-xl bg-white p-6 ring-1 ring-gray-200";
 
 function SectionHeading({ title, action }: { title: string; action?: ReactNode }) {
   return (
@@ -271,6 +272,7 @@ export default function AdministrationPage() {
   const activeKeywords = keywords.filter((keyword) => keyword.active).length;
   const threshold = settingsQuery.data?.alert_threshold ?? 85;
   const aiEnabled = settingsQuery.data?.ai_enabled ?? true;
+  const lexicalEngine = encoderKind(useAIStatus().data) === "lexical";
 
   const tabs: { id: TabId; labelKey: string; icon: string; badge?: string; badgeTone?: string }[] = [
     { id: "users", labelKey: "users", icon: "fa-solid fa-users", badge: String(users.length), badgeTone: "bg-brand-red text-white" },
@@ -313,7 +315,7 @@ export default function AdministrationPage() {
       bar: "bg-gray-900",
       track: "bg-gray-100",
       title: t("administration.aiModel"),
-      text: "CamemBERT · SaoCheck",
+      text: lexicalEngine ? tr("ai.lexicalChip", "Comparaison lexicale · SaoCheck") : "CamemBERT · SaoCheck",
       progress: aiEnabled ? 100 : 0,
       label: aiEnabled
         ? tr("administration.aiActive", "Analyse automatique activée")
@@ -346,17 +348,17 @@ export default function AdministrationPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-[1500px] space-y-7 p-4 md:p-6 lg:p-8">
+        <div className="space-y-7 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ Bannières ============================ */}
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
             {/* Bannière d'accueil */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
+            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
               <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50" />
               <span className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-red-300/30" />
 
               <div className="relative flex items-center gap-6">
                 <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-green-700 shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[0.6875rem] font-bold text-green-700 shadow-sm">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
                     {t("administration.systemOnline")}
                   </span>
@@ -375,13 +377,13 @@ export default function AdministrationPage() {
 
                 {/* Illustration : bouclier entouré des modules */}
                 <div className="relative hidden h-36 w-40 shrink-0 sm:block" aria-hidden="true">
-                  <span className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2rem] bg-gradient-to-br from-brand-red to-red-950 text-4xl text-white shadow-2xl shadow-brand-red/40 motion-safe:transition motion-safe:duration-500 motion-safe:hover:rotate-6">
+                  <span className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-gradient-to-br from-brand-red to-red-950 text-4xl text-white shadow-2xl shadow-brand-red/40 motion-safe:transition motion-safe:duration-500 motion-safe:hover:rotate-6">
                     <i className="fa-solid fa-shield-halved" />
                   </span>
                   {["fa-users left-0 top-0", "fa-microchip right-0 top-2", "fa-hashtag left-2 bottom-0", "fa-plug right-1 bottom-1"].map((cls, i) => (
                     <span
                       key={cls}
-                      className={`absolute flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-sm text-brand-red shadow-md motion-safe:animate-bounce ${cls.split(" ").slice(1).join(" ")}`}
+                      className={`absolute flex h-10 w-10 items-center justify-center rounded-lg bg-white text-sm text-brand-red shadow-md motion-safe:animate-bounce ${cls.split(" ").slice(1).join(" ")}`}
                       style={{ animationDuration: `${2.8 + i * 0.4}s`, animationDelay: `${i * 0.35}s` }}
                     >
                       <i className={`fa-solid ${cls.split(" ")[0]}`} />
@@ -392,7 +394,7 @@ export default function AdministrationPage() {
             </section>
 
             {/* Carte d'invitation */}
-            <section className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-white p-7 ring-1 ring-gray-200">
+            <section className="relative flex flex-col justify-between overflow-hidden rounded-xl bg-white p-7 ring-1 ring-gray-200">
               <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-brand-light" />
               <div className="relative flex items-start gap-5">
                 <div className="min-w-0 flex-1">
@@ -406,9 +408,9 @@ export default function AdministrationPage() {
                     )}
                   </p>
                 </div>
-                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gray-900 text-2xl text-white shadow-lg" aria-hidden="true">
+                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-gray-900 text-2xl text-white shadow-lg" aria-hidden="true">
                   <i className="fa-solid fa-user-plus" />
-                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand-red text-[10px] font-bold ring-4 ring-white">
+                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand-red text-[0.625rem] font-bold ring-4 ring-white">
                     +1
                   </span>
                 </span>
@@ -433,11 +435,11 @@ export default function AdministrationPage() {
           {/* ============================ Indicateurs ============================ */}
           <section>
             <SectionHeading title={tr("administration.overview", "Vue d'ensemble")} />
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {indicators.map((item) => (
                 <article
                   key={item.key}
-                  className="group rounded-3xl bg-white p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                  className="group rounded-xl bg-white p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
                 >
                   <div className="flex items-center gap-3">
                     <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg transition duration-300 group-hover:scale-110 ${item.tone}`}>
@@ -449,14 +451,14 @@ export default function AdministrationPage() {
                   <div className={`mt-4 h-1.5 overflow-hidden rounded-full ${item.track}`}>
                     <div className={`h-full rounded-full ${item.bar} transition-all duration-700`} style={{ width: `${item.progress}%` }} />
                   </div>
-                  <p className="mt-1.5 text-center text-[11px] font-semibold text-gray-500">{item.label}</p>
+                  <p className="mt-1.5 text-center text-[0.6875rem] font-semibold text-gray-500">{item.label}</p>
                 </article>
               ))}
             </div>
           </section>
 
           {/* ============================ Modules + équipe ============================ */}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             {/* Modules de la console (navigation) */}
             <section>
               <SectionHeading title={tr("administration.modules", "Réglages de la console")} />
@@ -469,7 +471,7 @@ export default function AdministrationPage() {
                       type="button"
                       onClick={() => setTab(item.id)}
                       aria-current={active ? "page" : undefined}
-                      className={`group flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
+                      className={`group flex items-center gap-3 rounded-lg px-4 py-3.5 text-left text-sm font-semibold transition duration-300 hover:-translate-y-0.5 ${
                         active
                           ? "bg-gradient-to-r from-brand-red to-red-800 text-white shadow-lg shadow-brand-red/25"
                           : "bg-white text-gray-800 ring-1 ring-gray-200 hover:shadow-md"
@@ -484,7 +486,7 @@ export default function AdministrationPage() {
                       </span>
                       <span className="min-w-0 flex-1 truncate">{t(`administration.tabs.${item.labelKey}`)}</span>
                       {item.badge && (
-                        <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold ${active ? "bg-white text-brand-red" : item.badgeTone}`}>
+                        <span className={`shrink-0 rounded-md px-2 py-0.5 text-[0.625rem] font-bold ${active ? "bg-white text-brand-red" : item.badgeTone}`}>
                           {item.badge}
                         </span>
                       )}
@@ -495,7 +497,7 @@ export default function AdministrationPage() {
             </section>
 
             {/* Équipe par rôle (carte sombre) */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg sm:p-7">
+            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg sm:p-7">
               <span className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border border-white/10" />
               <span className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-white/5" />
 
@@ -510,14 +512,14 @@ export default function AdministrationPage() {
                     { label: t("administration.status.disabled"), value: disabledUsers },
                   ].map((s) => (
                     <div key={s.label}>
-                      <dt className="text-[11px] text-white/60">{s.label}</dt>
+                      <dt className="text-[0.6875rem] text-white/60">{s.label}</dt>
                       <dd className="font-display text-2xl font-extrabold">{s.value}</dd>
                     </div>
                   ))}
                 </dl>
 
                 {/* Anneau */}
-                <div className="relative mx-auto w-full max-w-[180px]">
+                <div className="relative mx-auto w-full max-w-[11.25rem]">
                   <svg viewBox="0 0 120 120" className="w-full -rotate-90" role="img" aria-label={tr("administration.teamByRole", "Équipe par rôle")}>
                     <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="10" />
                     {arcs.map((arc) => (
@@ -538,7 +540,7 @@ export default function AdministrationPage() {
                   </svg>
                   <div className="absolute inset-[22%] flex flex-col items-center justify-center rounded-full bg-white text-center text-gray-900 shadow-xl">
                     <p className="font-display text-3xl font-extrabold leading-none">{users.length}</p>
-                    <p className="mt-1 text-[10px] font-semibold text-gray-500">{t("administration.members")}</p>
+                    <p className="mt-1 text-[0.625rem] font-semibold text-gray-500">{t("administration.members")}</p>
                   </div>
                 </div>
 
@@ -573,7 +575,7 @@ export default function AdministrationPage() {
           {notice && (
             <div
               role={notice.tone === "error" ? "alert" : "status"}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
             >
               <span className="flex min-w-0 flex-1 items-center gap-3">
                 <span
@@ -667,7 +669,7 @@ export default function AdministrationPage() {
               <div className="-mx-2 mt-5 overflow-x-auto">
                 <table className="w-full min-w-[48rem] border-separate border-spacing-y-1 text-left text-sm">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-gray-400">
+                    <tr className="text-[0.625rem] uppercase tracking-wider text-gray-400">
                       <th className="px-3 pb-2 font-bold">{t("administration.user")}</th>
                       <th className="px-3 pb-2 font-bold">{t("administration.assignedRole")}</th>
                       <th className="px-3 pb-2 font-bold">{t("administration.statusLabel")}</th>
@@ -682,7 +684,7 @@ export default function AdministrationPage() {
                         aria-busy={busy === user.id}
                         className={`group transition duration-700 ${highlight === user.id ? "bg-brand-light" : "hover:bg-gray-50"} ${busy === user.id ? "opacity-60" : ""}`}
                       >
-                        <td className="rounded-l-2xl px-3 py-3">
+                        <td className="rounded-l-lg px-3 py-3">
                           <div className="flex items-center gap-3">
                             {user.avatar ? (
                               <img src={user.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-4 ring-white" />
@@ -697,7 +699,7 @@ export default function AdministrationPage() {
                               <p className="truncate font-bold text-gray-900">
                                 {user.full_name}
                                 {user.id === currentUser?.id && (
-                                  <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-500">
+                                  <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-[0.625rem] font-bold text-gray-500">
                                     {tr("administration.you", "Vous")}
                                   </span>
                                 )}
@@ -728,7 +730,7 @@ export default function AdministrationPage() {
                               onClick={() => void resendInvitation(user)}
                               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-bold text-brand-red ring-1 ring-brand-red/30 transition hover:bg-brand-light"
                             >
-                              <i className="fa-solid fa-paper-plane text-[10px]" aria-hidden="true" />
+                              <i className="fa-solid fa-paper-plane text-[0.625rem]" aria-hidden="true" />
                               {tr("administration.resendInvitation", "Renvoyer l'invitation")}
                             </button>
                           ) : user.last_login_at ? (
@@ -737,7 +739,7 @@ export default function AdministrationPage() {
                             t("administration.lastLogin.never")
                           )}
                         </td>
-                        <td className="rounded-r-2xl px-3 py-3">
+                        <td className="rounded-r-lg px-3 py-3">
                           <div className="flex items-center justify-end gap-1.5">
                             <Switch
                               checked={user.status === "active"}
@@ -770,7 +772,7 @@ export default function AdministrationPage() {
               </div>
 
               {membersQuery.error ? (
-                <div role="alert" className="rounded-2xl bg-gray-50 p-10 text-center">
+                <div role="alert" className="rounded-lg bg-gray-50 p-10 text-center">
                   <i className="fa-solid fa-plug-circle-xmark text-3xl text-gray-300" aria-hidden="true" />
                   <p className="mt-3 font-semibold text-gray-700">{tr("common.loadError", "Impossible de charger les données.")}</p>
                   <button
@@ -782,13 +784,13 @@ export default function AdministrationPage() {
                   </button>
                 </div>
               ) : membersQuery.loading ? (
-                <p role="status" className="rounded-2xl bg-gray-50 p-10 text-center text-sm text-gray-500">
+                <p role="status" className="rounded-lg bg-gray-50 p-10 text-center text-sm text-gray-500">
                   <i className="fa-solid fa-spinner fa-spin mr-2" aria-hidden="true" />
                   {tr("common.loading", "Chargement…")}
                 </p>
               ) : (
                 filteredUsers.length === 0 && (
-                  <div className="rounded-2xl bg-gray-50 p-10 text-center">
+                  <div className="rounded-lg bg-gray-50 p-10 text-center">
                     <i className="fa-solid fa-users text-3xl text-gray-300" aria-hidden="true" />
                     <p className="mt-3 font-semibold text-gray-700">{t("administration.noUserFound")}</p>
                     <p className="mt-1 text-sm text-gray-500">{t("administration.modifySearch")}</p>
@@ -799,7 +801,7 @@ export default function AdministrationPage() {
           ) : (
             <section className={`${card} sm:p-7`}>
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-red to-red-900 text-xl text-white shadow-md shadow-brand-red/25">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-red to-red-900 text-xl text-white shadow-md shadow-brand-red/25">
                   <i className={currentTab.icon} aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

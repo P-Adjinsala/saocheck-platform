@@ -106,7 +106,7 @@ export default function ConfirmationSoumissionPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           <SuccessScene
             orbit={["fa-solid fa-paper-plane", "fa-solid fa-robot", "fa-solid fa-user-check", "fa-solid fa-bullhorn"]}
             kicker={tr("submissionConfirmation.kicker", "Signalement transmis")}
@@ -129,8 +129,8 @@ export default function ConfirmationSoumissionPage() {
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             {/* Récapitulatif */}
-            <section className="sc-rise flex flex-col rounded-3xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.0)}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            <section className="sc-rise flex flex-col rounded-xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.0)}>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">
                 {tr("submissionConfirmation.recap", "Votre signalement")}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -157,7 +157,7 @@ export default function ConfirmationSoumissionPage() {
                     href={state.url.startsWith("http") ? state.url : `https://${state.url}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-3 rounded-2xl bg-gray-50 px-4 py-3 text-sm ring-1 ring-gray-200 transition hover:bg-white hover:shadow-md"
+                    className="group flex items-center gap-3 rounded-lg bg-gray-50 px-4 py-3 text-sm ring-1 ring-gray-200 transition hover:bg-white hover:shadow-md"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-gray-500 shadow-sm transition group-hover:text-brand-red">
                       <i className="fa-solid fa-link" aria-hidden="true" />
@@ -166,7 +166,7 @@ export default function ConfirmationSoumissionPage() {
                     <i className="fa-solid fa-arrow-up-right-from-square text-xs text-gray-400 transition group-hover:text-brand-red" aria-hidden="true" />
                   </a>
                 ) : (
-                  <p className="flex items-center gap-2 rounded-2xl bg-gray-50 px-4 py-3 text-xs text-gray-500 ring-1 ring-gray-200">
+                  <p className="flex items-center gap-2 rounded-lg bg-gray-50 px-4 py-3 text-xs text-gray-500 ring-1 ring-gray-200">
                     <i className="fa-solid fa-circle-info" aria-hidden="true" />
                     {tr("submissionConfirmation.noUrl", "Aucun lien source fourni")}
                   </p>
@@ -175,12 +175,12 @@ export default function ConfirmationSoumissionPage() {
             </section>
 
             {/* Suivi en direct */}
-            <section className="sc-rise rounded-3xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.15)}>
+            <section className="sc-rise rounded-xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.15)}>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">
                   {tr("submissionConfirmation.tracking", "Suivi du traitement")}
                 </p>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-[10px] font-bold text-green-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-[0.625rem] font-bold text-green-700">
                   <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
                   {tr("submissionConfirmation.live", "En direct")}
                 </span>
@@ -214,7 +214,7 @@ export default function ConfirmationSoumissionPage() {
                       <div className="flex items-center gap-2">
                         <p className={`text-sm font-bold ${step.state === "pending" ? "text-gray-400" : "text-gray-900"}`}>{step.title}</p>
                         {step.state === "next" && (
-                          <span className="rounded-full bg-gray-900 px-2 py-0.5 text-[10px] font-bold text-white">
+                          <span className="rounded-full bg-gray-900 px-2 py-0.5 text-[0.625rem] font-bold text-white">
                             {tr("submissionConfirmation.nextStep", "Prochaine étape")}
                           </span>
                         )}

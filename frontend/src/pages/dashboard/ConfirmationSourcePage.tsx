@@ -115,7 +115,7 @@ export default function ConfirmationSourcePage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6 lg:p-8">
+        <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           <SuccessScene
             orbit={[meta.icon, "fa-solid fa-satellite-dish", "fa-solid fa-shield-halved", "fa-solid fa-chart-line"]}
             kicker={tr("sourceConfirmation.kicker", "Source connectée")}
@@ -127,7 +127,7 @@ export default function ConfirmationSourcePage() {
                 <i className={meta.icon} aria-hidden="true" />
               </span>
               <span className="truncate font-bold">{sourceName || meta.label}</span>
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-400/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-green-200">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-400/20 px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-green-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-400 motion-safe:animate-pulse" />
                 {tr("sourceConfirmation.active", "Active")}
               </span>
@@ -135,10 +135,10 @@ export default function ConfirmationSourcePage() {
           </SuccessScene>
 
           {/* Flux : canal → SaoCheck → Veille */}
-          <section className="sc-rise rounded-3xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.0)}>
+          <section className="sc-rise rounded-xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.0)}>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.pipeline", "Circuit de collecte")}</p>
-              <span className="font-mono text-[11px] font-semibold text-gray-400">{reference}</span>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.pipeline", "Circuit de collecte")}</p>
+              <span className="font-mono text-[0.6875rem] font-semibold text-gray-400">{reference}</span>
             </div>
             <div className="mt-6 flex items-center">
               {[
@@ -148,10 +148,10 @@ export default function ConfirmationSourcePage() {
               ].map((node, i, all) => (
                 <div key={node.label} className={`flex items-center ${i < all.length - 1 ? "flex-1" : ""}`}>
                   <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-2 text-center sm:w-24">
-                    <span className={`sc-float flex h-14 w-14 items-center justify-center rounded-2xl text-xl shadow-lg ${node.tile}`} style={{ animationDelay: `${i * 0.5}s` }}>
+                    <span className={`sc-float flex h-14 w-14 items-center justify-center rounded-lg text-xl shadow-lg ${node.tile}`} style={{ animationDelay: `${i * 0.5}s` }}>
                       <i className={node.icon} aria-hidden="true" />
                     </span>
-                    <span className="text-[11px] font-bold leading-tight text-gray-700">{node.label}</span>
+                    <span className="text-[0.6875rem] font-bold leading-tight text-gray-700">{node.label}</span>
                   </div>
                   {i < all.length - 1 && (
                     <div className="relative mx-1 mb-6 h-0.5 flex-1 rounded-full bg-gray-100">
@@ -176,10 +176,10 @@ export default function ConfirmationSourcePage() {
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             {/* Fiche de la source */}
-            <section className="sc-rise flex flex-col rounded-3xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.15)}>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.recap", "Fiche de la source")}</p>
+            <section className="sc-rise flex flex-col rounded-xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.15)}>
+              <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.recap", "Fiche de la source")}</p>
               <div className="mt-4 flex items-center gap-4">
-                <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-xl ${meta.tile}`}>
+                <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-xl ${meta.tile}`}>
                   <i className={meta.icon} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -189,8 +189,8 @@ export default function ConfirmationSourcePage() {
               </div>
               <dl className="mb-5 mt-5 grid grid-cols-2 gap-3">
                 {recap.map((item) => (
-                  <div key={item.label} className="rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100 transition hover:bg-white hover:shadow-md">
-                    <dt className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  <div key={item.label} className="rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100 transition hover:bg-white hover:shadow-md">
+                    <dt className="flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">
                       <i className={`fa-solid ${item.icon} text-brand-red`} aria-hidden="true" />
                       {item.label}
                     </dt>
@@ -198,17 +198,17 @@ export default function ConfirmationSourcePage() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-auto flex items-start gap-3 rounded-2xl bg-brand-light/60 p-4 pt-4 text-xs leading-relaxed text-gray-700">
+              <p className="mt-auto flex items-start gap-3 rounded-lg bg-brand-light/60 p-4 pt-4 text-xs leading-relaxed text-gray-700">
                 <i className="fa-solid fa-lightbulb mt-0.5 text-brand-red" aria-hidden="true" />
                 {tr("sourceConfirmation.tip", "Vous pouvez suspendre, modifier ou retirer cette source à tout moment depuis la page Sources.")}
               </p>
             </section>
 
             {/* Test de connexion */}
-            <section className="sc-rise flex flex-col rounded-3xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.3)}>
+            <section className="sc-rise flex flex-col rounded-xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.3)}>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.connectionTest", "Test de connexion")}</p>
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${testBadge.tone}`}>
+                <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.connectionTest", "Test de connexion")}</p>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.625rem] font-bold ${testBadge.tone}`}>
                   <i className={`fa-solid ${testBadge.icon}`} aria-hidden="true" />
                   {testBadge.label}
                 </span>
@@ -219,7 +219,7 @@ export default function ConfirmationSourcePage() {
                   {test.steps.map((step) => (
                     <li key={step.label} className="flex items-start gap-3 text-sm">
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.6875rem] ${
                           step.ok ? "bg-brand-red text-white" : "bg-brand-light text-brand-red ring-2 ring-brand-red/30"
                         }`}
                       >
@@ -234,7 +234,7 @@ export default function ConfirmationSourcePage() {
                 </ul>
               ) : null}
 
-              <p className="mt-4 rounded-2xl bg-gray-50 p-4 text-sm leading-6 text-gray-700">
+              <p className="mt-4 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-700">
                 {test?.message ??
                   tr("sourceConfirmation.testUnavailable", "Le test n'a pas pu être lancé. Relancez-le depuis la page Sources (menu de la source, « Tester le flux »).")}
               </p>

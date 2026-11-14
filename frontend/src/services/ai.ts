@@ -76,6 +76,13 @@ export type AIStatus = {
 /** Longueur minimale d'un texte pour chercher des vérifications similaires pendant la saisie. */
 export const SIMILAR_MIN_LENGTH = 25;
 
+/**
+ * Moteur de comparaison utilisé par le serveur, pour les badges des écrans :
+ * « lexical » (AI_EMBEDDING_MODEL=hashing ou modèle absent) ou « camembert ». null tant que le statut n'est pas chargé.
+ */
+export const encoderKind = (status: AIStatus | null | undefined): "lexical" | "camembert" | null =>
+  !status ? null : status.encoder === "hashing" ? "lexical" : "camembert";
+
 export const useAIStatus = () => useApiQuery<AIStatus>("team:/ai/status", (signal) => api.get<AIStatus>("/ai/status", { signal }));
 
 /** Vérifications proches d'un texte en cours de saisie (null : pas de recherche). */

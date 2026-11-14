@@ -1,0 +1,13 @@
+/*
+ * Affichage sur ordinateur : le site garde la même mise en page qu'à 1 688 px de large
+ * (le rendu d'un zoom à 75 % sur un écran Windows réglé à 150 %), même avec le zoom du navigateur à 100 %.
+ *
+ * Tout le site est mesuré en rem : on réduit la taille de base du texte entre 1 024 et 1 688 px
+ * de large, et tout (textes, marges, cartes, menus) suit la même proportion.
+ * Téléphones et tablettes (moins de 1 024 px) : rien ne change. Grands écrans (1 688 px et plus) : rien ne change.
+ */
+@media (min-width: 1024px) {
+  :root {
+    font-size: clamp(0.75rem, calc(100vw / 105.5), 1rem);
+  }
+}

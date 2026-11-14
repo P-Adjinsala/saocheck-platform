@@ -18,6 +18,8 @@ const PREFIX = "team:";
 /** Vide le cache des données de l'équipe (à appeler après une création, modification ou suppression). */
 export function refreshTeamData() {
   clearApiCache(PREFIX);
+  // Ce que l'équipe publie ou modifie apparaît aussitôt sur le portail.
+  clearApiCache("public:");
 }
 
 function useTeamQuery<T>(path: string | null, query?: QueryParams, options?: { keepPrevious?: boolean }) {

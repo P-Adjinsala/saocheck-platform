@@ -10,8 +10,9 @@ compléter puis republier, sa date de publication est conservée), les autres de
 """
 
 import sqlalchemy as sa
-from alembic import op
 from sqlalchemy.dialects import postgresql
+
+from alembic import op
 
 revision = "0003_editorial_fact_checks"
 down_revision = "0002_public_inputs"

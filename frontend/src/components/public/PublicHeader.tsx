@@ -74,7 +74,7 @@ function Dropdown({ item, pathname, tr }: { item: PortalNavItem; pathname: strin
       >
         {tr(item.key, item.fallback)}
         <i
-          className={`fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          className={`fa-solid fa-chevron-down text-[0.625rem] text-gray-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
         <Underline active={active} />
@@ -242,7 +242,7 @@ function LanguageSwitch({ tr, compact = false }: { tr: Tr; compact?: boolean }) 
                 l.value === language ? "bg-gray-100 font-bold text-gray-900" : "text-gray-600 hover:bg-gray-50"
               }`}
             >
-              <span className="w-6 text-[11px] font-extrabold text-gray-400">{l.code}</span>
+              <span className="w-6 text-[0.6875rem] font-extrabold text-gray-400">{l.code}</span>
               <span className="flex-1 text-left">{l.label}</span>
               {l.value === language && <i className="fa-solid fa-check text-xs text-brand-red" aria-hidden="true" />}
             </button>
@@ -330,7 +330,7 @@ export default function PublicHeader() {
         }`}
       >
         <div
-          className={`flex w-full items-center justify-between gap-6 px-5 transition-[height] duration-300 lg:px-[1cm] ${
+          className={`flex w-full items-center justify-between gap-6 px-5 transition-[height] duration-300 lg:px-[2.375rem] ${
             scrolled ? "h-16" : "h-20"
           }`}
         >
@@ -345,7 +345,7 @@ export default function PublicHeader() {
 
           {/* Navigation (ordinateur) */}
           <nav
-            className="hidden flex-1 items-center justify-center gap-5 xl:flex 2xl:gap-9"
+            className="hidden flex-1 items-center justify-center gap-5 lg:flex min-[1152px]:gap-9"
             aria-label={tr("portal.header.mainNav", "Navigation principale")}
           >
             {PORTAL_NAV.map((item) =>
@@ -395,8 +395,8 @@ export default function PublicHeader() {
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-300 group-hover:rotate-90">
                 <i className="fa-solid fa-plus text-xs" aria-hidden="true" />
               </span>
-              <span className="hidden 2xl:inline">{tr("portal.header.submit", "Soumettre une information")}</span>
-              <span className="2xl:hidden">{tr("portal.header.submitShort", "Soumettre")}</span>
+              <span className="hidden min-[1152px]:inline">{tr("portal.header.submit", "Soumettre une information")}</span>
+              <span className="min-[1152px]:hidden">{tr("portal.header.submitShort", "Soumettre")}</span>
             </Link>
             <button
               type="button"
@@ -404,7 +404,7 @@ export default function PublicHeader() {
               aria-expanded={menuOpen}
               aria-controls="portal-mobile-nav"
               aria-label={tr("portal.header.openMenu", "Ouvrir le menu")}
-              className={`${iconButton} xl:hidden`}
+              className={`${iconButton} lg:hidden`}
             >
               <i className="fa-solid fa-bars-staggered text-lg" aria-hidden="true" />
             </button>
@@ -442,7 +442,7 @@ export default function PublicHeader() {
 
               <div className="mt-5 grid gap-6 sm:grid-cols-2">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                  <p className="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">
                     {tr("portal.header.topics", "Thématiques")}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -458,7 +458,7 @@ export default function PublicHeader() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                  <p className="text-[0.6875rem] font-bold uppercase tracking-widest text-gray-400">
                     {tr("portal.header.latest", "Dernières vérifications")}
                   </p>
                   <ul className="mt-3 space-y-1">
@@ -469,7 +469,7 @@ export default function PublicHeader() {
                           className="group flex items-center gap-2 rounded-xl px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50"
                         >
                           <i
-                            className="fa-solid fa-arrow-right text-[10px] text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-red"
+                            className="fa-solid fa-arrow-right text-[0.625rem] text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-brand-red"
                             aria-hidden="true"
                           />
                           <span lang={item.lang} className="truncate">
@@ -488,7 +488,7 @@ export default function PublicHeader() {
 
       {/* Tiroir mobile */}
       {menuOpen && (
-        <div className="fixed inset-0 z-[60] xl:hidden" role="dialog" aria-modal="true" aria-label={tr("portal.header.mobileNav", "Menu")}>
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={tr("portal.header.mobileNav", "Menu")}>
           <div className="pt-fade absolute inset-0 bg-gray-900/40 backdrop-blur-sm" onClick={() => setMenuOpen(false)} aria-hidden="true" />
           <nav
             id="portal-mobile-nav"

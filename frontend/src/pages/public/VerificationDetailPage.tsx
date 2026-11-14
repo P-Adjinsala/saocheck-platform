@@ -71,7 +71,7 @@ export default function VerificationDetailPage() {
   if (!factCheck || !verdict) {
     return (
       <PublicLayout>
-        <main className="bg-gray-100 px-4 py-10 sm:px-6 lg:px-[1cm]">
+        <main className="bg-gray-100 px-4 py-10 sm:px-6 lg:px-[2.375rem]">
           <div className="mx-auto max-w-4xl">
             {error ? <LoadError onRetry={reload} className="bg-white" /> : <LoadingBlock />}
           </div>
@@ -160,7 +160,7 @@ export default function VerificationDetailPage() {
     <PublicLayout>
       <ReadingProgress />
 
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[1cm]">
+      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: claimReviewJson }} />
 
         <article className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
@@ -278,22 +278,22 @@ export default function VerificationDetailPage() {
             aria-label={c.briefLabel}
             className="relative mt-10 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-6 text-white sm:p-8"
           >
-            <span aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[24px] border-white/10" />
+            <span aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[1.5rem] border-white/10" />
             <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-center md:gap-10">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{c.claim}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.claim}</p>
                 <p lang={factCheck.lang} className="mt-2 text-sm leading-6 text-white/95">
                   {factCheck.claim}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{c.evidenceShows}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.evidenceShows}</p>
                 <p lang={factCheck.lang} className="mt-2 line-clamp-4 text-sm leading-6 text-white/95">
                   {conclusionText}
                 </p>
               </div>
               <div className="md:text-center">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">{c.verdict}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.verdict}</p>
                 <span className={`pt-pop mt-2 inline-flex rounded-full px-5 py-2 text-base font-bold shadow-lg ${verdict.className}`}>
                   {verdict.label}
                 </span>
@@ -473,7 +473,7 @@ export default function VerificationDetailPage() {
               <Reveal as="section">
                 <Heading id="conclusion">{c.conclusion}</Heading>
                 <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-red-900 p-7 text-white shadow-lg sm:p-9">
-                  <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[22px] border-white/10" />
+                  <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[1.375rem] border-white/10" />
                   <RichText html={factCheck.conclusion} lang={factCheck.lang} className="relative text-lg leading-8 text-white/95" />
                   <p className="relative mt-6 flex flex-wrap items-center gap-3">
                     <span className={`inline-flex rounded-full px-5 py-2 text-sm font-bold ${verdict.className}`}>
@@ -490,13 +490,13 @@ export default function VerificationDetailPage() {
             {/* Colonne latérale */}
             <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label={c.sideLabel}>
               <div className={card}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.verdict}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.verdict}</p>
                 <span className={`mt-3 inline-flex rounded-full px-5 py-2 text-base font-bold ${verdict.className}`}>{verdict.label}</span>
                 <p className="mt-3 text-sm leading-6 text-gray-600">{verdict.description}</p>
               </div>
 
               <nav className={card} aria-label={c.summary}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.summary}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.summary}</p>
                 <ul className="mt-3 space-y-1">
                   {toc.map((item) => (
                     <li key={item.id}>
@@ -516,7 +516,7 @@ export default function VerificationDetailPage() {
               </nav>
 
               <div className={card}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.teamTitle}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.teamTitle}</p>
                 <dl className="mt-3 space-y-3">
                   {team.map((member) => (
                     <div key={member.role} className="flex items-center justify-between gap-3 text-sm">
@@ -531,7 +531,7 @@ export default function VerificationDetailPage() {
               </div>
 
               <div className={card}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.share}</p>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.share}</p>
                 <button
                   type="button"
                   onClick={copyLink}
@@ -599,7 +599,7 @@ export default function VerificationDetailPage() {
                           )}
                           {itemVerdict && (
                             <span
-                              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${itemVerdict.className}`}
+                              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${itemVerdict.className}`}
                             >
                               {itemVerdict.label}
                             </span>

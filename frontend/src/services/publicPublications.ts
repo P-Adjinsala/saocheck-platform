@@ -1,0 +1,68 @@
+import { api } from "./api";
+import { useApiQuery } from "./useApiQuery";
+
+/*
+ * Publications du tableau de bord affichées sur le portail public.
+ * L'API ne renvoie que celles qui sont publiées ; leur HTML est déjà nettoyé à l'enregistrement.
+ *  - articles et rapports : « Nos activités » → Publications ;
+ *  - guides, cours et ressources : « Éducation aux médias ».
+ */
+
+export type PublicPublicationType = "article" | "rapport" | "guide" | "cours" | "ressource";
+
+export interface PublicPublicationCard {
+  slug: string;
+  type: PublicPublicationType;
+  lang: string;
+  title: string;
+  summary?: string | null;
+  category?: string | null;
+  icon?: string | null;
+  image?: { url?: string; alt?: string; caption?: string; credit?: string } | null;
+  publishedAt: string;
+}
+
+export interface PublicResourceBlock {
+  title?: string;
+  paras?: string;
+  highlight?: string;
+  listIntro?: string;
+  listItems?: string[];
+  after?: string;
+  ctaLabel?: string;
+  ctaTo?: string;
+  subs?: PublicResourceBlock[];
+}
+
+export interface PublicPublication extends PublicPublicationCard {
+  thematique?: string | null;
+  content: { body?: string; intro?: string; blocks?: PublicResourceBlock[] };
+  authorName?: string | null;
+  updatedAt: string;
+}
+
+export const ARTICLE_TYPES: PublicPublicationType[] = ["article", "rapport"];
+export const RESOURCE_TYPES: PublicPublicationType[] = ["guide", "cours", "ressource"];
+
+/** Clés de cache commençant par « public: » : vidées quand l'équipe publie ou modifie un contenu. */
+const KEY = "public:publications";
+
+export const publicPublicationsApi = {
+  list: (type: PublicPublicationType, signal?: AbortSignal) =>
+    api.get<PublicPublicationCard[]>("/public/publications", { query: { type, limit: 100 }, signal }),
+  get: (slug: string, signal?: AbortSignal) =>
+    api.get<PublicPublication>(`/public/publications/${encodeURIComponent(slug)}`, { signal }),
+};
+
+/** Publications publiées des types demandés, les plus récentes d'abord. */
+export function usePublishedPublications(types: PublicPublicationType[], enabled = true) {
+  return useApiQuery(enabled ? `${KEY}:${types.join(",")}` : null, async (signal) => {
+    const pages = await Promise.all(types.map((type) => publicPublicationsApi.list(type, signal)));
+    return pages.flat().sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  });
+}
+
+/** Une publication publiée, par son adresse ; `null` suspend la lecture. */
+export function usePublishedPublication(slug: string | null) {
+  return useApiQuery(slug ? `${KEY}:slug:${slug}` : null, (signal) => publicPublicationsApi.get(slug as string, signal));
+}

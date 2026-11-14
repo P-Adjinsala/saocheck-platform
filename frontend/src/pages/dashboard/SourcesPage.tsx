@@ -41,7 +41,7 @@ const LIGHT_DOTS = /-(200|300|400)$/;
 /* Éléments réutilisables                                              */
 /* ================================================================== */
 
-const card = "rounded-3xl bg-white p-6 ring-1 ring-gray-200";
+const card = "rounded-xl bg-white p-6 ring-1 ring-gray-200";
 
 function SectionHeading({ title, action }: { title: string; action?: ReactNode }) {
   return (
@@ -254,7 +254,7 @@ export default function SourcesPage() {
   return (
     <AppShell>
       <div className="min-h-full bg-gray-100">
-        <div className="mx-auto grid max-w-[1600px] grid-cols-1 gap-6 p-4 md:p-6 lg:p-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
           {/* ================================================================ */}
           {/* Colonne principale                                               */}
           {/* ================================================================ */}
@@ -280,7 +280,7 @@ export default function SourcesPage() {
             </header>
 
             {/* Recherche */}
-            <div className="flex items-center gap-3 rounded-2xl bg-white p-2 pr-4 shadow-sm ring-1 ring-gray-200 focus-within:ring-2 focus-within:ring-brand-red/30">
+            <div className="flex items-center gap-3 rounded-lg bg-white p-2 pr-4 shadow-sm ring-1 ring-gray-200 focus-within:ring-2 focus-within:ring-brand-red/30">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-red text-white">
                 <i className="fa-solid fa-magnifying-glass text-sm" aria-hidden="true" />
               </span>
@@ -307,7 +307,7 @@ export default function SourcesPage() {
             {notice && (
               <div
                 role="status"
-                className="flex items-center justify-between gap-4 rounded-2xl bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
+                className="flex items-center justify-between gap-4 rounded-lg bg-white px-5 py-3.5 text-sm text-gray-800 shadow-sm ring-1 ring-gray-200"
               >
                 <span className="flex items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
@@ -338,7 +338,7 @@ export default function SourcesPage() {
                       type="button"
                       onClick={() => setChannelFilter(channelFilter === source.id ? "all" : source.id)}
                       aria-pressed={channelFilter === source.id}
-                      className={`group relative overflow-hidden rounded-3xl p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                      className={`group relative overflow-hidden rounded-xl p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
                         featured
                           ? "bg-gradient-to-br from-brand-red via-red-800 to-red-950 text-white shadow-lg shadow-brand-red/20"
                           : "bg-white ring-1 ring-gray-200"
@@ -347,14 +347,14 @@ export default function SourcesPage() {
                       {featured && <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />}
                       <div className="relative flex items-start justify-between">
                         <span
-                          className={`flex h-11 w-11 items-center justify-center rounded-2xl text-lg ${
+                          className={`flex h-11 w-11 items-center justify-center rounded-lg text-lg ${
                             featured ? "bg-white/15 text-white ring-1 ring-white/30" : `${source.shade.bg} ${source.shade.text}`
                           }`}
                         >
                           <i className={source.icon} aria-hidden="true" />
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                          className={`rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${
                             featured ? "bg-white text-brand-red" : "bg-brand-light text-brand-red"
                           }`}
                         >
@@ -395,7 +395,7 @@ export default function SourcesPage() {
                         role="radio"
                         aria-checked={statusFilter === option.id}
                         onClick={() => setStatusFilter(option.id)}
-                        className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition duration-300 ${
+                        className={`rounded-full px-3 py-1.5 text-[0.6875rem] font-bold transition duration-300 ${
                           statusFilter === option.id ? "bg-gray-900 text-white" : "text-gray-500 hover:text-gray-900"
                         }`}
                       >
@@ -438,17 +438,17 @@ export default function SourcesPage() {
               </div>
 
               {filteredSources.length > 0 ? (
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1152px]:grid-cols-3">
                   {filteredSources.map((source) => (
                     <article
                       key={source.id}
-                      className={`group relative flex flex-col rounded-3xl bg-white p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                      className={`group relative flex flex-col rounded-xl bg-white p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
                         source.active ? "" : "opacity-80"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <span
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg shadow-sm transition duration-300 group-hover:scale-105 ${source.shade.bg} ${source.shade.text}`}
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg shadow-sm transition duration-300 group-hover:scale-105 ${source.shade.bg} ${source.shade.text}`}
                         >
                           <i className={source.icon} aria-hidden="true" />
                         </span>
@@ -473,7 +473,7 @@ export default function SourcesPage() {
                               <div
                                 role="menu"
                                 onClick={(e) => e.stopPropagation()}
-                                className="absolute right-0 top-full z-20 mt-2 w-52 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-gray-200"
+                                className="absolute right-0 top-full z-20 mt-2 w-52 rounded-lg bg-white p-1.5 shadow-xl ring-1 ring-gray-200"
                               >
                                 {[
                                   {
@@ -516,20 +516,20 @@ export default function SourcesPage() {
                       </div>
 
                       <h3 className="mt-4 font-display text-base font-bold leading-tight text-gray-900">{name(source)}</h3>
-                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">{source.type}</p>
+                      <p className="mt-0.5 text-[0.625rem] font-bold uppercase tracking-wider text-gray-400">{source.type}</p>
 
                       <div className="mt-3 flex flex-wrap gap-1.5">
-                        <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
+                        <span className="rounded-md bg-gray-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-600">
                           {source.category}
                         </span>
-                        <span className="rounded-md bg-brand-light px-2 py-0.5 text-[11px] font-semibold text-brand-red">
+                        <span className="rounded-md bg-brand-light px-2 py-0.5 text-[0.6875rem] font-semibold text-brand-red">
                           <i className="fa-solid fa-location-dot mr-1" aria-hidden="true" />
                           {source.region}
                         </span>
                       </div>
 
                       <div className="mt-4">
-                        <div className="mb-1 flex items-center justify-between text-[11px]">
+                        <div className="mb-1 flex items-center justify-between text-[0.6875rem]">
                           <span className="text-gray-500">{t("sources.reliabilityScore")}</span>
                           <span className="font-bold text-gray-900">{source.reliability.toFixed(1)}%</span>
                         </div>
@@ -581,7 +581,7 @@ export default function SourcesPage() {
               <div className={`${card} mt-4 overflow-x-auto p-3 sm:p-4`}>
                 <table className="w-full min-w-[36rem] border-separate border-spacing-y-1 text-left text-sm">
                   <thead>
-                    <tr className="text-[10px] uppercase tracking-wider text-gray-400">
+                    <tr className="text-[0.625rem] uppercase tracking-wider text-gray-400">
                       <th className="px-3 pb-2 font-bold">{tr("sources.source", "Source")}</th>
                       <th className="px-3 pb-2 font-bold">{tr("sources.event", "Événement")}</th>
                       <th className="px-3 pb-2 font-bold">{tr("sources.when", "Date")}</th>
@@ -597,7 +597,7 @@ export default function SourcesPage() {
                       const when = dateTime(entry.created_at);
                       return (
                         <tr key={entry.id} className={`transition ${highlighted ? "bg-brand-light" : "hover:bg-gray-50"}`}>
-                          <td className="rounded-l-2xl px-3 py-2.5">
+                          <td className="rounded-l-lg px-3 py-2.5">
                             <span className="flex items-center gap-3">
                               <span
                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs ${source.shade.bg} ${source.shade.text}`}
@@ -612,16 +612,16 @@ export default function SourcesPage() {
                               <span className="font-bold text-gray-900">{entry.count.toLocaleString(INTL_LOCALES[language])} </span>
                             )}
                             {meta.label}
-                            {entry.message && <span className="block truncate text-[11px] text-gray-400">{entry.message}</span>}
+                            {entry.message && <span className="block truncate text-[0.6875rem] text-gray-400">{entry.message}</span>}
                           </td>
                           <td className="whitespace-nowrap px-3 py-2.5 text-xs text-gray-500">
                             {when.date} <span className="text-gray-300">|</span> {when.time}
                           </td>
-                          <td className="rounded-r-2xl px-3 py-2.5 text-right">
+                          <td className="rounded-r-lg px-3 py-2.5 text-right">
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ${meta.tone}`}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${meta.tone}`}
                             >
-                              <i className={`fa-solid ${meta.icon} text-[10px]`} aria-hidden="true" />
+                              <i className={`fa-solid ${meta.icon} text-[0.625rem]`} aria-hidden="true" />
                               {entry.kind === "error" ? tr("sources.toCheck", "À vérifier") : tr("sources.ok", "OK")}
                             </span>
                           </td>
@@ -637,12 +637,12 @@ export default function SourcesPage() {
           {/* ================================================================ */}
           {/* Panneau latéral                                                  */}
           {/* ================================================================ */}
-          <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
+          <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
             <section className={card}>
               <SectionHeading title={tr("sources.alertSplit", "Alertes par source")} />
 
               {/* Jauge en arc */}
-              <div className="relative mx-auto mt-5 w-full max-w-[260px]">
+              <div className="relative mx-auto mt-5 w-full max-w-[16.25rem]">
                 <svg
                   viewBox="0 0 200 112"
                   className="w-full overflow-visible"
@@ -684,7 +684,7 @@ export default function SourcesPage() {
                         onMouseEnter={() => setHoveredSlice(source.id)}
                         onMouseLeave={() => setHoveredSlice(null)}
                         onClick={() => setChannelFilter(channelFilter === source.id ? "all" : source.id)}
-                        className={`flex w-full items-center gap-3 rounded-2xl p-2 text-left transition ${
+                        className={`flex w-full items-center gap-3 rounded-lg p-2 text-left transition ${
                           channelFilter === source.id ? "bg-brand-light" : "hover:bg-gray-50"
                         }`}
                       >
@@ -695,7 +695,7 @@ export default function SourcesPage() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-semibold text-gray-900">{name(source)}</span>
-                          <span className="block truncate text-[11px] text-gray-400">{source.region}</span>
+                          <span className="block truncate text-[0.6875rem] text-gray-400">{source.region}</span>
                         </span>
                         <span className="text-sm font-bold tabular-nums text-gray-900">{source.alerts}</span>
                       </button>
@@ -731,23 +731,23 @@ export default function SourcesPage() {
               ].map((kpi) => (
                 <div
                   key={kpi.label}
-                  className="rounded-2xl bg-white p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                  className="rounded-lg bg-white p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <p className="text-[10px] font-bold uppercase leading-tight tracking-wider text-gray-400">{kpi.label}</p>
+                  <p className="text-[0.625rem] font-bold uppercase leading-tight tracking-wider text-gray-400">{kpi.label}</p>
                   <p
                     className={`mt-2 font-display text-2xl font-extrabold tracking-tight ${kpi.accent ? "text-brand-red" : "text-gray-900"}`}
                   >
                     {kpi.value}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-gray-500">{kpi.hint}</p>
+                  <p className="mt-0.5 truncate text-[0.6875rem] text-gray-500">{kpi.hint}</p>
                 </div>
               ))}
             </section>
 
             {/* Encart « nouvelle source » */}
-            <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-brand-light to-white p-6 text-center ring-1 ring-brand-red/10">
+            <section className="relative overflow-hidden rounded-xl bg-gradient-to-b from-brand-light to-white p-6 text-center ring-1 ring-brand-red/10">
               <div className="relative mx-auto h-28 w-40" aria-hidden="true">
-                <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-red to-red-900 text-3xl text-white shadow-xl shadow-brand-red/30">
+                <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-gradient-to-br from-brand-red to-red-900 text-3xl text-white shadow-xl shadow-brand-red/30">
                   <i className="fa-solid fa-satellite-dish" />
                 </span>
                 {[
