@@ -8,7 +8,9 @@ import { useEffect, useRef, useState, type CSSProperties, type ElementType, type
 /*   bloc <style>, et tailwind.config reste inchangé.                   */
 /* - <Reveal> fait apparaître un bloc quand il entre à l'écran.        */
 /* - <CountUp> fait défiler un nombre jusqu'à sa valeur.               */
-/* Tout est coupé si l'utilisateur demande moins d'animations.         */
+/* Si l'appareil demande moins d'animations (réglage Windows « Effets  */
+/* d'animation » coupé), on garde les fondus et les compteurs, sans    */
+/* déplacement ni mouvement continu.                                   */
 /* ================================================================== */
 
 const KEYFRAMES = `
@@ -38,8 +40,9 @@ const KEYFRAMES = `
 .pt-pop { animation: pt-pop .6s .3s cubic-bezier(.2,.9,.3,1.2) both }
 
 @media (prefers-reduced-motion: reduce) {
-  .pt-reveal { opacity: 1 !important; transform: none !important; transition: none !important }
-  .pt-rise, .pt-fade, .pt-drop, .pt-slide-in, .pt-float, .pt-float-slow, .pt-shine::after, .pt-scan, .pt-pulse-ring, .pt-pop { animation: none !important }
+  .pt-reveal { transform: none !important; transition: opacity .6s ease-out !important }
+  .pt-rise, .pt-drop, .pt-pop { animation-name: pt-fade !important }
+  .pt-slide-in, .pt-float, .pt-float-slow, .pt-shine::after, .pt-scan, .pt-pulse-ring { animation: none !important }
 }
 `;
 
@@ -60,7 +63,7 @@ export function useInView<T extends Element>(options: IntersectionObserverInit =
   useEffect(() => {
     const node = ref.current;
     if (!node || inView) return;
-    if (typeof IntersectionObserver === "undefined" || prefersReducedMotion()) {
+    if (typeof IntersectionObserver === "undefined") {
       setInView(true);
       return;
     }
@@ -118,10 +121,6 @@ export function CountUp({ value, duration = 1400, className = "" }: { value: num
 
   useEffect(() => {
     if (!inView) return;
-    if (prefersReducedMotion()) {
-      setCurrent(value);
-      return;
-    }
     let frame = 0;
     let start = 0;
     const step = (now: number) => {

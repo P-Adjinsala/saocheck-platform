@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
+/* Survol actif sur tous les appareils : par défaut, Tailwind v4 ne l'applique que si l'écran
+   déclare un pointeur capable de survoler, ce que certains ordinateurs tactiles ne font pas. */
+@custom-variant hover (&:hover);
+
 @theme {
   /* --- SaoCheck Vision design tokens (from Stitch DESIGN.md) --- */
   --color-surface: #f8f9fa;
@@ -60,6 +64,7 @@
   /* Convenience aliases matching the original Stitch mockups (brand-*) */
   --color-brand-red: #d32f2f;
   --color-brand-lightred: #fdeaea;
+  --color-brand-light: #f3f4f6; /* fond clair neutre (vignettes, badges) */
   --color-brand-dark: #1F2937;
   --color-brand-gray: #6B7280;
   --color-brand-lightgray: #F3F4F6;

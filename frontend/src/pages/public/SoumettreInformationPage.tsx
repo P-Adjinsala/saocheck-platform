@@ -46,13 +46,25 @@ const initialForm: SubmissionForm = {
   website: "",
 };
 
-const labelClass = "mb-1.5 block text-xs font-medium text-gray-700";
+const labelClass = "mb-1 block text-xs font-medium text-gray-700";
 const fieldClass =
-  "w-full rounded-xl border border-transparent bg-gray-100 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full rounded-md border border-transparent bg-gray-100 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
 
-function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+function Field({
+  id,
+  label,
+  hint,
+  className = "",
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div>
+    <div className={className}>
       <label htmlFor={id} className={labelClass}>
         {label} {hint && <span className="font-normal text-gray-500">({hint})</span>}
       </label>
@@ -177,12 +189,13 @@ export default function SoumettreInformationPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-5 py-10 sm:py-14 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
-          <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+      <main className="bg-gray-100 px-5 py-6 sm:py-8 lg:px-[2.375rem]">
+        {/* Le formulaire tient sur un écran d'ordinateur : texte étroit à gauche, champs en grille à droite */}
+        <div className="mx-auto w-full max-w-[100rem] rounded-lg bg-gray-50 p-5 shadow-xl ring-1 ring-gray-200 sm:p-8">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-10">
             {/* Texte */}
-            <div className="lg:sticky lg:top-28 lg:pt-6">
-              <nav aria-label={common.breadcrumb} className="mb-6 flex flex-wrap gap-2 text-xs text-gray-500">
+            <div className="lg:sticky lg:top-24">
+              <nav aria-label={common.breadcrumb} className="mb-4 flex flex-wrap gap-2 text-xs text-gray-500">
                 <Link to={ROUTES.home} className="hover:text-brand-red">
                   {common.home}
                 </Link>
@@ -193,22 +206,22 @@ export default function SoumettreInformationPage() {
               </nav>
 
               <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">{c.eyebrow}</p>
-              <h1 className="mt-3 font-display text-4xl font-light leading-tight text-gray-900 sm:text-5xl">
+              <h1 className="mt-2 font-display text-3xl font-light leading-tight text-gray-900 sm:text-4xl">
                 <span className="font-extrabold">{c.headingStrong}</span>
                 {c.headingRest}
               </h1>
-              <p className="mt-5 max-w-md text-sm leading-7 text-gray-600">{c.intro}</p>
+              <p className="mt-4 text-sm leading-6 text-gray-600">{c.intro}</p>
 
-              <ol className="mt-8 space-y-5">
+              <ol className="mt-6 space-y-3">
                 {c.steps.map((step, index) => (
                   <Reveal as="li" key={index} delay={index * 120} className="flex items-start gap-4">
                     <span
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm ring-1 ring-gray-200"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-brand-red shadow-sm ring-1 ring-gray-200"
                     >
                       <svg
                         viewBox="0 0 24 24"
-                        className="h-5 w-5"
+                        className="h-4 w-4"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.8"
@@ -220,20 +233,20 @@ export default function SoumettreInformationPage() {
                     </span>
                     <div>
                       <p className="text-sm font-semibold text-gray-900">{step.title}</p>
-                      <p className="mt-0.5 text-sm leading-6 text-gray-600">{step.text}</p>
+                      <p className="mt-0.5 text-xs leading-5 text-gray-600">{step.text}</p>
                     </div>
                   </Reveal>
                 ))}
               </ol>
 
               {/* Clause importante (cahier, section 41) */}
-              <p className="mt-8 rounded-lg border-l-4 border-brand-red bg-white p-4 text-xs font-semibold leading-6 text-gray-900 shadow-sm">
+              <p className="mt-6 rounded-md border-l-4 border-brand-red bg-white p-4 text-xs font-medium leading-5 text-gray-800 shadow-sm">
                 {c.disclaimer}
               </p>
             </div>
 
             {/* Carte du formulaire */}
-            <div ref={card} className="pt-rise scroll-mt-28 rounded-lg bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8">
+            <div ref={card} className="pt-rise scroll-mt-28 rounded-lg bg-white p-5 shadow-md ring-1 ring-gray-100 sm:p-6">
               {status === "success" ? (
                 <div role="status" className="py-6 text-center">
                   <span
@@ -271,7 +284,7 @@ export default function SoumettreInformationPage() {
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-4">
                   {status === "error" && (
                     <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
                       {c.errorBefore}
@@ -287,20 +300,19 @@ export default function SoumettreInformationPage() {
                     </div>
                   )}
 
-                  <Field id="sub-name" label={c.name}>
-                    <input
-                      id="sub-name"
-                      type="text"
-                      autoComplete="name"
-                      required
-                      value={form.name}
-                      onChange={(event) => updateField("name", event.target.value)}
-                      placeholder={c.namePlaceholder}
-                      className={fieldClass}
-                    />
-                  </Field>
-
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <Field id="sub-name" label={c.name}>
+                      <input
+                        id="sub-name"
+                        type="text"
+                        autoComplete="name"
+                        required
+                        value={form.name}
+                        onChange={(event) => updateField("name", event.target.value)}
+                        placeholder={c.namePlaceholder}
+                        className={fieldClass}
+                      />
+                    </Field>
                     <Field id="sub-email" label={c.email}>
                       <input
                         id="sub-email"
@@ -325,18 +337,17 @@ export default function SoumettreInformationPage() {
                     </Field>
                   </div>
 
-                  <Field id="sub-url" label={c.url}>
-                    <input
-                      id="sub-url"
-                      type="url"
-                      value={form.url}
-                      onChange={(event) => updateField("url", event.target.value)}
-                      placeholder="https://..."
-                      className={fieldClass}
-                    />
-                  </Field>
-
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <Field id="sub-url" label={c.url} className="sm:col-span-2">
+                      <input
+                        id="sub-url"
+                        type="url"
+                        value={form.url}
+                        onChange={(event) => updateField("url", event.target.value)}
+                        placeholder="https://..."
+                        className={fieldClass}
+                      />
+                    </Field>
                     <Field id="sub-platform" label={c.platform}>
                       <select
                         id="sub-platform"
@@ -363,108 +374,118 @@ export default function SoumettreInformationPage() {
                     </Field>
                   </div>
 
-                  <Field id="sub-claim" label={c.claim}>
-                    <textarea
-                      id="sub-claim"
-                      rows={3}
-                      value={form.claim}
-                      onChange={(event) => updateField("claim", event.target.value)}
-                      placeholder={c.claimPlaceholder}
-                      className={`${fieldClass} resize-none`}
-                    />
-                  </Field>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field id="sub-claim" label={c.claim}>
+                      <textarea
+                        id="sub-claim"
+                        rows={3}
+                        value={form.claim}
+                        onChange={(event) => updateField("claim", event.target.value)}
+                        placeholder={c.claimPlaceholder}
+                        className={`${fieldClass} resize-none`}
+                      />
+                    </Field>
 
-                  <Field id="sub-reason" label={c.reason}>
-                    <textarea
-                      id="sub-reason"
-                      rows={3}
-                      value={form.reason}
-                      onChange={(event) => updateField("reason", event.target.value)}
-                      className={`${fieldClass} resize-none`}
-                    />
-                  </Field>
+                    <Field id="sub-reason" label={c.reason}>
+                      <textarea
+                        id="sub-reason"
+                        rows={3}
+                        value={form.reason}
+                        onChange={(event) => updateField("reason", event.target.value)}
+                        className={`${fieldClass} resize-none`}
+                      />
+                    </Field>
+                  </div>
 
-                  <Field id="sub-extra" label={c.extra} hint={common.form.optional}>
-                    <textarea
-                      id="sub-extra"
-                      rows={2}
-                      value={form.extra}
-                      onChange={(event) => updateField("extra", event.target.value)}
-                      className={`${fieldClass} resize-none`}
-                    />
-                  </Field>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field id="sub-extra" label={c.extra} hint={common.form.optional}>
+                      <textarea
+                        id="sub-extra"
+                        rows={3}
+                        value={form.extra}
+                        onChange={(event) => updateField("extra", event.target.value)}
+                        className={`${fieldClass} resize-none`}
+                      />
+                    </Field>
 
-                  {/* Pièces jointes */}
-                  <div>
-                    <label htmlFor="sub-files" className={labelClass}>
-                      {c.files} <span className="font-normal text-gray-500">{c.filesHint(MAX_FILES, MAX_FILE_MB)}</span>
-                    </label>
-                    {/* Zone de dépôt : cliquer ouvre le sélecteur, on peut aussi y glisser des fichiers */}
-                    <label
-                      htmlFor="sub-files"
-                      onDragOver={(event) => {
-                        event.preventDefault();
-                        setDragging(true);
-                      }}
-                      onDragLeave={() => setDragging(false)}
-                      onDrop={handleDrop}
-                      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition duration-300 ${
-                        dragging
-                          ? "scale-[1.01] border-brand-red bg-brand-light"
-                          : "border-gray-200 bg-gray-50 hover:border-brand-red/50 hover:bg-white"
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-red shadow-sm transition-transform duration-300 ${dragging ? "-translate-y-1" : ""}`}
+                    {/* Pièces jointes */}
+                    <div>
+                      <label htmlFor="sub-files" className={labelClass}>
+                        {c.files} <span className="font-normal text-gray-500">{c.filesHint(MAX_FILES, MAX_FILE_MB)}</span>
+                      </label>
+                      {/* Zone de dépôt : cliquer ouvre le sélecteur, on peut aussi y glisser des fichiers */}
+                      <label
+                        htmlFor="sub-files"
+                        onDragOver={(event) => {
+                          event.preventDefault();
+                          setDragging(true);
+                        }}
+                        onDragLeave={() => setDragging(false)}
+                        onDrop={handleDrop}
+                        className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed h-[5.75rem] px-4 text-center transition duration-300 ${
+                          dragging
+                            ? "scale-[1.01] border-brand-red bg-brand-light"
+                            : "border-gray-200 bg-gray-50 hover:border-brand-red/50 hover:bg-white"
+                        }`}
                       >
-                        <i className="fa-solid fa-cloud-arrow-up" />
-                      </span>
-                      <span className="text-sm font-semibold text-gray-800">{c.dropzone}</span>
-                      <span className="text-xs text-gray-500">{c.fileTypes}</span>
-                    </label>
-                    <input
-                      ref={fileInput}
-                      id="sub-files"
-                      type="file"
-                      multiple
-                      accept={ACCEPTED_TYPES}
-                      onChange={(event) => addFiles(Array.from(event.target.files ?? []))}
-                      className="sr-only"
-                    />
-                    {files.length > 0 && (
-                      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                        {files.map((file, index) => (
-                          <li
-                            key={`${file.name}-${index}`}
-                            className="pt-fade flex items-center gap-3 rounded-xl bg-gray-100 p-2 pr-3 text-sm"
-                          >
-                            {previews[index] ? (
-                              <img src={previews[index] ?? undefined} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
-                            ) : (
-                              <span
-                                aria-hidden="true"
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-gray-500"
-                              >
-                                <i className={fileIcon(file)} />
-                              </span>
-                            )}
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate font-medium text-gray-800">{file.name}</span>
-                              <span className="block text-[0.6875rem] text-gray-500">{c.fileSize((file.size / (1024 * 1024)).toFixed(1))}</span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => removeFile(index)}
-                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white hover:text-brand-red"
-                              aria-label={c.removeFile(file.name)}
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand-red shadow-sm transition-transform duration-300 ${dragging ? "-translate-y-1" : ""}`}
+                        >
+                          <i className="fa-solid fa-cloud-arrow-up" />
+                        </span>
+                        <span className="text-sm font-semibold text-gray-800">{c.dropzone}</span>
+                        <span className="text-xs text-gray-500">{c.fileTypes}</span>
+                      </label>
+                      <input
+                        ref={fileInput}
+                        id="sub-files"
+                        type="file"
+                        multiple
+                        accept={ACCEPTED_TYPES}
+                        onChange={(event) => addFiles(Array.from(event.target.files ?? []))}
+                        className="sr-only"
+                      />
+                      {files.length > 0 && (
+                        <ul className="mt-2 grid gap-2">
+                          {files.map((file, index) => (
+                            <li
+                              key={`${file.name}-${index}`}
+                              className="pt-fade flex items-center gap-3 rounded-md bg-gray-100 p-2 pr-3 text-sm"
                             >
-                              <i className="fa-solid fa-xmark" aria-hidden="true" />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                              {previews[index] ? (
+                                <img
+                                  src={previews[index] ?? undefined}
+                                  alt=""
+                                  className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                                />
+                              ) : (
+                                <span
+                                  aria-hidden="true"
+                                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-gray-500"
+                                >
+                                  <i className={fileIcon(file)} />
+                                </span>
+                              )}
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate font-medium text-gray-800">{file.name}</span>
+                                <span className="block text-[0.6875rem] text-gray-500">
+                                  {c.fileSize((file.size / (1024 * 1024)).toFixed(1))}
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => removeFile(index)}
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-white hover:text-brand-red"
+                                aria-label={c.removeFile(file.name)}
+                              >
+                                <i className="fa-solid fa-xmark" aria-hidden="true" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </div>
 
                   {/* Champ piège anti-spam, invisible pour les personnes */}
@@ -480,43 +501,49 @@ export default function SoumettreInformationPage() {
                     />
                   </div>
 
-                  {/* Consentement */}
-                  <label className="flex items-start gap-3 text-xs leading-5 text-gray-700">
-                    <input
-                      type="checkbox"
-                      required
-                      checked={form.consent}
-                      onChange={(event) => updateField("consent", event.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-red focus:ring-brand-red"
-                    />
-                    <span>
-                      {c.consent}{" "}
-                      <Link to={ROUTES.confidentialite} className="underline">
-                        {common.form.privacyPolicy}
-                      </Link>
-                    </span>
-                  </label>
+                  {/* Consentement et envoi sur une même ligne */}
+                  <div className="flex flex-col gap-4 border-t border-gray-100 pt-4 md:flex-row md:items-center md:justify-between">
+                    <label className="flex max-w-2xl items-start gap-3 text-xs leading-5 text-gray-700">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={form.consent}
+                        onChange={(event) => updateField("consent", event.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 text-brand-red focus:ring-brand-red"
+                      />
+                      <span>
+                        {c.consent}{" "}
+                        <Link to={ROUTES.confidentialite} className="underline">
+                          {common.form.privacyPolicy}
+                        </Link>
+                      </span>
+                    </label>
 
-                  {/* Bouton pilule avec pastille fléchée */}
-                  <button
-                    type="submit"
-                    disabled={status === "sending"}
-                    className="group inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pl-1.5 pr-7 text-sm font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    <span
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-300 group-hover:translate-x-0.5"
-                      aria-hidden="true"
+                    {/* Bouton pilule avec pastille fléchée */}
+                    <button
+                      type="submit"
+                      disabled={status === "sending"}
+                      className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-brand-red py-1.5 pl-1.5 pr-7 text-sm font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {status === "sending" ? <i className="fa-solid fa-circle-notch animate-spin text-xs" /> : <ArrowRightIcon />}
-                    </span>
-                    {status === "sending" ? common.form.sending : c.send}
-                  </button>
+                      <span
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-300 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      >
+                        {status === "sending" ? (
+                          <i className="fa-solid fa-circle-notch animate-spin text-xs" />
+                        ) : (
+                          <ArrowRightIcon />
+                        )}
+                      </span>
+                      {status === "sending" ? common.form.sending : c.send}
+                    </button>
+                  </div>
                 </form>
               )}
             </div>
           </div>
 
-          <p className="mt-10 text-center text-sm text-gray-600">
+          <p className="mt-5 text-center text-sm text-gray-600">
             {c.errorPrompt}{" "}
             <Link to={ROUTES.signalerErreur} className="font-semibold text-brand-red hover:underline">
               {c.errorPageLink}

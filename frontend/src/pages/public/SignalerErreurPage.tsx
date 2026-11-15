@@ -32,9 +32,9 @@ const fieldClass =
 // Les éléments animés de l'illustration tournent autour de leur propre centre.
 const SVG_ANIMATED = { transformBox: "fill-box", transformOrigin: "center" } as const;
 
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+function Field({ id, label, className = "", children }: { id: string; label: string; className?: string; children: ReactNode }) {
   return (
-    <div>
+    <div className={className}>
       <label htmlFor={id} className={labelClass}>
         {label}
       </label>
@@ -46,7 +46,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 /* Illustration : un document, une erreur repérée et une loupe */
 function Illustration() {
   return (
-    <svg viewBox="0 0 360 260" className="mx-auto w-full max-w-sm" aria-hidden="true">
+    <svg viewBox="0 0 360 260" className="mx-auto w-full max-w-[17rem]" aria-hidden="true">
       <ellipse cx="70" cy="48" rx="46" ry="12" fill="#fff" fillOpacity=".12" />
       <ellipse cx="300" cy="36" rx="38" ry="10" fill="#fff" fillOpacity=".12" />
       <circle cx="190" cy="140" r="102" fill="#fff" fillOpacity=".12" />
@@ -59,7 +59,16 @@ function Illustration() {
       <rect x="138" y="148" width="94" height="6" rx="3" fill="#E5E7EB" />
       <rect x="138" y="164" width="52" height="6" rx="3" fill="#E5E7EB" />
       {/* Ligne signalée (clignote doucement) */}
-      <rect x="132" y="126" width="106" height="18" rx="4" fill="#C0392B" fillOpacity=".15" className="motion-safe:animate-pulse" />
+      <rect
+        x="132"
+        y="126"
+        width="106"
+        height="18"
+        rx="4"
+        fill="#C0392B"
+        fillOpacity=".15"
+        className="motion-safe:animate-pulse"
+      />
       {/* Pastille d'alerte */}
       <g className="pt-pop" style={SVG_ANIMATED}>
         <circle cx="244" cy="70" r="18" fill="#F59E0B" />
@@ -130,10 +139,11 @@ export default function SignalerErreurPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-5 py-10 sm:py-14 lg:px-[2.375rem]">
-        <div className="mx-auto grid w-full max-w-[100rem] overflow-hidden rounded-xl bg-white shadow-2xl lg:min-h-[42.5rem] lg:grid-cols-[0.95fr_1.1fr]">
+      <main className="bg-gray-100 px-5 py-6 sm:py-8 lg:px-[2.375rem]">
+        {/* Même style qu'avant, en plus compact : la page tient sur un écran d'ordinateur */}
+        <div className="mx-auto grid w-full max-w-[100rem] overflow-hidden rounded-xl bg-white shadow-2xl lg:grid-cols-[0.8fr_1.2fr]">
           {/* Panneau coloré avec illustration */}
-          <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-red to-red-900 px-8 py-10 text-white lg:rounded-tr-[6rem] lg:px-10">
+          <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-red to-red-900 px-8 py-7 text-white lg:rounded-tr-[5rem] lg:px-10">
             <span aria-hidden="true" className="pt-float-slow absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
             <span aria-hidden="true" className="pt-float absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-black/10" />
 
@@ -147,14 +157,14 @@ export default function SignalerErreurPage() {
               </nav>
             </div>
 
-            <div className="relative my-8">
+            <div className="relative my-5">
               <Illustration />
-              <p className="mx-auto mt-6 max-w-xs text-center text-sm leading-6 text-white/90">{c.reviewNote}</p>
+              <p className="mx-auto mt-3 max-w-xs text-center text-sm leading-6 text-white/90">{c.reviewNote}</p>
             </div>
 
             <div className="relative text-center">
               {activeSocials.length > 0 && (
-                <ul className="mb-4 flex justify-center gap-3">
+                <ul className="mb-3 flex justify-center gap-3">
                   {activeSocials.slice(0, 4).map((social) => (
                     <li key={social.platform}>
                       <a
@@ -175,12 +185,12 @@ export default function SignalerErreurPage() {
           </aside>
 
           {/* Formulaire */}
-          <section className="flex flex-col px-6 py-10 sm:px-12 lg:px-14">
+          <section className="flex flex-col px-6 py-7 sm:px-10 lg:px-12">
             <Link to={ROUTES.home} className="mx-auto" aria-label={common.homeLink}>
-              <img src={LOGO_URL} alt="SaoCheck" className="h-9 w-auto" />
+              <img src={LOGO_URL} alt="SaoCheck" className="h-8 w-auto" />
             </Link>
 
-            <div className="mx-auto mt-8 w-full max-w-md flex-1">
+            <div className="mx-auto mt-4 w-full max-w-2xl flex-1">
               <h1 className="font-display text-2xl font-bold text-gray-900">{c.title}</h1>
               <p className="mt-2 text-sm leading-6 text-gray-600">{c.intro}</p>
 
@@ -208,42 +218,44 @@ export default function SignalerErreurPage() {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-                <Field id="report-url" label={c.articleUrl}>
-                  <input
-                    id="report-url"
-                    type="url"
-                    required
-                    value={form.articleUrl}
-                    onChange={(event) => updateField("articleUrl", event.target.value)}
-                    placeholder="https://..."
-                    className={fieldClass}
-                  />
-                </Field>
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  <Field id="report-url" label={c.articleUrl}>
+                    <input
+                      id="report-url"
+                      type="url"
+                      required
+                      value={form.articleUrl}
+                      onChange={(event) => updateField("articleUrl", event.target.value)}
+                      placeholder="https://..."
+                      className={fieldClass}
+                    />
+                  </Field>
 
-                <Field id="report-type" label={c.problemType}>
-                  <select
-                    id="report-type"
-                    required
-                    value={form.problemType}
-                    onChange={(event) => updateField("problemType", event.target.value)}
-                    className={fieldClass}
-                  >
-                    <option value="" disabled>
-                      {c.problemPlaceholder}
-                    </option>
-                    {PROBLEM_TYPES.map((key) => (
-                      <option key={key} value={key}>
-                        {c.problems[key]}
+                  <Field id="report-type" label={c.problemType}>
+                    <select
+                      id="report-type"
+                      required
+                      value={form.problemType}
+                      onChange={(event) => updateField("problemType", event.target.value)}
+                      className={fieldClass}
+                    >
+                      <option value="" disabled>
+                        {c.problemPlaceholder}
                       </option>
-                    ))}
-                  </select>
-                </Field>
+                      {PROBLEM_TYPES.map((key) => (
+                        <option key={key} value={key}>
+                          {c.problems[key]}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
 
                 <Field id="report-explanation" label={c.explanation}>
                   <textarea
                     id="report-explanation"
-                    rows={3}
+                    rows={2}
                     required
                     minLength={20}
                     value={form.explanation}
@@ -264,7 +276,7 @@ export default function SignalerErreurPage() {
                   />
                 </Field>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
                   <Field id="report-name" label={c.name}>
                     <input
                       id="report-name"
@@ -331,7 +343,7 @@ export default function SignalerErreurPage() {
             </div>
 
             {/* Liens utiles : pastilles comme les connexions sociales du modèle */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               {c.usefulLinks.map((link) => (
                 <Link
                   key={link.to}

@@ -6,7 +6,6 @@ import { activeSocials, contactInfo } from "../../data/contactInfo";
 import { useLocalized } from "../../i18n/localized";
 import { api } from "../../services/api";
 import { useTr } from "../editor/useTr";
-import { Reveal } from "./motion";
 
 /**
  * Pied de page du portail public (cahier, section 50).
@@ -145,59 +144,6 @@ export default function PublicFooter() {
 
   return (
     <footer className="border-t border-outline-variant bg-surface-container-highest">
-      {/* Appel à l'action */}
-      <div className="mx-auto max-w-[100rem] px-5 pt-16 lg:px-[2.375rem]">
-        <Reveal>
-          <div className="relative overflow-hidden rounded-xl bg-white p-8 shadow-xl shadow-gray-900/5 ring-1 ring-gray-200 sm:p-10 lg:flex lg:items-center lg:gap-10 lg:p-12">
-            <span
-              className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.125rem] border-gray-100"
-              aria-hidden="true"
-            />
-            <span className="pointer-events-none absolute -bottom-20 right-40 h-40 w-40 rounded-full bg-gray-100" aria-hidden="true" />
-
-            {/* Loupe animée qui « scanne » */}
-            <div className="relative mb-6 flex h-20 w-20 shrink-0 items-center justify-center lg:mb-0" aria-hidden="true">
-              <span className="pt-pulse-ring absolute inset-2 rounded-xl border-2 border-brand-red/30" />
-              <span className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl bg-gray-100 text-3xl text-gray-700">
-                <i className="fa-solid fa-magnifying-glass" />
-                <span className="pt-scan absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-transparent via-brand-red/25 to-transparent" />
-              </span>
-            </div>
-
-            <div className="relative flex-1">
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
-                {tr("portal.footer.ctaTitle", "Une information vous semble douteuse ?")}
-              </h2>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600 sm:text-base">
-                {tr(
-                  "portal.footer.ctaText",
-                  "Envoyez-la à l'équipe SaoCheck. Nous l'examinons et publions le résultat si elle est vérifiée.",
-                )}
-              </p>
-            </div>
-
-            <div className="relative mt-6 flex flex-wrap gap-3 lg:mt-0">
-              <Link
-                to={ROUTES.soumettre}
-                className="pt-shine group inline-flex items-center gap-3 rounded-full bg-brand-red py-1.5 pl-6 pr-1.5 text-sm font-bold text-white shadow-lg shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5"
-              >
-                {tr("portal.footer.ctaSubmit", "Soumettre une information")}
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-brand-red transition-transform duration-300 group-hover:translate-x-0.5">
-                  <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
-                </span>
-              </Link>
-              <Link
-                to={ROUTES.signalerErreur}
-                className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:bg-gray-50 hover:ring-gray-400"
-              >
-                <i className="fa-regular fa-flag text-xs" aria-hidden="true" />
-                {tr("portal.footer.ctaError", "Signaler une erreur")}
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-      </div>
-
       {/* Colonnes */}
       <div className="mx-auto max-w-[100rem] px-5 py-16 lg:px-[2.375rem]">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
@@ -312,7 +258,7 @@ export default function PublicFooter() {
       </div>
 
       {/* Barre légale */}
-      <div className="border-t border-outline-variant bg-brand-light">
+      <div className="border-t border-outline-variant">
         <div className="mx-auto flex max-w-[100rem] flex-col items-center gap-4 px-5 py-5 text-xs text-gray-700 lg:flex-row lg:justify-between lg:px-[2.375rem]">
           <nav aria-label={tr("portal.footer.legalNav", "Informations légales")}>
             {/* Séparateurs rouges entre les liens, comme sur la version d'origine (bordure : stable quel que soit le sens du texte) */}
