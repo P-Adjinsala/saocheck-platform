@@ -4,9 +4,12 @@ import { Link, useSearchParams } from "react-router-dom";
 import PublicLayout from "../../components/public/PublicLayout";
 import { ArrowRightIcon } from "../../components/public/ui";
 import usePageTitle from "../../components/public/usePageTitle";
+import SocialIcon from "../../components/ui/SocialIcon";
+import { LOGO_URL } from "../../constants/brand";
 import { ROUTES } from "../../constants/editorial";
 import { usePortalCommon } from "../../content/public/common";
 import { PROBLEM_TYPES, signalerErreurContent } from "../../content/public/signalerErreur";
+import { activeSocials } from "../../data/contactInfo";
 import { useLocalized } from "../../i18n/localized";
 import { api } from "../../services/api";
 
@@ -22,10 +25,9 @@ interface ErrorReportForm {
   website: string; // champ piège anti-spam : doit rester vide
 }
 
-// Mêmes champs que « Soumettre une information » : les deux formulaires du portail se ressemblent.
-const labelClass = "mb-1 block text-xs font-medium text-gray-700";
+const labelClass = "block text-[0.6875rem] font-semibold uppercase tracking-wider text-brand-red/80";
 const fieldClass =
-  "w-full rounded-md border border-transparent bg-gray-100 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand-red focus:bg-white focus:ring-2 focus:ring-brand-red/20";
+  "w-full border-0 border-b border-gray-300 bg-transparent px-0 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand-red focus:ring-0";
 
 // Les éléments animés de l'illustration tournent autour de leur propre centre.
 const SVG_ANIMATED = { transformBox: "fill-box", transformOrigin: "center" } as const;
@@ -44,7 +46,7 @@ function Field({ id, label, className = "", children }: { id: string; label: str
 /* Illustration : un document, une erreur repérée et une loupe */
 function Illustration() {
   return (
-    <svg viewBox="0 0 360 260" className="mx-auto w-full max-w-[15rem]" aria-hidden="true">
+    <svg viewBox="0 0 360 260" className="mx-auto w-full max-w-[17rem]" aria-hidden="true">
       <ellipse cx="70" cy="48" rx="46" ry="12" fill="#fff" fillOpacity=".12" />
       <ellipse cx="300" cy="36" rx="38" ry="10" fill="#fff" fillOpacity=".12" />
       <circle cx="190" cy="140" r="102" fill="#fff" fillOpacity=".12" />
@@ -138,47 +140,64 @@ export default function SignalerErreurPage() {
   return (
     <PublicLayout>
       <main className="bg-gray-100 px-5 py-6 sm:py-8 lg:px-[2.375rem]">
-        {/* Même cadre que « Soumettre une information » : texte étroit à gauche, formulaire en grille à droite */}
-        <div className="mx-auto w-full max-w-[100rem] rounded-lg bg-gray-50 p-5 shadow-xl ring-1 ring-gray-200 sm:p-8">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-10">
-            {/* Texte et illustration */}
-            <div>
-              <nav aria-label={common.breadcrumb} className="mb-4 flex flex-wrap gap-2 text-xs text-gray-500">
-                <Link to={ROUTES.home} className="hover:text-brand-red">
+        {/* Même style qu'avant, en plus compact : la page tient sur un écran d'ordinateur */}
+        <div className="mx-auto grid w-full max-w-[100rem] overflow-hidden rounded-xl bg-white shadow-2xl lg:grid-cols-[0.8fr_1.2fr]">
+          {/* Panneau coloré avec illustration */}
+          <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-red to-red-900 px-8 py-7 text-white lg:rounded-tr-[5rem] lg:px-10">
+            <span aria-hidden="true" className="pt-float-slow absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10" />
+            <span aria-hidden="true" className="pt-float absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-black/10" />
+
+            <div className="relative">
+              <nav aria-label={common.breadcrumb} className="flex flex-wrap gap-2 text-xs text-white/75">
+                <Link to={ROUTES.home} className="hover:text-white">
                   {common.home}
                 </Link>
                 <span aria-hidden="true">/</span>
-                <span className="text-gray-800">{c.title}</span>
+                <span className="text-white">{c.title}</span>
               </nav>
-              <h1 className="font-display text-3xl font-bold leading-tight text-gray-900 sm:text-4xl">{c.title}</h1>
-              <p className="mt-4 text-sm leading-6 text-gray-600">{c.intro}</p>
-
-              <div className="relative mt-6 overflow-hidden rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 px-5 py-5 text-white">
-                <span aria-hidden="true" className="pt-float-slow absolute -left-10 -top-10 h-32 w-32 rounded-full bg-white/5" />
-                <Illustration />
-                <p className="relative mt-3 text-center text-xs leading-5 text-white/85">{c.reviewNote}</p>
-              </div>
-
-              {/* Liens utiles */}
-              <div className="mt-5 flex flex-wrap gap-2">
-                {c.usefulLinks.map((link) => (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-brand-red hover:text-brand-red"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
             </div>
 
-            {/* Formulaire */}
-            <section className="rounded-lg bg-white p-5 shadow-md ring-1 ring-gray-100 sm:p-6" aria-label={c.title}>
+            <div className="relative my-5">
+              <Illustration />
+              <p className="mx-auto mt-3 max-w-xs text-center text-sm leading-6 text-white/90">{c.reviewNote}</p>
+            </div>
+
+            <div className="relative text-center">
+              {activeSocials.length > 0 && (
+                <ul className="mb-3 flex justify-center gap-3">
+                  {activeSocials.slice(0, 4).map((social) => (
+                    <li key={social.platform}>
+                      <a
+                        href={social.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={c.socialLabel(social.label)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 text-white transition-colors hover:bg-white hover:text-brand-red"
+                      >
+                        <SocialIcon platform={social.platform} className="h-4 w-4" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-white/70">{c.rights(new Date().getFullYear())}</p>
+            </div>
+          </aside>
+
+          {/* Formulaire */}
+          <section className="flex flex-col px-6 py-7 sm:px-10 lg:px-12">
+            <Link to={ROUTES.home} className="mx-auto" aria-label={common.homeLink}>
+              <img src={LOGO_URL} alt="SaoCheck" className="h-8 w-auto" />
+            </Link>
+
+            <div className="mx-auto mt-4 w-full max-w-2xl flex-1">
+              <h1 className="font-display text-2xl font-bold text-gray-900">{c.title}</h1>
+              <p className="mt-2 text-sm leading-6 text-gray-600">{c.intro}</p>
+
               {status === "success" && (
                 <div
                   role="status"
-                  className="pt-fade mb-4 flex items-start gap-3 rounded-md bg-green-50 p-4 text-sm leading-6 text-green-800 ring-1 ring-green-200"
+                  className="pt-fade mt-6 flex items-start gap-3 rounded-xl bg-green-50 p-4 text-sm leading-6 text-green-800 ring-1 ring-green-200"
                 >
                   <i className="fa-solid fa-circle-check mt-1 text-green-600" aria-hidden="true" />
                   <span>
@@ -192,16 +211,16 @@ export default function SignalerErreurPage() {
               {status === "error" && (
                 <div
                   role="alert"
-                  className="pt-fade mb-4 flex items-start gap-3 rounded-md bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200"
+                  className="pt-fade mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200"
                 >
                   <i className="fa-solid fa-circle-exclamation mt-0.5 text-red-600" aria-hidden="true" />
                   {c.error}
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <Field id="report-url" label={c.articleUrl} className="lg:col-span-2">
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  <Field id="report-url" label={c.articleUrl}>
                     <input
                       id="report-url"
                       type="url"
@@ -233,61 +252,51 @@ export default function SignalerErreurPage() {
                   </Field>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Field id="report-explanation" label={c.explanation}>
-                    <textarea
-                      id="report-explanation"
-                      rows={6}
-                      required
-                      minLength={20}
-                      value={form.explanation}
-                      onChange={(event) => updateField("explanation", event.target.value)}
-                      placeholder={c.explanationPlaceholder}
-                      className={`${fieldClass} resize-none`}
+                <Field id="report-explanation" label={c.explanation}>
+                  <textarea
+                    id="report-explanation"
+                    rows={2}
+                    required
+                    minLength={20}
+                    value={form.explanation}
+                    onChange={(event) => updateField("explanation", event.target.value)}
+                    placeholder={c.explanationPlaceholder}
+                    className={`${fieldClass} resize-none`}
+                  />
+                </Field>
+
+                <Field id="report-source" label={c.source}>
+                  <input
+                    id="report-source"
+                    type="text"
+                    value={form.sourceUrl}
+                    onChange={(event) => updateField("sourceUrl", event.target.value)}
+                    placeholder={c.sourcePlaceholder}
+                    className={fieldClass}
+                  />
+                </Field>
+
+                <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                  <Field id="report-name" label={c.name}>
+                    <input
+                      id="report-name"
+                      type="text"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={(event) => updateField("name", event.target.value)}
+                      className={fieldClass}
                     />
                   </Field>
-
-                  <div className="space-y-4">
-                    <Field id="report-source" label={c.source}>
-                      <input
-                        id="report-source"
-                        type="text"
-                        value={form.sourceUrl}
-                        onChange={(event) => updateField("sourceUrl", event.target.value)}
-                        placeholder={c.sourcePlaceholder}
-                        className={fieldClass}
-                      />
-                    </Field>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <Field id="report-name" label={c.name}>
-                        <input
-                          id="report-name"
-                          type="text"
-                          autoComplete="name"
-                          value={form.name}
-                          onChange={(event) => updateField("name", event.target.value)}
-                          className={fieldClass}
-                        />
-                      </Field>
-                      <Field id="report-email" label={c.email}>
-                        <input
-                          id="report-email"
-                          type="email"
-                          autoComplete="email"
-                          value={form.email}
-                          onChange={(event) => updateField("email", event.target.value)}
-                          className={fieldClass}
-                        />
-                      </Field>
-                    </div>
-                    <p className="text-xs leading-5 text-gray-500">
-                      {c.privacyNote}{" "}
-                      <Link to={ROUTES.confidentialite} className="underline">
-                        {common.form.privacyPolicy}
-                      </Link>
-                    </p>
-                  </div>
+                  <Field id="report-email" label={c.email}>
+                    <input
+                      id="report-email"
+                      type="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={(event) => updateField("email", event.target.value)}
+                      className={fieldClass}
+                    />
+                  </Field>
                 </div>
 
                 {/* Champ piège anti-spam, invisible pour les personnes */}
@@ -303,7 +312,14 @@ export default function SignalerErreurPage() {
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-4">
+                <p className="text-xs leading-5 text-gray-500">
+                  {c.privacyNote}{" "}
+                  <Link to={ROUTES.confidentialite} className="underline">
+                    {common.form.privacyPolicy}
+                  </Link>
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                   <p className="text-xs text-gray-600">
                     {c.submitPrompt}{" "}
                     <Link to={ROUTES.soumettre} className="font-semibold text-brand-red hover:underline">
@@ -324,8 +340,21 @@ export default function SignalerErreurPage() {
                   </button>
                 </div>
               </form>
-            </section>
-          </div>
+            </div>
+
+            {/* Liens utiles : pastilles comme les connexions sociales du modèle */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              {c.usefulLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="rounded-full border border-gray-200 px-4 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-brand-red hover:text-brand-red"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
     </PublicLayout>
