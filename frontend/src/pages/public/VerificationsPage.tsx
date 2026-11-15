@@ -1,3 +1,4 @@
+import CardVisual from "../../components/public/CardVisual";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -286,13 +287,13 @@ export default function VerificationsPage() {
                 to={href(featured)}
                 className="pt-rise group relative flex min-h-[21.25rem] items-end overflow-hidden rounded-xl bg-gray-900 lg:min-h-[26.875rem]"
               >
-                {featured.image && (
-                  <img
-                    src={featured.image}
-                    alt=""
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                <span className="absolute inset-0">
+                  <CardVisual
+                    image={featured.image}
+                    thematique={featured.thematique}
+                    imageClassName="transition-transform duration-700 group-hover:scale-105"
                   />
-                )}
+                </span>
                 <span className="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/45 to-gray-900/10" />
                 <span className="relative block p-6 sm:p-8">
                   <span className="flex flex-wrap items-center gap-2">
@@ -318,14 +319,12 @@ export default function VerificationsPage() {
                     <Reveal as="li" key={item.slug} delay={index * 80}>
                       <Link to={href(item)} className="group flex items-start gap-4">
                         <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-light">
-                          {item.image && (
-                            <img
-                              src={item.image}
-                              alt=""
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            />
-                          )}
+                          <CardVisual
+                            image={item.image}
+                            thematique={item.thematique}
+                            compact
+                            imageClassName="transition-transform duration-500 group-hover:scale-110"
+                          />
                         </span>
                         <span className="block">
                           <span
@@ -381,15 +380,13 @@ export default function VerificationsPage() {
                       className="group flex h-full flex-col rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                     >
                       <span className="block aspect-[16/9] overflow-hidden rounded-xl bg-brand-light">
-                        {item.image && (
-                          <img
-                            src={item.image}
-                            alt={item.imageAlt}
-                            lang={item.lang}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        )}
+                        <CardVisual
+                          image={item.image}
+                          alt={item.imageAlt}
+                          lang={item.lang}
+                          thematique={item.thematique}
+                          imageClassName="transition-transform duration-500 group-hover:scale-105"
+                        />
                       </span>
                       <span className="flex flex-1 flex-col px-2 pb-3 pt-4">
                         <span className="flex flex-wrap items-center gap-2">

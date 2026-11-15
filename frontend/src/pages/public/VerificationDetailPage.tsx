@@ -9,10 +9,10 @@ import { usePortalCommon } from "../../content/public/common";
 import { verificationsContent } from "../../content/public/verifications";
 import { useLanguage } from "../../context/LanguageContext";
 import { useFormatDate, useLocalized } from "../../i18n/localized";
+import CardVisual from "../../components/public/CardVisual";
 import { Reveal } from "../../components/public/motion";
 import ReadingProgress from "../../components/public/ReadingProgress";
 import RichText from "../../components/public/RichText";
-import useActiveSection from "../../components/public/section/useActiveSection";
 import usePageTitle from "../../components/public/usePageTitle";
 import { useFactCheck, useRelatedFactChecks } from "../../services/factChecks";
 import { countWords, htmlToText } from "../../utils/html";
@@ -62,7 +62,6 @@ export default function VerificationDetailPage() {
   // Titre de l'onglet : le verdict n'est jamais modifié pour attirer des clics (cahier, section 46).
   // Le retour en haut de page à chaque navigation est géré par PublicLayout.
   usePageTitle(factCheck?.title);
-  const activeSection = useActiveSection(factCheck?.slug);
 
   if (notFound || (factCheck && !verdict)) {
     return <NotFoundState title={c.notFoundTitle} text={c.notFoundText} backTo={ROUTES.verifications} backLabel={c.backLabel} />;
@@ -139,17 +138,6 @@ export default function VerificationDetailPage() {
   const words = countWords([factCheck.claim, factCheck.context, factCheck.conclusion, ...factCheck.process].join(" "));
   const readingMinutes = Math.max(1, Math.round(words / 200));
 
-  // Sommaire
-  const toc = [
-    { id: "affirmation", label: c.claim },
-    { id: "contexte", label: c.context },
-    { id: "verification", label: c.howWeChecked },
-    ...(factCheck.evidence && factCheck.evidence.length > 0 ? [{ id: "preuves", label: c.evidence }] : []),
-    ...(factCheck.contact ? [{ id: "reponse", label: c.response }] : []),
-    { id: "sources", label: c.sources },
-    { id: "conclusion", label: c.conclusion },
-  ];
-
   const team = [
     { role: c.verifiedBy, name: factCheck.verifiedBy },
     { role: c.editedBy, name: factCheck.editedBy },
@@ -164,6 +152,7 @@ export default function VerificationDetailPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: claimReviewJson }} />
 
         <article className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+          <div>
           {/* Fil d'Ariane */}
           <nav aria-label={common.breadcrumb} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
@@ -188,8 +177,8 @@ export default function VerificationDetailPage() {
             </p>
           )}
 
-          {/* En-tête : texte à gauche, image à droite */}
-          <header className="grid items-center gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+          {/* En-tête : texte à gauche, image à droite (texte sur toute la largeur s'il n'y a pas d'image) */}
+          <header className={`grid items-center gap-8 lg:gap-12 ${factCheck.image ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -215,15 +204,11 @@ export default function VerificationDetailPage() {
               >
                 {factCheck.title}
               </h1>
-              <p lang={factCheck.lang} className="mt-4 max-w-2xl text-lg leading-8 text-gray-600">
+              <p lang={factCheck.lang} className="mt-4 max-w-4xl text-lg leading-8 text-gray-600">
                 {factCheck.excerpt}
               </p>
 
               <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
-                <span>
-                  {c.by} <span className="font-semibold text-gray-800">{factCheck.verifiedBy}</span>
-                </span>
-                <span aria-hidden="true">•</span>
                 <time dateTime={factCheck.publishedAt}>{formatDate(factCheck.publishedAt)}</time>
                 {factCheck.updatedAt && (
                   <>
@@ -276,7 +261,7 @@ export default function VerificationDetailPage() {
           {/* En bref */}
           <section
             aria-label={c.briefLabel}
-            className="relative mt-10 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-6 text-white sm:p-8"
+            className="relative mt-10 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-700 p-6 text-white sm:p-8"
           >
             <span aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[1.5rem] border-white/10" />
             <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-center md:gap-10">
@@ -301,8 +286,8 @@ export default function VerificationDetailPage() {
             </div>
           </section>
 
-          {/* Corps : article et colonne latérale */}
-          <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-12">
+          {/* Corps de l'article, sur toute la largeur */}
+          <div className="mt-12">
             <div className="min-w-0 space-y-12">
               {/* Ce qui est affirmé */}
               <Reveal as="section">
@@ -472,7 +457,7 @@ export default function VerificationDetailPage() {
               {/* Conclusion */}
               <Reveal as="section">
                 <Heading id="conclusion">{c.conclusion}</Heading>
-                <div className="relative mt-6 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-red-900 p-7 text-white shadow-lg sm:p-9">
+                <div className="relative mt-6 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-700 p-7 text-white shadow-lg sm:p-9">
                   <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[1.375rem] border-white/10" />
                   <RichText html={factCheck.conclusion} lang={factCheck.lang} className="relative text-lg leading-8 text-white/95" />
                   <p className="relative mt-6 flex flex-wrap items-center gap-3">
@@ -483,45 +468,20 @@ export default function VerificationDetailPage() {
                       {c.understandVerdicts}
                     </Link>
                   </p>
+                  <p className="relative mt-3 text-sm leading-6 text-white/75">{verdict.description}</p>
                 </div>
               </Reveal>
             </div>
 
-            {/* Colonne latérale */}
-            <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label={c.sideLabel}>
-              <div className={card}>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.verdict}</p>
-                <span className={`mt-3 inline-flex rounded-full px-5 py-2 text-base font-bold ${verdict.className}`}>{verdict.label}</span>
-                <p className="mt-3 text-sm leading-6 text-gray-600">{verdict.description}</p>
-              </div>
-
-              <nav className={card} aria-label={c.summary}>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.summary}</p>
-                <ul className="mt-3 space-y-1">
-                  {toc.map((item) => (
-                    <li key={item.id}>
-                      <a
-                        href={`#${item.id}`}
-                        className={`block rounded-lg px-3 py-2 text-sm transition-all duration-200 ${
-                          activeSection === item.id
-                            ? "bg-white font-semibold text-brand-red shadow-sm"
-                            : "text-gray-600 hover:bg-white hover:text-gray-900"
-                        }`}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
+            {/* Fin de l'article : auteurs, partage, signalement */}
+            <section aria-label={c.sideLabel} className="mt-12 grid gap-5 border-t border-gray-200 pt-10 md:grid-cols-3">
               <div className={card}>
                 <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.teamTitle}</p>
                 <dl className="mt-3 space-y-3">
                   {team.map((member) => (
                     <div key={member.role} className="flex items-center justify-between gap-3 text-sm">
                       <dt className="text-gray-500">{member.role}</dt>
-                      <dd className="font-semibold text-gray-900">{member.name}</dd>
+                      <dd className="text-right font-semibold text-gray-900">{member.name}</dd>
                     </div>
                   ))}
                 </dl>
@@ -535,7 +495,7 @@ export default function VerificationDetailPage() {
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-3 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-red hover:shadow-md"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-3 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-gray-700 hover:shadow-md"
                 >
                   <i className={`fa-solid ${copied ? "fa-check" : "fa-link"} text-xs`} aria-hidden="true" />
                   {copied ? c.linkCopied : c.copyLink}
@@ -555,18 +515,18 @@ export default function VerificationDetailPage() {
                 </div>
               </div>
 
-              <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-brand-red to-red-900 p-5 text-white shadow-md">
-                <span aria-hidden="true" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />
-                <p className="relative font-display text-lg font-semibold leading-6">{c.errorTitle}</p>
-                <p className="relative mt-2 text-sm leading-6 text-white/85">{c.errorText}</p>
+              <div className={`${card} flex flex-col`}>
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.errorTitle}</p>
+                <p className="mt-3 text-sm leading-6 text-gray-600">{c.errorText}</p>
                 <Link
                   to={`${ROUTES.signalerErreur}?url=${encodedUrl}`}
-                  className="relative mt-4 inline-flex rounded-full bg-white px-5 py-2 text-sm font-semibold text-brand-red transition hover:opacity-90"
+                  className="mt-auto inline-flex w-fit items-center gap-2 pt-4 text-sm font-semibold text-brand-red hover:underline"
                 >
+                  <i className="fa-solid fa-flag text-xs" aria-hidden="true" />
                   {c.reportError}
                 </Link>
               </div>
-            </aside>
+            </section>
           </div>
 
           {/* Autres vérifications */}
@@ -589,14 +549,11 @@ export default function VerificationDetailPage() {
                         className="group flex h-full flex-col rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                       >
                         <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-brand-light">
-                          {item.image && (
-                            <img
-                              src={item.image}
-                              alt=""
-                              loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                          )}
+                          <CardVisual
+                            image={item.image}
+                            thematique={item.thematique}
+                            imageClassName="transition-transform duration-500 group-hover:scale-105"
+                          />
                           {itemVerdict && (
                             <span
                               className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-bold ${itemVerdict.className}`}
@@ -619,6 +576,7 @@ export default function VerificationDetailPage() {
               </ul>
             </section>
           )}
+          </div>
         </article>
       </main>
     </PublicLayout>

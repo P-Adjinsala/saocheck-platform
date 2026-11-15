@@ -1,3 +1,4 @@
+import CardVisual from "../CardVisual";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ROUTES, useEditorialVocabulary } from "../../../constants/editorial";
@@ -12,7 +13,7 @@ import { ArrowUpRightIcon, PillLink } from "../ui";
 
 const ALL = "all";
 
-// Carte : le bas se remplit de rouge au survol, la carte se soulève, l'image zoome.
+// Carte : le bas se remplit de gris foncé au survol, la carte se soulève, l'image zoome.
 function VerificationCard({ item }: { item: FactCheckCard }) {
   const { verdictsByKey, thematiquesByKey } = useEditorialVocabulary();
   const formatDate = useFormatDate();
@@ -24,15 +25,13 @@ function VerificationCard({ item }: { item: FactCheckCard }) {
       className="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
     >
       <span className="relative block aspect-[16/10] overflow-hidden bg-brand-light">
-        {item.image && (
-          <img
-            src={item.image}
-            alt={item.imageAlt}
-            lang={item.lang}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
-        )}
+        <CardVisual
+          image={item.image}
+          alt={item.imageAlt}
+          lang={item.lang}
+          thematique={item.thematique}
+          imageClassName="transition-transform duration-700 group-hover:scale-110"
+        />
         {verdict && (
           <span className={`absolute left-4 top-4 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${verdict.className}`}>
             {verdict.label}
@@ -43,7 +42,7 @@ function VerificationCard({ item }: { item: FactCheckCard }) {
       <span className="relative flex flex-1 flex-col overflow-hidden px-6 pb-5 pt-5">
         <span
           aria-hidden="true"
-          className="absolute inset-0 translate-y-full bg-gradient-to-br from-brand-red to-red-900 transition-transform duration-500 ease-out group-hover:translate-y-0"
+          className="absolute inset-0 translate-y-full bg-gradient-to-br from-gray-800 to-gray-900 transition-transform duration-500 ease-out group-hover:translate-y-0"
         />
         <span className="relative text-xs font-medium text-gray-500 transition-colors duration-500 group-hover:text-white/80">
           {thematiquesByKey[item.thematique]?.label}

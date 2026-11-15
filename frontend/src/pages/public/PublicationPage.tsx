@@ -59,11 +59,11 @@ export default function PublicationPage() {
             </Link>
           </nav>
 
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div>
             <article lang={publication.lang} className="min-w-0">
               <header>
                 <p className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full bg-brand-light px-3 py-1 font-semibold text-brand-red">
+                  <span className="rounded-full bg-gray-100 px-3 py-1 font-semibold text-gray-700">
                     {c.types[publication.type] ?? publication.type}
                   </span>
                   <span className="text-gray-500">
@@ -79,11 +79,6 @@ export default function PublicationPage() {
                   {publication.title}
                 </h1>
                 {publication.summary && <p className="mt-5 text-lg leading-8 text-gray-600">{publication.summary}</p>}
-                {publication.authorName && (
-                  <p className="mt-5 text-sm text-gray-500">
-                    {c.by} <span className="font-semibold text-gray-900">{publication.authorName}</span>
-                  </p>
-                )}
               </header>
 
               {publication.image?.url && (
@@ -98,29 +93,49 @@ export default function PublicationPage() {
               )}
 
               {publication.content.body && <RichText html={publication.content.body} className="mt-8" />}
+
+              {/* Auteur, en fin d'article */}
+              {publication.authorName && (
+                <footer className="mt-10 flex items-center gap-4 border-t border-gray-200 pt-6">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 ring-1 ring-gray-200"
+                  >
+                    <i className="fa-solid fa-user-pen" />
+                  </span>
+                  <p className="text-sm text-gray-500">
+                    {c.by} <span className="font-semibold text-gray-900">{publication.authorName}</span>
+                    <span className="block text-xs">
+                      <time dateTime={publication.publishedAt}>{formatDate(publication.publishedAt)}</time>
+                    </span>
+                  </p>
+                </footer>
+              )}
             </article>
 
-            {/* Autres publications */}
+            {/* Autres publications, sous l'article */}
             {others.length > 0 && (
-              <aside aria-label={c.othersTitle} className="lg:sticky lg:top-28 lg:self-start">
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.othersTitle}</p>
-                <ul className="mt-4 space-y-3">
+              <section aria-label={c.othersTitle} className="mt-12 border-t border-gray-200 pt-8">
+                <h2 className="font-display text-xl font-bold text-gray-900">{c.othersTitle}</h2>
+                <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {others.map((item) => (
                     <li key={item.slug}>
                       <Link
                         to={articlePath(item.slug)}
-                        className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
+                        className="group flex h-full items-center gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
                       >
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[0.6875rem] font-semibold text-brand-red">{c.types[item.type] ?? item.type}</span>
-                          <span className="mt-0.5 line-clamp-2 block font-display text-sm font-bold text-gray-900">{item.title}</span>
+                          <span className="block text-[0.6875rem] font-semibold text-gray-500">{c.types[item.type] ?? item.type}</span>
+                          <span className="mt-0.5 line-clamp-2 block font-display text-sm font-bold text-gray-900 group-hover:text-brand-red">
+                            {item.title}
+                          </span>
                         </span>
                         <ArrowUpRightIcon className="h-4 w-4 shrink-0 text-gray-300 transition duration-300 group-hover:rotate-45 group-hover:text-brand-red" />
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </aside>
+              </section>
             )}
           </div>
         </div>
