@@ -20,3 +20,6 @@ _sauvegarde*/
 uploads/
 ai_models/
 *.joblib
+
+# Local Netlify folder
+.netlify
