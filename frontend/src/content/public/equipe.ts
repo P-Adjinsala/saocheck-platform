@@ -1,4 +1,4 @@
-import type { TeamRole } from "../../data/editorialTeam";
+import type { EditorialRole } from "../../data/editorialTeam";
 import type { Localized } from "../../i18n/localized";
 
 // Page « Équipe éditoriale ». Les fiches des membres viennent de data/editorialTeam.ts.
@@ -9,14 +9,14 @@ export type EquipeContent = {
   emptyBefore: string;
   emptyLink: string;
   emptyAfter: string;
-  stats: { members: string; factCheckers: string; editors: string; chief: string };
+  stats: { members: string };
   teamTitle: string;
   filterLabel: string;
   allTeam: string;
   processTitle: string;
   processSubtitle: string;
   /** Rôle de chaque niveau de responsabilité, du fact-checker à la rédaction en chef. */
-  roleDescriptions: Record<TeamRole, string>;
+  roleDescriptions: Record<EditorialRole, string>;
   contactTitle: string;
   contactText: string;
   contactCta: string;
@@ -29,7 +29,7 @@ export const equipeContent: Localized<EquipeContent> = {
     emptyBefore: "La présentation de l'équipe éditoriale sera publiée prochainement. En attendant, consultez notre ",
     emptyLink: "organisation éditoriale",
     emptyAfter: ".",
-    stats: { members: "membres", factCheckers: "fact-checkers", editors: "éditeurs", chief: "rédaction en chef" },
+    stats: { members: "membres" },
     teamTitle: "Notre équipe",
     filterLabel: "Filtrer par rôle",
     allTeam: "Toute l'équipe",
@@ -50,7 +50,7 @@ export const equipeContent: Localized<EquipeContent> = {
     emptyBefore: "The editorial team will be presented here soon. In the meantime, see our ",
     emptyLink: "editorial organisation",
     emptyAfter: ".",
-    stats: { members: "members", factCheckers: "fact-checkers", editors: "editors", chief: "editor-in-chief" },
+    stats: { members: "members" },
     teamTitle: "Our team",
     filterLabel: "Filter by role",
     allTeam: "Whole team",
@@ -71,7 +71,7 @@ export const equipeContent: Localized<EquipeContent> = {
     emptyBefore: "سيُنشر تقديم فريق التحرير قريبًا. وفي الأثناء، اطّلع على ",
     emptyLink: "تنظيمنا التحريري",
     emptyAfter: ".",
-    stats: { members: "أعضاء", factCheckers: "مدققو معلومات", editors: "محرّرون", chief: "رئاسة التحرير" },
+    stats: { members: "أعضاء" },
     teamTitle: "فريقنا",
     filterLabel: "التصفية حسب الدور",
     allTeam: "الفريق كاملًا",
