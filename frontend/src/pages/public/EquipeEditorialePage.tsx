@@ -36,7 +36,7 @@ export default function EquipeEditorialePage() {
   return (
     <AboutShell title={c.title} subtitle={c.subtitle}>
       {teamMembers.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center text-sm leading-6 text-gray-600">
+        <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-10 text-center text-sm leading-6 text-gray-600">
           {c.emptyBefore}
           <Link to={ROUTES.saocheckWenaklabs} className="font-semibold text-brand-red hover:underline">
             {c.emptyLink}
@@ -87,7 +87,7 @@ export default function EquipeEditorialePage() {
             <ol className="mt-8 grid gap-4 md:grid-cols-3">
               {[...TEAM_ROLE_ORDER].reverse().map((key, index) => (
                 <Reveal as="li" key={key} delay={index * 100}>
-                  <div className="group relative h-full overflow-hidden rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
+                  <div className="group relative h-full overflow-hidden rounded-lg bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
                     <span
                       aria-hidden="true"
                       className="absolute inset-0 translate-y-full bg-gradient-to-br from-brand-red to-red-900 transition-transform duration-500 ease-out group-hover:translate-y-0"
@@ -108,7 +108,7 @@ export default function EquipeEditorialePage() {
           </section>
 
           {/* Contact */}
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
+          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
             <span aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.5rem] border-white/10" />
             <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>

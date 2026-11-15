@@ -6,7 +6,7 @@ import type { ContentBlock } from "../ContentPageLayout";
  */
 export default function EngagementBanner({ block }: { block: ContentBlock }) {
   return (
-    <section className="pt-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12">
+    <section className="pt-rise relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12">
       <span
         aria-hidden="true"
         className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[1.75rem] border-white/10 motion-safe:animate-spin [animation-duration:60s]"
@@ -27,7 +27,7 @@ export default function EngagementBanner({ block }: { block: ContentBlock }) {
           </p>
         ))}
         {block.highlight && (
-          <p className="mt-6 inline-block rounded-2xl bg-white px-5 py-3 text-base font-semibold leading-7 text-brand-red shadow-lg">
+          <p className="mt-6 inline-block rounded-lg bg-white px-5 py-3 text-base font-semibold leading-7 text-brand-red shadow-lg">
             {block.highlight}
           </p>
         )}

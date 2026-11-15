@@ -13,7 +13,7 @@ export default function StatTiles({ stats, className = "grid-cols-2 lg:grid-cols
       {stats.map((stat) => (
         <div
           key={stat.label}
-          className="group relative flex flex-col-reverse overflow-hidden rounded-2xl bg-gray-50 px-5 py-6 text-center ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+          className="group relative flex flex-col-reverse overflow-hidden rounded-lg bg-gray-50 px-5 py-6 text-center ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
         >
           <span
             aria-hidden="true"

@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
   const shell = { panelTitle: c.panelTitle, panelText: c.panelText, switchLabel: text.login.submit, switchTo: "/connexion" };
   const message = (icon: string, title: string, body: string, action: { to: string; label: string }) => (
     <div role="status" className="mx-auto max-w-sm text-center">
-      <span aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-light text-2xl text-brand-red">
+      <span aria-hidden="true" className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-brand-light text-2xl text-brand-red">
         <i className={`fa-solid ${icon}`} />
       </span>
       <h2 className="mt-6 font-display text-3xl font-extrabold tracking-tight text-gray-900">{title}</h2>

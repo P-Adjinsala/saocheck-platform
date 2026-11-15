@@ -84,8 +84,8 @@ export default function ProposerSujetPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-6xl rounded-[2rem] bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
+      <main className="bg-gray-100 px-5 py-10 sm:py-14 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
           <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             {/* Texte */}
             <div className="lg:sticky lg:top-28 lg:pt-6">
@@ -132,7 +132,7 @@ export default function ProposerSujetPage() {
             </div>
 
             {/* Carte du formulaire */}
-            <div className="pt-rise rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8" style={{ animationDelay: ".1s" }}>
+            <div className="pt-rise rounded-lg bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8" style={{ animationDelay: ".1s" }}>
               {status === "success" && (
                 <div
                   role="status"

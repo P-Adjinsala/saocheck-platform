@@ -12,7 +12,7 @@ export default function VerdictsSection() {
   const tr = useTr();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-red-900 to-brand-red px-4 py-16 text-white sm:px-6 sm:py-24 lg:px-8">
+    <section className="relative overflow-hidden bg-gradient-to-br from-gray-900 via-red-900 to-brand-red px-5 py-16 text-white sm:py-24 lg:px-[2.375rem]">
       {/* Formes décoratives */}
       <span aria-hidden="true" className="pt-float absolute -left-16 top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
       <span aria-hidden="true" className="pt-float-slow absolute bottom-10 right-1/3 h-48 w-48 rounded-full bg-black/20 blur-2xl" />
@@ -25,7 +25,7 @@ export default function VerdictsSection() {
         className="absolute -right-24 -top-24 h-[20rem] w-[20rem] rounded-full border border-dashed border-white/20 motion-safe:animate-spin [animation-direction:reverse] [animation-duration:50s]"
       />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-[100rem]">
         <SectionHeading
           dark
           eyebrow={tr("portal.home.verdicts.eyebrow", "Nos verdicts")}
@@ -43,7 +43,7 @@ export default function VerdictsSection() {
               <Reveal as="li" key={verdict.key} delay={(index % 4) * 80}>
                 <Link
                   to={`${ROUTES.verifications}?verdict=${verdict.key}`}
-                  className="group relative flex h-full min-h-[13rem] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-2 hover:border-transparent hover:shadow-2xl"
+                  className="group relative flex h-full min-h-[13rem] flex-col justify-between overflow-hidden rounded-lg border border-white/20 bg-white/10 p-5 backdrop-blur-sm transition duration-300 hover:-translate-y-2 hover:border-transparent hover:shadow-2xl"
                 >
                   {/* Remplissage de la couleur du verdict au survol */}
                   <span

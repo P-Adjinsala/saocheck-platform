@@ -9,7 +9,7 @@ export default function PartnersSection() {
 
   return (
     <section className="border-t border-gray-100 bg-white py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[100rem] px-5 lg:px-[2.375rem]">
         <Reveal as="h2" className="text-center font-display text-3xl font-extrabold text-gray-900 sm:text-4xl">
           {tr("portal.home.partners.title", "Partenaires")}
         </Reveal>

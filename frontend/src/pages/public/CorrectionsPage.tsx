@@ -75,7 +75,7 @@ export default function CorrectionsPage() {
               <Reveal as="li" key={`${row.slug}-${row.date}-${index}`} delay={Math.min(index, 5) * 60}>
                 <Link
                   to={`${ROUTES.verifications}/${row.slug}`}
-                  className="group relative grid gap-4 overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:grid-cols-[11rem_1fr] sm:p-6"
+                  className="group relative grid gap-4 overflow-hidden rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:grid-cols-[11rem_1fr] sm:p-6"
                 >
                   <span
                     aria-hidden="true"
@@ -115,7 +115,7 @@ export default function CorrectionsPage() {
             ))}
           </ul>
         ) : (
-          <div className="relative mt-8 overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
+          <div className="relative mt-8 overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
             <span aria-hidden="true" className="absolute -left-10 -top-10 h-36 w-36 rounded-full border-[1rem] border-brand-red/10" />
             <span aria-hidden="true" className="absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
             <p className="relative font-display text-xl font-bold text-gray-900">{c.emptyTitle}</p>
@@ -128,7 +128,7 @@ export default function CorrectionsPage() {
       <Reveal as="section" className="grid gap-5 md:grid-cols-2">
         <Link
           to={ROUTES.signalerErreur}
-          className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-7 text-white shadow-lg transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+          className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-7 text-white shadow-lg transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
         >
           <span
             aria-hidden="true"
@@ -139,7 +139,7 @@ export default function CorrectionsPage() {
         </Link>
         <Link
           to={ROUTES.politiqueCorrection}
-          className="group rounded-3xl bg-gray-50 p-7 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-2xl"
+          className="group rounded-xl bg-gray-50 p-7 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-2xl"
         >
           <span className="block font-display text-xl font-bold text-gray-900 group-hover:text-brand-red">{c.policyTitle}</span>
           <span className="mt-2 block text-sm leading-6 text-gray-600">{c.policyText}</span>

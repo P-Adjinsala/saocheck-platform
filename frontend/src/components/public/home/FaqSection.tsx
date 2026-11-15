@@ -16,8 +16,8 @@ export default function FaqSection() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-gray-100 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[22rem_1fr] lg:gap-14">
+    <section id="faq" className="scroll-mt-20 bg-gray-100 px-5 py-16 sm:py-24 lg:px-[2.375rem]">
+      <div className="mx-auto grid max-w-[100rem] gap-10 lg:grid-cols-[22rem_1fr] lg:gap-14">
         {/* Colonne gauche : introduction et illustration */}
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
           <span className="inline-block rounded-md rounded-tl-none bg-brand-red/10 px-4 py-1 text-xs font-semibold text-brand-red">
@@ -29,10 +29,10 @@ export default function FaqSection() {
           <p className="mt-3 text-base leading-7 text-gray-600">
             {tr("portal.home.faq.subtitle", "Les réponses aux questions les plus posées sur notre façon de travailler.")}
           </p>
-          <div className="mt-6 overflow-hidden rounded-3xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
+          <div className="mt-6 overflow-hidden rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
             <img
               alt={tr("portal.home.faq.imageAlt", "Illustration de la foire aux questions de SaoCheck")}
-              className="h-auto w-full rounded-2xl object-cover"
+              className="h-auto w-full rounded-lg object-cover"
               loading="lazy"
               src={faqImageUrl}
             />
@@ -49,7 +49,7 @@ export default function FaqSection() {
             return (
               <Reveal as="li" key={faq.question} delay={index * 60}>
                 <div
-                  className={`overflow-hidden rounded-2xl ring-1 transition duration-300 ${
+                  className={`overflow-hidden rounded-lg ring-1 transition duration-300 ${
                     isOpen
                       ? "bg-gradient-to-br from-brand-red to-red-900 text-white shadow-xl ring-transparent"
                       : "bg-white text-gray-900 shadow-sm ring-gray-200 hover:-translate-y-0.5 hover:shadow-md"

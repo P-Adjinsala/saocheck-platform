@@ -10,6 +10,7 @@ import { useMediaResources } from "../../data/mediaResources";
 import PublishedArticles, { publishedArticlesContent } from "../../components/public/PublishedArticles";
 import { useLocalized } from "../../i18n/localized";
 import { ARTICLE_TYPES, usePublishedPublications } from "../../services/publicPublications";
+import PortalIcon from "../../components/ui/PortalIcon";
 
 // Deuxième carte mise en avant, comme dans le modèle.
 const HIGHLIGHTED_INDEX = 1;
@@ -32,8 +33,8 @@ export default function ActivitesPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto w-full max-w-6xl">
+      <main className="bg-gray-100 px-5 py-14 sm:py-20 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem]">
           {/* Introduction */}
           <header className="text-center">
             <span className="pt-rise inline-block rounded-md rounded-tl-none bg-brand-red/10 px-4 py-1 text-xs font-semibold text-brand-red">
@@ -55,7 +56,7 @@ export default function ActivitesPage() {
                 <Reveal as="li" key={category.slug} delay={(index % 3) * 100}>
                   <Link
                     to={activityPath(category.slug)}
-                    className={`group flex h-full min-h-[22rem] flex-col rounded-3xl p-6 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${
+                    className={`group flex h-full min-h-[22rem] flex-col rounded-xl p-6 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${
                       isHighlight ? "bg-brand-red text-white" : "bg-white text-gray-900"
                     }`}
                   >
@@ -79,7 +80,7 @@ export default function ActivitesPage() {
                     {/* Visuel */}
                     <span
                       aria-hidden="true"
-                      className={`relative mt-6 flex flex-1 items-center justify-center overflow-hidden rounded-2xl ${
+                      className={`relative mt-6 flex flex-1 items-center justify-center overflow-hidden rounded-lg ${
                         isHighlight ? "bg-white/15" : "bg-gradient-to-br from-gray-100 to-gray-200"
                       }`}
                     >
@@ -88,13 +89,12 @@ export default function ActivitesPage() {
                           isHighlight ? "bg-white/15" : "bg-brand-red/10"
                         }`}
                       />
-                      <span
-                        className={`material-symbols-outlined relative text-[4.5rem] transition-transform duration-500 group-hover:scale-110 ${
+                      <PortalIcon
+                        name={category.icon}
+                        className={`relative text-[4.5rem] transition-transform duration-500 group-hover:scale-110 ${
                           isHighlight ? "text-white" : "text-brand-red"
                         }`}
-                      >
-                        {category.icon}
-                      </span>
+                      />
                     </span>
 
                     <span className={`mt-4 text-xs font-semibold ${isHighlight ? "text-white/90" : "text-gray-500"}`}>
@@ -109,7 +109,7 @@ export default function ActivitesPage() {
             <Reveal as="li" delay={200}>
               <Link
                 to={`${ROUTES.contact}?motif=formation`}
-                className="group flex h-full min-h-[22rem] flex-col justify-between rounded-3xl bg-gray-900 p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+                className="group flex h-full min-h-[22rem] flex-col justify-between rounded-xl bg-gray-900 p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
               >
                 <span className="flex items-start justify-between gap-4">
                   <span>
@@ -153,7 +153,7 @@ export default function ActivitesPage() {
           <Reveal
             as="section"
             aria-label={c.figuresLabel}
-            className="mt-16 rounded-[2rem] bg-white px-6 py-12 shadow-sm sm:px-12 lg:px-16 lg:py-16"
+            className="mt-16 rounded-xl bg-white px-6 py-12 shadow-sm sm:px-12 lg:px-16 lg:py-16"
           >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -199,13 +199,13 @@ export default function ActivitesPage() {
             <div className="mt-10 grid items-center gap-5 md:grid-cols-[1fr_1.35fr_1fr]">
               <Link
                 to={ROUTES.proposerSujet}
-                className="block rounded-2xl bg-white/60 p-6 text-left text-gray-500 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg"
+                className="block rounded-lg bg-white/60 p-6 text-left text-gray-500 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg"
               >
                 <span className="block font-display text-base font-semibold text-gray-700">{c.topicCard.title}</span>
                 <span className="mt-1 block text-sm leading-6">{c.topicCard.text}</span>
               </Link>
 
-              <div className="rounded-2xl bg-white p-8 shadow-[8px_8px_0_0_theme(colors.gray.900)] ring-1 ring-gray-200">
+              <div className="rounded-lg bg-white p-8 shadow-[8px_8px_0_0_theme(colors.gray.900)] ring-1 ring-gray-200">
                 <p className="font-display text-xl font-semibold leading-8 text-gray-900">{c.partnershipText}</p>
                 <Link
                   to={`${ROUTES.contact}?motif=partenariat`}
@@ -217,7 +217,7 @@ export default function ActivitesPage() {
 
               <Link
                 to={ROUTES.presse}
-                className="block rounded-2xl bg-white/60 p-6 text-left text-gray-500 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg"
+                className="block rounded-lg bg-white/60 p-6 text-left text-gray-500 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg"
               >
                 <span className="block font-display text-base font-semibold text-gray-700">{c.pressCard.title}</span>
                 <span className="mt-1 block text-sm leading-6">{c.pressCard.text}</span>

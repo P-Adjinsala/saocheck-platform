@@ -181,8 +181,8 @@ export default function VerificationsPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+      <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           {/* Titre et filtres */}
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -284,7 +284,7 @@ export default function VerificationsPage() {
             <section className="mt-10 grid gap-8 lg:grid-cols-[1.75fr_1fr]" aria-label={c.featured}>
               <Link
                 to={href(featured)}
-                className="pt-rise group relative flex min-h-[21.25rem] items-end overflow-hidden rounded-3xl bg-gray-900 lg:min-h-[26.875rem]"
+                className="pt-rise group relative flex min-h-[21.25rem] items-end overflow-hidden rounded-xl bg-gray-900 lg:min-h-[26.875rem]"
               >
                 {featured.image && (
                   <img
@@ -378,7 +378,7 @@ export default function VerificationsPage() {
                   <Reveal as="li" key={item.slug} delay={(index % 3) * 80}>
                     <Link
                       to={href(item)}
-                      className="group flex h-full flex-col rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                      className="group flex h-full flex-col rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                     >
                       <span className="block aspect-[16/9] overflow-hidden rounded-xl bg-brand-light">
                         {item.image && (
@@ -409,7 +409,7 @@ export default function VerificationsPage() {
                 ))}
               </ul>
             ) : (
-              <div className="mt-8 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+              <div className="mt-8 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-12 text-center">
                 <h3 className="font-display text-xl font-bold text-gray-800">{c.emptyTitle}</h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">{c.emptyText}</p>
                 <button

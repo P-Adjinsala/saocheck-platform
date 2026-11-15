@@ -86,8 +86,8 @@ export default function AboutPage() {
         </section>
 
         {/* Raison d'être */}
-        <section className="bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+        <section className="bg-white px-5 py-16 sm:py-24 lg:px-[2.375rem]">
+          <div className="mx-auto max-w-[100rem]">
             <SectionTitle>{c.purposeTitle}</SectionTitle>
 
             <div className="mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
@@ -106,7 +106,7 @@ export default function AboutPage() {
                 {tiles.map((tile, index) => (
                   <div
                     key={tile}
-                    className={`pt-float overflow-hidden rounded-[2rem] border border-gray-200 bg-brand-light shadow-md ${
+                    className={`pt-float overflow-hidden rounded-xl border border-gray-200 bg-brand-light shadow-md ${
                       index === 1 ? "h-56 w-28 sm:h-80 sm:w-40" : "mt-8 h-44 w-24 sm:h-64 sm:w-36"
                     }`}
                     style={{ animationDelay: `${index * 1.2}s` }}
@@ -120,12 +120,12 @@ export default function AboutPage() {
         </section>
 
         {/* Identité, vision et mission */}
-        <section className="bg-gray-100 px-4 pb-16 pt-16 sm:px-6 sm:pb-24 sm:pt-24 lg:px-8">
-          <div className="mx-auto max-w-5xl">
+        <section className="bg-gray-100 px-5 pb-16 pt-16 sm:pb-24 sm:pt-24 lg:px-[2.375rem]">
+          <div className="mx-auto max-w-[100rem]">
             <SectionTitle eyebrow={c.identityEyebrow}>{c.identityTitle}</SectionTitle>
 
             {/* Bandeau des valeurs */}
-            <ul className="relative z-10 mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-6 rounded-3xl bg-brand-red px-6 pb-14 pt-8 text-center text-white shadow-lg sm:grid-cols-4">
+            <ul className="relative z-10 mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-6 rounded-xl bg-brand-red px-6 pb-14 pt-8 text-center text-white shadow-lg sm:grid-cols-4">
               {c.values.map((value, index) => (
                 <li key={value} className="flex flex-col items-center gap-2">
                   {VALUE_ICONS[index]}
@@ -135,7 +135,7 @@ export default function AboutPage() {
             </ul>
 
             {/* Vision et mission */}
-            <div className="relative -mt-8 grid gap-10 rounded-3xl border border-gray-200 bg-white px-6 pb-12 pt-16 shadow-sm sm:px-12 md:grid-cols-2 md:gap-0">
+            <div className="relative -mt-8 grid gap-10 rounded-xl border border-gray-200 bg-white px-6 pb-12 pt-16 shadow-sm sm:px-12 md:grid-cols-2 md:gap-0">
               <div className="md:pr-10">
                 <h3 className="flex items-center gap-3 font-display text-2xl font-bold text-gray-900">
                   <Svg className="h-7 w-7 text-brand-red">
@@ -167,7 +167,7 @@ export default function AboutPage() {
         </section>
 
         {/* Ce que nous vérifions */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-red-900 via-red-800 to-brand-red px-4 py-20 text-white sm:px-6 sm:py-28 lg:px-8">
+        <section className="relative overflow-hidden bg-gradient-to-br from-red-900 via-red-800 to-brand-red px-5 py-20 text-white sm:py-28 lg:px-[2.375rem]">
           {/* Formes décoratives */}
           <span aria-hidden="true" className="pt-float absolute -left-16 top-24 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
           <span aria-hidden="true" className="pt-float-slow absolute bottom-10 right-1/3 h-48 w-48 rounded-full bg-black/20 blur-2xl" />
@@ -180,7 +180,7 @@ export default function AboutPage() {
             className="absolute -right-24 -top-24 h-[22rem] w-[22rem] rounded-full border border-dashed border-white/20 motion-safe:animate-spin [animation-direction:reverse] [animation-duration:50s]"
           />
 
-          <div className="relative mx-auto grid max-w-7xl gap-14 lg:grid-cols-12">
+          <div className="relative mx-auto grid max-w-[100rem] gap-14 lg:grid-cols-12">
             {/* Critères */}
             <div className="lg:col-span-5">
               <p className="text-sm font-medium tracking-wide text-white/70">{c.scopeEyebrow}</p>
@@ -192,7 +192,7 @@ export default function AboutPage() {
                 {c.criteria.map((item, index) => (
                   <li
                     key={item}
-                    className="group flex items-start gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/20"
+                    className="group flex items-start gap-4 rounded-lg border border-white/15 bg-white/10 p-4 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:bg-white/20"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-sm font-extrabold text-brand-red transition-transform duration-300 group-hover:scale-110">
                       {index + 1}
@@ -213,7 +213,7 @@ export default function AboutPage() {
                   <li key={thematique.key}>
                     <Link
                       to={`${ROUTES.verifications}?thematique=${thematique.key}`}
-                      className="group relative flex h-full min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm transition duration-300 hover:-translate-y-1.5 hover:border-white hover:bg-white hover:shadow-2xl"
+                      className="group relative flex h-full min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-lg border border-white/20 bg-white/10 p-4 backdrop-blur-sm transition duration-300 hover:-translate-y-1.5 hover:border-white hover:bg-white hover:shadow-2xl"
                     >
                       <span
                         aria-hidden="true"
@@ -233,7 +233,7 @@ export default function AboutPage() {
                 <li>
                   <Link
                     to={ROUTES.verifications}
-                    className="group relative flex h-full min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-2xl bg-white p-4 text-brand-red shadow-lg transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+                    className="group relative flex h-full min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-lg bg-white p-4 text-brand-red shadow-lg transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
                   >
                     <span className="text-xs font-bold tracking-widest text-brand-red/60">{c.allLabel}</span>
                     <span className="mt-4 flex items-center gap-2 text-sm font-bold">
@@ -249,8 +249,8 @@ export default function AboutPage() {
 
         {/* Équipe */}
         {team.length > 0 && (
-          <section className="bg-gray-100 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-            <div className="mx-auto max-w-6xl">
+          <section className="bg-gray-100 px-5 py-16 sm:py-24 lg:px-[2.375rem]">
+            <div className="mx-auto max-w-[100rem]">
               <h2 className="text-center font-display text-4xl font-medium tracking-tight text-gray-900 sm:text-5xl">
                 {c.teamTitle} <span className="text-brand-red">{c.teamTitleAccent}</span>
               </h2>
@@ -276,15 +276,15 @@ export default function AboutPage() {
         )}
 
         {/* Comment nous travaillons : cinq cartes carrées sur une ligne, remplissage au survol */}
-        <section className="bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto max-w-7xl">
+        <section className="bg-white px-5 py-16 sm:py-24 lg:px-[2.375rem]">
+          <div className="mx-auto max-w-[100rem]">
             <SectionTitle>{c.howTitle}</SectionTitle>
             <ul className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
               {c.how.map((item, index) => (
                 <Reveal as="li" key={item.title} delay={index * 80}>
                   <Link
                     to={item.to}
-                    className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-xl"
+                    className="group relative flex aspect-square flex-col justify-between overflow-hidden rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition-shadow duration-300 hover:shadow-xl"
                   >
                     {/* Remplissage qui monte au survol */}
                     <span

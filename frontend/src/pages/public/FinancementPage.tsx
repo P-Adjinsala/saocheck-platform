@@ -28,7 +28,7 @@ export default function FinancementPage() {
       </section>
 
       {/* SaoCheck et WenakLabs */}
-      <section className="grid items-center gap-8 rounded-3xl bg-gray-50 p-8 ring-1 ring-gray-200 lg:grid-cols-[1.4fr_1fr] lg:p-10">
+      <section className="grid items-center gap-8 rounded-xl bg-gray-50 p-8 ring-1 ring-gray-200 lg:grid-cols-[1.4fr_1fr] lg:p-10">
         <div>
           <SectionTitle title={c.wenaklabsTitle} />
           {c.wenaklabsParas.map((text, index) => (
@@ -48,7 +48,7 @@ export default function FinancementPage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {c.partners.map((partner, index) => (
             <Reveal as="li" key={partner} delay={(index % 2) * 100}>
-              <div className="group relative flex items-center gap-4 overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <div className="group relative flex items-center gap-4 overflow-hidden rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-brand-red to-red-900 transition-transform duration-500 ease-out group-hover:scale-x-100"
@@ -66,7 +66,7 @@ export default function FinancementPage() {
         <p className="mt-4 text-sm leading-6 text-gray-600">{c.partnersNote}</p>
 
         {/* Projet de jumelages */}
-        <Reveal className="relative mt-8 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
+        <Reveal className="relative mt-8 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
           <span aria-hidden="true" className="pt-float absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.5rem] border-white/10" />
           <div className="relative max-w-3xl">
             <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.projectEyebrow}</p>
@@ -83,14 +83,14 @@ export default function FinancementPage() {
       {/* Indépendance */}
       <section>
         <SectionTitle title={c.independenceTitle} />
-        <p className="mt-5 rounded-2xl bg-brand-light px-6 py-5 text-lg font-semibold leading-8 text-gray-900 ring-1 ring-brand-red/15">
+        <p className="mt-5 rounded-lg bg-brand-light px-6 py-5 text-lg font-semibold leading-8 text-gray-900 ring-1 ring-brand-red/15">
           {c.independenceHighlight}
         </p>
         <p className="mt-6 text-sm font-semibold text-gray-700">{c.noRightsIntro}</p>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {c.noRights.map((item, index) => (
             <Reveal as="li" key={item} delay={(index % 3) * 90}>
-              <div className="group relative flex h-full items-start gap-3 overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <div className="group relative flex h-full items-start gap-3 overflow-hidden rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 translate-y-full bg-gradient-to-br from-brand-red to-red-900 transition-transform duration-500 ease-out group-hover:translate-y-0"
@@ -130,7 +130,7 @@ export default function FinancementPage() {
         <ol className="mt-8 flex flex-col items-stretch gap-3 md:flex-row md:items-center">
           {c.chain.map((step, index) => (
             <Reveal as="li" key={step} delay={index * 120} className="flex flex-1 items-center gap-3">
-              <span className="group flex-1 rounded-2xl bg-gray-50 px-5 py-4 text-center font-display text-base font-bold text-gray-900 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-brand-red hover:text-white hover:shadow-lg">
+              <span className="group flex-1 rounded-lg bg-gray-50 px-5 py-4 text-center font-display text-base font-bold text-gray-900 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-brand-red hover:text-white hover:shadow-lg">
                 {step}
               </span>
               {index < c.chain.length - 1 && (

@@ -5,6 +5,7 @@ import { useTr } from "../../editor/useTr";
 import { Reveal } from "../motion";
 import SectionHeading from "./SectionHeading";
 import { ArrowRightIcon, PillLink } from "../ui";
+import PortalIcon from "../../ui/PortalIcon";
 
 type Tr = (key: string, fallback: string) => string;
 
@@ -20,12 +21,12 @@ export default function ActivitiesSection() {
   const activityCategories = useActivityCategories();
 
   return (
-    <section className="relative overflow-hidden bg-brand-light px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <section className="relative overflow-hidden bg-brand-light px-5 py-16 sm:py-24 lg:px-[2.375rem]">
       {/* Anneaux décoratifs */}
       <span aria-hidden="true" className="pt-float-slow absolute -left-10 top-12 h-36 w-36 rounded-full border-[1rem] border-white/70" />
       <span aria-hidden="true" className="pt-float absolute -bottom-16 right-10 h-52 w-52 rounded-full bg-white/50" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-[100rem]">
         <SectionHeading
           eyebrow={tr("portal.home.activities.eyebrow", "Ce que nous faisons")}
           title={tr("portal.home.activities.title", "Nos activités")}
@@ -40,7 +41,7 @@ export default function ActivitiesSection() {
             <Reveal as="li" key={activity.slug} delay={index * 80}>
               <Link
                 to={activityPath(activity.slug)}
-                className="group relative flex h-full min-h-[19rem] flex-col overflow-hidden rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
+                className="group relative flex h-full min-h-[19rem] flex-col overflow-hidden rounded-xl bg-white p-5 shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
               >
                 {/* Remplissage rouge qui monte au survol */}
                 <span
@@ -50,9 +51,9 @@ export default function ActivitiesSection() {
                 <span className="relative flex items-start justify-between">
                   <span
                     aria-hidden="true"
-                    className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-brand-red transition duration-500 group-hover:rotate-6 group-hover:bg-white"
+                    className="flex h-14 w-14 items-center justify-center rounded-lg bg-brand-light text-brand-red transition duration-500 group-hover:rotate-6 group-hover:bg-white"
                   >
-                    <span className="material-symbols-outlined text-[1.75rem]">{activity.icon}</span>
+                    <PortalIcon name={activity.icon} className="text-[1.75rem]" />
                   </span>
                   <span className="font-display text-sm font-bold text-gray-300 transition-colors duration-500 group-hover:text-white/60">
                     {String(index + 1).padStart(2, "0")}

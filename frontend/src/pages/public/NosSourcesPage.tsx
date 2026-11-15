@@ -13,7 +13,7 @@ export default function NosSourcesPage() {
   return (
     <WorkShell title={c.title} subtitle={c.subtitle}>
       {/* Énoncé */}
-      <section className="pt-rise relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12">
+      <section className="pt-rise relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12">
         <span
           aria-hidden="true"
           className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[1.75rem] border-white/10 motion-safe:animate-spin [animation-duration:60s]"
@@ -38,7 +38,7 @@ export default function NosSourcesPage() {
       </section>
 
       {/* Limites des sources */}
-      <Reveal as="section" className="grid gap-6 rounded-3xl bg-gray-50 p-8 ring-1 ring-gray-200 lg:grid-cols-[1fr_1.6fr] lg:p-10">
+      <Reveal as="section" className="grid gap-6 rounded-xl bg-gray-50 p-8 ring-1 ring-gray-200 lg:grid-cols-[1fr_1.6fr] lg:p-10">
         <div>
           <span className="inline-flex rounded-full bg-brand-red/10 px-3 py-1 text-xs font-semibold text-brand-red">{c.limitsBadge}</span>
           <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">{c.limitsTitle}</h2>
@@ -47,7 +47,7 @@ export default function NosSourcesPage() {
           {c.limits.map((text) => (
             <p
               key={text}
-              className="rounded-2xl bg-white p-5 text-[0.9375rem] leading-7 text-gray-700 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+              className="rounded-lg bg-white p-5 text-[0.9375rem] leading-7 text-gray-700 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             >
               {text}
             </p>

@@ -177,8 +177,8 @@ export default function SoumettreInformationPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-6xl rounded-[2rem] bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
+      <main className="bg-gray-100 px-5 py-10 sm:py-14 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-gray-50 p-6 shadow-xl ring-1 ring-gray-200 sm:p-10 lg:p-14">
           <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             {/* Texte */}
             <div className="lg:sticky lg:top-28 lg:pt-6">
@@ -233,7 +233,7 @@ export default function SoumettreInformationPage() {
             </div>
 
             {/* Carte du formulaire */}
-            <div ref={card} className="pt-rise scroll-mt-28 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8">
+            <div ref={card} className="pt-rise scroll-mt-28 rounded-lg bg-white p-6 shadow-xl ring-1 ring-gray-100 sm:p-8">
               {status === "success" ? (
                 <div role="status" className="py-6 text-center">
                   <span
@@ -408,7 +408,7 @@ export default function SoumettreInformationPage() {
                       }}
                       onDragLeave={() => setDragging(false)}
                       onDrop={handleDrop}
-                      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition duration-300 ${
+                      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-6 text-center transition duration-300 ${
                         dragging
                           ? "scale-[1.01] border-brand-red bg-brand-light"
                           : "border-gray-200 bg-gray-50 hover:border-brand-red/50 hover:bg-white"

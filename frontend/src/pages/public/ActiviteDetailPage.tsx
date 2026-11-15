@@ -11,6 +11,7 @@ import { activityPath, useActivityCategories } from "../../data/activities";
 import { useLocalized } from "../../i18n/localized";
 import PublishedArticles from "../../components/public/PublishedArticles";
 import { ARTICLE_TYPES, usePublishedPublications } from "../../services/publicPublications";
+import PortalIcon from "../../components/ui/PortalIcon";
 
 // Page d'une catégorie d'activités (formations, sensibilisation, campagnes…).
 // Même cadre que les rubriques du site : carte blanche sur fond gris et bandeau titre.
@@ -33,8 +34,8 @@ export default function ActiviteDetailPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+      <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
               {common.home}
@@ -48,7 +49,7 @@ export default function ActiviteDetailPage() {
           </nav>
 
           {/* Bandeau titre */}
-          <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
+          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
             <span
               aria-hidden="true"
               className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
@@ -56,9 +57,9 @@ export default function ActiviteDetailPage() {
             <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
             <span
               aria-hidden="true"
-              className="pt-pop relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md"
+              className="pt-pop relative mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-white text-brand-red shadow-md"
             >
-              <span className="material-symbols-outlined text-[2.125rem]">{category.icon}</span>
+              <PortalIcon name={category.icon} className="text-[2.125rem]" />
             </span>
             <h1 className="pt-rise relative mx-auto mt-5 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
               {category.title}
@@ -86,7 +87,7 @@ export default function ActiviteDetailPage() {
                       >
                         <span className="h-2.5 w-2.5 rounded-full bg-brand-red" />
                       </span>
-                      <article className="rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl">
+                      <article className="rounded-lg bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl">
                         <h2 className="font-display text-xl font-bold text-gray-900">{item.title}</h2>
                         {(item.period || item.partner) && (
                           <p className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -106,13 +107,13 @@ export default function ActiviteDetailPage() {
                   ))}
                 </ol>
               ) : published.length > 0 || articles.loading ? null : (
-                <Reveal className="relative overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
+                <Reveal className="relative overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
                   <span aria-hidden="true" className="pt-float absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
                   <span
                     aria-hidden="true"
-                    className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md ring-1 ring-gray-200"
+                    className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-lg bg-white text-brand-red shadow-md ring-1 ring-gray-200"
                   >
-                    <span className="pt-pulse-ring absolute inset-0 rounded-2xl border-2 border-brand-red/30" />
+                    <span className="pt-pulse-ring absolute inset-0 rounded-lg border-2 border-brand-red/30" />
                     <i className="fa-regular fa-calendar" />
                   </span>
                   <p className="relative mt-5 font-display text-xl font-bold text-gray-900">{detail.emptyTitle}</p>
@@ -132,13 +133,13 @@ export default function ActiviteDetailPage() {
                   <Reveal as="li" key={item.slug} delay={index * 70}>
                     <Link
                       to={activityPath(item.slug)}
-                      className="group flex items-center gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
+                      className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
                     >
                       <span
                         aria-hidden="true"
                         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-300 group-hover:bg-brand-red group-hover:text-white"
                       >
-                        <span className="material-symbols-outlined text-[1.375rem]">{item.icon}</span>
+                        <PortalIcon name={item.icon} className="text-[1.375rem]" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-sm font-bold text-gray-900">{item.title}</span>

@@ -130,8 +130,8 @@ export default function SignalerErreurPage() {
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-10 sm:px-6 sm:py-14 lg:px-[2.375rem]">
-        <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:min-h-[42.5rem] lg:grid-cols-[0.95fr_1.1fr]">
+      <main className="bg-gray-100 px-5 py-10 sm:py-14 lg:px-[2.375rem]">
+        <div className="mx-auto grid w-full max-w-[100rem] overflow-hidden rounded-xl bg-white shadow-2xl lg:min-h-[42.5rem] lg:grid-cols-[0.95fr_1.1fr]">
           {/* Panneau coloré avec illustration */}
           <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-red to-red-900 px-8 py-10 text-white lg:rounded-tr-[6rem] lg:px-10">
             <span aria-hidden="true" className="pt-float-slow absolute -left-16 -top-16 h-56 w-56 rounded-full bg-white/10" />

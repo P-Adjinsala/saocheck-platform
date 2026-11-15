@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePortalCommon } from "../../../content/public/common";
 import { ArrowRightIcon } from "../ui";
+import PortalIcon from "../../ui/PortalIcon";
 
 // Carte interactive : elle se soulève et se remplit de rouge au survol.
 export default function FillCard({
@@ -33,7 +34,7 @@ export default function FillCard({
             aria-hidden="true"
             className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-500 group-hover:rotate-6"
           >
-            <span className="material-symbols-outlined text-[1.625rem]">{icon}</span>
+            <PortalIcon name={icon} className="text-[1.625rem]" />
           </span>
         ) : (
           <span />
@@ -62,7 +63,7 @@ export default function FillCard({
   );
 
   const className =
-    "group relative flex h-full flex-col overflow-hidden rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl";
+    "group relative flex h-full flex-col overflow-hidden rounded-lg bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl";
 
   return to ? (
     <Link to={to} className={className}>

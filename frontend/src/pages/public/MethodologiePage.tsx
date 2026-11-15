@@ -20,7 +20,7 @@ export default function MethodologiePage() {
       <div className="grid gap-10 lg:grid-cols-[1fr_19rem] lg:gap-12">
         <div className="min-w-0">
           {/* Introduction */}
-          <div className="relative overflow-hidden rounded-3xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
+          <div className="relative overflow-hidden rounded-xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
             <span aria-hidden="true" className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[1.125rem] border-brand-red/10" />
             <p className="relative font-display text-xl font-semibold leading-8 text-gray-900">{c.introLead}</p>
             <p className="relative mt-4 text-[0.9375rem] leading-7 text-gray-700">{c.introText}</p>
@@ -44,7 +44,7 @@ export default function MethodologiePage() {
                 >
                   {index + 1}
                 </span>
-                <div className="rounded-2xl bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 group-hover:-translate-y-1 group-hover:bg-white group-hover:shadow-xl">
+                <div className="rounded-lg bg-gray-50 p-6 ring-1 ring-gray-200 transition duration-300 group-hover:-translate-y-1 group-hover:bg-white group-hover:shadow-xl">
                   <h3 className="font-display text-xl font-bold leading-7 text-gray-900">{stripNumber(block.title)}</h3>
                   <div className="mt-3">
                     <BlockBody block={block} />
@@ -57,7 +57,7 @@ export default function MethodologiePage() {
 
         {/* Colonne latérale */}
         <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label={c.summaryLabel}>
-          <nav className="rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200" aria-label={c.stepsLabel}>
+          <nav className="rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200" aria-label={c.stepsLabel}>
             <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.stepsHeading(blocks.length)}</p>
             <ul className="mt-3 space-y-1">
               {blocks.map((block, index) => {
@@ -81,7 +81,7 @@ export default function MethodologiePage() {
             </ul>
           </nav>
 
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 to-red-900 p-5 text-white shadow-md">
+          <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-gray-900 to-red-900 p-5 text-white shadow-md">
             <span aria-hidden="true" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />
             <p className="relative font-display text-lg font-semibold leading-6">{c.furtherTitle}</p>
             <ul className="relative mt-3 space-y-2 text-sm font-semibold">
