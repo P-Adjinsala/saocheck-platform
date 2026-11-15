@@ -61,38 +61,49 @@ export default function PublicationPage() {
 
           <div>
             <article lang={publication.lang} className="min-w-0">
-              <header>
-                <p className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="rounded-full bg-gray-100 px-3 py-1 font-semibold text-gray-700">
-                    {c.types[publication.type] ?? publication.type}
-                  </span>
-                  <span className="text-gray-500">
-                    {c.publishedOn} <time dateTime={publication.publishedAt}>{formatDate(publication.publishedAt)}</time>
-                  </span>
-                  {updated && (
-                    <span className="text-gray-500">
-                      · {c.updatedOn} <time dateTime={publication.updatedAt}>{formatDate(publication.updatedAt)}</time>
+              {/* En-tête : texte d'introduction à gauche, image à droite (format fixe, recadrée) */}
+              <header
+                className={`grid items-center gap-8 lg:gap-12 ${publication.image?.url ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : ""}`}
+              >
+                <div>
+                  <p className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full bg-gray-100 px-3 py-1 font-semibold text-gray-700">
+                      {c.types[publication.type] ?? publication.type}
                     </span>
-                  )}
-                </p>
-                <h1 className="pt-rise mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                  {publication.title}
-                </h1>
-                {publication.summary && <p className="mt-5 text-lg leading-8 text-gray-600">{publication.summary}</p>}
+                    <span className="text-gray-500">
+                      {c.publishedOn} <time dateTime={publication.publishedAt}>{formatDate(publication.publishedAt)}</time>
+                    </span>
+                    {updated && (
+                      <span className="text-gray-500">
+                        · {c.updatedOn} <time dateTime={publication.updatedAt}>{formatDate(publication.updatedAt)}</time>
+                      </span>
+                    )}
+                  </p>
+                  <h1 className="pt-rise mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15]">
+                    {publication.title}
+                  </h1>
+                  {publication.summary && <p className="mt-5 text-lg leading-8 text-gray-600">{publication.summary}</p>}
+                </div>
+
+                {publication.image?.url && (
+                  <figure>
+                    <div className="overflow-hidden rounded-lg bg-gray-100 shadow-md ring-1 ring-gray-200">
+                      <img
+                        src={publication.image.url}
+                        alt={publication.image.alt ?? ""}
+                        className="aspect-[16/10] w-full object-cover transition-transform duration-700 hover:scale-105"
+                      />
+                    </div>
+                    {(publication.image.caption || publication.image.credit) && (
+                      <figcaption className="mt-2 text-xs text-gray-500">
+                        {[publication.image.caption, publication.image.credit].filter(Boolean).join(" · ")}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
               </header>
 
-              {publication.image?.url && (
-                <figure className="mt-8">
-                  <img src={publication.image.url} alt={publication.image.alt ?? ""} className="w-full rounded-xl object-cover" />
-                  {(publication.image.caption || publication.image.credit) && (
-                    <figcaption className="mt-2 text-sm text-gray-500">
-                      {[publication.image.caption, publication.image.credit].filter(Boolean).join(" · ")}
-                    </figcaption>
-                  )}
-                </figure>
-              )}
-
-              {publication.content.body && <RichText html={publication.content.body} className="mt-8" />}
+              {publication.content.body && <RichText html={publication.content.body} className="mt-10 border-t border-gray-100 pt-8" />}
 
               {/* Auteur, en fin d'article */}
               {publication.authorName && (

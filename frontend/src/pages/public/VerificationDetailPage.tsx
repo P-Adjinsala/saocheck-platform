@@ -178,7 +178,7 @@ export default function VerificationDetailPage() {
           )}
 
           {/* En-tête : texte à gauche, image à droite (texte sur toute la largeur s'il n'y a pas d'image) */}
-          <header className={`grid items-center gap-8 lg:gap-12 ${factCheck.image ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
+          <header className={`grid items-center gap-8 lg:gap-12 ${factCheck.image ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : ""}`}>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -225,12 +225,12 @@ export default function VerificationDetailPage() {
 
             {factCheck.image && (
               <figure lang={factCheck.lang}>
-                <div className="overflow-hidden rounded-xl bg-brand-light shadow-lg ring-1 ring-gray-200">
+                <div className="overflow-hidden rounded-lg bg-gray-100 shadow-md ring-1 ring-gray-200">
                   <img
                     src={factCheck.image}
                     alt={factCheck.imageAlt}
                     lang={factCheck.lang}
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 hover:scale-105"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 hover:scale-105"
                   />
                 </div>
                 {(factCheck.imageCaption || factCheck.imageCredit) && (

@@ -65,17 +65,11 @@ export default function HeroSection() {
   ] as const;
 
   return (
-    <section className="relative flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brand-light px-5 py-6 sm:py-8 lg:px-[2.375rem] lg:py-10">
-      {/* Anneaux décoratifs */}
-      <span aria-hidden="true" className="pt-float-slow absolute -left-8 top-8 h-32 w-32 rounded-full border-[0.875rem] border-white/70" />
-      <span
-        aria-hidden="true"
-        className="pt-float absolute bottom-6 right-6 hidden h-16 w-16 rounded-full border-8 border-white/70 lg:block"
-      />
-
-      <div className="relative w-full flex-1 overflow-hidden rounded-xl bg-white shadow-xl lg:grid lg:grid-cols-[1.1fr_1fr]">
+    // Bandeau pleine largeur, sans cadre ni arrondi : le texte s'aligne sur le logo de l'en-tête, l'image va jusqu'au bord.
+    <section className="relative flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden border-b border-gray-200 bg-white">
+      <div className="relative w-full flex-1 lg:grid lg:grid-cols-[1.1fr_1fr]">
         {/* Texte */}
-        <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:py-14 lg:pl-14 lg:pr-4">
+        <div className="flex flex-col justify-center px-5 py-12 lg:py-16 lg:pl-[max(2.375rem,calc((100vw-100rem)/2+2.375rem))] lg:pr-6">
           {/* Deux phrases : l'une sous l'autre, chacune sur une seule ligne (rouge puis gris) */}
           <h1 className="pt-rise font-display text-[clamp(1.6rem,2.6vw,3.2rem)] font-extrabold leading-tight tracking-tight">
             <span className="block text-brand-red sm:whitespace-nowrap">{tr("portal.home.hero.title1", "Vérifier l'information.")}</span>

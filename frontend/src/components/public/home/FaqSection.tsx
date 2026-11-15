@@ -12,8 +12,8 @@ const NONE = -1;
 export default function FaqSection() {
   const faqs = useLocalized(localizedFaqs);
   const tr = useTr();
-  // Une seule question ouverte à la fois ; la première l'est au chargement.
-  const [open, setOpen] = useState(0);
+  // Une seule question ouverte à la fois ; toutes sont fermées au chargement.
+  const [open, setOpen] = useState(NONE);
 
   return (
     <section id="faq" className="scroll-mt-20 bg-gray-100 px-5 py-16 sm:py-24 lg:px-[2.375rem]">
