@@ -18,6 +18,7 @@ from app.models.publication import Publication
 from app.models.reference_claim import ReferenceClaim
 from app.models.settings import AppSetting, WatchKeyword
 from app.models.source import Source, SourceEvent
+from app.models.stored_blob import StoredBlob
 from app.models.user import PasswordToken, User
 
 __all__ = [
@@ -42,6 +43,7 @@ __all__ = [
     "ReferenceClaim",
     "Source",
     "SourceEvent",
+    "StoredBlob",
     "SubmissionFile",
     "TopicSuggestion",
     "User",

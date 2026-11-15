@@ -9,11 +9,11 @@ d'une adresse web (https://…) et non d'un fichier intégré à l'article.
 import re
 
 from fastapi import APIRouter, HTTPException, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
 from app.api.deps import CurrentUser
 from app.core.config import settings
-from app.services.uploads import UploadRejected, resolve_stored, store_upload
+from app.services.uploads import UploadRejected, store_upload, stored_response
 
 router = APIRouter()
 public_router = APIRouter()
@@ -42,18 +42,15 @@ async def upload_image(file: UploadFile, request: Request, _: CurrentUser) -> di
 
 
 @public_router.get("/media/{filename}", name="get_media_image")
-def get_media_image(filename: str) -> FileResponse:
+def get_media_image(filename: str) -> Response:
     """Image publiée ; le nom aléatoire ne change jamais, elle peut donc être gardée en cache longtemps."""
     if not FILENAME.match(filename):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image introuvable")
     try:
-        path = resolve_stored(f"{FOLDER}/{filename}")
+        return stored_response(
+            f"{FOLDER}/{filename}",
+            CONTENT_TYPES["." + filename.rsplit(".", 1)[-1]],
+            headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
+        )
     except FileNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image introuvable") from None
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image introuvable")
-    return FileResponse(
-        path,
-        media_type=CONTENT_TYPES[path.suffix],
-        headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
-    )

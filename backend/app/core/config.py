@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 
 # Valeurs d'exemple refusées en production.
 _PLACEHOLDER_SECRETS = {"change-me", "replace-with-a-long-random-secret", ""}
@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "saocheck"
     POSTGRES_USER: str = "saocheck"
     POSTGRES_PASSWORD: str = "saocheck"
+    # Adresse complète de la base chez un hébergeur comme Neon :
+    # « postgresql://utilisateur:mot-de-passe@hôte/base?sslmode=require ».
+    # Si elle est renseignée, elle remplace les variables POSTGRES_* ci-dessus.
+    DATABASE_URL_FULL: str = Field(default="", validation_alias="DATABASE_URL")
 
     # Adresse publique du tableau de bord, utilisée dans les liens des e-mails de notification.
     DASHBOARD_URL: str = "http://localhost:5173/dashboard"
@@ -52,6 +56,9 @@ class Settings(BaseSettings):
 
     # Fichiers joints aux soumissions du public (stockés sur le disque du serveur).
     UPLOAD_DIR: str = "uploads"
+    # Où ranger ces fichiers : « disk » (dossier UPLOAD_DIR) ou « database » (dans PostgreSQL), pour les
+    # hébergeurs dont le disque est effacé à chaque redémarrage (offre gratuite de Render).
+    STORAGE_BACKEND: Literal["disk", "database"] = "disk"
     MAX_UPLOAD_FILES: int = Field(default=5, ge=1, le=20)
     MAX_UPLOAD_MB: int = Field(default=10, ge=1, le=100)
     # Fichier analysé par l'équipe (enregistrement audio, image, document).
@@ -124,6 +131,9 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self) -> URL:
+        if self.DATABASE_URL_FULL.strip():
+            # Les hébergeurs donnent « postgres:// » ou « postgresql:// » : on impose le pilote installé (psycopg2).
+            return make_url(self.DATABASE_URL_FULL.strip()).set(drivername="postgresql+psycopg2")
         # URL.create échappe les caractères spéciaux du mot de passe (@, :, /…).
         return URL.create(
             "postgresql+psycopg2",

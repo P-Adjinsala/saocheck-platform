@@ -8,7 +8,7 @@ détail, changement de statut) : les routes sont générées par une seule fabri
 from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import func, select
 
 from app.ai.analysis import analyze_in_background
@@ -34,7 +34,7 @@ from app.schemas.public_inputs import (
     PublicSubmissionOut,
     TopicSuggestionOut,
 )
-from app.services.uploads import resolve_stored
+from app.services.uploads import stored_response
 
 # Rôles autorisés : toute l'équipe éditoriale pour le travail de vérification,
 # un cercle plus restreint pour les messages de contact (souvent institutionnels).
@@ -94,24 +94,21 @@ EditorialStaff = Annotated[User, Depends(require_roles(*EDITORIAL_TEAM))]
 
 
 @submission_router.get("/{item_id}/files/{file_id}")
-def download_submission_file(item_id: str, file_id: str, db: DbSession, _: EditorialStaff) -> FileResponse:
+def download_submission_file(item_id: str, file_id: str, db: DbSession, _: EditorialStaff) -> Response:
     """Télécharge une pièce jointe (toujours en pièce jointe, jamais affichée dans le navigateur de l'API)."""
     attachment = db.get(SubmissionFile, file_id)
     if attachment is None or attachment.submission_id != item_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fichier introuvable")
     try:
-        path = resolve_stored(attachment.storage_path)
+        return stored_response(
+            attachment.storage_path,
+            attachment.content_type,
+            filename=attachment.original_name,
+            attachment=True,
+            headers={"X-Content-Type-Options": "nosniff"},
+        )
     except FileNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fichier introuvable") from None
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fichier introuvable")
-    return FileResponse(
-        path,
-        media_type=attachment.content_type,
-        filename=attachment.original_name,
-        content_disposition_type="attachment",
-        headers={"X-Content-Type-Options": "nosniff"},
-    )
 
 
 @submission_router.post("/{item_id}/claim", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)

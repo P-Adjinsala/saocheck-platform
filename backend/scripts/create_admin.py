@@ -2,8 +2,11 @@
 
 Usage :
     SAOCHECK_ADMIN_EMAIL=... SAOCHECK_ADMIN_PASSWORD=... python -m scripts.create_admin
+ou simplement « python -m scripts.create_admin » : l'adresse et le mot de passe sont alors demandés
+(le mot de passe ne s'affiche pas pendant la saisie et ne reste pas dans l'historique du terminal).
 """
 
+import getpass
 import os
 import sys
 
@@ -21,6 +24,13 @@ def main() -> int:
     password = os.getenv("SAOCHECK_ADMIN_PASSWORD") or ""
     name = (os.getenv("SAOCHECK_ADMIN_NAME") or "SaoCheck Administrator").strip()
 
+    if (not email or not password) and sys.stdin.isatty():
+        email = email or input("Adresse e-mail de l'administrateur : ").strip().lower()
+        if not password:
+            password = getpass.getpass("Mot de passe (8 caractères minimum, il ne s'affiche pas) : ")
+            if getpass.getpass("Confirmez le mot de passe : ") != password:
+                print("Les deux mots de passe sont différents.", file=sys.stderr)
+                return 1
     if not email or not password:
         print("Définissez SAOCHECK_ADMIN_EMAIL et SAOCHECK_ADMIN_PASSWORD.", file=sys.stderr)
         return 1

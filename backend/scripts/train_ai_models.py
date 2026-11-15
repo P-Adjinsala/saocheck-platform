@@ -39,7 +39,9 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.models.reference_claim import ReferenceClaim
 
-MIN_PER_CLASS = 8
+# Une classe est apprise à partir de 10 exemples : en dessous, la validation croisée en 5 parties
+# n'en garde qu'un ou deux par partie et le score n'a pas de sens (elle tirerait la moyenne vers le bas).
+MIN_PER_CLASS = 10
 FOLDS = 5
 SEED = 0
 

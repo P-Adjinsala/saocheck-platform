@@ -1,0 +1,35 @@
+# Déploiement de l'API SaoCheck sur Render (offre gratuite), avec la base PostgreSQL chez Neon.
+# Render → New → Blueprint → choisir le dépôt : ce fichier crée le service et ses réglages.
+# Les valeurs marquées « sync: false » sont demandées à la création (jamais écrites dans le dépôt).
+services:
+  - type: web
+    name: saocheck-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    # Commandes dans backend/scripts : la construction entraîne aussi les modèles d'IA.
+    buildCommand: sh scripts/render_build.sh
+    startCommand: sh scripts/render_start.sh
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      # Clé aléatoire créée par Render ; la clé de chiffrement des jetons des sources en est dérivée.
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: DASHBOARD_URL
+        sync: false
+      # Le disque de l'offre gratuite est effacé à chaque redémarrage : les fichiers envoyés vont dans la base.
+      - key: STORAGE_BACKEND
+        value: database
+      - key: AI_EMBEDDING_MODEL
+        value: hashing
+      - key: AI_MATCH_MIN
+        value: "0.40"

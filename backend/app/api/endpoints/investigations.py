@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pydantic import ValidationError
 from sqlalchemy import Select, func, select
 
@@ -38,8 +38,8 @@ from app.services.uploads import (
     DOCUMENT_TYPES,
     UploadRejected,
     delete_stored,
-    resolve_stored,
     store_upload,
+    stored_response,
 )
 
 router = APIRouter()
@@ -236,22 +236,19 @@ def get_investigation(investigation_id: str, db: DbSession, _: CurrentUser) -> I
 
 
 @router.get("/{investigation_id}/files/{file_id}")
-def download_file(investigation_id: str, file_id: str, db: DbSession, _: CurrentUser) -> FileResponse:
+def download_file(investigation_id: str, file_id: str, db: DbSession, _: CurrentUser) -> Response:
     record = db.get(InvestigationFile, file_id)
     if record is None or record.investigation_id != investigation_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fichier introuvable")
     try:
-        path = resolve_stored(record.storage_path)
+        return stored_response(
+            record.storage_path,
+            record.content_type,
+            filename=record.original_name,
+            headers={"X-Content-Type-Options": "nosniff"},
+        )
     except FileNotFoundError:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fichier introuvable") from None
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Fichier introuvable")
-    return FileResponse(
-        path,
-        media_type=record.content_type,
-        filename=record.original_name,
-        headers={"X-Content-Type-Options": "nosniff"},
-    )
 
 
 @router.patch("/{investigation_id}", response_model=InvestigationOut)

@@ -4,15 +4,21 @@ Enregistrement des fichiers envoyés : pièces jointes des soumissions du public
 - Le type est déterminé à partir du contenu réel du fichier (signature), jamais de son nom ni de l'en-tête envoyé.
 - Le fichier est écrit sous un nom aléatoire, dans un dossier hors de la portée du serveur web.
 - La taille est contrôlée pendant l'écriture : un fichier trop gros n'est jamais conservé.
+- Selon STORAGE_BACKEND, le fichier va sur disque (UPLOAD_DIR) ou dans PostgreSQL (table stored_files),
+  sous le même chemin relatif : le reste du code ne voit pas la différence.
 """
 
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import UploadFile
+from fastapi.responses import FileResponse, Response
 
 from app.core.config import settings
+from app.core.database import SessionLocal
+from app.models.stored_blob import StoredBlob
 
 CHUNK = 1024 * 1024
 
@@ -103,6 +109,22 @@ async def store_upload(
     content_type, extension = detected
 
     relative = Path(folder) / f"{uuid.uuid4().hex}{extension}"
+
+    if settings.STORAGE_BACKEND == "database":
+        parts = [head]
+        size = len(head)
+        while chunk := await upload.read(CHUNK):
+            size += len(chunk)
+            if size > max_bytes:
+                raise UploadRejected(f"Le fichier « {display_name} » dépasse {limit_mb} Mo.")
+            parts.append(chunk)
+        with SessionLocal() as db:
+            db.add(StoredBlob(path=relative.as_posix(), content=b"".join(parts), content_type=content_type, size=size))
+            db.commit()
+        return StoredFile(
+            original_name=display_name, storage_path=relative.as_posix(), content_type=content_type, size=size
+        )
+
     destination = upload_root() / relative
     destination.parent.mkdir(parents=True, exist_ok=True)
 
@@ -126,6 +148,12 @@ async def store_upload(
 
 def delete_stored(paths: list[str]) -> None:
     """Supprime des fichiers déjà écrits (par exemple si l'enregistrement en base échoue)."""
+    if settings.STORAGE_BACKEND == "database":
+        if paths:
+            with SessionLocal() as db:
+                db.query(StoredBlob).filter(StoredBlob.path.in_(paths)).delete(synchronize_session=False)
+                db.commit()
+        return
     for path in paths:
         (upload_root() / path).unlink(missing_ok=True)
 
@@ -137,3 +165,37 @@ def resolve_stored(path: str) -> Path:
     if root not in full.parents:
         raise FileNotFoundError(path)
     return full
+
+
+def stored_response(
+    path: str,
+    media_type: str,
+    *,
+    filename: str | None = None,
+    attachment: bool = False,
+    headers: dict[str, str] | None = None,
+) -> Response:
+    """Réponse HTTP qui renvoie un fichier enregistré, où qu'il soit rangé ; FileNotFoundError s'il n'existe pas."""
+    headers = dict(headers or {})
+    if settings.STORAGE_BACKEND == "database":
+        with SessionLocal() as db:
+            blob = db.get(StoredBlob, path)
+            if blob is None:
+                raise FileNotFoundError(path)
+            content = blob.content
+        if filename:
+            disposition = "attachment" if attachment else "inline"
+            # Même forme que FileResponse : nom encodé (RFC 5987), pour les accents et les espaces.
+            headers["Content-Disposition"] = f"{disposition}; filename*=utf-8''{quote(filename)}"
+        return Response(content=content, media_type=media_type, headers=headers)
+
+    full = resolve_stored(path)
+    if not full.is_file():
+        raise FileNotFoundError(path)
+    return FileResponse(
+        full,
+        media_type=media_type,
+        filename=filename,
+        content_disposition_type="attachment" if attachment else "inline",
+        headers=headers,
+    )
