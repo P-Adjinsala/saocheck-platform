@@ -27,6 +27,10 @@ services:
       - key: DASHBOARD_URL
         sync: false
       # Le disque de l'offre gratuite est effacé à chaque redémarrage : les fichiers envoyés vont dans la base.
+      # Le site Netlify relaie « /api/* » vers Render (certains opérateurs bloquent onrender.com) :
+      # les liens des images doivent passer par la même adresse.
+      - key: PUBLIC_API_URL
+        value: https://saocheck-demo.netlify.app/api/v1
       - key: STORAGE_BACKEND
         value: database
       - key: AI_EMBEDDING_MODEL

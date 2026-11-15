@@ -38,6 +38,9 @@ async def upload_image(file: UploadFile, request: Request, _: CurrentUser) -> di
     except UploadRejected as error:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error)) from None
     filename = stored.storage_path.rsplit("/", 1)[-1]
+    if settings.PUBLIC_API_URL.strip():
+        # L'API est relayée par le site : l'image doit être demandée à la même adresse que le reste du site.
+        return {"url": f"{settings.PUBLIC_API_URL.strip().rstrip('/')}/public/media/{filename}"}
     return {"url": str(request.url_for("get_media_image", filename=filename))}
 
 

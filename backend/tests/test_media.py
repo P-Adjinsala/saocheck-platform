@@ -29,3 +29,16 @@ def test_upload_requires_an_account_and_a_real_image(client, analyst_headers):
 def test_media_names_cannot_escape_the_folder(client):
     assert client.get(f"{API}/public/media/..%2F..%2Fetc%2Fpasswd").status_code == 404
     assert client.get(f"{API}/public/media/{'0' * 32}.png").status_code == 404
+
+
+def test_image_address_uses_the_public_api_url_when_relayed(client, analyst_headers, monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "PUBLIC_API_URL", "https://saocheck-demo.netlify.app/api/v1/")
+    response = client.post(
+        f"{API}/media/images", headers=analyst_headers, files={"file": ("photo.png", PNG, "image/png")}
+    )
+    assert response.status_code == 201, response.text
+    url = response.json()["url"]
+    assert url.startswith("https://saocheck-demo.netlify.app/api/v1/public/media/")
+    assert client.get(url.replace("https://saocheck-demo.netlify.app", "")).content == PNG
