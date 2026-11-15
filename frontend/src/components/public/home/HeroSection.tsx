@@ -65,7 +65,7 @@ export default function HeroSection() {
   ] as const;
 
   return (
-    <section className="relative flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brand-light px-4 py-6 sm:px-6 sm:py-8 lg:px-[2.375rem] lg:py-10">
+    <section className="relative flex min-h-[calc(100svh-5rem)] flex-col overflow-hidden bg-brand-light px-5 py-6 sm:py-8 lg:px-[2.375rem] lg:py-10">
       {/* Anneaux décoratifs */}
       <span aria-hidden="true" className="pt-float-slow absolute -left-8 top-8 h-32 w-32 rounded-full border-[0.875rem] border-white/70" />
       <span
@@ -73,7 +73,7 @@ export default function HeroSection() {
         className="pt-float absolute bottom-6 right-6 hidden h-16 w-16 rounded-full border-8 border-white/70 lg:block"
       />
 
-      <div className="relative w-full flex-1 overflow-hidden rounded-[2rem] bg-white shadow-xl lg:grid lg:grid-cols-[1.1fr_1fr]">
+      <div className="relative w-full flex-1 overflow-hidden rounded-xl bg-white shadow-xl lg:grid lg:grid-cols-[1.1fr_1fr]">
         {/* Texte */}
         <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:py-14 lg:pl-14 lg:pr-4">
           {/* Deux phrases : l'une sous l'autre, chacune sur une seule ligne (rouge puis gris) */}

@@ -146,9 +146,9 @@ export default function PublicFooter() {
   return (
     <footer className="border-t border-outline-variant bg-surface-container-highest">
       {/* Appel à l'action */}
-      <div className="px-5 pt-16 lg:px-[2.375rem]">
+      <div className="mx-auto max-w-[100rem] px-5 pt-16 lg:px-[2.375rem]">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[2rem] bg-white p-8 shadow-xl shadow-gray-900/5 ring-1 ring-gray-200 sm:p-10 lg:flex lg:items-center lg:gap-10 lg:p-12">
+          <div className="relative overflow-hidden rounded-xl bg-white p-8 shadow-xl shadow-gray-900/5 ring-1 ring-gray-200 sm:p-10 lg:flex lg:items-center lg:gap-10 lg:p-12">
             <span
               className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.125rem] border-gray-100"
               aria-hidden="true"
@@ -157,8 +157,8 @@ export default function PublicFooter() {
 
             {/* Loupe animée qui « scanne » */}
             <div className="relative mb-6 flex h-20 w-20 shrink-0 items-center justify-center lg:mb-0" aria-hidden="true">
-              <span className="pt-pulse-ring absolute inset-2 rounded-3xl border-2 border-brand-red/30" />
-              <span className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-3xl bg-gray-100 text-3xl text-gray-700">
+              <span className="pt-pulse-ring absolute inset-2 rounded-xl border-2 border-brand-red/30" />
+              <span className="relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-xl bg-gray-100 text-3xl text-gray-700">
                 <i className="fa-solid fa-magnifying-glass" />
                 <span className="pt-scan absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-transparent via-brand-red/25 to-transparent" />
               </span>
@@ -199,7 +199,7 @@ export default function PublicFooter() {
       </div>
 
       {/* Colonnes */}
-      <div className="px-5 py-16 lg:px-[2.375rem]">
+      <div className="mx-auto max-w-[100rem] px-5 py-16 lg:px-[2.375rem]">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-3">
             <Link to={ROUTES.home} className="inline-block" aria-label={tr("portal.header.home", "SaoCheck, accueil")}>
@@ -275,7 +275,7 @@ export default function PublicFooter() {
             </ul>
 
             {contactInfo.mapEmbedUrl && (
-              <div className="mt-5 overflow-hidden rounded-2xl ring-1 ring-gray-200">
+              <div className="mt-5 overflow-hidden rounded-lg ring-1 ring-gray-200">
                 <iframe
                   title={tr("portal.footer.map", "Carte de localisation de SaoCheck")}
                   src={contactInfo.mapEmbedUrl}
@@ -313,7 +313,7 @@ export default function PublicFooter() {
 
       {/* Barre légale */}
       <div className="border-t border-outline-variant bg-brand-light">
-        <div className="flex flex-col items-center gap-4 px-5 py-5 text-xs text-gray-700 lg:flex-row lg:justify-between lg:px-[2.375rem]">
+        <div className="mx-auto flex max-w-[100rem] flex-col items-center gap-4 px-5 py-5 text-xs text-gray-700 lg:flex-row lg:justify-between lg:px-[2.375rem]">
           <nav aria-label={tr("portal.footer.legalNav", "Informations légales")}>
             {/* Séparateurs rouges entre les liens, comme sur la version d'origine (bordure : stable quel que soit le sens du texte) */}
             <ul className="flex flex-wrap items-center justify-center gap-y-2 [&>li+li]:ml-4 [&>li+li]:border-l [&>li+li]:border-brand-red [&>li+li]:pl-4 [&>li]:leading-3">

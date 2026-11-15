@@ -7,7 +7,7 @@ export default function SubmitPromoCard() {
   const { submitPromo } = usePortalCommon();
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 to-red-900 p-6 text-white shadow-md">
+    <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-gray-900 to-red-900 p-6 text-white shadow-md">
       <span aria-hidden="true" className="pt-float absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />
       <p className="relative font-display text-lg font-semibold leading-6">{submitPromo.title}</p>
       <p className="relative mt-2 text-sm leading-6 text-white/80">{submitPromo.text}</p>

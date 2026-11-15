@@ -28,7 +28,7 @@ export default function PolitiqueCorrectionPage() {
           {scope.list?.items.map((item, index) => (
             <li
               key={item}
-              className="group relative flex items-center gap-3 overflow-hidden rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative flex items-center gap-3 overflow-hidden rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <span
                 aria-hidden="true"
@@ -56,7 +56,7 @@ export default function PolitiqueCorrectionPage() {
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {difference.subs?.map((sub, index) => (
             <Reveal key={sub.title} delay={index * 120}>
-              <article className="group overflow-hidden rounded-3xl bg-gray-50 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl">
+              <article className="group overflow-hidden rounded-xl bg-gray-50 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl">
                 <header
                   className={`px-7 py-5 ${index === 0 ? "bg-gradient-to-r from-brand-red to-red-900" : "bg-gradient-to-r from-gray-800 to-gray-900"}`}
                 >
@@ -77,7 +77,7 @@ export default function PolitiqueCorrectionPage() {
         <ol className="mt-8 grid gap-5 lg:grid-cols-3">
           {process.map((block, index) => (
             <Reveal as="li" key={block.title} delay={index * 120}>
-              <article className="group relative h-full overflow-hidden rounded-2xl bg-gray-50 p-7 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-2xl">
+              <article className="group relative h-full overflow-hidden rounded-lg bg-gray-50 p-7 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-2xl">
                 <span
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand-red transition-transform duration-500 ease-out group-hover:scale-x-100"
@@ -99,7 +99,7 @@ export default function PolitiqueCorrectionPage() {
       <section className="grid gap-5 md:grid-cols-2">
         {[history, complaints].map((block, index) => (
           <Reveal key={block.title} delay={index * 120}>
-            <article className="group rounded-3xl bg-gray-50 p-7 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-2xl">
+            <article className="group rounded-xl bg-gray-50 p-7 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-2xl">
               <h3 className="font-display text-xl font-bold leading-7 text-gray-900">{block.title}</h3>
               <div className="mt-4">
                 <BlockBody block={block} />
@@ -112,7 +112,7 @@ export default function PolitiqueCorrectionPage() {
       {/* Engagement final */}
       <Reveal
         as="section"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-red-900 p-8 text-white shadow-xl sm:p-10"
+        className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-red-900 p-8 text-white shadow-xl sm:p-10"
       >
         <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[1.375rem] border-white/10" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">

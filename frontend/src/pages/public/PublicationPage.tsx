@@ -43,8 +43,8 @@ export default function PublicationPage() {
   return (
     <PublicLayout>
       <ReadingProgress />
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+      <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
               {common.home}
@@ -88,7 +88,7 @@ export default function PublicationPage() {
 
               {publication.image?.url && (
                 <figure className="mt-8">
-                  <img src={publication.image.url} alt={publication.image.alt ?? ""} className="w-full rounded-3xl object-cover" />
+                  <img src={publication.image.url} alt={publication.image.alt ?? ""} className="w-full rounded-xl object-cover" />
                   {(publication.image.caption || publication.image.credit) && (
                     <figcaption className="mt-2 text-sm text-gray-500">
                       {[publication.image.caption, publication.image.credit].filter(Boolean).join(" · ")}
@@ -109,7 +109,7 @@ export default function PublicationPage() {
                     <li key={item.slug}>
                       <Link
                         to={articlePath(item.slug)}
-                        className="group flex items-center gap-4 rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
+                        className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block text-[0.6875rem] font-semibold text-brand-red">{c.types[item.type] ?? item.type}</span>

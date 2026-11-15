@@ -45,8 +45,8 @@ export default function SectionShell({
 
   return (
     <PublicLayout>
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+      <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
               {common.home}
@@ -60,7 +60,7 @@ export default function SectionShell({
           </nav>
 
           {/* Bandeau titre */}
-          <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
+          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
             <span
               aria-hidden="true"
               className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
@@ -109,7 +109,7 @@ export default function SectionShell({
                 <Reveal as="li" key={page.to} delay={index * 80}>
                   <Link
                     to={page.to}
-                    className="group relative flex h-full min-h-[9rem] flex-col justify-between overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+                    className="group relative flex h-full min-h-[9rem] flex-col justify-between overflow-hidden rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
                   >
                     <span
                       aria-hidden="true"

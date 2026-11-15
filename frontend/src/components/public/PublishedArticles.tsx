@@ -84,7 +84,7 @@ export default function PublishedArticles({ items }: { items: PublicPublicationC
         <Reveal as="li" key={item.slug} delay={(index % 3) * 100}>
           <Link
             to={articlePath(item.slug)}
-            className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
+            className="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
           >
             <span className="relative block aspect-[16/9] overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
               {item.image?.url ? (

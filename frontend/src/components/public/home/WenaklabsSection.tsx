@@ -4,6 +4,7 @@ import { Reveal } from "../motion";
 import WenaklabsOrbit from "../about/WenaklabsOrbit";
 import SectionHeading from "./SectionHeading";
 import { PillLink } from "../ui";
+import PortalIcon from "../../ui/PortalIcon";
 
 // Textes : cahier de contenu (SaoCheck et WenakLabs, organisation éditoriale).
 export default function WenaklabsSection() {
@@ -47,10 +48,10 @@ export default function WenaklabsSection() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <section className="relative overflow-hidden bg-white px-5 py-16 sm:py-24 lg:px-[2.375rem]">
       <span aria-hidden="true" className="absolute -left-24 bottom-10 h-72 w-72 rounded-full border-[1.75rem] border-brand-red/5" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-[100rem]">
         <SectionHeading
           eyebrow={tr("portal.home.org.eyebrow", "Notre organisation")}
           title={tr("portal.home.org.title", "SaoCheck et WenakLabs")}
@@ -62,7 +63,7 @@ export default function WenaklabsSection() {
 
         <div className="mt-14 grid gap-6 lg:grid-cols-2 lg:gap-8">
           {/* Visuel : deux cercles imbriqués */}
-          <Reveal className="relative flex min-h-[26rem] items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 shadow-xl">
+          <Reveal className="relative flex min-h-[26rem] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 shadow-xl">
             <span aria-hidden="true" className="pt-float absolute -left-12 top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
             <span aria-hidden="true" className="pt-float-slow absolute -bottom-10 right-6 h-44 w-44 rounded-full bg-black/20 blur-2xl" />
 
@@ -74,7 +75,7 @@ export default function WenaklabsSection() {
             <ul className="space-y-4">
               {facts.map((fact, index) => (
                 <Reveal as="li" key={fact.icon} delay={index * 100}>
-                  <div className="group relative overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <div className="group relative overflow-hidden rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                     {/* Remplissage rouge qui avance de gauche à droite */}
                     <span
                       aria-hidden="true"
@@ -85,7 +86,7 @@ export default function WenaklabsSection() {
                         aria-hidden="true"
                         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-500 group-hover:rotate-6"
                       >
-                        <span className="material-symbols-outlined text-[1.625rem]">{fact.icon}</span>
+                        <PortalIcon name={fact.icon} className="text-[1.625rem]" />
                       </span>
                       <div>
                         <h3 className="font-display text-base font-bold leading-6 text-gray-900 transition-colors duration-500 group-hover:text-white">
@@ -107,7 +108,7 @@ export default function WenaklabsSection() {
         </div>
 
         {/* Organisation éditoriale : parcours de chaque vérification */}
-        <Reveal className="mt-8 rounded-[2rem] bg-gray-50 p-6 ring-1 ring-gray-200 sm:p-10">
+        <Reveal className="mt-8 rounded-xl bg-gray-50 p-6 ring-1 ring-gray-200 sm:p-10">
           <div className="text-center">
             <h3 className="font-display text-2xl font-extrabold tracking-tight text-gray-900">
               {tr("portal.home.org.flowTitle", "Organisation éditoriale")}

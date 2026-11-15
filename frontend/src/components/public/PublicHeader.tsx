@@ -82,7 +82,7 @@ function Dropdown({ item, pathname, tr }: { item: PortalNavItem; pathname: strin
 
       {open && (
         <div className="absolute left-1/2 top-full z-50 w-[34rem] -translate-x-1/2 pt-4">
-          <div className="pt-drop overflow-hidden rounded-3xl bg-white p-2 shadow-2xl shadow-gray-900/10 ring-1 ring-gray-200">
+          <div className="pt-drop overflow-hidden rounded-xl bg-white p-2 shadow-2xl shadow-gray-900/10 ring-1 ring-gray-200">
             <ul className="grid grid-cols-2 gap-1">
               {children.map((child) => {
                 const current = isActivePath(pathname, child.to);
@@ -90,7 +90,7 @@ function Dropdown({ item, pathname, tr }: { item: PortalNavItem; pathname: strin
                   <li key={child.to}>
                     <Link
                       to={child.to}
-                      className={`group/item flex items-start gap-3 rounded-2xl p-3 transition-colors duration-200 ${
+                      className={`group/item flex items-start gap-3 rounded-lg p-3 transition-colors duration-200 ${
                         current ? "bg-gray-100" : "hover:bg-gray-50"
                       }`}
                     >
@@ -150,7 +150,7 @@ function MobileGroup({ item, pathname, tr }: { item: PortalNavItem; pathname: st
               <Link
                 to={child.to}
                 tabIndex={open ? undefined : -1}
-                className={`mb-1 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm transition-colors ${
+                className={`mb-1 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                   isActivePath(pathname, child.to) ? "bg-gray-100 font-bold text-gray-900" : "text-gray-600 hover:bg-gray-50"
                 }`}
               >
@@ -225,7 +225,7 @@ function LanguageSwitch({ tr, compact = false }: { tr: Tr; compact?: boolean }) 
       </button>
       {open && (
         <div
-          className="pt-drop absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl bg-white p-1.5 shadow-2xl shadow-gray-900/10 ring-1 ring-gray-200"
+          className="pt-drop absolute right-0 top-full z-50 mt-2 w-44 rounded-lg bg-white p-1.5 shadow-2xl shadow-gray-900/10 ring-1 ring-gray-200"
           role="menu"
         >
           {PORTAL_LANGUAGES.map((l) => (
@@ -330,7 +330,7 @@ export default function PublicHeader() {
         }`}
       >
         <div
-          className={`flex w-full items-center justify-between gap-6 px-5 transition-[height] duration-300 lg:px-[2.375rem] ${
+          className={`mx-auto flex w-full max-w-[100rem] items-center justify-between gap-6 px-5 transition-[height] duration-300 lg:px-[2.375rem] ${
             scrolled ? "h-16" : "h-20"
           }`}
         >

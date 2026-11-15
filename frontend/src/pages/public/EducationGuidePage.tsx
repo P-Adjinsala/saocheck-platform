@@ -18,6 +18,7 @@ import { usePortalCommon } from "../../content/public/common";
 import { educationContent } from "../../content/public/education";
 import { MEDIA_CATEGORY_LABELS, readingMinutes, resourcePath, useMediaResources, usePublishedGuide } from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
+import PortalIcon from "../../components/ui/PortalIcon";
 
 function blockWords(block: ContentBlock): number {
   const texts = [
@@ -110,7 +111,7 @@ function Chapter({ block, index }: { block: ContentBlock; index: number }) {
   const id = `partie-${index + 1}`;
 
   return (
-    <Reveal as="section" id={id} className="scroll-mt-28 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm hover:shadow-lg sm:p-6">
+    <Reveal as="section" id={id} className="scroll-mt-28 rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:shadow-lg sm:p-6">
       <button
         type="button"
         aria-expanded={open}
@@ -198,8 +199,8 @@ export default function EducationGuidePage() {
   return (
     <PublicLayout>
       <ReadingProgress />
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
-        <div className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+      <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
+        <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
               {common.home}
@@ -211,7 +212,7 @@ export default function EducationGuidePage() {
           </nav>
 
           {/* Bandeau titre */}
-          <header className="relative overflow-hidden rounded-3xl bg-brand-light px-6 py-12 text-center sm:py-16">
+          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
             <span
               aria-hidden="true"
               className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
@@ -232,11 +233,11 @@ export default function EducationGuidePage() {
               {/* Visuel */}
               <div
                 aria-hidden="true"
-                className={`relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br ${MEDIA_TONE[resource.category]} shadow-lg`}
+                className={`relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${MEDIA_TONE[resource.category]} shadow-lg`}
               >
                 <span className="pt-float absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10" />
                 <span className="pt-float-slow absolute -bottom-16 left-10 h-48 w-48 rounded-full border-[1.375rem] border-white/15" />
-                <span className="pt-pop material-symbols-outlined relative text-[6.875rem] text-white">{resource.icon}</span>
+                <PortalIcon name={resource.icon} className="pt-pop relative text-[6.875rem] text-white" />
               </div>
 
               {/* Introduction */}
@@ -289,7 +290,7 @@ export default function EducationGuidePage() {
                   <Link
                     key={label}
                     to={resourcePath(item.slug)}
-                    className="group rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                    className="group rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                   >
                     <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">{label}</span>
                     <span className="mt-2 block font-display text-lg font-bold leading-6 text-gray-900 group-hover:text-brand-red">
@@ -305,7 +306,7 @@ export default function EducationGuidePage() {
 
             {/* Colonne latérale */}
             <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label={guide.infoLabel}>
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+              <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <h2 className="font-display text-xl font-bold text-gray-900">{guide.includes}</h2>
                 <dl className="mt-3">
                   <SideRow label={guide.rows.category} value={categoryLabels[resource.category]} />
@@ -316,7 +317,7 @@ export default function EducationGuidePage() {
                 </dl>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+              <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-4">
                   <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-light p-2">
                     <img src={LOGO_URL} alt="SaoCheck" className="h-full w-full object-contain" />
@@ -348,7 +349,7 @@ export default function EducationGuidePage() {
                 </Link>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+              <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <h2 className="font-display text-lg font-bold text-gray-900">{guide.otherGuides}</h2>
                 <ul className="mt-3 divide-y divide-gray-100">
                   {others.map((item) => (

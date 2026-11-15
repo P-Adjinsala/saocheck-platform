@@ -12,7 +12,7 @@ export function CardSkeletons({ count = 3, className = "" }: { count?: number; c
       <span className="sr-only">{c.loading}</span>
       <ul aria-hidden="true" className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: count }, (_, index) => (
-          <li key={index} className="rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100">
+          <li key={index} className="rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100">
             <span className="block aspect-[16/9] animate-pulse rounded-xl bg-gray-200" />
             <span className="mt-4 block h-3 w-1/3 animate-pulse rounded-full bg-gray-200" />
             <span className="mt-3 block h-4 w-5/6 animate-pulse rounded-full bg-gray-200" />
@@ -39,7 +39,7 @@ export function LoadingBlock({ className = "" }: { className?: string }) {
 export function LoadError({ onRetry, className = "" }: { onRetry: () => void; className?: string }) {
   const { data: c } = usePortalCommon();
   return (
-    <div role="alert" className={`rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center ${className}`}>
+    <div role="alert" className={`rounded-lg border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center ${className}`}>
       <p className="font-display text-xl font-bold text-gray-800">{c.errorTitle}</p>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">{c.errorText}</p>
       <button

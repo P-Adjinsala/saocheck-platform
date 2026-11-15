@@ -25,7 +25,7 @@ export default function AuthShell({
   const c = useLocalized(authContent).shell;
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-100 p-4 sm:p-8">
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:min-h-[40rem] lg:grid-cols-2">
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-xl bg-white shadow-2xl lg:min-h-[40rem] lg:grid-cols-2">
         {/* Panneau coloré */}
         <aside className="relative flex flex-col items-center justify-center overflow-hidden rounded-b-[2.5rem] bg-gradient-to-br from-brand-red to-red-900 px-8 py-12 text-center text-white lg:rounded-b-none lg:rounded-r-[9rem] lg:px-14 lg:py-16">
           {/* Formes décoratives */}
@@ -41,7 +41,7 @@ export default function AuthShell({
           <Link
             to={ROUTES.home}
             aria-label={c.logoLabel}
-            className="relative rounded-2xl bg-white px-5 py-3 shadow-lg"
+            className="relative rounded-lg bg-white px-5 py-3 shadow-lg"
           >
             <img src={LOGO_URL} alt="SaoCheck" className="h-9 w-auto object-contain" />
           </Link>

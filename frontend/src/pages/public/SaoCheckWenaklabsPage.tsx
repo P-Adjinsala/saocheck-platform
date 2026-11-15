@@ -13,7 +13,7 @@ export default function SaoCheckWenaklabsPage() {
     <AboutShell title={c.title} subtitle={c.subtitle}>
       {/* Présentation */}
       <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-        <div className="pt-rise relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 shadow-xl">
+        <div className="pt-rise relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 shadow-xl">
           <span aria-hidden="true" className="pt-float absolute -left-12 top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
           <span aria-hidden="true" className="pt-float-slow absolute -bottom-10 right-6 h-44 w-44 rounded-full bg-black/20 blur-2xl" />
 
@@ -46,7 +46,7 @@ export default function SaoCheckWenaklabsPage() {
         <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {c.flow.map((step, index) => (
             <Reveal as="li" key={step.name} delay={(index % 3) * 100}>
-              <div className="group relative h-full overflow-hidden rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
+              <div className="group relative h-full overflow-hidden rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-brand-red to-red-900 transition-transform duration-500 ease-out group-hover:scale-x-100"

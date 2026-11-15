@@ -17,7 +17,7 @@ import usePageTitle from "../../components/public/usePageTitle";
 import { useFactCheck, useRelatedFactChecks } from "../../services/factChecks";
 import { countWords, htmlToText } from "../../utils/html";
 
-const card = "rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:shadow-md";
+const card = "rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:shadow-md";
 
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -71,7 +71,7 @@ export default function VerificationDetailPage() {
   if (!factCheck || !verdict) {
     return (
       <PublicLayout>
-        <main className="bg-gray-100 px-4 py-10 sm:px-6 lg:px-[2.375rem]">
+        <main className="bg-gray-100 px-5 py-10 lg:px-[2.375rem]">
           <div className="mx-auto max-w-4xl">
             {error ? <LoadError onRetry={reload} className="bg-white" /> : <LoadingBlock />}
           </div>
@@ -160,10 +160,10 @@ export default function VerificationDetailPage() {
     <PublicLayout>
       <ReadingProgress />
 
-      <main className="bg-gray-100 px-4 py-6 sm:px-6 sm:py-10 lg:px-[2.375rem]">
+      <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: claimReviewJson }} />
 
-        <article className="mx-auto w-full max-w-7xl rounded-[2rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+        <article className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           {/* Fil d'Ariane */}
           <nav aria-label={common.breadcrumb} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
             <Link to={ROUTES.home} className="hover:text-brand-red">
@@ -177,7 +177,7 @@ export default function VerificationDetailPage() {
 
           {/* Article publié dans une autre langue que celle de l'interface */}
           {showLanguageNotice && (
-            <p className="pt-fade mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-brand-light px-5 py-3 text-sm text-gray-800 ring-1 ring-brand-red/15">
+            <p className="pt-fade mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-brand-light px-5 py-3 text-sm text-gray-800 ring-1 ring-brand-red/15">
               <i className="fa-solid fa-language text-brand-red" aria-hidden="true" />
               <span>{c.articleLanguage(c.languageNames[factCheck.lang])}</span>
               {translation && (
@@ -240,7 +240,7 @@ export default function VerificationDetailPage() {
 
             {factCheck.image && (
               <figure lang={factCheck.lang}>
-                <div className="overflow-hidden rounded-3xl bg-brand-light shadow-lg ring-1 ring-gray-200">
+                <div className="overflow-hidden rounded-xl bg-brand-light shadow-lg ring-1 ring-gray-200">
                   <img
                     src={factCheck.image}
                     alt={factCheck.imageAlt}
@@ -260,7 +260,7 @@ export default function VerificationDetailPage() {
 
           {/* Corrections (cahier, sections 24 et 28) : visibles en haut de l'article */}
           {factCheck.corrections?.map((correction) => (
-            <section key={correction.date} role="note" className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-5">
+            <section key={correction.date} role="note" className="mt-8 rounded-lg border border-amber-300 bg-amber-50 p-5">
               <h2 className="text-sm font-bold text-amber-900">
                 {correction.kind === "mise-a-jour" ? c.update : c.correction} — {formatDate(correction.date)}
               </h2>
@@ -276,7 +276,7 @@ export default function VerificationDetailPage() {
           {/* En bref */}
           <section
             aria-label={c.briefLabel}
-            className="relative mt-10 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-6 text-white sm:p-8"
+            className="relative mt-10 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-6 text-white sm:p-8"
           >
             <span aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[1.5rem] border-white/10" />
             <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-center md:gap-10">
@@ -307,7 +307,7 @@ export default function VerificationDetailPage() {
               {/* Ce qui est affirmé */}
               <Reveal as="section">
                 <Heading id="affirmation">{c.claim}</Heading>
-                <div className="relative mt-6 overflow-hidden rounded-3xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
+                <div className="relative mt-6 overflow-hidden rounded-xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
                   <span
                     aria-hidden="true"
                     className="absolute -top-6 right-6 select-none font-serif text-[9rem] leading-none text-brand-red/10"
@@ -390,7 +390,7 @@ export default function VerificationDetailPage() {
                     {factCheck.evidence.map((item) => (
                       <figure
                         key={item.caption}
-                        className="group overflow-hidden rounded-2xl bg-gray-50 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                        className="group overflow-hidden rounded-lg bg-gray-50 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
                       >
                         {item.image && <img src={item.image} alt={item.alt} className="aspect-video w-full object-cover" loading="lazy" />}
                         <figcaption className="p-4 text-xs leading-5 text-gray-600">
@@ -425,7 +425,7 @@ export default function VerificationDetailPage() {
                 <Heading id="sources">{c.sources}</Heading>
                 <ul
                   lang={factCheck.lang}
-                  className="mt-6 divide-y divide-gray-200 overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200"
+                  className="mt-6 divide-y divide-gray-200 overflow-hidden rounded-lg bg-white ring-1 ring-gray-200"
                 >
                   {factCheck.sources.map((source) => {
                     const content = (
@@ -472,7 +472,7 @@ export default function VerificationDetailPage() {
               {/* Conclusion */}
               <Reveal as="section">
                 <Heading id="conclusion">{c.conclusion}</Heading>
-                <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 to-red-900 p-7 text-white shadow-lg sm:p-9">
+                <div className="relative mt-6 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-red-900 p-7 text-white shadow-lg sm:p-9">
                   <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[1.375rem] border-white/10" />
                   <RichText html={factCheck.conclusion} lang={factCheck.lang} className="relative text-lg leading-8 text-white/95" />
                   <p className="relative mt-6 flex flex-wrap items-center gap-3">
@@ -555,7 +555,7 @@ export default function VerificationDetailPage() {
                 </div>
               </div>
 
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-red to-red-900 p-5 text-white shadow-md">
+              <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-brand-red to-red-900 p-5 text-white shadow-md">
                 <span aria-hidden="true" className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10" />
                 <p className="relative font-display text-lg font-semibold leading-6">{c.errorTitle}</p>
                 <p className="relative mt-2 text-sm leading-6 text-white/85">{c.errorText}</p>
@@ -586,7 +586,7 @@ export default function VerificationDetailPage() {
                     <Reveal as="li" key={item.slug} delay={index * 80}>
                       <Link
                         to={`${ROUTES.verifications}/${item.slug}`}
-                        className="group flex h-full flex-col rounded-2xl bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                        className="group flex h-full flex-col rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                       >
                         <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-brand-light">
                           {item.image && (

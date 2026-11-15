@@ -32,6 +32,7 @@ import {
 import { needsChangeNote } from "./apiMapping";
 import { findBlockingProblem, isPublishing } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
+import PortalIcon from "../../../components/ui/PortalIcon";
 
 /* ================================================================== */
 /* Configuration visuelle                                              */
@@ -808,9 +809,7 @@ export default function FullEditor({
                                 active ? "bg-gray-900 text-white shadow-md" : "bg-gray-100 text-gray-600 hover:bg-brand-light hover:text-brand-red"
                               }`}
                             >
-                              <span className="material-symbols-outlined" style={{ fontSize: 22 }}>
-                                {icon}
-                              </span>
+                              <PortalIcon name={icon} style={{ fontSize: 22 }} />
                             </button>
                           );
                         })}
@@ -863,9 +862,7 @@ export default function FullEditor({
                       {pub.image.url && kind !== "resource" ? (
                         <img src={pub.image.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
                       ) : kind === "resource" ? (
-                        <span className="material-symbols-outlined text-white" style={{ fontSize: 56 }}>
-                          {pub.icon}
-                        </span>
+                        <PortalIcon name={pub.icon} className="text-white" style={{ fontSize: 56 }} />
                       ) : (
                         <i className={`fa-solid ${TYPE_META[pub.type].icon} text-4xl text-white/40`} aria-hidden="true" />
                       )}

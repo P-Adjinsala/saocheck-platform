@@ -15,6 +15,7 @@ import { useTr } from "../../editor/useTr";
 import { MEDIA_TONE } from "../mediaTone";
 import { Reveal } from "../motion";
 import { ArrowRightIcon } from "../ui";
+import PortalIcon from "../../ui/PortalIcon";
 
 const ALL = "all";
 
@@ -56,9 +57,7 @@ function ResourceCard({ resource, tr }: { resource: MediaResource; tr: Tr }) {
       >
         <span className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125" />
         <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full border-[0.625rem] border-white/15 transition-transform duration-700 group-hover:rotate-45" />
-        <span className="material-symbols-outlined relative text-[3.75rem] text-white transition-transform duration-300 group-hover:scale-110">
-          {resource.icon}
-        </span>
+        <PortalIcon name={resource.icon} className="relative text-[3.75rem] text-white transition-transform duration-300 group-hover:scale-110" />
       </Link>
 
       <div className="px-5 pb-5 pt-4">
@@ -104,7 +103,7 @@ export default function MediaEducationSection() {
   return (
     <section className="relative bg-white">
       {/* En-tête : titre centré et onglets */}
-      <Reveal className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+      <Reveal className="mx-auto max-w-[100rem] px-5 pt-16 sm:pt-20 lg:px-[2.375rem]">
         {/* Titre sur une seule ligne à partir de lg */}
         <h2 className="text-center font-display text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl lg:whitespace-nowrap lg:text-4xl">
           {tr("portal.home.education.title", "Éducation aux médias et à l'information")}
@@ -118,7 +117,7 @@ export default function MediaEducationSection() {
       </Reveal>
 
       <div className="mt-10 border-b border-gray-200">
-        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[100rem] items-end justify-between gap-6 px-5 lg:px-[2.375rem]">
           <div className="hidden w-48 lg:block" aria-hidden="true" />
           <div
             role="group"
@@ -149,8 +148,8 @@ export default function MediaEducationSection() {
       </div>
 
       {/* Cartes sur fond gris clair */}
-      <div className="bg-gray-50 px-4 pb-24 pt-12 sm:px-6 lg:px-8">
-        <ul className="mx-auto grid max-w-6xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="bg-gray-50 px-5 pb-24 pt-12 lg:px-[2.375rem]">
+        <ul className="mx-auto grid max-w-[100rem] grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((resource, index) => (
             <Reveal as="li" key={resource.slug} delay={(index % 3) * 100}>
               <ResourceCard resource={resource} tr={tr} />

@@ -21,7 +21,7 @@ function VerificationCard({ item }: { item: FactCheckCard }) {
   return (
     <Link
       to={`${ROUTES.verifications}/${item.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
+      className="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-2 hover:shadow-2xl"
     >
       <span className="relative block aspect-[16/10] overflow-hidden bg-brand-light">
         {item.image && (
@@ -97,10 +97,10 @@ export default function LatestVerificationsSection() {
   const visible = active === ALL ? latest : latest.filter((item) => item.verdict === active);
 
   return (
-    <section className="relative overflow-hidden bg-white px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <section className="relative overflow-hidden bg-white px-5 py-16 sm:py-24 lg:px-[2.375rem]">
       <span aria-hidden="true" className="absolute -right-24 top-10 h-72 w-72 rounded-full border-[1.75rem] border-brand-red/5" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-[100rem]">
         <SectionHeading
           eyebrow={tr("portal.home.latest.eyebrow", "À la une")}
           title={tr("portal.home.latest.title", "Dernières vérifications")}
@@ -153,7 +153,7 @@ export default function LatestVerificationsSection() {
             ))}
           </ul>
         ) : (
-          <p className="mt-12 rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center text-sm text-gray-500">
+          <p className="mt-12 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center text-sm text-gray-500">
             {tr("portal.home.latest.empty", "Aucune vérification n'est encore publiée.")}
           </p>
         )}

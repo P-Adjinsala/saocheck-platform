@@ -22,7 +22,7 @@ export default function TeamMemberCard({ member }: { member: TeamMember }) {
   const tone = AVATAR_TONES[member.order % AVATAR_TONES.length];
 
   return (
-    <article className="group relative h-full overflow-hidden rounded-2xl border border-gray-200 bg-white px-6 pb-8 pt-12 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
+    <article className="group relative h-full overflow-hidden rounded-lg border border-gray-200 bg-white px-6 pb-8 pt-12 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
       {/* Liseré supérieur : gris, rouge au survol */}
       <span
         aria-hidden="true"

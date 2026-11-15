@@ -18,6 +18,7 @@ import {
   type MediaResource,
 } from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
+import PortalIcon from "../../components/ui/PortalIcon";
 
 function SectionLabel({ children }: { children: string }) {
   return (
@@ -34,9 +35,7 @@ function Tile({ resource, className = "" }: { resource: MediaResource; className
       className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${MEDIA_TONE[resource.category]} ${className}`}
     >
       <span className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white/10" />
-      <span className="material-symbols-outlined relative text-white" style={{ fontSize: "inherit" }}>
-        {resource.icon}
-      </span>
+      <PortalIcon name={resource.icon} className="relative text-white" style={{ fontSize: "inherit" }} />
     </span>
   );
 }
@@ -92,7 +91,7 @@ export default function EducationPage() {
   return (
     <PublicLayout>
       <main className="bg-white">
-        <div className="mx-auto w-full max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[100rem] px-5 pb-20 pt-6 lg:px-[2.375rem]">
           {/* Bandeau : titre et rubriques */}
           <div className="flex flex-col gap-3 border-b border-gray-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -128,7 +127,7 @@ export default function EducationPage() {
           {/* Grand visuel à la une */}
           <section aria-label={c.featured} className="mt-6">
             <article
-              className="pt-rise relative flex min-h-[23.75rem] items-end overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red text-white sm:min-h-[26.25rem]"
+              className="pt-rise relative flex min-h-[23.75rem] items-end overflow-hidden rounded-lg bg-gradient-to-br from-gray-900 via-red-900 to-brand-red text-white sm:min-h-[26.25rem]"
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
               onFocus={() => setPaused(true)}
@@ -140,13 +139,11 @@ export default function EducationPage() {
                 className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[1.75rem] border-white/10 motion-safe:animate-spin [animation-duration:80s]"
               />
               <span aria-hidden="true" className="pt-float absolute right-24 top-24 h-40 w-40 rounded-full bg-white/10 blur-xl" />
-              <span
+              <PortalIcon
                 key={`icon-${current.slug}`}
-                aria-hidden="true"
-                className="pt-fade material-symbols-outlined absolute bottom-6 right-10 hidden text-[16.25rem] leading-none text-white/10 sm:block"
-              >
-                {current.icon}
-              </span>
+                name={current.icon}
+                className="pt-fade absolute bottom-6 right-10 hidden text-[16.25rem] leading-none text-white/10 sm:block"
+              />
 
               <div key={current.slug} className="pt-rise relative w-full max-w-2xl p-6 sm:p-10" aria-live="polite">
                 <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/80">{categoryLabels[current.category]}</p>

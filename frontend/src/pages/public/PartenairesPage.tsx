@@ -8,6 +8,7 @@ import { partenairesContent } from "../../content/public/partenaires";
 import { activityPath, useActivityCategories } from "../../data/activities";
 import { partners } from "../../data/partners";
 import { useLocalized } from "../../i18n/localized";
+import PortalIcon from "../../components/ui/PortalIcon";
 
 // La liste se renseigne dans data/partners.ts, uniquement avec des partenaires validés
 // (cahier, sections 26.2 et 55). Les textes de la page sont dans content/public/partenaires.ts.
@@ -25,7 +26,7 @@ export default function PartenairesPage() {
           <ul className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {partners.map((partner, index) => (
               <Reveal as="li" key={partner.name} delay={(index % 4) * 80}>
-                <div className="group flex h-32 items-center justify-center rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl">
+                <div className="group flex h-32 items-center justify-center rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl">
                   <img
                     src={partner.logo}
                     alt={partner.name}
@@ -37,7 +38,7 @@ export default function PartenairesPage() {
             ))}
           </ul>
         ) : (
-          <Reveal className="relative mt-8 overflow-hidden rounded-3xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
+          <Reveal className="relative mt-8 overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
             <span
               aria-hidden="true"
               className="pt-float-slow absolute -left-10 -top-10 h-36 w-36 rounded-full border-[1rem] border-brand-red/10"
@@ -45,10 +46,10 @@ export default function PartenairesPage() {
             <span aria-hidden="true" className="pt-float absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
             <span
               aria-hidden="true"
-              className="relative mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-brand-red shadow-md ring-1 ring-gray-200"
+              className="relative mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-lg bg-white text-brand-red shadow-md ring-1 ring-gray-200"
             >
-              <span className="pt-pulse-ring absolute inset-0 rounded-2xl border-2 border-brand-red/30" />
-              <span className="material-symbols-outlined text-[1.875rem]">handshake</span>
+              <span className="pt-pulse-ring absolute inset-0 rounded-lg border-2 border-brand-red/30" />
+              <PortalIcon name="handshake" className="text-[1.875rem]" />
             </span>
             <p className="relative font-display text-xl font-bold text-gray-900">{c.emptyTitle}</p>
             <p className="relative mx-auto mt-2 max-w-md text-sm leading-6 text-gray-600">{c.emptyText}</p>
@@ -83,7 +84,7 @@ export default function PartenairesPage() {
       {/* Indépendance */}
       <Reveal
         as="section"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12"
+        className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-12"
       >
         <span
           aria-hidden="true"
