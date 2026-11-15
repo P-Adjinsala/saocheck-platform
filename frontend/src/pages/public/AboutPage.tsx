@@ -10,7 +10,8 @@ import { ROUTES, useEditorialVocabulary } from "../../constants/editorial";
 import { aboutContent } from "../../content/public/about";
 import { useTeamMembers } from "../../data/editorialTeam";
 import { useLocalized } from "../../i18n/localized";
-import { verificationImages } from "./portailImages";
+import formationPhoto1 from "../../assets/apropos/formation-1.jpg";
+import formationPhoto2 from "../../assets/apropos/formation-2.jpg";
 
 // Les textes de la page sont dans content/public/about.ts.
 
@@ -65,9 +66,8 @@ function SectionTitle({ eyebrow, children }: { eyebrow?: string; children: React
 export default function AboutPage() {
   const c = useLocalized(aboutContent);
   const { thematiques } = useEditorialVocabulary();
-  const team = useTeamMembers().slice(0, 4);
+  const team = useTeamMembers().slice(0, 3);
   usePageTitle(c.title);
-  const tiles = verificationImages.slice(0, 3);
 
   return (
     <PublicLayout>
@@ -85,37 +85,44 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Raison d'être */}
+        {/* Raison d'être : deux photos d'ateliers à gauche, présentation à droite */}
         <section className="bg-white px-5 py-16 sm:py-24 lg:px-[2.375rem]">
-          <div className="mx-auto max-w-[100rem]">
-            <SectionTitle>{c.purposeTitle}</SectionTitle>
+          <div className="mx-auto grid max-w-[100rem] items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <Reveal className="relative pb-14 sm:pb-20">
+              <img
+                src={formationPhoto2}
+                alt={c.photoAlts[1]}
+                className="aspect-[4/3] w-[88%] rounded-lg object-cover shadow-lg"
+                loading="lazy"
+              />
+              <img
+                src={formationPhoto1}
+                alt={c.photoAlts[0]}
+                className="pt-float-slow absolute bottom-0 right-0 aspect-[4/3] w-[56%] rounded-lg object-cover shadow-2xl ring-8 ring-white"
+                loading="lazy"
+              />
+            </Reveal>
 
-            <div className="mt-14 grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-              <div className="text-center">
-                <p className="mx-auto max-w-lg text-lg leading-9 text-gray-800">{c.purposeText}</p>
-                <Link
-                  to={ROUTES.methodologie}
-                  className="pt-shine mt-8 inline-flex rounded-full bg-brand-red px-7 py-3 text-sm font-semibold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
-                >
-                  {c.purposeCta}
-                </Link>
-              </div>
-
-              {/* Trois vignettes en arches */}
-              <div className="flex items-center justify-center gap-3 sm:gap-4" aria-hidden="true">
-                {tiles.map((tile, index) => (
-                  <div
-                    key={tile}
-                    className={`pt-float overflow-hidden rounded-xl border border-gray-200 bg-brand-light shadow-md ${
-                      index === 1 ? "h-56 w-28 sm:h-80 sm:w-40" : "mt-8 h-44 w-24 sm:h-64 sm:w-36"
-                    }`}
-                    style={{ animationDelay: `${index * 1.2}s` }}
-                  >
-                    <img src={tile} alt="" className="h-full w-full object-cover" loading="lazy" />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <Reveal delay={120}>
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">{c.purposeTitle}</p>
+              <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-3xl lg:text-[2.1rem]">
+                {c.purposeHeading}
+              </h2>
+              {c.purposeParagraphs.map((paragraph) => (
+                <p key={paragraph} className="mt-5 text-base leading-7 text-gray-600">
+                  {paragraph}
+                </p>
+              ))}
+              <p className="mt-6 rounded-md border-l-4 border-brand-red bg-gray-50 p-5 text-sm leading-7 text-gray-800">
+                {c.purposeHighlight}
+              </p>
+              <Link
+                to={ROUTES.methodologie}
+                className="pt-shine mt-8 inline-flex rounded-full bg-brand-red px-7 py-3 text-sm font-semibold text-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+              >
+                {c.purposeCta}
+              </Link>
+            </Reveal>
           </div>
         </section>
 
@@ -255,7 +262,7 @@ export default function AboutPage() {
                 {c.teamTitle} <span className="text-brand-red">{c.teamTitleAccent}</span>
               </h2>
 
-              <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {team.map((member, index) => (
                   <Reveal as="li" key={member.id} delay={index * 90}>
                     <TeamMemberCard member={member} />

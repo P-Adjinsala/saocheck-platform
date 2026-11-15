@@ -7,7 +7,7 @@ import { Reveal } from "../../components/public/motion";
 import StatTiles from "../../components/public/section/StatTiles";
 import { PillLink } from "../../components/public/ui";
 import { equipeContent } from "../../content/public/equipe";
-import { TEAM_ROLE_LABELS, TEAM_ROLE_ORDER, useTeamMembers, type TeamRole } from "../../data/editorialTeam";
+import { TEAM_FILTER_ORDER, TEAM_ROLE_LABELS, TEAM_ROLE_ORDER, useTeamMembers, type TeamRole } from "../../data/editorialTeam";
 import { useLocalized } from "../../i18n/localized";
 
 const ALL = "all";
@@ -21,16 +21,16 @@ export default function EquipeEditorialePage() {
   const visible = role === ALL ? teamMembers : teamMembers.filter((member) => member.role === role);
   const countRole = (key: TeamRole) => teamMembers.filter((member) => member.role === key).length;
 
+  // Seuls les rôles réellement occupés apparaissent dans les chiffres et les filtres.
+  const presentRoles = TEAM_FILTER_ORDER.filter((key) => countRole(key) > 0);
   const stats = [
     { value: teamMembers.length, label: c.stats.members },
-    { value: countRole("fact-checker"), label: c.stats.factCheckers },
-    { value: countRole("editeur"), label: c.stats.editors },
-    { value: countRole("redacteur-en-chef"), label: c.stats.chief },
+    ...presentRoles.map((key) => ({ value: countRole(key), label: roleLabels[key] })),
   ];
 
   const tabs: { key: TeamRole | typeof ALL; label: string }[] = [
     { key: ALL, label: c.allTeam },
-    ...TEAM_ROLE_ORDER.map((key) => ({ key, label: roleLabels[key] })),
+    ...presentRoles.map((key) => ({ key, label: roleLabels[key] })),
   ];
 
   return (
@@ -72,9 +72,9 @@ export default function EquipeEditorialePage() {
               </div>
             </div>
 
-            <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((member, index) => (
-                <Reveal as="li" key={member.id} delay={(index % 4) * 80}>
+                <Reveal as="li" key={member.id} delay={(index % 3) * 80}>
                   <TeamMemberCard member={member} />
                 </Reveal>
               ))}
@@ -108,7 +108,7 @@ export default function EquipeEditorialePage() {
           </section>
 
           {/* Contact */}
-          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-900 to-brand-red p-8 text-white shadow-xl sm:p-10">
+          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-700 p-8 text-white shadow-xl sm:p-10">
             <span aria-hidden="true" className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[1.5rem] border-white/10" />
             <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div>

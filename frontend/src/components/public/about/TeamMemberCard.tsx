@@ -33,7 +33,7 @@ export default function TeamMemberCard({ member }: { member: TeamMember }) {
         <img
           src={member.photo}
           alt={common.portraitOf(member.name)}
-          className="mx-auto h-28 w-28 rounded-full object-cover shadow-md transition-transform duration-500 group-hover:scale-105"
+          className="mx-auto h-32 w-32 rounded-full object-cover object-top shadow-md ring-4 ring-gray-100 transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
         />
       ) : (
@@ -48,7 +48,7 @@ export default function TeamMemberCard({ member }: { member: TeamMember }) {
       <h3 className="mt-6 font-display text-lg font-bold text-brand-red">{member.name}</h3>
       <p className="mt-2 text-sm font-bold italic text-gray-900">{member.expertise}</p>
       <p className="mt-0.5 text-sm text-gray-900">{member.title}</p>
-      <p className="mx-auto mt-5 max-w-[16rem] text-xs leading-5 text-gray-500">{member.bio}</p>
+      <p className="mx-auto mt-5 max-w-[24rem] text-sm leading-6 text-gray-600">{member.bio}</p>
     </article>
   );
 }
