@@ -23,3 +23,7 @@ ai_models/
 
 # Local Netlify folder
 .netlify
+
+# Journal local des envois vers la Sandbox CfA (scripts/sandbox_ingest.py)
+.sandbox_ingest.json
+apercu_sandbox/
