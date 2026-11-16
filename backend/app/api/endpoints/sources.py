@@ -4,13 +4,16 @@ Sources suivies par la veille.
 Lecture : toute l'équipe. Création, modification, test et suppression : administrateurs.
 """
 
+import hmac
+from dataclasses import asdict
 from datetime import timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Header, HTTPException, Query, status
 from sqlalchemy import Select, func, or_, select
 
 from app.api.deps import AdminUser, CurrentUser, DbSession, PageParams
+from app.core.config import settings
 from app.core.crypto import encrypt_secret
 from app.core.periods import now
 from app.models.alert import Alert
@@ -18,6 +21,8 @@ from app.models.claim import Claim
 from app.models.content import Content
 from app.models.source import Source, SourceEvent
 from app.schemas.source import (
+    CollectedSource,
+    CollectionResult,
     SourceCreate,
     SourceEventOut,
     SourceListResponse,
@@ -28,6 +33,7 @@ from app.schemas.source import (
     SourceUpdate,
     SourceWithStats,
 )
+from app.services.collection import CollectionSummary, collect_due_sources, collect_source, is_collectable
 from app.services.source_check import check_source
 
 router = APIRouter()
@@ -170,6 +176,36 @@ def sources_overview(db: DbSession, _: CurrentUser) -> SourceOverview:
     )
 
 
+def _collection_out(summary: CollectionSummary) -> CollectionResult:
+    return CollectionResult(
+        created=summary.created,
+        signals=summary.signals,
+        skipped=summary.skipped,
+        sources=[CollectedSource(**asdict(item)) for item in summary.sources],
+    )
+
+
+@router.post("/collect/scheduled", response_model=CollectionResult)
+def collect_scheduled(
+    db: DbSession,
+    x_collect_token: Annotated[str | None, Header(description="Jeton COLLECT_TOKEN du serveur")] = None,
+) -> CollectionResult:
+    """
+    Collecte planifiée (GitHub Actions, toutes les heures) : lit les flux RSS des sources actives
+    dont l'heure est venue. Protégée par le jeton COLLECT_TOKEN ; désactivée s'il n'est pas défini.
+    """
+    expected = settings.COLLECT_TOKEN.strip()
+    if not expected or not x_collect_token or not hmac.compare_digest(x_collect_token.strip(), expected):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Jeton de collecte invalide")
+    return _collection_out(collect_due_sources(db))
+
+
+@router.post("/collect", response_model=CollectionResult)
+def collect_now(db: DbSession, _: AdminUser) -> CollectionResult:
+    """Collecte immédiate de toutes les sources RSS actives (administrateurs)."""
+    return _collection_out(collect_due_sources(db, force=True))
+
+
 @router.get("/{source_id}", response_model=SourceOut)
 def get_source(source_id: str, db: DbSession, _: CurrentUser) -> Source:
     return _get_source_or_404(db, source_id)
@@ -217,6 +253,18 @@ def test_source(source_id: str, db: DbSession, _: AdminUser) -> SourceTestResult
     db.add(SourceEvent(source_id=source.id, kind="test" if result.ok else "error", message=result.message))
     db.commit()
     return result
+
+
+@router.post("/{source_id}/collect", response_model=CollectedSource)
+def collect_one(source_id: str, db: DbSession, _: AdminUser) -> CollectedSource:
+    """Lit tout de suite le flux d'une source RSS et enregistre les nouveaux articles (administrateurs)."""
+    source = _get_source_or_404(db, source_id)
+    if not is_collectable(source):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="La collecte intégrée lit seulement les flux RSS ou Atom.",
+        )
+    return CollectedSource(**asdict(collect_source(db, source)))
 
 
 @router.delete("/{source_id}", status_code=status.HTTP_204_NO_CONTENT)

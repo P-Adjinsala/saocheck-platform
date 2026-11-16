@@ -1,20 +1,17 @@
-import uuid
-
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import or_, select
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import AdminUser, CurrentUser, DbSession, PageParams
-from app.core.periods import now
 from app.models.content import Content
-from app.models.source import Source, SourceEvent
+from app.models.source import Source
 from app.schemas.content import (
     ContentBatch,
     ContentBatchResult,
     ContentCreate,
     ContentOut,
 )
+from app.services.content_store import store_contents
 
 router = APIRouter()
 
@@ -48,23 +45,9 @@ def ingest_batch(payload: ContentBatch, db: DbSession, _: AdminUser) -> ContentB
     la synchronisation est inscrite dans le journal de la source et son état mis à jour.
     """
     source = _get_source(db, payload.source_id)
-    created = 0
-    if payload.items:
-        rows = [
-            {**item.model_dump(mode="json"), "id": str(uuid.uuid4()), "source_id": source.id} for item in payload.items
-        ]
-        statement = insert(Content).values(rows).on_conflict_do_nothing().returning(Content.id)
-        created = len(db.execute(statement).all())
-    duplicates = len(payload.items) - created
-
-    source.last_checked_at = now()
-    if payload.error:
-        source.last_status, source.last_error = "error", payload.error
-        db.add(SourceEvent(source_id=source.id, kind="error", count=created, message=payload.error))
-    else:
-        source.last_status, source.last_error = "ok", None
-        db.add(SourceEvent(source_id=source.id, kind="sync", count=created))
-    db.commit()
+    items = [item.model_dump(mode="json") for item in payload.items]
+    created_ids, duplicates = store_contents(db, source, items, payload.error)
+    created = len(created_ids)
     return ContentBatchResult(created=created, duplicates=duplicates)
 
 

@@ -1,0 +1,70 @@
+# Collecte horaire de la veille SaoCheck.
+#
+# L'API gratuite de Render se met en veille après 15 minutes sans visite : ce workflow la réveille,
+# puis lui demande de lire les flux RSS des sources actives dont l'heure est venue.
+#
+# Réglages nécessaires (une seule fois) :
+# - sur Render, variable d'environnement COLLECT_TOKEN (longue chaîne aléatoire) ;
+# - sur GitHub, Settings → Secrets and variables → Actions → secret SAOCHECK_COLLECT_TOKEN (même valeur).
+# Facultatif : variable SAOCHECK_API_URL si l'API change d'adresse.
+
+name: Veille - collecte des sources
+
+on:
+  schedule:
+    - cron: "17 * * * *" # toutes les heures, à la 17e minute (UTC)
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veille-collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_URL: ${{ vars.SAOCHECK_API_URL || 'https://saocheck-api.onrender.com/api/v1' }}
+      COLLECT_TOKEN: ${{ secrets.SAOCHECK_COLLECT_TOKEN }}
+    steps:
+      - name: Vérifier la configuration
+        run: |
+          if [ -z "$COLLECT_TOKEN" ]; then
+            echo "::error::Secret SAOCHECK_COLLECT_TOKEN absent (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Réveiller l'API
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --silent --fail --max-time 30 "$API_URL/health" > /dev/null; then
+              echo "API disponible."
+              exit 0
+            fi
+            echo "API en cours de réveil (essai $attempt/12)…"
+            sleep 15
+          done
+          echo "::error::L'API ne répond pas après 3 minutes."
+          exit 1
+
+      - name: Lancer la collecte
+        run: |
+          status=$(curl --silent --show-error --max-time 240 --output result.json --write-out "%{http_code}" \
+            --request POST --header "X-Collect-Token: $COLLECT_TOKEN" "$API_URL/sources/collect/scheduled")
+          if [ "$status" != "200" ]; then
+            echo "::error::La collecte a répondu HTTP $status."
+            cat result.json || true
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          result = json.load(open("result.json"))
+          print(f"Nouveaux articles : {result['created']} — nouveaux signaux : {result['signals']}"
+                f" — sources reportées : {result['skipped']}")
+          for source in result["sources"]:
+              state = "ok" if source["ok"] else f"ERREUR : {source['error']}"
+              print(f"- {source['name']} : {source['created']} nouveau(x), {source['signals']} signal(aux) — {state}")
+          PY

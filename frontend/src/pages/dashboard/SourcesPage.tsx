@@ -203,6 +203,24 @@ export default function SourcesPage() {
     }
   }
 
+  async function collectSource(source: Source) {
+    setNotice(`${tr("sources.notice.collectStarted", "Lecture du flux")} « ${name(source)} »…`);
+    try {
+      const result = await sourcesApi.collect(source.id);
+      refresh();
+      setNotice(
+        result.ok
+          ? tr("sources.notice.collected", "« {name} » : {created} nouvel(s) article(s), {signals} signal(aux) pour la veille.")
+              .replace("{name}", name(source))
+              .replace("{created}", String(result.created))
+              .replace("{signals}", String(result.signals))
+          : `« ${name(source)} » : ${result.error ?? ""}`,
+      );
+    } catch (error) {
+      setNotice(describe(error));
+    }
+  }
+
   async function deleteSource(source: Source) {
     try {
       await sourcesApi.remove(source.id, true);
@@ -476,6 +494,17 @@ export default function SourcesPage() {
                                 className="absolute right-0 top-full z-20 mt-2 w-52 rounded-lg bg-white p-1.5 shadow-xl ring-1 ring-gray-200"
                               >
                                 {[
+                                  // Collecte intégrée : flux RSS seulement (les réseaux sociaux demandent leurs propres accès).
+                                  ...(source.platform === "rss" || source.type === "rss"
+                                    ? [
+                                        {
+                                          icon: "fa-cloud-arrow-down",
+                                          label: tr("sources.collectNow", "Collecter maintenant"),
+                                          action: () => void collectSource(source),
+                                          tone: "text-gray-700 hover:bg-gray-50",
+                                        },
+                                      ]
+                                    : []),
                                   {
                                     icon: "fa-rotate",
                                     label: t("sources.testStream"),
