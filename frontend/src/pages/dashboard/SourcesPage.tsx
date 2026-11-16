@@ -280,7 +280,7 @@ export default function SourcesPage() {
             {/* En-tête */}
             <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
+                <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
                   {t("sources.title")}
                 </h1>
                 <p className="mt-1.5 max-w-2xl text-sm text-gray-500">{t("sources.subtitle")}</p>
@@ -358,7 +358,7 @@ export default function SourcesPage() {
                       aria-pressed={channelFilter === source.id}
                       className={`group relative overflow-hidden rounded-xl p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
                         featured
-                          ? "bg-gradient-to-br from-brand-red via-red-800 to-red-950 text-white shadow-lg shadow-brand-red/20"
+                          ? "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 text-white shadow-lg shadow-gray-900/20"
                           : "bg-white ring-1 ring-gray-200"
                       } ${channelFilter === source.id && !featured ? "ring-2 ring-brand-red" : ""}`}
                     >

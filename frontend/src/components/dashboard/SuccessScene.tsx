@@ -81,7 +81,7 @@ export default function SuccessScene({ orbit, kicker, title, message, children }
   );
 
   return (
-    <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red px-6 pb-10 pt-12 text-center text-white shadow-2xl shadow-brand-red/20 sm:px-10">
+    <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 px-6 pb-10 pt-12 text-center text-white shadow-2xl shadow-gray-900/20 sm:px-10">
       <style>{KEYFRAMES}</style>
 
       {/* Décor */}

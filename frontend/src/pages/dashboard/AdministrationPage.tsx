@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import PageHeader, { HeaderChip } from "../../components/layout/PageHeader";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { encoderKind, useAIStatus } from "../../services/ai";
@@ -349,88 +350,45 @@ export default function AdministrationPage() {
     <AppShell>
       <div className="min-h-full bg-gray-100">
         <div className="space-y-7 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
-          {/* ============================ Bannières ============================ */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            {/* Bannière d'accueil */}
-            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
-              <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50" />
-              <span className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-red-300/30" />
-
-              <div className="relative flex items-center gap-6">
-                <div className="min-w-0 flex-1">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[0.6875rem] font-bold text-green-700 shadow-sm">
-                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
-                    {t("administration.systemOnline")}
-                  </span>
-                  <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">{t("administration.title")}</h1>
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-600">{t("administration.subtitle")}</p>
-                  <button
-                    type="button"
-                    onClick={synchronize}
-                    disabled={sync}
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg disabled:translate-y-0 disabled:opacity-70"
-                  >
-                    <i className={`fa-solid ${sync ? "fa-spinner fa-spin" : "fa-rotate-right"}`} aria-hidden="true" />
-                    {sync ? t("administration.synchronizing") : t("administration.synchronize")}
-                  </button>
-                </div>
-
-                {/* Illustration : bouclier entouré des modules */}
-                <div className="relative hidden h-36 w-40 shrink-0 sm:block" aria-hidden="true">
-                  <span className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl bg-gradient-to-br from-brand-red to-red-950 text-4xl text-white shadow-2xl shadow-brand-red/40 motion-safe:transition motion-safe:duration-500 motion-safe:hover:rotate-6">
-                    <i className="fa-solid fa-shield-halved" />
-                  </span>
-                  {["fa-users left-0 top-0", "fa-microchip right-0 top-2", "fa-hashtag left-2 bottom-0", "fa-plug right-1 bottom-1"].map((cls, i) => (
-                    <span
-                      key={cls}
-                      className={`absolute flex h-10 w-10 items-center justify-center rounded-lg bg-white text-sm text-brand-red shadow-md motion-safe:animate-bounce ${cls.split(" ").slice(1).join(" ")}`}
-                      style={{ animationDuration: `${2.8 + i * 0.4}s`, animationDelay: `${i * 0.35}s` }}
-                    >
-                      <i className={`fa-solid ${cls.split(" ")[0]}`} />
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* Carte d'invitation */}
-            <section className="relative flex flex-col justify-between overflow-hidden rounded-xl bg-white p-7 ring-1 ring-gray-200">
-              <span className="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-brand-light" />
-              <div className="relative flex items-start gap-5">
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-xl font-bold tracking-tight text-gray-900">
-                    {tr("administration.inviteTitle", "Agrandir l'équipe éditoriale")}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-gray-500">
-                    {tr(
-                      "administration.inviteText",
-                      "Invitez un vérificateur, un analyste ou un éditeur. Son rôle détermine ce qu'il peut voir et publier.",
-                    )}
-                  </p>
-                </div>
-                <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-gray-900 text-2xl text-white shadow-lg" aria-hidden="true">
-                  <i className="fa-solid fa-user-plus" />
-                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-brand-red text-[0.625rem] font-bold ring-4 ring-white">
-                    +1
-                  </span>
-                </span>
-              </div>
-              <div className="relative mt-5 flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">
-                  <i className="fa-solid fa-hourglass-half" aria-hidden="true" />
-                  {pendingUsers} {t("administration.status.pending").toLowerCase()}
-                </span>
+          {/* ============================ En-tête ============================ */}
+          <PageHeader
+            title={t("administration.title")}
+            subtitle={t("administration.subtitle")}
+            meta={
+              <>
+                <HeaderChip tone="green">
+                  <span className="h-1.5 w-1.5 rounded-full bg-green-500 motion-safe:animate-pulse" />
+                  {t("administration.systemOnline")}
+                </HeaderChip>
+                {pendingUsers > 0 && (
+                  <HeaderChip tone="amber" icon="fa-hourglass-half">
+                    {pendingUsers} {t("administration.status.pending").toLowerCase()}
+                  </HeaderChip>
+                )}
+              </>
+            }
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={synchronize}
+                  disabled={sync}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition duration-300 hover:-translate-y-0.5 hover:bg-gray-50 disabled:translate-y-0 disabled:opacity-70"
+                >
+                  <i className={`fa-solid ${sync ? "fa-spinner fa-spin" : "fa-rotate-right"}`} aria-hidden="true" />
+                  {sync ? t("administration.synchronizing") : t("administration.synchronize")}
+                </button>
                 <button
                   type="button"
                   onClick={addUser}
-                  className="group inline-flex items-center gap-2 text-sm font-bold text-brand-red transition"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
                 >
+                  <i className="fa-solid fa-user-plus" aria-hidden="true" />
                   {t("administration.addUser")}
-                  <i className="fa-solid fa-arrow-right text-xs transition duration-300 group-hover:translate-x-1" aria-hidden="true" />
                 </button>
-              </div>
-            </section>
-          </div>
+              </>
+            }
+          />
 
           {/* ============================ Indicateurs ============================ */}
           <section>
@@ -497,7 +455,7 @@ export default function AdministrationPage() {
             </section>
 
             {/* Équipe par rôle (carte sombre) */}
-            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg sm:p-7">
+            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 p-6 text-white shadow-lg sm:p-7">
               <span className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border border-white/10" />
               <span className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-white/5" />
 

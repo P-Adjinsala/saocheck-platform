@@ -384,7 +384,7 @@ export default function VeillePage() {
           {/* ============================ En-tête ============================ */}
           <header className="flex flex-col gap-5 pb-1 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
                 {t("monitoring.title")}
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
@@ -466,9 +466,10 @@ export default function VeillePage() {
                 return (
                   <article
                     key={kpi.key}
+                    title={kpi.key === "confidence" ? tr("dashboard.confidenceHelp", "Probabilité que le modèle donne à sa propre prédiction (type de manipulation). C'est un indicateur interne : seule l'équipe pose un verdict.") : undefined}
                     className={`group relative flex flex-col justify-between overflow-hidden rounded-xl p-6 transition duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1 ${
                       featured
-                        ? "bg-gradient-to-br from-brand-red via-red-800 to-red-950 text-white shadow-lg shadow-brand-red/20"
+                        ? "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 text-white shadow-lg shadow-gray-900/20"
                         : "bg-white text-gray-900 ring-1 ring-gray-200"
                     }`}
                   >
