@@ -2,7 +2,15 @@ import { Link } from "react-router-dom";
 
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
 import { useLanguage } from "../../context/LanguageContext";
-import { percent, type Analysis, type CategoryPrediction, type SimilarItem, type VerdictStatus } from "../../services/ai";
+import {
+  percent,
+  type Analysis,
+  type CategoryPrediction,
+  type KnowledgeHit,
+  type KnowledgeResponse,
+  type SimilarItem,
+  type VerdictStatus,
+} from "../../services/ai";
 
 /*
  * Résultat de l'analyse automatique : vérifications similaires, type de manipulation, thématique,
@@ -96,6 +104,84 @@ export function SimilarList({ items, loading = false }: { items: SimilarItem[] |
     <ul className={`space-y-2.5 transition-opacity ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
       {items.map((item) => (
         <SimilarRow key={`${item.type}:${item.id}`} item={item} />
+      ))}
+    </ul>
+  );
+}
+
+/** Liens internes du portail (…/verifications/slug) ouverts dans le site, les autres dans un nouvel onglet. */
+function internalPath(url: string): string | null {
+  const match = url.match(/^https?:\/\/[^/]+(\/verifications\/[^?#\s]+)/i);
+  return match ? match[1] : null;
+}
+
+function KnowledgeRow({ hit }: { hit: KnowledgeHit }) {
+  const tr = useAiText();
+  const origin = {
+    fact_check: tr("knowledge.factCheck", "Article SaoCheck"),
+    reference: tr("knowledge.reference", "Base de référence"),
+    document: tr("knowledge.document", "Document de l'équipe"),
+  }[hit.kind];
+  const known = hit.verdict ? Object.values(VERDICTS_BY_KEY).find((item) => item.label.toLowerCase() === hit.verdict!.toLowerCase()) : undefined;
+  const path = hit.url ? internalPath(hit.url) : null;
+  return (
+    <li className="rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-200 px-2.5 py-0.5 text-[0.6875rem] font-bold text-gray-700">
+          <i className="fa-solid fa-book-open" aria-hidden="true" />
+          {origin}
+        </span>
+        {hit.verdict && (
+          <span className={`rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold ${known ? known.className : "bg-gray-200 text-gray-700"}`}>
+            {known?.label ?? hit.verdict}
+          </span>
+        )}
+        <span className="ms-auto text-xs font-bold tabular-nums text-gray-700" title={tr("knowledge.score", "Pertinence")}>
+          {percent(hit.score)} %
+        </span>
+      </div>
+      <p className="mt-2 text-sm font-semibold leading-snug text-gray-900">{hit.title}</p>
+      <p className="mt-1 line-clamp-3 text-xs leading-5 text-gray-600">{hit.excerpt}</p>
+      {hit.url && (
+        <p className="mt-2 text-xs font-bold">
+          {path ? (
+            <Link to={path} className="text-gray-700 transition hover:text-brand-red">
+              {tr("openArticle", "Voir l'article")}
+              <i className="fa-solid fa-arrow-right ms-1.5 text-[0.625rem] rtl:rotate-180" aria-hidden="true" />
+            </Link>
+          ) : (
+            <a href={hit.url} target="_blank" rel="noopener noreferrer" className="text-gray-700 transition hover:text-brand-red">
+              {tr("openSource", "Source")}
+              <i className="fa-solid fa-arrow-up-right-from-square ms-1.5 text-[0.625rem]" aria-hidden="true" />
+            </a>
+          )}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** Résultats de la base de connaissances SaoCheck sur la Sandbox IA de Code for Africa. */
+export function KnowledgeList({ data, loading = false, error = false }: { data: KnowledgeResponse | undefined; loading?: boolean; error?: boolean }) {
+  const tr = useAiText();
+  if (loading && !data) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-gray-500">
+        <i className="fa-solid fa-circle-notch animate-spin" aria-hidden="true" />
+        {tr("knowledge.searching", "Recherche dans la base de connaissances…")}
+      </p>
+    );
+  }
+  if (error || (data && !data.available)) {
+    return <p className="text-xs text-gray-500">{tr("knowledge.unavailable", "Base de connaissances CfA indisponible pour le moment.")}</p>;
+  }
+  if (!data || data.results.length === 0) {
+    return <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500">{tr("knowledge.none", "Rien de proche dans la base de connaissances.")}</p>;
+  }
+  return (
+    <ul className={`space-y-2.5 transition-opacity ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
+      {data.results.map((hit, index) => (
+        <KnowledgeRow key={`${hit.url ?? hit.title}:${index}`} hit={hit} />
       ))}
     </ul>
   );

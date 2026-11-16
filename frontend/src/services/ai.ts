@@ -71,7 +71,21 @@ export type AIStatus = {
   pending_claims: number;
   ai_enabled: boolean;
   ai_verdict_enabled: boolean;
+  /** Base de connaissances de la Sandbox CfA configurée sur le serveur. */
+  knowledge_base?: boolean;
 };
+
+/** Passage trouvé dans la base de connaissances SaoCheck de la Sandbox CfA. */
+export type KnowledgeHit = {
+  title: string;
+  excerpt: string;
+  score: number;
+  verdict: string | null;
+  url: string | null;
+  kind: "fact_check" | "reference" | "document";
+};
+
+export type KnowledgeResponse = { enabled: boolean; available: boolean; results: KnowledgeHit[] };
 
 /** Longueur minimale d'un texte pour chercher des vérifications similaires pendant la saisie. */
 export const SIMILAR_MIN_LENGTH = 25;
@@ -90,6 +104,14 @@ export const useSimilar = (text: string | null, excludeClaimId?: string | null) 
   useApiQuery<SimilarItem[]>(
     text === null ? null : `ai:similar:${excludeClaimId ?? ""}:${text}`,
     (signal) => api.post<SimilarItem[]>("/ai/similar", { text, limit: 5, exclude_claim_id: excludeClaimId ?? null }, { signal }),
+    { keepPrevious: true },
+  );
+
+/** Recherche dans la base de connaissances CfA (null : pas de recherche). */
+export const useKnowledge = (text: string | null) =>
+  useApiQuery<KnowledgeResponse>(
+    text === null ? null : `ai:knowledge:${text}`,
+    (signal) => api.post<KnowledgeResponse>("/ai/knowledge", { text, limit: 5 }, { signal }),
     { keepPrevious: true },
   );
 
