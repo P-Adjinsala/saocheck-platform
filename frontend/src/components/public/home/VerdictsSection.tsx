@@ -4,6 +4,7 @@ import { useTr } from "../../editor/useTr";
 import { useVerdictCounts } from "../../../services/factChecks";
 import { Reveal } from "../motion";
 import SectionHeading from "./SectionHeading";
+import VerdictStamp from "../VerdictStamp";
 import { ArrowUpRightIcon, PillLink } from "../ui";
 
 export default function VerdictsSection() {
@@ -51,9 +52,12 @@ export default function VerdictsSection() {
                     className={`absolute inset-0 origin-bottom scale-y-0 transition-transform duration-500 ease-out group-hover:scale-y-100 ${verdict.solid}`}
                   />
                   <span className="relative flex items-start justify-between">
-                    <span className="font-display text-5xl font-extrabold leading-none text-white/25 transition-colors duration-500 group-hover:text-white/90">
-                      {String(count).padStart(2, "0")}
-                    </span>
+                    <VerdictStamp
+                      verdict={verdict.key}
+                      label={verdict.label}
+                      title=""
+                      className="h-20 w-20 text-white/70 transition duration-500 group-hover:-rotate-6 group-hover:scale-105 group-hover:text-white sm:h-24 sm:w-24"
+                    />
                     <span
                       aria-hidden="true"
                       className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-gray-900"
