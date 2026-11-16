@@ -91,6 +91,30 @@ class AIStatus(BaseModel):
     pending_claims: int
     ai_enabled: bool
     ai_verdict_enabled: bool
+    # Base de connaissances de la Sandbox CfA configurée sur le serveur (clé et base renseignées).
+    knowledge_base: bool = False
+
+
+class KnowledgeRequest(BaseModel):
+    text: str = Field(min_length=3, max_length=10_000)
+    limit: int = Field(default=5, ge=1, le=10)
+
+
+class KnowledgeHitOut(BaseModel):
+    title: str
+    excerpt: str
+    score: float
+    verdict: str | None
+    url: str | None
+    # fact_check (article SaoCheck) | reference (base de référence) | document (document de l'équipe)
+    kind: str
+
+
+class KnowledgeResponse(BaseModel):
+    # enabled : clé et base configurées ; available : la passerelle a répondu.
+    enabled: bool
+    available: bool
+    results: list[KnowledgeHitOut]
 
 
 class BatchResult(BaseModel):

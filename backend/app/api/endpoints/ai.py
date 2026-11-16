@@ -15,7 +15,17 @@ from app.ai.index import get_index, reset_index
 from app.api.deps import AdminUser, CurrentUser, DbSession
 from app.models.ai_analysis import AIAnalysis
 from app.models.claim import Claim
-from app.schemas.ai import AIStatus, AnalysisOut, BatchResult, SimilarItem, SimilarRequest
+from app.schemas.ai import (
+    AIStatus,
+    AnalysisOut,
+    BatchResult,
+    KnowledgeHitOut,
+    KnowledgeRequest,
+    KnowledgeResponse,
+    SimilarItem,
+    SimilarRequest,
+)
+from app.services import cfa_knowledge
 from app.services.platform_settings import get_platform_settings
 
 router = APIRouter()
@@ -57,6 +67,7 @@ def ai_status(db: DbSession, _: CurrentUser) -> AIStatus:
         pending_claims=db.scalar(select(func.count()).select_from(_pending_query().subquery())) or 0,
         ai_enabled=platform.ai_enabled,
         ai_verdict_enabled=platform.ai_verdict_enabled,
+        knowledge_base=cfa_knowledge.enabled(),
     )
 
 
@@ -64,6 +75,17 @@ def ai_status(db: DbSession, _: CurrentUser) -> AIStatus:
 def similar(payload: SimilarRequest, db: DbSession, _: CurrentUser) -> list[dict]:
     """Vérifications et signaux proches d'un texte (rien n'est enregistré)."""
     return find_similar(db, payload.text, payload.exclude_claim_id, payload.limit)
+
+
+@router.post("/knowledge", response_model=KnowledgeResponse)
+def knowledge(payload: KnowledgeRequest, _: CurrentUser) -> KnowledgeResponse:
+    """Passages proches dans la base de connaissances SaoCheck de la Sandbox CfA (fact-checks, base de référence)."""
+    if not cfa_knowledge.enabled():
+        return KnowledgeResponse(enabled=False, available=False, results=[])
+    hits = cfa_knowledge.search(payload.text, payload.limit)
+    if hits is None:
+        return KnowledgeResponse(enabled=True, available=False, results=[])
+    return KnowledgeResponse(enabled=True, available=True, results=[KnowledgeHitOut(**hit.__dict__) for hit in hits])
 
 
 @router.get("/claims/{claim_id}/analysis", response_model=AnalysisOut)

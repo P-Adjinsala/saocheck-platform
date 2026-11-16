@@ -41,3 +41,8 @@ services:
       # du dépôt GitHub (SAOCHECK_COLLECT_TOKEN), utilisée par .github/workflows/veille.yml.
       - key: COLLECT_TOKEN
         sync: false
+      # Sandbox IA de Code for Africa : clé d'équipe et base de connaissances privée (atelier d'investigation).
+      - key: CFA_SANDBOX_KEY
+        sync: false
+      - key: CFA_SANDBOX_KB_ID
+        sync: false

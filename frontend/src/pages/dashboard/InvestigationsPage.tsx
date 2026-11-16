@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import AnalysisPanel, { SimilarList, useAiText } from "../../components/ai/AnalysisPanel";
+import AnalysisPanel, { KnowledgeList, SimilarList, useAiText } from "../../components/ai/AnalysisPanel";
 import AppShell from "../../components/layout/AppShell";
 import PageHeader, { HeaderChip } from "../../components/layout/PageHeader";
 import { useLanguage } from "../../context/LanguageContext";
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
-import { aiApi, encoderKind, SIMILAR_MIN_LENGTH, useAIStatus, useSimilar } from "../../services/ai";
+import { aiApi, encoderKind, SIMILAR_MIN_LENGTH, useAIStatus, useKnowledge, useSimilar } from "../../services/ai";
 import { api, isApiError } from "../../services/api";
 import { investigationsApi, useInvestigations, type Claim, type Investigation } from "../../services/team";
 import { useDebouncedValue } from "../../utils/useDebouncedValue";
@@ -177,7 +177,8 @@ export default function InvestigationsPage() {
   };
 
   // Badge du bandeau : le moteur réellement utilisé par le serveur (comparaison lexicale ou CamemBERT).
-  const engine = encoderKind(useAIStatus().data);
+  const aiStatus = useAIStatus().data;
+  const engine = encoderKind(aiStatus);
   // null tant que le statut n'est pas chargé : aucun moteur n'est affiché par défaut.
   const lexicalEngine = engine === null ? null : engine === "lexical";
 
@@ -526,6 +527,9 @@ export default function InvestigationsPage() {
   const typed = useDebouncedValue(content.trim(), 600);
   const similarText = mode === "text" && typed.length >= SIMILAR_MIN_LENGTH && !URL_PATTERN.test(typed) ? typed : null;
   const similar = useSimilar(similarText, claim?.id);
+  // Base de connaissances CfA : seulement si le serveur l'a configurée.
+  const knowledgeEnabled = Boolean(aiStatus?.knowledge_base);
+  const knowledge = useKnowledge(knowledgeEnabled ? similarText : null);
 
   const tips: Record<ModeId, string[]> = {
     text: [
@@ -711,6 +715,16 @@ export default function InvestigationsPage() {
                         ) : (
                           <SimilarList items={similar.data} loading={similar.loading || similar.stale} />
                         )}
+                      </div>
+                    )}
+                    {/* Base de connaissances SaoCheck sur la Sandbox CfA (reste visible après le lancement). */}
+                    {similarText && knowledgeEnabled && (
+                      <div className="mt-4" aria-live="polite">
+                        <p className="mb-2.5 flex items-center gap-2 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-500">
+                          <i className="fa-solid fa-book-open" aria-hidden="true" />
+                          {aiText("knowledge.title", "Base de connaissances CfA")}
+                        </p>
+                        <KnowledgeList data={knowledge.data} loading={knowledge.loading || knowledge.stale} error={Boolean(knowledge.error)} />
                       </div>
                     )}
                   </div>
