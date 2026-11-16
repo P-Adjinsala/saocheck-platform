@@ -1,8 +1,9 @@
 """
 Ajoute à la veille les flux RSS de la presse en ligne tchadienne, puis les lit une première fois.
 
-Les adresses sont celles publiées par les sites (ou leur outil de publication) ; un site peut changer
-la sienne : la première lecture indique tout de suite quels flux répondent. Une source déjà enregistrée
+Les adresses sont celles déclarées par les sites (vérifiées le 16 novembre 2026) ; un site peut changer
+la sienne : la première lecture indique tout de suite quels flux répondent. Zoom Tchad (certificat en
+panne) et Tchad Pages (domaine disparu) ont été retirés. Une source déjà enregistrée
 (même adresse) n'est pas ajoutée deux fois : le script peut être relancé.
 
 Usage :
@@ -21,11 +22,9 @@ from app.services.collection import collect_source
 
 PRESS_FEEDS = [
     ("Tchad Infos", "https://tchadinfos.com/feed/"),
-    ("Alwihda Info", "https://www.alwihdainfo.com/xml/syndication.rss"),
+    ("Alwihda Info", "https://www.alwihdainfo.com/rss/"),
     ("Journal du Tchad", "https://journaldutchad.com/feed/"),
-    ("Zoom Tchad", "https://zoomtchad.com/feed/"),
     ("Le Pays Tchad", "https://www.lepaystchad.com/feed/"),
-    ("Tchad Pages", "https://tchadpages.com/feed/"),
     ("allAfrica – Tchad", "https://fr.allafrica.com/tools/headlines/rdf/chad/headlines.rdf"),
 ]
 
