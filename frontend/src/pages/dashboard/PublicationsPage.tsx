@@ -434,8 +434,8 @@ export default function PublicationsPage() {
           {/* ============================ En-tête ============================ */}
           <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-brand-red">{tr("publications.kicker", "Contenus éditoriaux")}</p>
-              <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">{tr("publications.title", "Publications")}</h1>
+              <p className="text-xs font-bold uppercase tracking-widest text-gray-500 max-sm:hidden">{tr("publications.kicker", "Contenus éditoriaux")}</p>
+              <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">{tr("publications.title", "Publications")}</h1>
               <p className="mt-1.5 max-w-2xl text-sm text-gray-500">
                 {tr("publications.subtitle", "Rédigez, relisez et publiez les articles, cours, guides, rapports et ressources du portail public.")}
               </p>

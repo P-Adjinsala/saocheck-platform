@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import PageHeader from "../../components/layout/PageHeader";
 import { useTr } from "../../components/editor/useTr";
 import { isApiError } from "../../services/api";
 import { membersApi, useMember, type Member, type MemberInput } from "../../services/team";
@@ -288,27 +289,23 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
       <div className="min-h-full bg-gray-100">
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
-          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-red-200 via-brand-light to-white p-7 ring-1 ring-brand-red/10 sm:p-8">
-            <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/50" />
-            <span className="pointer-events-none absolute -bottom-20 right-28 h-40 w-40 rounded-full bg-red-300/30" />
-            <nav aria-label={tr("member.breadcrumb", "Fil d'Ariane")} className="relative flex items-center gap-2 text-xs font-semibold text-gray-500">
-              <button type="button" onClick={() => navigate("/administration")} className="transition hover:text-brand-red">
-                {tr("administration.title", "Console d'administration")}
-              </button>
-              <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
-              <span className="text-gray-800">{isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}</span>
-            </nav>
-            <div className="relative mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
-                  {isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}
-                </h1>
-                <p className="mt-1.5 max-w-xl text-sm text-gray-600">
-                  {isEdit
-                    ? tr("member.editSubtitle", "Mettez à jour l'identité, le rôle ou l'accès de ce compte.")
-                    : tr("member.newSubtitle", "Créez un compte pour un membre de l'équipe et choisissez son rôle.")}
-                </p>
-              </div>
+          <PageHeader
+            breadcrumb={
+              <>
+                <button type="button" onClick={() => navigate("/administration")} className="transition hover:text-gray-900">
+                  {tr("administration.title", "Console d'administration")}
+                </button>
+                <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
+                <span className="text-gray-800">{isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}</span>
+              </>
+            }
+            title={isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}
+            subtitle={
+              isEdit
+                ? tr("member.editSubtitle", "Mettez à jour l'identité, le rôle ou l'accès de ce compte.")
+                : tr("member.newSubtitle", "Créez un compte pour un membre de l'équipe et choisissez son rôle.")
+            }
+            actions={
               <button
                 type="button"
                 onClick={() => navigate("/administration")}
@@ -317,8 +314,8 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
                 <i className="fa-solid fa-arrow-left text-xs" aria-hidden="true" />
                 {tr("member.backToAdmin", "Retour à l'administration")}
               </button>
-            </div>
-          </section>
+            }
+          />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
             {/* ============================ Formulaire ============================ */}
@@ -596,7 +593,7 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
             {/* ============================ Panneau latéral ============================ */}
             <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
               {/* Carte du membre */}
-              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
+              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 p-6 text-white shadow-lg">
                 <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
                 <p className="relative text-[0.625rem] font-bold uppercase tracking-widest text-white/60">{tr("member.preview", "Aperçu dans l'annuaire")}</p>
                 <div className="relative mt-4 rounded-lg bg-white p-5 text-gray-900 shadow-xl">

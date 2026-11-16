@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type For
 import { useSearchParams } from "react-router-dom";
 import AnalysisPanel, { SimilarList, useAiText } from "../../components/ai/AnalysisPanel";
 import AppShell from "../../components/layout/AppShell";
+import PageHeader, { HeaderChip } from "../../components/layout/PageHeader";
 import { useLanguage } from "../../context/LanguageContext";
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
 import { aiApi, encoderKind, SIMILAR_MIN_LENGTH, useAIStatus, useSimilar } from "../../services/ai";
@@ -176,7 +177,9 @@ export default function InvestigationsPage() {
   };
 
   // Badge du bandeau : le moteur réellement utilisé par le serveur (comparaison lexicale ou CamemBERT).
-  const lexicalEngine = encoderKind(useAIStatus().data) === "lexical";
+  const engine = encoderKind(useAIStatus().data);
+  // null tant que le statut n'est pas chargé : aucun moteur n'est affiché par défaut.
+  const lexicalEngine = engine === null ? null : engine === "lexical";
 
   /* ---------- État général ---------- */
   const [mode, setMode] = useState<ModeId>("text");
@@ -564,57 +567,33 @@ export default function InvestigationsPage() {
                 </span>
               </p>
             )}
-            {/* ---------- Bannière ---------- */}
-            <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-8">
-              <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
-              <span className="pointer-events-none absolute -right-6 -top-10 h-44 w-44 rounded-full border border-white/10" />
-              <span className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/5" />
-
-              <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                <div className="max-w-xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold tracking-wide ring-1 ring-white/25">
-                      {lexicalEngine
+            {/* ---------- En-tête ---------- */}
+            <PageHeader
+              title={t("investigations.title")}
+              subtitle={t("investigations.subtitle")}
+              meta={
+                <>
+                  <HeaderChip icon="fa-microchip">
+                    {lexicalEngine === null
+                      ? tr("investigations.engineChip", "Analyse automatique · SaoCheck")
+                      : lexicalEngine
                         ? tr("ai.lexicalChip", "Comparaison lexicale · SaoCheck")
                         : tr("investigations.modelChip", "Modèle CamemBERT · SaoCheck")}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold ring-1 ring-white/25">
-                      <i className="fa-solid fa-user-check text-[0.625rem]" aria-hidden="true" />
-                      {tr("investigations.humanVerdict", "Verdict posé par l'équipe")}
-                    </span>
-                  </div>
-                  <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("investigations.title")}</h1>
-                  <p className="mt-2 text-sm leading-relaxed text-white/80">{t("investigations.subtitle")}</p>
-                  <button
-                    type="button"
-                    onClick={() => setResult(null)}
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-brand-red transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                  >
-                    <i className="fa-solid fa-rotate-right" aria-hidden="true" />
-                    {t("investigations.refresh")}
-                  </button>
-                </div>
-
-                {/* Composition décorative : les quatre outils autour de la loupe */}
-                <div className="relative mx-auto hidden h-40 w-48 shrink-0 md:block" aria-hidden="true">
-                  <span className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-4xl text-brand-red shadow-2xl">
-                    <i className="fa-solid fa-magnifying-glass" />
-                  </span>
-                  {modes.map((m, i) => {
-                    const spots = ["left-0 top-1", "right-0 top-3", "left-3 bottom-0", "right-2 bottom-2"];
-                    return (
-                      <span
-                        key={m.id}
-                        className={`absolute flex h-11 w-11 items-center justify-center rounded-lg bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-sm motion-safe:animate-[pulse_4s_ease-in-out_infinite] ${spots[i]}`}
-                        style={{ animationDelay: `${i * 0.8}s` }}
-                      >
-                        <i className={m.icon} />
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
+                  </HeaderChip>
+                  <HeaderChip icon="fa-user-check">{tr("investigations.humanVerdict", "Verdict posé par l'équipe")}</HeaderChip>
+                </>
+              }
+              actions={
+                <button
+                  type="button"
+                  onClick={() => setResult(null)}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition duration-300 hover:-translate-y-0.5 hover:bg-gray-50"
+                >
+                  <i className="fa-solid fa-rotate-right" aria-hidden="true" />
+                  {t("investigations.refresh")}
+                </button>
+              }
+            />
 
             {/* ---------- Choix de l'outil ---------- */}
             <section>

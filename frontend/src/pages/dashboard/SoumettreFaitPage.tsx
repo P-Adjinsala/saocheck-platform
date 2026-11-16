@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import PageHeader from "../../components/layout/PageHeader";
 import { useLanguage } from "../../context/LanguageContext";
 import { isApiError } from "../../services/api";
 import { claimsApi } from "../../services/team";
@@ -190,32 +191,12 @@ export default function SoumettreFaitPage() {
     <AppShell>
       <div className="min-h-full bg-gray-100">
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
-          {/* ============================ Bannière ============================ */}
-          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20 sm:p-9">
-            <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
-            <span className="pointer-events-none absolute -right-4 -top-8 h-40 w-40 rounded-full border border-white/10" />
-            <span className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-white/5" />
-            <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-              <div className="max-w-xl">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-widest ring-1 ring-white/25">
-                  <i className="fa-solid fa-bullhorn" aria-hidden="true" />
-                  {tr("submission.kicker", "Nouveau signalement")}
-                </span>
-                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("submission.title")}</h1>
-                <p className="mt-2 text-sm leading-relaxed text-white/80">{t("submission.description")}</p>
-              </div>
-              <div className="hidden shrink-0 items-center gap-3 md:flex" aria-hidden="true">
-                {journey.map((step, i) => (
-                  <div key={step.icon} className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-                      <i className={`fa-solid ${step.icon}`} />
-                    </span>
-                    {i < journey.length - 1 && <span className="h-px w-5 bg-white/40" />}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+          {/* ============================ En-tête ============================ */}
+          <PageHeader
+            kicker={tr("submission.kicker", "Nouveau signalement")}
+            title={t("submission.title")}
+            subtitle={t("submission.description")}
+          />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
             {/* ============================ Formulaire ============================ */}
@@ -476,7 +457,7 @@ export default function SoumettreFaitPage() {
               </section>
 
               {/* Aperçu en direct */}
-              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-6 text-white shadow-lg">
+              <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 p-6 text-white shadow-lg">
                 <span className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full border border-white/10" />
                 <p className="relative text-[0.6875rem] font-bold uppercase tracking-widest text-white/60">{tr("submission.preview", "Aperçu pour l'équipe")}</p>
                 <div className="relative mt-4 rounded-lg bg-white p-4 text-gray-900 shadow-xl">

@@ -717,7 +717,7 @@ function SettingsView({ user }: { user: User }) {
           {/* ============================ En-tête ============================ */}
           <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">{t("settings.title")}</h1>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">{t("settings.title")}</h1>
               <p className="mt-1.5 text-sm text-gray-500">{t("settings.subtitle")}</p>
             </div>
             <div className="flex items-center gap-3">
@@ -1306,7 +1306,7 @@ function SettingsView({ user }: { user: User }) {
             </section>
 
             {/* Carte rôle (couleur pleine) */}
-            <section className="relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br from-brand-red via-red-800 to-red-950 p-7 text-white shadow-lg shadow-brand-red/20">
+            <section className="relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 p-7 text-white shadow-lg shadow-gray-900/20">
               <span className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full border border-white/15" />
               <span className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full border border-white/15" />
               <span className="pointer-events-none absolute -bottom-20 -left-12 h-56 w-56 rounded-full bg-white/5" />

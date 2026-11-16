@@ -257,8 +257,8 @@ export default function InboxPage() {
       <div className="min-h-full bg-gray-100">
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           <header>
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-red">{tr("inbox.kicker", "Portail public")}</p>
-            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-gray-500 max-sm:hidden">{tr("inbox.kicker", "Portail public")}</p>
+            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
               {tr("inbox.title", "Boîte de réception")}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-gray-500">

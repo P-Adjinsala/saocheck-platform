@@ -934,7 +934,7 @@ export default function FullEditor({
               </section>
 
               {kind === "factcheck" && (
-                <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-5 text-white shadow-lg">
+                <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 p-5 text-white shadow-lg">
                   <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full border border-white/10" />
                   <p className="relative text-[0.625rem] font-bold uppercase tracking-widest text-white/60">{tr("editor.inBrief", "En bref")}</p>
                   <p className="relative mt-2 line-clamp-3 text-sm text-white/90">{htmlPreview(pub.claim) || tr("editor.claimMissing", "Affirmation à renseigner.")}</p>

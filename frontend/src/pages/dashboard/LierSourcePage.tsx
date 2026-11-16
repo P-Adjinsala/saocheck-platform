@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import PageHeader from "../../components/layout/PageHeader";
 import { useLanguage } from "../../context/LanguageContext";
 import { isApiError } from "../../services/api";
 import { sourcesApi, type SourceInput, type SourceTestResult } from "../../services/team";
@@ -208,35 +209,19 @@ export default function LierSourcePage() {
       <div className="min-h-full bg-gray-100">
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
-          <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-red-950 to-brand-red p-7 text-white shadow-lg sm:p-8">
-            <span className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
-            <span className="pointer-events-none absolute -right-4 -top-8 h-40 w-40 rounded-full border border-white/10" />
-            <nav aria-label={tr("sourceLink.breadcrumb", "Fil d'Ariane")} className="relative flex items-center gap-2 text-xs font-semibold text-white/60">
-              <button type="button" onClick={() => navigate("/sources")} className="transition hover:text-white">
-                {t("sources.title")}
-              </button>
-              <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
-              <span className="text-white">{t("sourceLink.title")}</span>
-            </nav>
-            <div className="relative mt-3 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="max-w-xl">
-                <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">{t("sourceLink.title")}</h1>
-                <p className="mt-2 text-sm leading-relaxed text-white/75">{t("sourceLink.subtitle")}</p>
-              </div>
-              <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
-                {CHANNELS.map((c) => (
-                  <span
-                    key={c.id}
-                    className={`flex h-11 w-11 items-center justify-center rounded-lg ring-1 ring-white/25 transition duration-300 ${
-                      form.channel === c.id ? "scale-110 bg-white text-brand-red shadow-lg" : "bg-white/10 text-white"
-                    }`}
-                  >
-                    <i className={c.icon} />
-                  </span>
-                ))}
-              </div>
-            </div>
-          </section>
+          <PageHeader
+            breadcrumb={
+              <>
+                <button type="button" onClick={() => navigate("/sources")} className="transition hover:text-gray-900">
+                  {t("sources.title")}
+                </button>
+                <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
+                <span className="text-gray-800">{t("sourceLink.title")}</span>
+              </>
+            }
+            title={t("sourceLink.title")}
+            subtitle={t("sourceLink.subtitle")}
+          />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_21.25rem]">
             {/* ============================ Formulaire ============================ */}
