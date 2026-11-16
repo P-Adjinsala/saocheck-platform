@@ -1,0 +1,255 @@
+[
+  {
+    "slug": "faux-ministere-finances-tchad-investissements-cryptomonnaie",
+    "verdict": "faux",
+    "thematique": "economie",
+    "secondaryThematiques": [
+      "politique-gouvernance"
+    ],
+    "title": "Faux : le ministère des Finances du Tchad ne propose pas d'investissements en cryptomonnaie",
+    "excerpt": "La publication Facebook prétendant montrer un communiqué du ministère de l'Économie, des Finances et du Budget du Tchad qui annonce l'ouverture officielle de sessions d'investissement en cryptomonnaie est fausse.",
+    "claim": "Le ministère de l'Économie, des Finances et du Budget du Tchad annoncerait, par communiqué officiel, l'ouverture de sessions d'investissement en cryptomonnaie accessibles via WhatsApp.",
+    "context": "Une page Facebook se présentant comme « Commercial Bank Tchad » a publié le 4 août 2025 un message présenté comme un « communiqué officiel du ministère de l'Économie, des Finances et du Budget », invitant les citoyens à contacter un « service de gestion » sur WhatsApp.\n\nLa publication relaie deux documents datés du 21 juillet 2025, frappés d'un sceau attribué au ministre des Finances et du Budget. Le premier annonce « l'ouverture officielle des sessions d'investissement en cryptomonnaie » et invite les citoyens à transmettre une photo de leur pièce d'identité ainsi que leur numéro de téléphone via WhatsApp. Le second document, présenté en annexe, détaille différents paliers d'investissement en promettant des rendements spectaculaires : les sommes seraient multipliées par plus de cinq en seulement deux heures et demie. À titre d'exemple, un dépôt de 150 000 FCFA rapporterait, selon le tableau, 910 000 FCFA après deux heures. La légende de la publication encourage enfin les Tchadiens à « profiter de cette initiative » et à « contribuer à l'amélioration de l'économie nationale ».",
+    "process": [
+      "Une recherche sur le site officiel du ministère des Finances et du Budget du Tchad ainsi que sur ses canaux de communication officiels ne montre aucune trace d'un tel programme.",
+      "Au contraire, le 19 juillet 2025, le ministère a publié un communiqué de presse dénonçant ces faux documents et rappelant qu'ils n'émanent « d'aucune structure officielle ». Le directeur de la communication du ministère, Adam Abakar Kayaye, a confirmé que cette campagne est « une escroquerie visant à soutirer des données personnelles et de l'argent aux citoyens ».",
+      "Des institutions financières locales comme Ecobank Tchad ont publié des démentis. Ecobank Tchad précise ne proposer aucun investissement en cryptomonnaie via WhatsApp et n'avoir aucun partenariat avec le ministère.",
+      "L'examen attentif du document révèle plusieurs incohérences linguistiques et stylistiques. À la ligne 7, on peut lire : « une équipe d'experts en cryptomonnaies Tchadienne et Américains ». Cette formulation est grammaticalement incorrecte : l'adjectif devrait s'accorder avec « experts » et s'écrire « tchadiens et américains ». Les majuscules pour des adjectifs de nationalité ne respectent pas la règle du français, certaines phrases sont mal ponctuées, loin du langage administratif habituel d'un ministère, et la police de caractères n'est pas homogène.",
+      "L'analyse par l'outil FotoForensics montre que le cachet n'a pas été apposé directement mais ajouté numériquement, avec des zones de compression différentes du reste du texte. L'absence de signature manuscrite ou électronique officielle confirme le caractère non sérieux du document.",
+      "Pour rappel, les promesses de rendement multipliant par cinq ou six un investissement en moins de trois heures sont caractéristiques des arnaques de type « Ponzi », déjà observées ailleurs en Afrique de l'Ouest."
+    ],
+    "sources": [
+      {
+        "label": "Tchadinfos : le ministère des Finances dément une prétendue note d'information relative à une campagne d'investissement en cryptomonnaie (19 juillet 2025)",
+        "url": "https://tchadinfos.com/2025/07/19/le-ministere-des-finances-dement-une-pretendue-note-dinformation-relative-a-une-campagne-dinvestissement-en-cyptomonnaie/",
+        "type": "secondaire"
+      },
+      {
+        "label": "Alwihda Info : arnaque à la cryptomonnaie, le ministère des Finances du Tchad alerte et dément formellement",
+        "url": "https://www.alwihdainfo.com/arnaque-a-la-cryptomonnaie-le-ministere-des-finances-du-tchad-alerte-et-dement-formellement-a142684/",
+        "type": "secondaire"
+      },
+      {
+        "label": "Tchadinfos : usurpation d'identité, Ecobank Tchad met en garde contre une fausse page (23 juillet 2025)",
+        "url": "https://tchadinfos.com/2025/07/23/usurpation-didentite-ecobank-tchad-met-en-garde-contre-une-fausse-page-diffusant-une-publication-frauduleuse/",
+        "type": "secondaire"
+      },
+      {
+        "label": "Analyse du document avec FotoForensics",
+        "url": "https://fotoforensics.com/",
+        "type": "primaire"
+      }
+    ],
+    "originalPost": {
+      "platform": "Facebook",
+      "author": "Page « Commercial Bank Tchad »",
+      "publishedAt": "2025-08-04"
+    },
+    "conclusion": "Cette publication attribuant au ministère des Finances du Tchad une campagne d'investissement en cryptomonnaie est fausse. Le gouvernement tchadien et plusieurs banques locales ont démenti toute implication, appelant les citoyens à la vigilance et à ne pas transmettre d'informations personnelles via WhatsApp.",
+    "publishedAt": "2025-08-07",
+    "lang": "fr"
+  },
+  {
+    "slug": "faux-images-exploitation-clandestine-petrole-ngouri-tchad",
+    "verdict": "faux",
+    "thematique": "economie",
+    "secondaryThematiques": [
+      "environnement-climat"
+    ],
+    "title": "Faux : ces images ne montrent pas une exploitation clandestine de pétrole à N'Gouri, au Tchad",
+    "excerpt": "Ce post Facebook montrant une scène d'exploitation illégale de pétrole brut à environ 30 km de N'Gouri, dans la province du Lac au Tchad, est faux : il s'agit d'une opération de maintenance de la Société des Hydrocarbures du Tchad.",
+    "claim": "Un groupe d'individus non identifiés mènerait une exploitation illégale de pétrole brut à environ 30 km de N'Gouri, dans la province du Lac.",
+    "context": "La publication de la page Facebook « Plate-Forme Associative du Grand Kanem », datant du 8 juin 2025, montre des véhicules-citernes avec des hommes en uniforme et casques de sécurité en train de travailler dans un espace désertique. Ces hommes tiennent dans leurs mains des appareils reliés à des tuyaux qui traînent au sol.\n\nLa légende affirme : « Urgent : Exploitation clandestine de pétrole à 30 km de N'Gouri. À qui de droit. Nous, Plate-forme Associative Grand Kanem, portons à votre connaissance une situation grave et urgente : à seulement 30 km de la ville de N'Gouri, un groupe d'individus non identifiés mène actuellement une exploitation illégale de pétrole brut utilisant un camion-citerne pour extraire et transporter cette ressource nationale de manière illégale ! Cette activité clandestine représente un pillage des richesses nationales privant l'État de revenus légitimes (…) ».",
+    "process": [
+      "Une recherche sur le moteur de recherche Yahoo avec les mots-clés « exploitation clandestine pétrole N'Gouri Tchad 2025 » renvoie à plusieurs articles de presse, dont Tchadinfos et TribuneEchos. Tous confirment que la Société des Hydrocarbures du Tchad (SHT) a démenti ces rumeurs.",
+      "La SHT a précisé qu'« il ne s'agit nullement d'une activité d'exploitation, encore moins clandestine », mais d'une opération technique de maintenance sur le pipeline Sidigui-Djarmaya. Cette procédure, appelée « purge technique », consiste à nettoyer les conduits et à évacuer les résidus de brut stagnants afin d'éviter les fuites accidentelles dans l'environnement.",
+      "Selon l'Encyclopédie de sécurité et de santé au travail, la purge des hydrocarbures ou le nettoyage de conduites ou de réservoirs pour évacuer les résidus d'hydrocarbures fait partie des méthodes utilisées dans le cadre de l'exploitation en milieu désertique.",
+      "Une visite des canaux officiels de la SHT, site officiel et page Facebook (communiqués relayés par la presse), confirme cette explication. La société insiste sur le fait que ces interventions sont normales, planifiées et réalisées « avec rigueur et transparence », en prenant en compte la sécurité des populations riveraines."
+    ],
+    "sources": [
+      {
+        "label": "Société des Hydrocarbures du Tchad (SHT) : communiqué relayé par la presse",
+        "type": "primaire"
+      },
+      {
+        "label": "Tchadinfos : démenti de la SHT",
+        "type": "secondaire"
+      },
+      {
+        "label": "TribuneEchos : démenti de la SHT",
+        "type": "secondaire"
+      },
+      {
+        "label": "Encyclopédie de sécurité et de santé au travail (OIT)",
+        "type": "expert"
+      }
+    ],
+    "originalPost": {
+      "platform": "Facebook",
+      "author": "Plate-Forme Associative du Grand Kanem",
+      "publishedAt": "2025-06-08"
+    },
+    "conclusion": "La publication prétendant montrer une exploitation pétrolière clandestine près de N'Gouri est fausse. Il s'agit en réalité d'une opération de maintenance autorisée et encadrée par la SHT.\n\nCette vérification des faits a été réalisée par SaoCheck dans le cadre du programme d'incubation de l'Alliance africaine de vérification des faits (AFCA). Elle a été produite grâce au mentorat de l'initiative de vérification des faits de Code for Africa, PesaCheck, et au soutien financier de la Digital Democracy Initiative dans le cadre du projet Digitalise Youth mené par le Partenariat européen pour la démocratie (EPD). Le mentorat de l'AFCA respecte l'indépendance journalistique des chercheurs, en leur offrant l'accès à des techniques et des outils avancés. La décision éditoriale reste du ressort de SaoCheck. Pour en savoir plus : https://fr.factcheck.africa/",
+    "publishedAt": "2025-06-16",
+    "lang": "fr"
+  },
+  {
+    "slug": "faux-image-helicoptere-francais-abattu-armee-malienne",
+    "verdict": "faux",
+    "thematique": "conflits",
+    "secondaryThematiques": [
+      "securite"
+    ],
+    "title": "Faux : cette image ne montre pas un hélicoptère français abattu par l'armée malienne",
+    "excerpt": "La photo a été prise en mars 2014 dans le nord de la Syrie.",
+    "claim": "Un post TikTok montrerait les débris d'un hélicoptère appartenant à la France, abattu par les Forces armées maliennes (FAMa).",
+    "context": "Le post montre, au premier plan, le président de la Transition du Mali, le général Assimi Goïta, assis sur une chaise. En arrière-plan, on aperçoit les débris d'un hélicoptère. La légende qui accompagne la publication affirme : « Intercepté, descente refusée : feu. Mali : Un hélicoptère français s'écrase à la suite d'une frappe réussie au Nord par l'armée de l'air malienne ».\n\nL'image est aussi reprise avec un autre message disant : « Les FAMA réussissent à descendre un hélico français à la frontière malienne. On ne parle plus trop maintenant c'est tester rester ».\n\nPesaCheck a examiné la publication et l'a trouvée fausse.",
+    "process": [
+      "Une recherche Google des mots-clés « hélicoptère français, abattu au Mali, 2025 » n'a pas donné de résultat crédible et aucun média français ou malien n'en parle.",
+      "Une visite de la page Facebook des FAMa n'a révélé aucune trace de cette information.",
+      "Une recherche d'images inversée via Yandex montre que cette image n'a aucun lien avec le Mali.",
+      "L'image met en évidence l'épave d'un hélicoptère de l'armée syrienne prise le 1er mars 2014 après que les combattants du groupe lié à Al-Qaïda, État islamique d'Irak et du Levant (EIIL), l'auraient détruit lorsqu'ils quittaient l'aéroport militaire de Meng, dans la ville d'Alep, dans le nord de la Syrie, pour empêcher d'autres groupes d'opposition de prendre le relais."
+    ],
+    "sources": [
+      {
+        "label": "PesaCheck, article original",
+        "url": "https://pesacheck.org/",
+        "type": "secondaire"
+      },
+      {
+        "label": "Recherche d'image inversée (Yandex)",
+        "type": "primaire"
+      },
+      {
+        "label": "Page Facebook des Forces armées maliennes (FAMa)",
+        "type": "primaire"
+      }
+    ],
+    "originalPost": {
+      "platform": "TikTok"
+    },
+    "conclusion": "PesaCheck a examiné un post TikTok prétendant montrer les débris d'un hélicoptère appartenant à la France, abattu par les Forces armées maliennes, et l'a trouvé FAUX.\n\nCette publication fait partie d'une série continue de vérifications des faits par PesaCheck, examinant du contenu marqué comme une désinformation potentielle sur Facebook et d'autres plateformes de médias sociaux.\n\nCette vérification de faits a été rédigée par le fact-checker Mardochée Boli et éditée par Josaphat Finogbé, éditeur d'articles à PesaCheck. Cet article a été approuvé pour publication par la rédactrice en chef à PesaCheck, Doreen Wainainah.\n\nCet article a été publié à l'origine sur PesaCheck. Il est reproduit sur SaoCheck dans le cadre du programme d'incubation de Code for Africa, sans aucune modification du contenu original.",
+    "verifiedBy": "Mardochée Boli",
+    "editedBy": "Josaphat Finogbé",
+    "approvedBy": "Doreen Wainainah",
+    "publishedAt": "2025-07-15",
+    "lang": "fr"
+  },
+  {
+    "slug": "partiellement-faux-image-drone-akinci-nakambe-burkina-faso",
+    "verdict": "trompeur",
+    "thematique": "securite",
+    "secondaryThematiques": [
+      "conflits"
+    ],
+    "title": "Partiellement faux : cette image ne montre pas un drone Akinci à Nakambé, au Burkina Faso",
+    "excerpt": "L'image, prise en 2020 en Turquie, met en évidence un système de reconnaissance du drone Bayraktar.",
+    "claim": "Une image montrerait un drone Akinci ayant « verrouillé des cibles » dans la région de Nakambé, au Burkina Faso.",
+    "context": "La publication Facebook, datant du 4 juillet 2025, dit ceci : « Dans la région de Nakambé, l'œil vigilant de Akinci a verrouillé des cibles aujourd'hui. Les détonations étaient attendues à des dizaines de kilomètres. Un bravo à l'armée de l'air en attendant le bilan de bienvenu Taonsa (sic) ». L'image montre un dispositif d'un appareil ressemblant à un avion.\n\nUne publication similaire a été partagée sur Facebook.\n\nPesaCheck a vérifié le post et l'a trouvé partiellement faux.",
+    "process": [
+      "Une recherche d'images inversées avec l'outil Bing a mis en évidence cet article publié le 19 avril 2021, avec ce titre : « Les drones turcs continuent de se multiplier et font sensation dans le monde entier ». La légende indique que l'image a été prise le 6 novembre 2020, en Turquie, et qu'elle montre un drone Bayraktar TB2.",
+      "La même recherche a montré cet article mis en ligne le 9 novembre 2020. Ledit article fait comprendre que l'image a été faite le 6 novembre 2020 au nord-ouest de la Turquie. La légende spécifie qu'il s'agit d'un drone Bayraktar TBR équipé du système de reconnaissance, de surveillance et de ciblage électro-optique CATS d'Aselsan. L'information est corroborée par d'autres sources.",
+      "Une recherche Google avec les mots-clés « Dans la région du Nakambé, Akinci a verrouillé des cibles » n'a pas pu trouver du contenu permettant de corroborer cette affirmation.",
+      "Le Burkina Faso a acquis des drones Akinci avec lesquels l'armée lutte contre le terrorisme."
+    ],
+    "sources": [
+      {
+        "label": "PesaCheck, article original",
+        "url": "https://pesacheck.org/",
+        "type": "secondaire"
+      },
+      {
+        "label": "Recherche d'image inversée (Bing)",
+        "type": "primaire"
+      }
+    ],
+    "originalPost": {
+      "platform": "Facebook",
+      "publishedAt": "2025-07-04"
+    },
+    "conclusion": "PesaCheck a analysé un post Facebook prétendant montrer un drone Akinci verrouillant des cibles dans le Nakambé, au Burkina Faso, et l'a trouvé PARTIELLEMENT FAUX.\n\nCette publication fait partie d'une série continue de vérifications des faits par PesaCheck, examinant du contenu marqué comme une désinformation potentielle sur Facebook et d'autres plateformes de médias sociaux.\n\nCette vérification de faits a été rédigée par le fact-checker Françoise Dembélé et éditée par Nicole Ricci Minyem, éditrice d'articles à PesaCheck. Cet article a été approuvé pour publication par la rédactrice en chef à PesaCheck, Doreen Wainainah.\n\nCet article a été publié à l'origine sur PesaCheck. Il est reproduit sur SaoCheck dans le cadre du programme d'incubation de Code for Africa, sans aucune modification du contenu original.",
+    "verifiedBy": "Françoise Dembélé",
+    "editedBy": "Nicole Ricci Minyem",
+    "approvedBy": "Doreen Wainainah",
+    "publishedAt": "2025-07-14",
+    "lang": "fr"
+  },
+  {
+    "slug": "contexte-manquant-video-manifestations-togo-2017",
+    "verdict": "hors-contexte",
+    "thematique": "politique-gouvernance",
+    "secondaryThematiques": [
+      "droits-humains"
+    ],
+    "title": "Contexte manquant : cette vidéo de manifestations au Togo ne date pas de 2025",
+    "excerpt": "Les images montrent des manifestations de l'opposition réprimées au Togo en 2017.",
+    "claim": "Une vidéo TikTok montrerait une manifestation de citoyens togolais exigeant, en juin 2025, le départ du président Faure Gnassingbé.",
+    "context": "La publication TikTok, datant du 8 juin 2025, annonce : « Aujourd'hui à Lomé, le peuple est très en colère. Le peuple décide qu'ils ne veulent plus de Faure. La colère des citoyens (sic) ».\n\nLa vidéo, d'une durée de 1 minute et 5 secondes, montre des scènes d'affrontements entre manifestants et forces de l'ordre.\n\nDes images défilantes montrent des manifestants marchant et chantant : « Nous sommes fatigués. Nous, on ne veut plus de Faure. Il n'a qu'à partir. Ils ont des armes, ils ont du gaz lacrymogène, nous on a que des pierres (…) ».\n\nPesaCheck a examiné le post et a trouvé qu'il relève du contexte manquant.",
+    "process": [
+      "Une recherche d'images inversées avec Yandex a fait découvrir cette vidéo publiée le 19 octobre 2017 sur la chaîne YouTube de TV5 Monde avec la légende suivante : « Togo : à Lomé et Sokodé, contre Gnassingbé, les manifestants ne lâchent rien ».",
+      "La même vidéo a été reprise sur le site web de 360 Ava French le 19 octobre 2017.",
+      "Une recherche Google avec les mots-clés « Manifestation à Lomé et à Sokodé contre Gnassingbé » a fait découvrir cet article mis en ligne par TV5 Monde le 19 octobre 2017.",
+      "L'article relève qu'il s'agit d'un face-à-face tendu entre l'opposition et le pouvoir dans les rues de Lomé, la capitale, et de Sokodé. L'information est corroborée par d'autres sources.",
+      "Le 6 juin 2025, au Togo, des jeunes ont protesté contre le régime de Faure Gnassingbé. Les manifestations ont été dispersées par les forces de l'ordre."
+    ],
+    "sources": [
+      {
+        "label": "PesaCheck, article original",
+        "url": "https://pesacheck.org/",
+        "type": "secondaire"
+      },
+      {
+        "label": "TV5 Monde, vidéo et article du 19 octobre 2017",
+        "type": "secondaire"
+      },
+      {
+        "label": "360 Ava French, 19 octobre 2017",
+        "type": "secondaire"
+      }
+    ],
+    "originalPost": {
+      "platform": "TikTok",
+      "author": "bigjerry817",
+      "publishedAt": "2025-06-08"
+    },
+    "conclusion": "PesaCheck a passé en revue un post TikTok prétendant montrer des manifestations récentes au Togo en juin 2025 et a trouvé qu'il relève du CONTEXTE MANQUANT.\n\nCette publication fait partie d'une série continue de vérifications des faits par PesaCheck, examinant du contenu marqué comme une désinformation potentielle sur Facebook et d'autres plateformes de médias sociaux.\n\nCette vérification de faits a été rédigée par le fact-checker Françoise Dembélé et éditée par Josaphat Finogbé, éditrice d'articles à PesaCheck. Cet article a été approuvé pour publication par la rédactrice en chef à PesaCheck, Doreen Wainainah.\n\nCet article a été publié à l'origine sur PesaCheck. Il est reproduit sur SaoCheck dans le cadre du programme d'incubation de Code for Africa, sans aucune modification du contenu original.",
+    "verifiedBy": "Françoise Dembélé",
+    "editedBy": "Josaphat Finogbé",
+    "approvedBy": "Doreen Wainainah",
+    "publishedAt": "2025-06-20",
+    "lang": "fr"
+  },
+  {
+    "slug": "faux-temoignages-guerison-vih-facebook-images-detournees",
+    "verdict": "faux",
+    "thematique": "sante",
+    "title": "Faux : de faux témoignages de guérison du VIH et des images détournées circulent sur Facebook",
+    "excerpt": "Aucun traitement ni remède prodigieux ne guérit le VIH. Les images utilisées proviennent de cas de variole du singe (mpox).",
+    "claim": "Une femme vivant en Allemagne aurait été guérie du VIH grâce à des produits naturels recommandés par un « docteur prophète Gérôme ».",
+    "context": "<p>Un message devenu viral dans de nombreux groupes Facebook affirme qu'une personne vivant en Allemagne aurait obtenu une guérison miraculeuse du VIH grâce à des produits naturels recommandés par un certain « docteur prophète Gérôme ». Le message utilise un style émotionnel intense pour raconter un parcours de maladie, de désespoir et de rétablissement, en s'appuyant sur des émojis et un récit personnel puissant. Les publications de ce genre poussent les personnes vulnérables à accepter des traitements miraculeux sans fondement scientifique, créant ainsi un danger majeur de désinformation.</p><h3>Analyse de la publication</h3><p>L'histoire décrit comment, après de nombreuses années de traitements médicaux sans succès, l'existence de l'autrice aurait changé grâce à un supposé remède naturel. Elle parle d'une métamorphose physique radicale et évoque l'éventualité d'une guérison prodigieuse. Plusieurs aspects soulèvent des questions : la structure du récit, l'utilisation fréquente d'émojis pour accentuer le caractère émotionnel, ainsi que l'existence d'un lien direct vers un groupe WhatsApp pour joindre le « docteur prophète Gérôme ». La méthode employée s'inscrit dans un modèle récurrent de désinformation : témoignages individuels non confirmés, proclamation de résultats hors du commun et usage de moyens de communication non officiels.</p><h3>La publication anonyme : un vecteur de désinformation</h3><p>L'annonce a été faite de manière anonyme sur un groupe Facebook. Cette fonctionnalité permet de diffuser du contenu sans exposer son identité. Si l'anonymat peut favoriser le partage d'expériences privées délicates, il peut également être utilisé par des personnes malveillantes pour propager des informations fallacieuses sans se faire repérer. Le manque de clarté concernant l'auteur complique davantage la vérification des faits et met en évidence le besoin d'une modération accrue dans ces espaces numériques.</p>",
+    "process": [
+      "Un des aspects les plus alarmants de ce document est l'emploi d'images qui, d'après nos recherches, sont issues d'un contexte médical tout à fait différent : l'une des photos montrées provient de cas de variole du singe (mpox), une maladie différente du VIH. Ces images ont été décontextualisées pour donner du crédit aux assertions du texte.",
+      "La recherche d'images inversée de Google confirme que ces images ont déjà servi à illustrer la variole du singe dans diverses autres publications.",
+      "À l'heure actuelle, aucun traitement ou remède prodigieux n'est connu pour guérir le VIH. Malgré leur efficacité à maîtriser le virus, les thérapies antirétrovirales ne peuvent pas guérir une personne atteinte du VIH. Les autorités de santé, au niveau local comme international, mettent en garde contre les promesses fallacieuses et les traitements non validés, qui peuvent avoir des effets dévastateurs sur le plan médical comme psychologique."
+    ],
+    "sources": [
+      {
+        "label": "Recherche d'image inversée (Google)",
+        "type": "primaire"
+      },
+      {
+        "label": "Institut Pasteur : Sida / VIH, symptômes, traitement, prévention (« aucun traitement ne permet d'éliminer complètement le VIH de l'organisme »)",
+        "url": "https://www.pasteur.fr/fr/centre-medical/fiches-maladies/sida-vih",
+        "type": "expert"
+      }
+    ],
+    "originalPost": {
+      "platform": "Facebook",
+      "author": "Publication anonyme dans des groupes Facebook"
+    },
+    "conclusion": "Cette publication est un cas typique de désinformation utilisant de faux témoignages, des images manipulées et l'anonymat pour tromper. Elle montre comment des contenus non validés peuvent se diffuser et créer de fausses attentes chez des personnes fragiles. Il est essentiel de s'adresser à des sources dignes de confiance, comme les professionnels de santé et les institutions établies, pour obtenir des informations et des traitements sûrs.",
+    "verifiedBy": "Denis Ngarndiguina",
+    "publishedAt": "2025-05-20",
+    "lang": "fr"
+  }
+]
