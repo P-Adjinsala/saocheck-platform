@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { THEMATIQUES_BY_KEY, VERDICTS_BY_KEY } from "../../constants/editorial";
 import { INTL_LOCALES } from "../../i18n/localized";
@@ -171,6 +172,7 @@ export default function VeillePage() {
   };
 
   const navigate = useNavigate();
+  const isAdmin = useAuth().hasRole("administrator");
   const relativeTime = useRelativeTime();
   const formatNumber = useNumberFormat();
   const fmtNumber = (n: number) => formatNumber(n);
@@ -250,13 +252,13 @@ export default function VeillePage() {
     dismissed: overview?.processing.dismissed ?? 0,
   };
 
-  // Mots-clés : les quatre plus cités, colorés selon leur rang.
+  // Mots-clés : tous ceux qui sont actifs, du plus cité au moins cité ; les bulles montrent les quatre premiers.
   const allKeywords = keywordsQuery.data ?? [];
   const keywords = [...allKeywords]
     .filter((k) => k.active)
-    .sort((a, b) => b.hits - a.hits)
-    .slice(0, 4)
+    .sort((a, b) => b.hits - a.hits || a.term.localeCompare(b.term))
     .map((k, i) => ({ id: k.id, label: k.term, hits: k.hits, status: i === 0 ? "high" : i === 1 ? "medium" : "low" }));
+  const bubbles = keywords.slice(0, 4);
 
   /** « Analyser » ouvre l'atelier d'investigation sur le signal. */
   function handleAnalyse(item: Signal) {
@@ -1052,11 +1054,12 @@ export default function VeillePage() {
             </section>
 
             {/* Mots-clés surveillés */}
-            <section className={`${card} flex flex-col`}>
+            {/* Hauteur propre (pas étirée à la hauteur de la liste des signaux voisine) */}
+            <section className={`${card} flex flex-col lg:self-start`}>
               <CardTitle title={t("monitoring.monitoredKeywords")} subtitle={t("monitoring.currentlyMonitored")} />
-              <div className="my-4 flex flex-1 items-center">
+              <div className="my-4 flex items-center">
               <div className="relative mx-auto h-52 w-full max-w-[17.5rem]" aria-hidden="true">
-                {keywords.map((k, i) => {
+                {bubbles.map((k, i) => {
                   const size = 44 + Math.sqrt(k.hits / maxHits) * 76;
                   return (
                     <span
@@ -1076,7 +1079,11 @@ export default function VeillePage() {
                 })}
               </div>
               </div>
-              <ul className="space-y-3">
+              <p className="mb-2 text-xs font-semibold text-gray-500">
+                {tr("monitoring.keywordsFollowed", "{count} mot(s)-clé(s) suivi(s)").replace("{count}", fmtNumber(keywords.length))}
+              </p>
+              {/* Liste complète (défilante) : un mot-clé ajouté apparaît tout de suite, même sans mention. */}
+              <ul className="max-h-64 space-y-3 overflow-y-auto pr-1">
                 {keywords.map((k) => (
                   <li key={k.id}>
                     <div className="flex items-center justify-between gap-3 text-sm">
@@ -1114,6 +1121,15 @@ export default function VeillePage() {
                   <i className="fa-solid fa-plus text-sm" aria-hidden="true" />
                 </button>
               </form>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/administration?onglet=keywords")}
+                  className="mt-3 self-start text-xs font-semibold text-gray-500 underline-offset-4 transition hover:text-gray-900 hover:underline"
+                >
+                  {tr("monitoring.manageKeywords", "Suspendre ou supprimer des mots-clés")}
+                </button>
+              )}
             </section>
           </div>
         </div>
