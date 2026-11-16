@@ -111,3 +111,23 @@ class SourceTestResult(BaseModel):
     skipped: bool = False
     message: str
     steps: list[CheckStep]
+
+
+class CollectedSource(BaseModel):
+    """Résultat de la lecture d'une source par la collecte intégrée."""
+
+    source_id: str
+    name: str
+    ok: bool
+    created: int
+    duplicates: int
+    signals: int
+    error: str | None = None
+
+
+class CollectionResult(BaseModel):
+    created: int
+    signals: int
+    # Sources reportées au tour suivant faute de temps.
+    skipped: int
+    sources: list[CollectedSource]

@@ -37,3 +37,7 @@ services:
         value: hashing
       - key: AI_MATCH_MIN
         value: "0.40"
+      # Jeton de la collecte planifiée de la veille : la même valeur est enregistrée dans les secrets
+      # du dépôt GitHub (SAOCHECK_COLLECT_TOKEN), utilisée par .github/workflows/veille.yml.
+      - key: COLLECT_TOKEN
+        sync: false

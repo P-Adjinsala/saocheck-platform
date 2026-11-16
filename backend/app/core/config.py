@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     # « /api/* » vers Render) : « https://saocheck-demo.netlify.app/api/v1 ». Sert aux liens des images
     # envoyées ; vide, l'adresse est déduite de la requête reçue par l'API.
     PUBLIC_API_URL: str = ""
+    # Jeton de la collecte planifiée de la veille (en-tête X-Collect-Token, envoyé par GitHub Actions).
+    # Vide : la collecte planifiée est désactivée ; la collecte manuelle par un administrateur reste possible.
+    COLLECT_TOKEN: str = ""
     MAX_UPLOAD_FILES: int = Field(default=5, ge=1, le=20)
     MAX_UPLOAD_MB: int = Field(default=10, ge=1, le=100)
     # Fichier analysé par l'équipe (enregistrement audio, image, document).

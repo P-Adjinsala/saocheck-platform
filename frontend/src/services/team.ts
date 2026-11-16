@@ -288,6 +288,16 @@ export type SourceTestResult = {
   steps: { label: string; ok: boolean; detail: string | null }[];
 };
 
+export type SourceCollectResult = {
+  source_id: string;
+  name: string;
+  ok: boolean;
+  created: number;
+  duplicates: number;
+  signals: number;
+  error: string | null;
+};
+
 export const useSources = () => useTeamQuery<Page<SourceItem>>("/sources", { limit: 100 });
 export const useSourcesOverview = () => useTeamQuery<SourcesOverview>("/sources/overview");
 
@@ -295,6 +305,8 @@ export const sourcesApi = {
   create: (input: SourceInput) => mutate(api.post<SourceItem>("/sources", input)),
   setActive: (id: string, active: boolean) => mutate(api.patch<SourceItem>(`/sources/${id}`, { active })),
   test: (id: string) => mutate(api.post<SourceTestResult>(`/sources/${id}/test`)),
+  /** Lit tout de suite le flux RSS de la source (collecte intégrée de la veille). */
+  collect: (id: string) => mutate(api.post<SourceCollectResult>(`/sources/${id}/collect`)),
   /** Sans `permanent`, la source est seulement désactivée. */
   remove: (id: string, permanent = false) => mutate(api.delete(`/sources/${id}`, { query: { permanent } })),
 };
