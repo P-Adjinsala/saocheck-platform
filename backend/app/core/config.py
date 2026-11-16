@@ -66,6 +66,13 @@ class Settings(BaseSettings):
     # Jeton de la collecte planifiée de la veille (en-tête X-Collect-Token, envoyé par GitHub Actions).
     # Vide : la collecte planifiée est désactivée ; la collecte manuelle par un administrateur reste possible.
     COLLECT_TOKEN: str = ""
+
+    # Sandbox IA de Code for Africa (passerelle compatible LiteLLM). La clé d'équipe et l'identifiant de la base
+    # privée restent dans le .env du serveur ou de l'ordinateur qui lance le script : jamais dans le code ni le site.
+    CFA_SANDBOX_URL: str = "https://gateway.sandbox.codeforafrica.org"
+    CFA_SANDBOX_KEY: str = ""
+    CFA_SANDBOX_KB_ID: str = ""
+    CFA_SANDBOX_REGION: str = "eu-west-2"
     MAX_UPLOAD_FILES: int = Field(default=5, ge=1, le=20)
     MAX_UPLOAD_MB: int = Field(default=10, ge=1, le=100)
     # Fichier analysé par l'équipe (enregistrement audio, image, document).
