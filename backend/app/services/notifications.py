@@ -20,6 +20,7 @@ LABELS = {
     "error_report": "Nouveau signalement d'erreur",
     "submission": "Nouvelle information soumise par le public",
     "topic": "Nouvelle proposition de sujet",
+    "account": "Nouvelle demande de compte à valider",
 }
 
 

@@ -142,6 +142,8 @@ export type MonitoringOverview = {
 };
 
 export type DashboardStats = {
+  /** Comptes inscrits en attente de validation (0 pour qui n'est pas administrateur). */
+  pending_accounts: number;
   active_sources: number;
   open_investigations: number;
   active_alerts: number;

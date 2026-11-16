@@ -31,6 +31,7 @@ from app.models.investigation import Investigation
 from app.models.public_inputs import ErrorReport, PublicSubmission, TopicSuggestion
 from app.models.settings import WatchKeyword
 from app.models.source import Source
+from app.models.user import User
 from app.services.signals import to_signal
 
 router = APIRouter()
@@ -75,9 +76,14 @@ def _confidence_split(db: DbSession, start) -> dict:
 
 
 @router.get("/stats")
-def dashboard_stats(db: DbSession, _: CurrentUser) -> dict:
-    """Compteurs simples (badges du menu, circuit éditorial, messages du public)."""
+def dashboard_stats(db: DbSession, user: CurrentUser) -> dict:
+    """Compteurs simples (badges du menu, circuit éditorial, messages du public, comptes à valider)."""
+    # Comptes en attente : utiles seulement aux administrateurs, qui seuls peuvent les valider.
+    pending_accounts = (
+        _count(db, select(func.count(User.id)).where(User.status == "pending")) if user.role == "administrator" else 0
+    )
     return {
+        "pending_accounts": pending_accounts,
         "active_sources": _count(db, select(func.count(Source.id)).where(Source.active.is_(True))),
         "contents": _count(db, select(func.count(Content.id))),
         "pending_claims": _count(db, select(func.count(Claim.id)).where(Claim.status == "pending")),

@@ -118,7 +118,23 @@ export default function DashboardHeader({ showSubmit = true, onMenu, menuOpen = 
   const stats = useDashboardStats().data;
   const toReview = stats ? stats.fact_checks_awaiting_edition + stats.fact_checks_awaiting_chief : 0;
   const fromPublic = stats ? stats.new_submissions + stats.new_error_reports + stats.new_topic_suggestions : 0;
+  const pendingAccounts = stats?.pending_accounts ?? 0;
   const NOTIFICATIONS: Notification[] = [
+    ...(pendingAccounts > 0
+      ? [
+          {
+            id: `accounts:${pendingAccounts}`,
+            icon: "fa-user-clock",
+            tone: "bg-amber-100 text-amber-700",
+            title: tr("header.notif.accountsTitle", "Comptes à valider"),
+            text: tr("header.notif.accountsText", "{count} demande(s) d'inscription en attente de validation").replace(
+              "{count}",
+              String(pendingAccounts),
+            ),
+            to: "/administration",
+          },
+        ]
+      : []),
     ...(stats && stats.active_alerts > 0
       ? [
           {

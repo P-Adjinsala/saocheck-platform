@@ -173,11 +173,14 @@ export default function AdministrationPage() {
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return users.filter((user) => {
-      const matchesSearch = !q || user.full_name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q);
-      const matchesRole = roleFilter === "all" || user.role === roleFilter;
-      return matchesSearch && matchesRole;
-    });
+    return users
+      .filter((user) => {
+        const matchesSearch = !q || user.full_name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q);
+        const matchesRole = roleFilter === "all" || user.role === roleFilter;
+        return matchesSearch && matchesRole;
+      })
+      // Les demandes d'inscription à valider en tête de liste.
+      .sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
   }, [users, search, roleFilter]);
 
   // Relit les membres, les mots-clés et les réglages.

@@ -81,3 +81,15 @@ def test_login_attempts_are_rate_limited(client):
     response = client.post(f"{API}/auth/login", json=payload)
     assert response.status_code == 429
     assert "connexion" in response.json()["detail"]
+
+
+def test_pending_accounts_are_counted_for_administrators_only(client, admin_headers, analyst_headers, monkeypatch):
+    from app.api.endpoints import auth
+
+    sent = []
+    monkeypatch.setattr(auth, "notify_team", lambda kind, item_id: sent.append(kind))
+    client.post(f"{API}/auth/register", json={"full_name": "Denis", "email": "denis@example.com", "password": PASSWORD})
+
+    assert sent == ["account"]
+    assert client.get(f"{API}/dashboard/stats", headers=admin_headers).json()["pending_accounts"] == 1
+    assert client.get(f"{API}/dashboard/stats", headers=analyst_headers).json()["pending_accounts"] == 0
