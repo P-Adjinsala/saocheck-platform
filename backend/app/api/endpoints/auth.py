@@ -17,7 +17,7 @@ from app.schemas.auth import (
     UserCreate,
     UserOut,
 )
-from app.services.notifications import send_password_link
+from app.services.notifications import notify_team, send_password_link
 from app.services.password_links import create_password_link, find_valid_token
 
 router = APIRouter()
@@ -37,12 +37,13 @@ def _now() -> datetime:
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(rate_limit("register"))],
 )
-def register(payload: UserCreate, db: DbSession) -> User:
+def register(payload: UserCreate, db: DbSession, background: BackgroundTasks) -> User:
     """
     Crée un compte « analyste » en attente de validation.
 
     Le compte ne peut pas se connecter tant qu'un administrateur ne l'a pas activé :
-    l'inscription libre ne donne donc aucun accès aux données internes.
+    l'inscription libre ne donne donc aucun accès aux données internes. Les administrateurs voient la demande
+    dans les notifications du tableau de bord (et la reçoivent par e-mail si l'envoi est configuré).
     """
     email = payload.email.strip().lower()
 
@@ -59,6 +60,7 @@ def register(payload: UserCreate, db: DbSession) -> User:
     db.add(user)
     db.commit()
     db.refresh(user)
+    background.add_task(notify_team, "account", user.id)
     return user
 
 
