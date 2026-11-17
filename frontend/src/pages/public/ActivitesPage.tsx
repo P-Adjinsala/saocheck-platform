@@ -6,6 +6,7 @@ import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES, THEMATIQUES } from "../../constants/editorial";
 import { activitesContent } from "../../content/public/activites";
 import { activityPath, useActivityCategories } from "../../data/activities";
+import { activityCover } from "../../data/activityPhotos";
 import { useMediaResources } from "../../data/mediaResources";
 import PublishedArticles, { publishedArticlesContent } from "../../components/public/PublishedArticles";
 import { useLocalized } from "../../i18n/localized";
@@ -77,24 +78,35 @@ export default function ActivitesPage() {
                       </span>
                     </span>
 
-                    {/* Visuel */}
+                    {/* Visuel : photo de l'activité, ou icône tant qu'elle n'a pas de photo */}
                     <span
                       aria-hidden="true"
-                      className={`relative mt-6 flex flex-1 items-center justify-center overflow-hidden rounded-lg ${
+                      className={`relative mt-6 flex min-h-[11rem] flex-1 items-center justify-center overflow-hidden rounded-lg ${
                         isHighlight ? "bg-white/15" : "bg-gradient-to-br from-gray-100 to-gray-200"
                       }`}
                     >
-                      <span
-                        className={`absolute -right-6 -top-6 h-28 w-28 rounded-full transition-transform duration-700 group-hover:scale-150 ${
-                          isHighlight ? "bg-white/15" : "bg-brand-red/10"
-                        }`}
-                      />
-                      <PortalIcon
-                        name={category.icon}
-                        className={`relative text-[4.5rem] transition-transform duration-500 group-hover:scale-110 ${
-                          isHighlight ? "text-white" : "text-brand-red"
-                        }`}
-                      />
+                      {activityCover(category.slug) ? (
+                        <img
+                          src={activityCover(category.slug)?.thumb}
+                          alt=""
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <>
+                          <span
+                            className={`absolute -right-6 -top-6 h-28 w-28 rounded-full transition-transform duration-700 group-hover:scale-150 ${
+                              isHighlight ? "bg-white/15" : "bg-brand-red/10"
+                            }`}
+                          />
+                          <PortalIcon
+                            name={category.icon}
+                            className={`relative text-[4.5rem] transition-transform duration-500 group-hover:scale-110 ${
+                              isHighlight ? "text-white" : "text-brand-red"
+                            }`}
+                          />
+                        </>
+                      )}
                     </span>
 
                     <span className={`mt-4 text-xs font-semibold ${isHighlight ? "text-white/90" : "text-gray-500"}`}>

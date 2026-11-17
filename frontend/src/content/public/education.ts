@@ -18,6 +18,7 @@ export type EducationContent = {
   briefs: string;
   allGuides: string;
   readAlso: string;
+  fieldPhotos: string;
   guide: {
     notFoundTitle: string;
     notFoundText: string;
@@ -56,6 +57,7 @@ export const educationContent: Localized<EducationContent> = {
     briefs: "En bref",
     allGuides: "Tous les guides",
     readAlso: "À lire aussi",
+    fieldPhotos: "L'éducation aux médias sur le terrain",
     guide: {
       notFoundTitle: "Guide introuvable",
       notFoundText: "Ce guide n'existe pas ou n'est plus disponible.",
@@ -92,6 +94,7 @@ export const educationContent: Localized<EducationContent> = {
     briefs: "In brief",
     allGuides: "All guides",
     readAlso: "Also worth reading",
+    fieldPhotos: "Media literacy in the field",
     guide: {
       notFoundTitle: "Guide not found",
       notFoundText: "This guide does not exist or is no longer available.",
@@ -128,6 +131,7 @@ export const educationContent: Localized<EducationContent> = {
     briefs: "باختصار",
     allGuides: "جميع الأدلة",
     readAlso: "اقرأ أيضًا",
+    fieldPhotos: "التربية على وسائل الإعلام في الميدان",
     guide: {
       notFoundTitle: "الدليل غير موجود",
       notFoundText: "هذا الدليل غير موجود أو لم يعد متاحًا.",

@@ -9,6 +9,7 @@ export type PartenairesContent = {
   title: string;
   subtitle: string;
   listTitle: string;
+  photosTitle: string;
   listSubtitle: string;
   emptyTitle: string;
   emptyText: string;
@@ -28,6 +29,7 @@ export const partenairesContent: Localized<PartenairesContent> = {
     title: "Partenaires",
     subtitle: "SaoCheck travaille avec des institutions, des organisations et des médias, dans le respect de son indépendance éditoriale.",
     listTitle: "Nos partenaires",
+    photosTitle: "Nos collaborations en images",
     listSubtitle: "Institutions, organisations et médias qui collaborent avec SaoCheck, une initiative de WenakLabs.",
     emptyTitle: "La liste de nos partenaires sera publiée prochainement.",
     emptyText: "Vous souhaitez collaborer avec SaoCheck ? Parlez-nous de votre organisation et de votre projet.",
@@ -52,6 +54,7 @@ export const partenairesContent: Localized<PartenairesContent> = {
     title: "Partners",
     subtitle: "SaoCheck works with institutions, organisations and media outlets, while upholding its editorial independence.",
     listTitle: "Our partners",
+    photosTitle: "Our collaborations in pictures",
     listSubtitle: "Institutions, organisations and media outlets that work with SaoCheck, an initiative of WenakLabs.",
     emptyTitle: "Our list of partners will be published soon.",
     emptyText: "Would you like to work with SaoCheck? Tell us about your organisation and your project.",
@@ -76,6 +79,7 @@ export const partenairesContent: Localized<PartenairesContent> = {
     title: "الشركاء",
     subtitle: "تعمل SaoCheck مع مؤسسات ومنظمات ووسائل إعلام، مع احترام استقلاليتها التحريرية.",
     listTitle: "شركاؤنا",
+    photosTitle: "تعاوننا بالصور",
     listSubtitle: "مؤسسات ومنظمات ووسائل إعلام تتعاون مع SaoCheck، مبادرة WenakLabs.",
     emptyTitle: "ستُنشر قائمة شركائنا قريبًا.",
     emptyText: "هل ترغب في التعاون مع SaoCheck؟ حدّثنا عن منظمتك ومشروعك.",
