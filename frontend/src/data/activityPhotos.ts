@@ -137,6 +137,9 @@ export const ACTIVITY_PHOTOS: Partial<Record<ActivitySlug, string[]>> = {
   projets: ["projet-jumelage-oif", "partenariat-africa-check-ue", "partenariat-educommunik"],
 };
 
+/** Toutes les photos d'activités, sans doublon (arche des témoignages, page « Nos activités »). */
+export const ALL_ACTIVITY_PHOTOS = [...new Set(Object.values(ACTIVITY_PHOTOS).flat())];
+
 /** Photos des autres pages : éducation aux médias (EMI) et partenaires. */
 export const PAGE_PHOTOS = {
   education: ["emi-eleves", "sensibilisation-lycee-public", "sensibilisation-lycee-micro"],

@@ -6,7 +6,8 @@ import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES, THEMATIQUES } from "../../constants/editorial";
 import { activitesContent } from "../../content/public/activites";
 import { activityPath, useActivityCategories } from "../../data/activities";
-import { activityCover } from "../../data/activityPhotos";
+import { ALL_ACTIVITY_PHOTOS, activityCover, usePhotos } from "../../data/activityPhotos";
+import TestimonialsSection from "../../components/public/activities/TestimonialsSection";
 import { useMediaResources } from "../../data/mediaResources";
 import PublishedArticles, { publishedArticlesContent } from "../../components/public/PublishedArticles";
 import { useLocalized } from "../../i18n/localized";
@@ -24,6 +25,7 @@ export default function ActivitesPage() {
   const latest = (articles.data ?? []).slice(0, 3);
   const a = useLocalized(publishedArticlesContent);
   usePageTitle(c.title);
+  const photos = usePhotos(ALL_ACTIVITY_PHOTOS);
 
   // Chiffres réels du site : catégories d'activités, guides pratiques et thématiques couvertes.
   const figures = [
@@ -141,6 +143,11 @@ export default function ActivitesPage() {
               </Link>
             </Reveal>
           </ul>
+
+          {/* Témoignages des participants */}
+          <Reveal as="section" className="mt-16 rounded-xl bg-white px-4 py-14 shadow-sm sm:px-8 lg:py-16">
+            <TestimonialsSection photos={photos} />
+          </Reveal>
 
           {/* Articles et rapports publiés depuis le tableau de bord (affichés dès qu'il y en a un) */}
           {latest.length > 0 && (
