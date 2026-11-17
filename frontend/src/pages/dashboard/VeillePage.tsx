@@ -1,7 +1,10 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useAuth } from "../../context/AuthContext";
+import { usePublicDashboard } from "../../context/PublicDashboard";
+import { observatoireContent } from "../../content/public/observatoire";
+import { useLocalized } from "../../i18n/localized";
 import { useLanguage } from "../../context/LanguageContext";
 import { THEMATIQUES_BY_KEY, VERDICTS_BY_KEY } from "../../constants/editorial";
 import { INTL_LOCALES } from "../../i18n/localized";
@@ -161,6 +164,11 @@ function TrendBadge({ value, inverted = false }: { value: number | null; inverte
 /* ================================================================== */
 
 export default function VeillePage() {
+  // Sur le portail (Observatoire) : même écran, lecture seule, sans le texte des signaux.
+  const publicView = usePublicDashboard();
+  const pub = useLocalized(observatoireContent);
+  const Shell = publicView ? Fragment : AppShell;
+  const Title = publicView ? "h2" : "h1";
   const [params] = useSearchParams();
   const { t, language } = useLanguage();
 
@@ -172,7 +180,7 @@ export default function VeillePage() {
   };
 
   const navigate = useNavigate();
-  const isAdmin = useAuth().hasRole("administrator");
+  const isAdmin = useAuth().hasRole("administrator") && !publicView;
   const relativeTime = useRelativeTime();
   const formatNumber = useNumberFormat();
   const fmtNumber = (n: number) => formatNumber(n);
@@ -262,6 +270,7 @@ export default function VeillePage() {
 
   /** « Analyser » ouvre l'atelier d'investigation sur le signal. */
   function handleAnalyse(item: Signal) {
+    if (publicView) return;
     navigate(item.investigation_id ? `/investigations?id=${encodeURIComponent(item.investigation_id)}` : `/investigations?claim=${encodeURIComponent(item.id)}`);
   }
 
@@ -372,6 +381,9 @@ export default function VeillePage() {
   const thematiqueScale = maxThematique <= 10 ? 10 : Math.ceil(maxThematique / 10) * 10;
 
   const statusChip = (status: string) => {
+    if (publicView) {
+      return { label: pub.publicStatus[status] ?? status, className: "bg-gray-100 text-gray-700" };
+    }
     if (status === "pending" || status === "in_review") {
       return { label: tr("monitoring.inProgress", "En cours"), className: "bg-amber-50 text-amber-700 ring-1 ring-amber-200" };
     }
@@ -380,15 +392,15 @@ export default function VeillePage() {
   };
 
   return (
-    <AppShell>
+    <Shell>
       <div className="min-h-full bg-gray-100">
         <div className="space-y-5 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
           <header className="flex flex-col gap-5 pb-1 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
+              <Title className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
                 {t("monitoring.title")}
-              </h1>
+              </Title>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
                 <span className="capitalize">{today}</span>
                 <span className="hidden h-1 w-1 rounded-full bg-gray-300 sm:block" />
@@ -402,6 +414,7 @@ export default function VeillePage() {
               </div>
             </div>
 
+            {!publicView && (
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -423,6 +436,7 @@ export default function VeillePage() {
                 {t("monitoring.exportData")}
               </button>
             </div>
+            )}
           </header>
 
           {notice && (
@@ -827,9 +841,9 @@ export default function VeillePage() {
                     {recentAnalyses.map((a) => {
                       const chip = statusChip(a.verdict ?? a.status);
                       return (
-                        <tr key={a.id} className="cursor-pointer transition hover:bg-gray-50" onClick={() => handleAnalyse(a)}>
+                        <tr key={a.id} className={`transition hover:bg-gray-50 ${publicView ? "" : "cursor-pointer"}`} onClick={() => handleAnalyse(a)}>
                           <td className="max-w-[12rem] px-2 py-2.5">
-                            <p className="truncate font-semibold text-gray-900">{a.title}</p>
+                            <p className="truncate font-semibold text-gray-900">{publicView ? pub.publicSignalTitle : a.title}</p>
                             <p className="text-[0.625rem] text-gray-400">{a.reference}</p>
                           </td>
                           <td className="whitespace-nowrap px-2 py-2.5 text-gray-600">{a.analyst ?? tr("monitoring.automaticAnalysis", "Analyse automatique")}</td>
@@ -874,6 +888,7 @@ export default function VeillePage() {
 
               <div className="mt-5 space-y-3">
                 <div className="flex flex-col gap-2 sm:flex-row">
+                  {!publicView && (
                   <div className="relative flex-1">
                     <i className="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400" aria-hidden="true" />
                     <input
@@ -884,6 +899,7 @@ export default function VeillePage() {
                       className="w-full rounded-full border border-transparent bg-gray-100 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
                     />
                   </div>
+                  )}
                   <select
                     value={channelFilter}
                     onChange={(event) => setChannelFilter(event.target.value)}
@@ -979,7 +995,7 @@ export default function VeillePage() {
                                   </span>
                                 </div>
                                 <h4 className="mt-1.5 font-semibold leading-6 text-gray-900 transition group-hover:text-brand-red">
-                                  {item.title}
+                                  {publicView ? pub.publicSignalTitle : item.title}
                                 </h4>
                                 {item.match && (
                                   <p
@@ -1025,6 +1041,7 @@ export default function VeillePage() {
                                   <div className="h-full rounded-full bg-gradient-to-r from-red-400 to-brand-red" style={{ width: `${confidence ?? 0}%` }} />
                                 </div>
                               </div>
+                              {!publicView && (
                               <button
                                 type="button"
                                 onClick={() => handleAnalyse(item)}
@@ -1033,6 +1050,7 @@ export default function VeillePage() {
                                 {t("monitoring.analyze")}
                                 <i className="fa-solid fa-arrow-right text-[0.625rem]" aria-hidden="true" />
                               </button>
+                              )}
                             </div>
                           </article>
                         </li>
@@ -1098,6 +1116,7 @@ export default function VeillePage() {
                   </li>
                 ))}
               </ul>
+              {!publicView && (
               <form
                 className="flex items-center gap-2 pt-5"
                 onSubmit={(e) => {
@@ -1121,6 +1140,7 @@ export default function VeillePage() {
                   <i className="fa-solid fa-plus text-sm" aria-hidden="true" />
                 </button>
               </form>
+              )}
               {isAdmin && (
                 <button
                   type="button"
@@ -1134,6 +1154,6 @@ export default function VeillePage() {
           </div>
         </div>
       </div>
-    </AppShell>
+    </Shell>
   );
 }

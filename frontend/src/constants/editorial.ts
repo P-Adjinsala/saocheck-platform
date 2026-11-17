@@ -25,7 +25,10 @@ export const ROUTES = {
   equipe: "/a-propos/equipe-editoriale",
   financement: "/a-propos/financement-et-transparence",
   partenaires: "/a-propos/partenaires",
-  corrections: "/comment-nous-travaillons/corrections-et-mises-a-jour",
+  // Observatoire de l'information : chiffres publics de la veille et historique des corrections.
+  observatoire: "/comment-nous-travaillons/observatoire",
+  corrections: "/comment-nous-travaillons/observatoire#corrections",
+  correctionsAncienne: "/comment-nous-travaillons/corrections-et-mises-a-jour", // redirigée vers l'observatoire
   proposerSujet: "/participez/proposer-un-sujet",
   contact: "/contact",
   confidentialite: "/politique-de-confidentialite",

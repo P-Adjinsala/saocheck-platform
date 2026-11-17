@@ -2,6 +2,7 @@ import type { User, UserRole, UserStatus } from "../types/user";
 import { api, tokenStore, toSearch, type QueryParams } from "./api";
 import type { Analysis } from "./ai";
 import { clearApiCache, useApiQuery } from "./useApiQuery";
+import { usePublicDashboard } from "../context/PublicDashboard";
 
 /*
  * Données du tableau de bord de l'équipe (routes authentifiées de l'API).
@@ -117,6 +118,8 @@ export type DashboardOverview = {
   reports: {
     id: string;
     title: string;
+    /** Adresse de l'article (version publique : vérifications publiées uniquement). */
+    slug?: string;
     status: string;
     verdict: string | null;
     thematique: string | null;
@@ -156,11 +159,12 @@ export type DashboardStats = {
   new_topic_suggestions: number;
 };
 
+// Sur le portail (Observatoire), les mêmes écrans lisent les routes publiques /public/dashboard/…
 export const useDashboardOverview = (period: Period) =>
-  useTeamQuery<DashboardOverview>("/dashboard/overview", { period }, { keepPrevious: true });
+  useTeamQuery<DashboardOverview>(usePublicDashboard() ? "/public/dashboard/overview" : "/dashboard/overview", { period }, { keepPrevious: true });
 export const useMonitoringOverview = (period: Period) =>
-  useTeamQuery<MonitoringOverview>("/dashboard/monitoring", { period }, { keepPrevious: true });
-export const useDashboardStats = () => useTeamQuery<DashboardStats>("/dashboard/stats");
+  useTeamQuery<MonitoringOverview>(usePublicDashboard() ? "/public/dashboard/monitoring" : "/dashboard/monitoring", { period }, { keepPrevious: true });
+export const useDashboardStats = () => useTeamQuery<DashboardStats>(usePublicDashboard() ? "/public/dashboard/stats" : "/dashboard/stats");
 
 export type SignalFilters = {
   q?: string;
@@ -174,7 +178,12 @@ export type SignalFilters = {
   offset?: number;
 };
 
-export const useSignals = (filters: SignalFilters) => useTeamQuery<Page<Signal>>("/claims", filters, { keepPrevious: true });
+export const useSignals = (filters: SignalFilters) => {
+  const publicView = usePublicDashboard();
+  // Version publique : pas de recherche dans le texte, 30 signaux au plus.
+  const query = publicView ? { risk: filters.risk, platform: filters.platform, limit: Math.min(filters.limit ?? 30, 30) } : filters;
+  return useTeamQuery<Page<Signal>>(publicView ? "/public/dashboard/signals" : "/claims", query, { keepPrevious: true });
+};
 
 export type ClaimInput = {
   title?: string;
@@ -211,7 +220,8 @@ export const alertsApi = {
   acknowledge: (id: string, acknowledged = true) => mutate(api.patch<AlertItem>(`/alerts/${id}`, { acknowledged })),
 };
 
-export const useKeywords = (period: Period) => useTeamQuery<Keyword[]>("/keywords", { period });
+export const useKeywords = (period: Period) =>
+  useTeamQuery<Keyword[]>(usePublicDashboard() ? "/public/dashboard/keywords" : "/keywords", { period });
 
 export const keywordsApi = {
   add: (term: string) => mutate(api.post<Keyword>("/keywords", { term })),

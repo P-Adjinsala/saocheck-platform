@@ -52,7 +52,7 @@ const ActivitesPage = lazy(() => import("./pages/public/ActivitesPage"));
 const ActiviteDetailPage = lazy(() => import("./pages/public/ActiviteDetailPage"));
 const PublicationPage = lazy(() => import("./pages/public/PublicationPage"));
 const SoumettreInformationPage = lazy(() => import("./pages/public/SoumettreInformationPage"));
-const CorrectionsPage = lazy(() => import("./pages/public/CorrectionsPage"));
+const ObservatoirePage = lazy(() => import("./pages/public/ObservatoirePage"));
 const PartenairesPage = lazy(() => import("./pages/public/PartenairesPage"));
 const ProposerSujetPage = lazy(() => import("./pages/public/ProposerSujetPage"));
 const MentionsLegalesPage = lazy(() => import("./pages/public/MentionsLegalesPage"));
@@ -91,7 +91,8 @@ export default function App() {
             <Route path={ROUTES.financement} element={<FinancementPage />} />
             <Route path={ROUTES.presse} element={<PressePartenariatsPage />} />
             <Route path={ROUTES.soumettre} element={<SoumettreInformationPage />} />
-            <Route path={ROUTES.corrections} element={<CorrectionsPage />} />
+            <Route path={ROUTES.observatoire} element={<ObservatoirePage />} />
+            <Route path={ROUTES.correctionsAncienne} element={<Navigate to={ROUTES.corrections} replace />} />
             <Route path={ROUTES.partenaires} element={<PartenairesPage />} />
             <Route path={ROUTES.proposerSujet} element={<ProposerSujetPage />} />
             <Route path={ROUTES.politiqueCorrection} element={<PolitiqueCorrectionPage />} />
