@@ -15,16 +15,14 @@ import ReadingProgress from "../../components/public/ReadingProgress";
 import RichText from "../../components/public/RichText";
 import usePageTitle from "../../components/public/usePageTitle";
 import { useFactCheck, useRelatedFactChecks } from "../../services/factChecks";
-import { countWords, htmlToText } from "../../utils/html";
+import { countWords } from "../../utils/html";
 
-const card = "rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:shadow-md";
-
+/** Intertitre de l'article, dans le fil du texte. */
 function Heading({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div id={id} data-toc="true" className="scroll-mt-28">
-      <h2 className="font-display text-2xl font-bold tracking-tight text-gray-900 sm:text-[1.7rem]">{children}</h2>
-      <span aria-hidden="true" className="mt-2 block h-0.5 w-12 bg-brand-red" />
-    </div>
+    <h2 id={id} data-toc="true" className="scroll-mt-28 font-display text-[1.375rem] font-bold leading-snug tracking-tight text-gray-900 sm:text-2xl">
+      {children}
+    </h2>
   );
 }
 
@@ -132,8 +130,6 @@ export default function VerificationDetailPage() {
     : undefined;
   const showLanguageNotice = factCheck.lang !== language;
 
-  // Le contexte et la conclusion sont en HTML (éditeur du tableau de bord) ; la conclusion sert aussi de résumé.
-  const conclusionText = htmlToText(factCheck.conclusion);
   const words = countWords([factCheck.claim, factCheck.context, factCheck.conclusion, ...factCheck.process].join(" "));
   const readingMinutes = Math.max(1, Math.round(words / 200));
 
@@ -150,12 +146,12 @@ export default function VerificationDetailPage() {
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: claimReviewJson }} />
 
-        <article className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+        <article className="mx-auto w-full max-w-[100rem] bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <div>
 
           {/* Article publié dans une autre langue que celle de l'interface */}
           {showLanguageNotice && (
-            <p className="pt-fade mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-brand-light px-5 py-3 text-sm text-gray-800 ring-1 ring-brand-red/15">
+            <p className="pt-fade mx-auto mb-6 flex max-w-[76rem] flex-wrap items-center gap-x-3 gap-y-1 bg-brand-light px-5 py-3 text-sm text-gray-800 ring-1 ring-brand-red/15">
               <i className="fa-solid fa-language text-brand-red" aria-hidden="true" />
               <span>{c.articleLanguage(c.languageNames[factCheck.lang])}</span>
               {translation && (
@@ -166,9 +162,10 @@ export default function VerificationDetailPage() {
             </p>
           )}
 
-          {/* En-tête : texte à gauche, image à droite (texte sur toute la largeur s'il n'y a pas d'image) */}
-          <header className={`grid items-center gap-8 lg:gap-12 ${factCheck.image ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : ""}`}>
-            <div>
+          {/* Article linéaire : une seule colonne de lecture, du titre aux sources */}
+          <div className="mx-auto max-w-[76rem]">
+            {/* En-tête */}
+            <header>
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   to={ROUTES.verdicts}
@@ -189,15 +186,24 @@ export default function VerificationDetailPage() {
 
               <h1
                 lang={factCheck.lang}
-                className="mt-5 font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-[2.7rem] lg:leading-[1.12]"
+                className="mt-5 font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15]"
               >
                 {factCheck.title}
               </h1>
-              <p lang={factCheck.lang} className="mt-4 max-w-4xl text-lg leading-8 text-gray-600">
+              <p lang={factCheck.lang} className="mt-4 hyphens-auto text-justify text-lg leading-8 text-gray-600 sm:text-xl sm:leading-9">
                 {factCheck.excerpt}
               </p>
 
-              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
+              {/* Signature : auteur, date, temps de lecture */}
+              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-gray-200 py-3 text-sm text-gray-500">
+                {factCheck.verifiedBy && (
+                  <>
+                    <span>
+                      {c.by} <span className="font-semibold text-gray-900">{factCheck.verifiedBy}</span>
+                    </span>
+                    <span aria-hidden="true">•</span>
+                  </>
+                )}
                 <time dateTime={factCheck.publishedAt}>{formatDate(factCheck.publishedAt)}</time>
                 {factCheck.updatedAt && (
                   <>
@@ -210,316 +216,237 @@ export default function VerificationDetailPage() {
                 <span aria-hidden="true">•</span>
                 <span>{c.readingTime(readingMinutes)}</span>
               </p>
-            </div>
+            </header>
 
             {factCheck.image && (
-              <figure lang={factCheck.lang}>
-                <div className="overflow-hidden rounded-lg bg-gray-100 shadow-md ring-1 ring-gray-200">
-                  <img
-                    src={factCheck.image}
-                    alt={factCheck.imageAlt}
-                    lang={factCheck.lang}
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 hover:scale-105"
-                  />
-                </div>
+              <figure lang={factCheck.lang} className="mt-8">
+                <img
+                  src={factCheck.image}
+                  alt={factCheck.imageAlt}
+                  lang={factCheck.lang}
+                  className="aspect-[16/9] w-full bg-gray-100 object-cover"
+                />
                 {(factCheck.imageCaption || factCheck.imageCredit) && (
-                  <figcaption className="mt-2 text-xs text-gray-500">
+                  <figcaption className="mt-2 text-xs leading-5 text-gray-500">
                     {factCheck.imageCaption}
                     {factCheck.imageCredit && c.credit(factCheck.imageCredit)}
                   </figcaption>
                 )}
               </figure>
             )}
-          </header>
 
-          {/* Corrections (cahier, sections 24 et 28) : visibles en haut de l'article */}
-          {factCheck.corrections?.map((correction) => (
-            <section key={correction.date} role="note" className="mt-8 rounded-lg border border-amber-300 bg-amber-50 p-5">
-              <h2 className="text-sm font-bold text-amber-900">
-                {correction.kind === "mise-a-jour" ? c.update : c.correction} — {formatDate(correction.date)}
-              </h2>
-              <p lang={factCheck.lang} className="mt-2 text-sm leading-7 text-amber-900">
-                {correction.text}
-              </p>
-              <Link to={ROUTES.politiqueCorrection} className="mt-2 inline-block text-sm font-semibold text-amber-900 underline">
-                {c.correctionPolicy}
-              </Link>
-            </section>
-          ))}
-
-          {/* En bref */}
-          <section
-            aria-label={c.briefLabel}
-            className="relative mt-10 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-700 p-6 text-white sm:p-8"
-          >
-            <span aria-hidden="true" className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[1.5rem] border-white/10" />
-            <div className="relative grid gap-6 md:grid-cols-[1fr_1fr_auto] md:items-center md:gap-10">
-              <div>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.claim}</p>
-                <p lang={factCheck.lang} className="mt-2 text-sm leading-6 text-white/95">
-                  {factCheck.claim}
+            {/* Corrections (cahier, sections 24 et 28) : visibles en haut de l'article */}
+            {factCheck.corrections?.map((correction) => (
+              <section key={correction.date} role="note" className="mt-8 border-s-4 border-amber-400 bg-amber-50 px-5 py-4">
+                <h2 className="text-sm font-bold text-amber-900">
+                  {correction.kind === "mise-a-jour" ? c.update : c.correction} — {formatDate(correction.date)}
+                </h2>
+                <p lang={factCheck.lang} className="mt-2 text-sm leading-7 text-amber-900">
+                  {correction.text}
                 </p>
-              </div>
-              <div>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.evidenceShows}</p>
-                <p lang={factCheck.lang} className="mt-2 line-clamp-4 text-sm leading-6 text-white/95">
-                  {conclusionText}
-                </p>
-              </div>
-              <div className="md:text-center">
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.verdict}</p>
-                <Link
-                  to={ROUTES.verdicts}
-                  title={verdict.description}
-                  className={`pt-pop mt-2 inline-flex h-32 w-32 rounded-full bg-white p-1.5 shadow-xl transition hover:-rotate-6 hover:scale-105 ${verdict.ink}`}
-                >
-                  <VerdictStamp verdict={verdict.key} label={verdict.label} className="h-full w-full" />
+                <Link to={ROUTES.politiqueCorrection} className="mt-2 inline-block text-sm font-semibold text-amber-900 underline">
+                  {c.correctionPolicy}
                 </Link>
+              </section>
+            ))}
+
+            {/* Verdict en tête d'article : tampon, verdict et sa définition */}
+            <aside aria-label={c.verdict} className="mt-8 flex flex-col items-start gap-4 bg-gray-50 p-5 ring-1 ring-gray-200 sm:flex-row sm:items-center sm:gap-5">
+              <Link
+                to={ROUTES.verdicts}
+                title={c.understandVerdicts}
+                className={`pt-pop h-20 w-20 shrink-0 transition hover:-rotate-6 hover:scale-105 sm:h-24 sm:w-24 ${verdict.ink}`}
+              >
+                <VerdictStamp verdict={verdict.key} label={verdict.label} className="h-full w-full" />
+              </Link>
+              <div className="min-w-0">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.verdict}</p>
+                <p className="mt-1 font-display text-xl font-bold text-gray-900">{verdict.label}</p>
+                <p className="mt-1 text-sm leading-6 text-gray-600">{verdict.description}</p>
               </div>
-            </div>
-          </section>
+            </aside>
 
-          {/* Corps de l'article, sur toute la largeur */}
-          <div className="mt-12">
-            <div className="min-w-0 space-y-12">
+            {/* Corps de l'article */}
+            <div lang={factCheck.lang} className="mt-8 space-y-8 hyphens-auto text-justify text-[1.125rem] leading-8 text-gray-800">
               {/* Ce qui est affirmé */}
-              <Reveal as="section">
+              <section>
                 <Heading id="affirmation">{c.claim}</Heading>
-                <div className="relative mt-6 overflow-hidden rounded-xl bg-gray-50 p-7 ring-1 ring-gray-200 sm:p-9">
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-6 right-6 select-none font-serif text-[9rem] leading-none text-brand-red/10"
-                  >
-                    “
-                  </span>
-                  <p lang={factCheck.lang} className="relative font-display text-xl font-medium leading-8 text-gray-900">
-                    {factCheck.claim}
+                <blockquote className="mt-4 border-s-4 border-gray-900 ps-5 font-display text-xl font-medium leading-8 text-gray-900">
+                  {factCheck.claim}
+                </blockquote>
+                {post && (
+                  <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 ps-6 text-sm text-gray-500">
+                    <span className="font-medium text-gray-700">{post.platform}</span>
+                    {post.author && <span>{post.author}</span>}
+                    {post.publishedAt && <span>{formatDate(post.publishedAt)}</span>}
+                    {post.deleted && <span className="font-medium text-amber-800">{c.postDeleted}</span>}
+                    {post.url && !post.deleted && (
+                      <a
+                        href={post.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-1 font-semibold text-gray-900 underline underline-offset-4 hover:text-brand-red"
+                      >
+                        {c.seePost} <ExternalIcon />
+                      </a>
+                    )}
+                    {post.archiveUrl && (
+                      <a
+                        href={post.archiveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-1 font-semibold text-gray-900 underline underline-offset-4 hover:text-brand-red"
+                      >
+                        {c.archive(post.archivedAt && formatDate(post.archivedAt))} <ExternalIcon />
+                      </a>
+                    )}
                   </p>
-
-                  {post && (
-                    <ul className="relative mt-6 flex flex-wrap gap-2 text-xs">
-                      <li className="rounded-full bg-white px-3 py-1.5 font-medium text-gray-700 ring-1 ring-gray-200">{post.platform}</li>
-                      {post.author && (
-                        <li className="rounded-full bg-white px-3 py-1.5 text-gray-700 ring-1 ring-gray-200">{post.author}</li>
-                      )}
-                      {post.publishedAt && (
-                        <li className="rounded-full bg-white px-3 py-1.5 text-gray-700 ring-1 ring-gray-200">
-                          {formatDate(post.publishedAt)}
-                        </li>
-                      )}
-                      {post.deleted && (
-                        <li className="rounded-full bg-amber-100 px-3 py-1.5 font-medium text-amber-900">{c.postDeleted}</li>
-                      )}
-                      {post.url && !post.deleted && (
-                        <li>
-                          <a
-                            href={post.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-3 py-1.5 font-semibold text-white transition hover:bg-brand-red"
-                          >
-                            {c.seePost} <ExternalIcon />
-                          </a>
-                        </li>
-                      )}
-                      {post.archiveUrl && (
-                        <li>
-                          <a
-                            href={post.archiveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-brand-red ring-1 ring-brand-red/40 transition hover:bg-brand-red hover:text-white"
-                          >
-                            {c.archive(post.archivedAt && formatDate(post.archivedAt))} <ExternalIcon />
-                          </a>
-                        </li>
-                      )}
-                    </ul>
-                  )}
-                </div>
-              </Reveal>
+                )}
+              </section>
 
               {/* Contexte */}
-              <Reveal as="section">
+              <section>
                 <Heading id="contexte">{c.context}</Heading>
-                <RichText html={factCheck.context} lang={factCheck.lang} withDropCap className="mt-5 text-base leading-8 text-gray-700" />
-              </Reveal>
+                <RichText html={factCheck.context} lang={factCheck.lang} className="mt-4 text-[1.125rem] leading-8 text-gray-800" />
+              </section>
 
               {/* Démarche de vérification */}
-              <Reveal as="section">
+              <section>
                 <Heading id="verification">{c.howWeChecked}</Heading>
-                <ol lang={factCheck.lang} className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {factCheck.process.map((step, index) => (
-                    <li key={step} className={`group ${card} hover:-translate-y-1 hover:bg-white hover:shadow-lg`}>
-                      <span className="font-display text-4xl font-extrabold text-gray-300 transition-colors duration-300 group-hover:text-brand-red">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <p className="mt-2 text-sm leading-6 text-gray-700">{step}</p>
+                <ol className="mt-4 list-decimal space-y-3 ps-6 marker:font-bold marker:text-gray-400">
+                  {factCheck.process.map((step) => (
+                    <li key={step} className="ps-2">
+                      {step}
                     </li>
                   ))}
                 </ol>
-              </Reveal>
+              </section>
 
-              {/* Preuves */}
+              {/* Preuves : images dans le fil du texte */}
               {factCheck.evidence && factCheck.evidence.length > 0 && (
-                <Reveal as="section">
+                <section>
                   <Heading id="preuves">{c.evidence}</Heading>
-                  <div lang={factCheck.lang} className="mt-6 grid gap-5 sm:grid-cols-2">
+                  <div className="mt-4 space-y-8">
                     {factCheck.evidence.map((item) => (
-                      <figure
-                        key={item.caption}
-                        className="group overflow-hidden rounded-lg bg-gray-50 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-                      >
-                        {item.image && <img src={item.image} alt={item.alt} className="aspect-video w-full object-cover" loading="lazy" />}
-                        <figcaption className="p-4 text-xs leading-5 text-gray-600">
-                          <span className="font-semibold text-gray-900">{item.caption}</span>
-                          <span className="block">{c.evidenceSource(item.source)}</span>
-                          {item.credit && <span className="block">{c.evidenceCredit(item.credit)}</span>}
-                          {item.date && <span className="block">{formatDate(item.date)}</span>}
+                      <figure key={item.caption}>
+                        {item.image && <img src={item.image} alt={item.alt} className="w-full bg-gray-100" loading="lazy" />}
+                        <figcaption className="mt-2 text-sm leading-6 text-gray-600">
+                          <span className="font-semibold text-gray-900">{item.caption}</span>{" "}
+                          <span className="text-gray-500">
+                            {[c.evidenceSource(item.source), item.credit && c.evidenceCredit(item.credit), item.date && formatDate(item.date)]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
                         </figcaption>
                       </figure>
                     ))}
                   </div>
-                </Reveal>
+                </section>
               )}
 
               {/* Contact avec l'auteur de l'affirmation (cahier, section 22) */}
               {factCheck.contact && (
-                <Reveal as="section">
+                <section>
                   <Heading id="reponse">{c.response}</Heading>
-                  <p className={`mt-6 text-sm leading-7 text-gray-700 ${card}`}>
+                  <p className="mt-4">
                     {factCheck.contact.response
                       ? c.responseReceived(factCheck.contact.party, factCheck.contact.response)
-                      : c.responseMissing(
-                          factCheck.contact.party,
-                          factCheck.contact.contactedAt && formatDate(factCheck.contact.contactedAt),
-                        )}
+                      : c.responseMissing(factCheck.contact.party, factCheck.contact.contactedAt && formatDate(factCheck.contact.contactedAt))}
                   </p>
-                </Reveal>
+                </section>
               )}
 
-              {/* Sources utilisées */}
-              <Reveal as="section">
+              {/* Conclusion */}
+              <section>
+                <Heading id="conclusion">{c.conclusion}</Heading>
+                <RichText html={factCheck.conclusion} lang={factCheck.lang} className="mt-4 text-[1.125rem] leading-8 text-gray-800" />
+                <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
+                  <span className={`inline-flex rounded-full px-4 py-1.5 font-bold ${verdict.className}`}>{c.verdictLabel(verdict.label)}</span>
+                  <Link to={ROUTES.verdicts} className="font-semibold text-gray-700 underline underline-offset-4 hover:text-brand-red">
+                    {c.understandVerdicts}
+                  </Link>
+                </p>
+              </section>
+
+              {/* Sources utilisées : liste numérotée, en fin d'article */}
+              <section>
                 <Heading id="sources">{c.sources}</Heading>
-                <ul
-                  lang={factCheck.lang}
-                  className="mt-6 divide-y divide-gray-200 overflow-hidden rounded-lg bg-white ring-1 ring-gray-200"
-                >
-                  {factCheck.sources.map((source) => {
-                    const content = (
-                      <>
-                        <span className="min-w-0">
-                          <span className="block text-sm font-semibold text-gray-900 group-hover:text-brand-red">{source.label}</span>
-                          {source.interest && (
-                            <span className="mt-0.5 block text-xs text-gray-500">{c.sourceInterest(source.interest)}</span>
-                          )}
-                        </span>
-                        <span className="flex shrink-0 items-center gap-3 text-xs text-gray-500">
-                          {source.type && (
-                            <span className="rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-700">
-                              {c.sourceTypes[source.type]}
-                            </span>
-                          )}
-                          {source.url && <ExternalIcon />}
-                        </span>
-                      </>
-                    );
-                    return (
-                      <li key={source.label}>
-                        {source.url ? (
-                          <a
-                            href={source.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-gray-50"
-                          >
-                            {content}
-                          </a>
-                        ) : (
-                          <div className="group flex items-center justify-between gap-4 px-5 py-4">{content}</div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                <ol className="mt-4 list-decimal space-y-2 ps-6 text-[0.95rem] leading-7 marker:text-gray-400">
+                  {factCheck.sources.map((source) => (
+                    <li key={source.label} className="ps-2">
+                      {source.url ? (
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group inline-flex items-baseline gap-1 font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 hover:text-brand-red hover:decoration-brand-red"
+                        >
+                          {source.label}
+                        </a>
+                      ) : (
+                        <span className="font-medium text-gray-900">{source.label}</span>
+                      )}
+                      {source.type && <span className="text-gray-500"> — {c.sourceTypes[source.type]}</span>}
+                      {source.interest && <span className="block text-xs text-gray-500">{c.sourceInterest(source.interest)}</span>}
+                    </li>
+                  ))}
+                </ol>
                 <Link to={ROUTES.sources} className="mt-4 inline-block text-sm font-semibold text-brand-red hover:underline">
                   {c.howWeChooseSources}
                 </Link>
-              </Reveal>
-
-              {/* Conclusion */}
-              <Reveal as="section">
-                <Heading id="conclusion">{c.conclusion}</Heading>
-                <div className="relative mt-6 overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 to-gray-700 p-7 text-white shadow-lg sm:p-9">
-                  <span aria-hidden="true" className="absolute -bottom-16 -right-10 h-52 w-52 rounded-full border-[1.375rem] border-white/10" />
-                  <RichText html={factCheck.conclusion} lang={factCheck.lang} className="relative text-lg leading-8 text-white/95" />
-                  <p className="relative mt-6 flex flex-wrap items-center gap-3">
-                    <span className={`inline-flex rounded-full px-5 py-2 text-sm font-bold ${verdict.className}`}>
-                      {c.verdictLabel(verdict.label)}
-                    </span>
-                    <Link to={ROUTES.verdicts} className="text-sm font-semibold text-white underline underline-offset-4 hover:opacity-80">
-                      {c.understandVerdicts}
-                    </Link>
-                  </p>
-                  <p className="relative mt-3 text-sm leading-6 text-white/75">{verdict.description}</p>
-                </div>
-              </Reveal>
+              </section>
             </div>
 
-            {/* Fin de l'article : auteurs, partage, signalement */}
-            <section aria-label={c.sideLabel} className="mt-12 grid gap-5 border-t border-gray-200 pt-10 md:grid-cols-3">
-              <div className={card}>
+            {/* Fin de l'article : équipe, partage, signalement */}
+            <footer aria-label={c.sideLabel} className="mt-12 space-y-6 border-t border-gray-200 pt-8">
+              <div>
                 <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.teamTitle}</p>
-                <dl className="mt-3 space-y-3">
+                <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
                   {team.map((member) => (
-                    <div key={member.role} className="flex items-center justify-between gap-3 text-sm">
+                    <div key={member.role}>
                       <dt className="text-gray-500">{member.role}</dt>
-                      <dd className="text-right font-semibold text-gray-900">{member.name}</dd>
+                      <dd className="font-semibold text-gray-900">{member.name}</dd>
                     </div>
                   ))}
                 </dl>
-                <Link to={ROUTES.equipe} className="mt-4 inline-block text-sm font-semibold text-brand-red hover:underline">
+                <Link to={ROUTES.equipe} className="mt-3 inline-block text-sm font-semibold text-brand-red hover:underline">
                   {c.seeTeam}
                 </Link>
               </div>
 
-              <div className={card}>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.share}</p>
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-gray-900 px-3 py-2 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-gray-700 hover:shadow-md"
-                >
-                  <i className={`fa-solid ${copied ? "fa-check" : "fa-link"} text-xs`} aria-hidden="true" />
-                  {copied ? c.linkCopied : c.copyLink}
-                </button>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="flex flex-col gap-4 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="me-1 text-sm font-semibold text-gray-700">{c.share}</span>
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="inline-flex items-center gap-2 rounded-full bg-gray-900 px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-gray-700"
+                  >
+                    <i className={`fa-solid ${copied ? "fa-check" : "fa-link"} text-xs`} aria-hidden="true" />
+                    {copied ? c.linkCopied : c.copyLink}
+                  </button>
                   {shareLinks.map((link) => (
                     <a
                       key={link.label}
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full bg-white px-3 py-2 text-center text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition hover:-translate-y-0.5 hover:bg-gray-900 hover:text-white hover:shadow-md"
+                      className="rounded-full px-3.5 py-1.5 text-sm font-medium text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-900 hover:text-white"
                     >
                       {link.label}
                     </a>
                   ))}
                 </div>
-              </div>
-
-              <div className={`${card} flex flex-col`}>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{c.errorTitle}</p>
-                <p className="mt-3 text-sm leading-6 text-gray-600">{c.errorText}</p>
                 <Link
                   to={`${ROUTES.signalerErreur}?url=${encodedUrl}`}
-                  className="mt-auto inline-flex w-fit items-center gap-2 pt-4 text-sm font-semibold text-brand-red hover:underline"
+                  title={c.errorText}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-brand-red hover:underline"
                 >
                   <i className="fa-solid fa-flag text-xs" aria-hidden="true" />
                   {c.reportError}
                 </Link>
               </div>
-            </section>
+            </footer>
           </div>
 
           {/* Autres vérifications */}
@@ -539,9 +466,9 @@ export default function VerificationDetailPage() {
                     <Reveal as="li" key={item.slug} delay={index * 80}>
                       <Link
                         to={`${ROUTES.verifications}/${item.slug}`}
-                        className="group flex h-full flex-col rounded-lg bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
+                        className="group flex h-full flex-col bg-gray-50 p-3 ring-1 ring-gray-100 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl"
                       >
-                        <span className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-brand-light">
+                        <span className="relative block aspect-[16/10] overflow-hidden bg-brand-light">
                           <CardVisual
                             image={item.image}
                             thematique={item.thematique}
