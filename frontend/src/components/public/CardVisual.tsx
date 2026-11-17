@@ -1,8 +1,12 @@
+import { useEditorialVocabulary } from "../../constants/editorial";
+import VerdictStamp from "./VerdictStamp";
+
 /* ================================================================== */
 /* Image d'une carte de vérification                                   */
 /* ------------------------------------------------------------------ */
 /* Affiche l'image de l'article ou, à défaut, un visuel gris sobre     */
-/* (icône de la thématique et nom du site) au lieu d'un cadre vide.     */
+/* (tampon du verdict, ou icône de la thématique et nom du site) au    */
+/* lieu d'un cadre vide.                                               */
 /* Le parent fixe la taille (aspect-*, h-*, w-*) et l'arrondi.          */
 /* ================================================================== */
 
@@ -29,6 +33,7 @@ export default function CardVisual({
   alt = "",
   lang,
   thematique,
+  verdict,
   compact = false,
   imageClassName = "",
 }: {
@@ -36,14 +41,18 @@ export default function CardVisual({
   alt?: string;
   lang?: string;
   thematique?: string;
+  /** Clé du verdict : sans image, le visuel affiche le tampon du verdict. */
+  verdict?: string;
   /** Petite vignette : icône seule, sans le nom du site. */
   compact?: boolean;
   /** Effet de survol de l'image (zoom), transmis tel quel. */
   imageClassName?: string;
 }) {
+  const { verdictsByKey } = useEditorialVocabulary();
   if (image) {
     return <img src={image} alt={alt} lang={lang} loading="lazy" className={`h-full w-full object-cover ${imageClassName}`} />;
   }
+  const stamp = !compact && verdict ? verdictsByKey[verdict] : undefined;
   return (
     <span
       aria-hidden="true"
@@ -51,13 +60,24 @@ export default function CardVisual({
     >
       <span className="absolute -right-8 -top-8 h-32 w-32 rounded-full border-[1.25rem] border-white/40" />
       <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full bg-white/30" />
-      <i
-        className={`fa-solid ${thematiqueIcon(thematique)} relative text-gray-500 transition-transform duration-500 group-hover:scale-110 ${
-          compact ? "text-xl" : "text-4xl"
-        }`}
-      />
-      {!compact && (
-        <span className="relative font-display text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">SaoCheck</span>
+      {stamp ? (
+        <VerdictStamp
+          verdict={stamp.key}
+          label={stamp.label}
+          title=""
+          className={`relative h-[62%] max-h-36 w-auto transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105 ${stamp.ink}`}
+        />
+      ) : (
+        <>
+          <i
+            className={`fa-solid ${thematiqueIcon(thematique)} relative text-gray-500 transition-transform duration-500 group-hover:scale-110 ${
+              compact ? "text-xl" : "text-4xl"
+            }`}
+          />
+          {!compact && (
+            <span className="relative font-display text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">SaoCheck</span>
+          )}
+        </>
       )}
     </span>
   );

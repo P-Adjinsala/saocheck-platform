@@ -6,9 +6,6 @@ import ReadingProgress from "../../components/public/ReadingProgress";
 import RichText from "../../components/public/RichText";
 import { ArrowUpRightIcon } from "../../components/public/ui";
 import usePageTitle from "../../components/public/usePageTitle";
-import { ROUTES } from "../../constants/editorial";
-import { usePortalCommon } from "../../content/public/common";
-import { activitesContent } from "../../content/public/activites";
 import { activityPath } from "../../data/activities";
 import { useFormatDate, useLocalized } from "../../i18n/localized";
 import { ARTICLE_TYPES, usePublishedPublication, usePublishedPublications } from "../../services/publicPublications";
@@ -18,8 +15,6 @@ import { ARTICLE_TYPES, usePublishedPublication, usePublishedPublications } from
 export default function PublicationPage() {
   const { slug } = useParams<{ slug: string }>();
   const c = useLocalized(publishedArticlesContent);
-  const activities = useLocalized(activitesContent);
-  const common = usePortalCommon();
   const formatDate = useFormatDate();
   const query = usePublishedPublication(slug ?? null);
   const list = usePublishedPublications(ARTICLE_TYPES);
@@ -45,19 +40,6 @@ export default function PublicationPage() {
       <ReadingProgress />
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
-          <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">
-              {common.home}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to={ROUTES.activites} className="hover:text-brand-red">
-              {activities.title}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to={activityPath("publications")} className="hover:text-brand-red">
-              {c.allPublications}
-            </Link>
-          </nav>
 
           <div>
             <article lang={publication.lang} className="min-w-0">

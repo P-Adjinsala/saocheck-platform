@@ -195,15 +195,6 @@ export default function SoumettreInformationPage() {
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,24rem)_1fr] lg:gap-10">
             {/* Texte */}
             <div className="lg:sticky lg:top-24">
-              <nav aria-label={common.breadcrumb} className="mb-4 flex flex-wrap gap-2 text-xs text-gray-500">
-                <Link to={ROUTES.home} className="hover:text-brand-red">
-                  {common.home}
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span>{common.sections.participate}</span>
-                <span aria-hidden="true">/</span>
-                <span className="text-gray-800">{c.title}</span>
-              </nav>
 
               <p className="text-xs font-semibold uppercase tracking-widest text-gray-500">{c.eyebrow}</p>
               <h1 className="mt-2 font-display text-3xl font-light leading-tight text-gray-900 sm:text-4xl">

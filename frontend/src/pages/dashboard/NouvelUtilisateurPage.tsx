@@ -290,15 +290,6 @@ function MemberForm({ id, existing }: { id?: string; existing?: Member }) {
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
           <PageHeader
-            breadcrumb={
-              <>
-                <button type="button" onClick={() => navigate("/administration")} className="transition hover:text-gray-900">
-                  {tr("administration.title", "Console d'administration")}
-                </button>
-                <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
-                <span className="text-gray-800">{isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}</span>
-              </>
-            }
             title={isEdit ? tr("member.editTitle", "Modifier un membre") : tr("member.newTitle", "Ajouter un membre")}
             subtitle={
               isEdit

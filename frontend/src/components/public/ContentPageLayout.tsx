@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ROUTES } from "../../constants/editorial";
 import { usePortalCommon, type PortalCommon } from "../../content/public/common";
 import PublicLayout from "./PublicLayout";
 import { Reveal } from "./motion";
@@ -159,15 +158,6 @@ export default function ContentPageLayout({
     <PublicLayout>
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
-          <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">
-              {common.home}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span>{sectionLabel}</span>
-            <span aria-hidden="true">/</span>
-            <span className="text-gray-800">{title}</span>
-          </nav>
 
           {/* Bandeau titre (identique aux rubriques À propos et Comment nous travaillons) */}
           <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">

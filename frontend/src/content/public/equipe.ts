@@ -13,6 +13,12 @@ export type EquipeContent = {
   teamTitle: string;
   filterLabel: string;
   allTeam: string;
+  /** Mise en avant d'un membre et liste de toute l'équipe. */
+  teamIntro: string;
+  highlightsTitle: string;
+  membersSubtitle: string;
+  showProfile: string;
+  profileShown: string;
   processTitle: string;
   processSubtitle: string;
   /** Rôle de chaque niveau de responsabilité, du fact-checker à la rédaction en chef. */
@@ -33,6 +39,11 @@ export const equipeContent: Localized<EquipeContent> = {
     teamTitle: "Notre équipe",
     filterLabel: "Filtrer par rôle",
     allTeam: "Toute l'équipe",
+    teamIntro: "Journalistes, vérificateurs et formateurs : les personnes qui recherchent les preuves, relisent et publient chaque vérification.",
+    highlightsTitle: "En bref",
+    membersSubtitle: "Cliquez sur un membre pour afficher sa présentation complète.",
+    showProfile: "Voir le profil",
+    profileShown: "Profil affiché",
     processTitle: "De la vérification à la publication",
     processSubtitle: "Chaque vérification passe par trois niveaux de responsabilité avant d'être mise en ligne.",
     roleDescriptions: {
@@ -54,6 +65,11 @@ export const equipeContent: Localized<EquipeContent> = {
     teamTitle: "Our team",
     filterLabel: "Filter by role",
     allTeam: "Whole team",
+    teamIntro: "Journalists, fact-checkers and trainers: the people who look for evidence, review and publish every fact-check.",
+    highlightsTitle: "At a glance",
+    membersSubtitle: "Click a team member to see their full profile.",
+    showProfile: "View profile",
+    profileShown: "Profile shown",
     processTitle: "From fact-check to publication",
     processSubtitle: "Every fact-check goes through three levels of responsibility before it goes online.",
     roleDescriptions: {
@@ -75,6 +91,11 @@ export const equipeContent: Localized<EquipeContent> = {
     teamTitle: "فريقنا",
     filterLabel: "التصفية حسب الدور",
     allTeam: "الفريق كاملًا",
+    teamIntro: "صحفيون ومدققو معلومات ومدرّبون: الأشخاص الذين يبحثون عن الأدلة ويراجعون كل تحقق وينشرونه.",
+    highlightsTitle: "باختصار",
+    membersSubtitle: "انقر على أحد الأعضاء لعرض تعريفه الكامل.",
+    showProfile: "عرض التعريف",
+    profileShown: "التعريف المعروض",
     processTitle: "من التحقق إلى النشر",
     processSubtitle: "يمرّ كل تحقق بثلاثة مستويات من المسؤولية قبل نشره.",
     roleDescriptions: {

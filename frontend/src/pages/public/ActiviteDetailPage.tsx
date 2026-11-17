@@ -5,7 +5,6 @@ import PublicLayout from "../../components/public/PublicLayout";
 import { ArrowUpRightIcon, PillLink } from "../../components/public/ui";
 import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES } from "../../constants/editorial";
-import { usePortalCommon } from "../../content/public/common";
 import { activitesContent } from "../../content/public/activites";
 import { activityPath, useActivityCategories } from "../../data/activities";
 import { useLocalized } from "../../i18n/localized";
@@ -17,8 +16,7 @@ import PortalIcon from "../../components/ui/PortalIcon";
 // Même cadre que les rubriques du site : carte blanche sur fond gris et bandeau titre.
 export default function ActiviteDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { title, detail, contactCta } = useLocalized(activitesContent);
-  const common = usePortalCommon();
+  const { detail, contactCta } = useLocalized(activitesContent);
   const activityCategories = useActivityCategories();
   const category = activityCategories.find((item) => item.slug === slug);
   // Catégorie « Publications » : les articles et rapports publiés depuis le tableau de bord.
@@ -36,17 +34,6 @@ export default function ActiviteDetailPage() {
     <PublicLayout>
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
-          <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">
-              {common.home}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to={ROUTES.activites} className="hover:text-brand-red">
-              {title}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-gray-800">{category.title}</span>
-          </nav>
 
           {/* Bandeau titre */}
           <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">

@@ -148,13 +148,6 @@ export default function SignalerErreurPage() {
             <span aria-hidden="true" className="pt-float absolute -bottom-24 -right-10 h-64 w-64 rounded-full bg-black/10" />
 
             <div className="relative">
-              <nav aria-label={common.breadcrumb} className="flex flex-wrap gap-2 text-xs text-white/75">
-                <Link to={ROUTES.home} className="hover:text-white">
-                  {common.home}
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span className="text-white">{c.title}</span>
-              </nav>
             </div>
 
             <div className="relative my-5">

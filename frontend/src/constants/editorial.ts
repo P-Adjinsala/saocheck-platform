@@ -38,6 +38,7 @@ export type Verdict = {
   label: string;
   className: string;
   solid: string; // couleur pleine, pour les remplissages au survol
+  ink: string; // encre du tampon de verdict (components/public/VerdictStamp)
   description: string;
 };
 
@@ -49,14 +50,14 @@ export type Thematique = {
 /* Les 8 verdicts officiels (cahier, section 9). Aucun autre libellé n'est autorisé.
  * Les couleurs sont communes à toutes les langues ; les libellés et définitions sont traduits plus bas. */
 const VERDICT_STYLES = [
-  { key: "vrai", className: "bg-green-100 text-green-800", solid: "bg-green-600" },
-  { key: "faux", className: "bg-red-100 text-red-800", solid: "bg-red-600" },
-  { key: "trompeur", className: "bg-orange-100 text-orange-800", solid: "bg-orange-500" },
-  { key: "non-prouve", className: "bg-gray-200 text-gray-800", solid: "bg-gray-600" },
-  { key: "hors-contexte", className: "bg-yellow-100 text-yellow-800", solid: "bg-yellow-600" },
-  { key: "satire", className: "bg-purple-100 text-purple-800", solid: "bg-purple-600" },
-  { key: "exagere", className: "bg-amber-100 text-amber-800", solid: "bg-amber-600" },
-  { key: "sous-estime", className: "bg-blue-100 text-blue-800", solid: "bg-blue-600" },
+  { key: "vrai", className: "bg-green-100 text-green-800", solid: "bg-green-600", ink: "text-green-700" },
+  { key: "faux", className: "bg-red-100 text-red-800", solid: "bg-red-600", ink: "text-red-700" },
+  { key: "trompeur", className: "bg-orange-100 text-orange-800", solid: "bg-orange-500", ink: "text-orange-600" },
+  { key: "non-prouve", className: "bg-gray-200 text-gray-800", solid: "bg-gray-600", ink: "text-gray-600" },
+  { key: "hors-contexte", className: "bg-yellow-100 text-yellow-800", solid: "bg-yellow-600", ink: "text-yellow-700" },
+  { key: "satire", className: "bg-purple-100 text-purple-800", solid: "bg-purple-600", ink: "text-purple-700" },
+  { key: "exagere", className: "bg-amber-100 text-amber-800", solid: "bg-amber-600", ink: "text-orange-800" },
+  { key: "sous-estime", className: "bg-blue-100 text-blue-800", solid: "bg-blue-600", ink: "text-blue-700" },
 ] as const;
 
 export type VerdictKey = (typeof VERDICT_STYLES)[number]["key"];
