@@ -26,6 +26,15 @@ export type ActivitesContent = {
   partnershipText: string;
   partnershipCta: string;
   pressCard: LinkCard;
+  /** Section « Témoignages » (pages des activités). */
+  testimonials: {
+    pill: string;
+    title: string;
+    titleMuted: string;
+    intro: string;
+    emptyText: string;
+    cta: string;
+  };
   detail: {
     notFoundTitle: string;
     notFoundText: string;
@@ -61,6 +70,15 @@ export const activitesContent: Localized<ActivitesContent> = {
     partnershipText: "Proposez un partenariat, une formation ou une action de sensibilisation avec SaoCheck.",
     partnershipCta: "Proposer un partenariat",
     pressCard: { title: "Presse & partenariats", text: "Journalistes, médias et institutions : écrivez-nous." },
+    testimonials: {
+      pill: "Témoignages",
+      title: "Ils ont participé à nos activités",
+      titleMuted: "et partagent leur expérience",
+      intro: "Journalistes, étudiants, enseignants, élèves : ce qu'ils retiennent de nos formations et de nos séances.",
+      emptyText:
+        "Vous avez participé à une formation ou à une séance de sensibilisation SaoCheck ? Votre retour nous aide à améliorer nos activités et pourra être publié ici, avec votre accord.",
+      cta: "Partager mon expérience",
+    },
     detail: {
       notFoundTitle: "Activité introuvable",
       notFoundText: "Cette page n'existe pas ou n'est plus disponible.",
@@ -94,6 +112,15 @@ export const activitesContent: Localized<ActivitesContent> = {
     partnershipText: "Propose a partnership, a training course or an awareness-raising activity with SaoCheck.",
     partnershipCta: "Propose a partnership",
     pressCard: { title: "Press & partnerships", text: "Journalists, media and institutions: write to us." },
+    testimonials: {
+      pill: "Testimonials",
+      title: "They took part in our activities",
+      titleMuted: "and share their experience",
+      intro: "Journalists, students, teachers, pupils: what they take away from our training and sessions.",
+      emptyText:
+        "Did you attend a SaoCheck training or awareness session? Your feedback helps us improve our activities and may be published here, with your consent.",
+      cta: "Share my experience",
+    },
     detail: {
       notFoundTitle: "Activity not found",
       notFoundText: "This page does not exist or is no longer available.",
@@ -126,6 +153,15 @@ export const activitesContent: Localized<ActivitesContent> = {
     partnershipText: "اقترح شراكة أو تدريبًا أو نشاطًا توعويًا مع SaoCheck.",
     partnershipCta: "اقترح شراكة",
     pressCard: { title: "الصحافة والشراكات", text: "صحفيون ووسائل إعلام ومؤسسات: راسلونا." },
+    testimonials: {
+      pill: "شهادات",
+      title: "شاركوا في أنشطتنا",
+      titleMuted: "ويروون تجربتهم",
+      intro: "صحفيون وطلاب ومعلمون وتلاميذ: ما يحتفظون به من دوراتنا وجلساتنا.",
+      emptyText:
+        "هل شاركت في دورة تدريبية أو جلسة توعية مع SaoCheck؟ تساعدنا ملاحظاتك على تحسين أنشطتنا، ويمكن نشرها هنا بموافقتك.",
+      cta: "شارك تجربتك",
+    },
     detail: {
       notFoundTitle: "النشاط غير موجود",
       notFoundText: "هذه الصفحة غير موجودة أو لم تعد متاحة.",
