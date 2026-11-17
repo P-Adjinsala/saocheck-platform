@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * En-tête commun des pages du tableau de bord : (fil d'Ariane) · petit titre · titre · une ligne d'explication,
+ * En-tête commun des pages du tableau de bord : petit titre · titre · une ligne d'explication,
  * actions à droite. Un seul modèle pour toutes les pages, sans bandeau coloré.
  *
  * Sur téléphone, la barre du haut affiche déjà le nom de la page : le titre reste lisible par les lecteurs
@@ -11,7 +11,6 @@ export default function PageHeader({
   title,
   subtitle,
   kicker,
-  breadcrumb,
   meta,
   actions,
 }: {
@@ -19,8 +18,6 @@ export default function PageHeader({
   subtitle?: ReactNode;
   /** Petit titre au-dessus (rubrique). */
   kicker?: ReactNode;
-  /** Fil d'Ariane (pages secondaires : Lier une source, Ajouter un membre…). */
-  breadcrumb?: ReactNode;
   /** Informations courtes sous l'explication (état, date, moteur d'analyse…). */
   meta?: ReactNode;
   /** Boutons à droite (à gauche, sous le texte, sur petit écran). */
@@ -29,11 +26,6 @@ export default function PageHeader({
   return (
     <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        {breadcrumb && (
-          <nav aria-label="Fil d'Ariane" className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-gray-500">
-            {breadcrumb}
-          </nav>
-        )}
         {kicker && <p className="text-xs font-bold uppercase tracking-widest text-gray-500 max-sm:hidden">{kicker}</p>}
         <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 max-sm:sr-only md:text-4xl">
           {title}

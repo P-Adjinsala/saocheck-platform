@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ROUTES } from "../../../constants/editorial";
 import { usePortalCommon } from "../../../content/public/common";
 import PublicLayout from "../PublicLayout";
 import { Reveal } from "../motion";
@@ -21,23 +20,28 @@ export function SectionTitle({ title, subtitle }: { title: string; subtitle?: st
 
 /**
  * Cadre commun des rubriques du site (À propos, Comment nous travaillons) :
- * fil d'Ariane, bandeau titre, navigation de la rubrique, contenu, puis tuiles vers les autres pages.
+ * bandeau titre, navigation de la rubrique (facultative), contenu, puis tuiles vers les autres pages.
  */
 export default function SectionShell({
   eyebrow,
-  parent,
   pages,
   title,
   subtitle,
   children,
+  sectionNav = true,
+  banner = "light",
 }: {
   eyebrow: string;
-  parent: { label: string; to: string };
   pages: SectionPage[];
   title: string;
   subtitle: string;
   children: ReactNode;
+  /** Boutons vers les autres pages de la rubrique, sous le bandeau. */
+  sectionNav?: boolean;
+  /** Bandeau gris clair (par défaut) ou gris foncé. */
+  banner?: "light" | "dark";
 }) {
+  const dark = banner === "dark";
   const { pathname } = useLocation();
   const common = usePortalCommon();
   const others = pages.filter((page) => page.to !== pathname);
@@ -47,57 +51,61 @@ export default function SectionShell({
     <PublicLayout>
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
-          <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">
-              {common.home}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to={parent.to} className="hover:text-brand-red">
-              {parent.label}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-gray-800">{title}</span>
-          </nav>
-
           {/* Bandeau titre */}
-          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
+          <header
+            className={`relative overflow-hidden rounded-xl px-6 py-12 text-center sm:py-16 ${
+              dark ? "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700" : "bg-brand-light"
+            }`}
+          >
             <span
               aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
+              className={`pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] ${dark ? "border-white/10" : "border-white/70"}`}
             />
-            <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
+            <span
+              aria-hidden="true"
+              className={`pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full ${dark ? "bg-white/5" : "bg-white/60"}`}
+            />
             <span className="pt-rise relative inline-flex rounded-full bg-white px-4 py-1 text-xs font-semibold text-brand-red shadow-sm">
               {eyebrow}
             </span>
-            <h1 className="pt-rise relative mx-auto mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+            <h1
+              className={`pt-rise relative mx-auto mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl ${dark ? "text-white" : "text-gray-900"}`}
+            >
               {title}
             </h1>
-            <p className="pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600" style={{ animationDelay: ".15s" }}>
+            <p
+              className={`pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 ${dark ? "text-gray-300" : "text-gray-600"}`}
+              style={{ animationDelay: ".15s" }}
+            >
               {subtitle}
             </p>
           </header>
 
           {/* Navigation de la rubrique */}
-          <nav
-            aria-label={common.sectionPages(eyebrow)}
-            className="mt-6 flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:justify-center lg:overflow-visible"
-          >
-            {pages.map((page) => {
-              const active = page.to === pathname;
-              return (
-                <Link
-                  key={page.to}
-                  to={page.to}
-                  aria-current={active ? "page" : undefined}
-                  className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition duration-300 ${
-                    active ? "bg-gray-900 text-white shadow-lg" : "bg-gray-100 text-gray-700 hover:-translate-y-0.5 hover:bg-gray-200"
-                  }`}
-                >
-                  {page.label}
-                </Link>
-              );
-            })}
-          </nav>
+          {sectionNav && (
+            <nav
+              aria-label={common.sectionPages(eyebrow)}
+              className="mt-6 flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:justify-center lg:overflow-visible"
+            >
+              {pages.map((page) => {
+                const active = page.to === pathname;
+                return (
+                  <Link
+                    key={page.to}
+                    to={page.to}
+                    aria-current={active ? "page" : undefined}
+                    className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold transition duration-300 ${
+                      active
+                        ? "bg-gray-900 text-white shadow-lg"
+                        : "bg-gray-100 text-gray-700 hover:-translate-y-0.5 hover:bg-gray-200"
+                    }`}
+                  >
+                    {page.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
 
           <div className="mt-12 space-y-16">{children}</div>
 

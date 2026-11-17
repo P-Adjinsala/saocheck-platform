@@ -14,7 +14,6 @@ import SocialIcon from "../../components/ui/SocialIcon";
 import { LOGO_URL } from "../../constants/brand";
 import { ROUTES } from "../../constants/editorial";
 import { activeSocials } from "../../data/contactInfo";
-import { usePortalCommon } from "../../content/public/common";
 import { educationContent } from "../../content/public/education";
 import { MEDIA_CATEGORY_LABELS, readingMinutes, resourcePath, useMediaResources, usePublishedGuide } from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
@@ -167,7 +166,6 @@ export default function EducationGuidePage() {
   const { slug } = useParams<{ slug: string }>();
   const c = useLocalized(educationContent);
   const { guide } = c;
-  const common = usePortalCommon();
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
   const own = mediaResources.find((item) => item.slug === slug && item.blocks.length > 0);
@@ -201,15 +199,6 @@ export default function EducationGuidePage() {
       <ReadingProgress />
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
-          <nav aria-label={common.breadcrumb} className="mb-5 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">
-              {common.home}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to={ROUTES.education} className="hover:text-brand-red">
-              {c.title}
-            </Link>
-          </nav>
 
           {/* Bandeau titre */}
           <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">

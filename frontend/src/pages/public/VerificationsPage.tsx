@@ -291,6 +291,7 @@ export default function VerificationsPage() {
                   <CardVisual
                     image={featured.image}
                     thematique={featured.thematique}
+                    verdict={featured.verdict}
                     imageClassName="transition-transform duration-700 group-hover:scale-105"
                   />
                 </span>
@@ -385,6 +386,7 @@ export default function VerificationsPage() {
                           alt={item.imageAlt}
                           lang={item.lang}
                           thematique={item.thematique}
+                          verdict={item.verdict}
                           imageClassName="transition-transform duration-500 group-hover:scale-105"
                         />
                       </span>

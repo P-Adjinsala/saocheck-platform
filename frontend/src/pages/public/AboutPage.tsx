@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import TeamMemberCard from "../../components/public/about/TeamMemberCard";
+import { equipeContent } from "../../content/public/equipe";
+import TeamMemberTile from "../../components/public/about/TeamMemberTile";
 import { Reveal } from "../../components/public/motion";
 import PublicLayout from "../../components/public/PublicLayout";
 import { cleanItem } from "../../components/public/section/BlockBody";
@@ -67,6 +68,7 @@ export default function AboutPage() {
   const c = useLocalized(aboutContent);
   const { thematiques } = useEditorialVocabulary();
   const team = useTeamMembers().slice(0, 3);
+  const teamText = useLocalized(equipeContent);
   usePageTitle(c.title);
 
   return (
@@ -265,7 +267,7 @@ export default function AboutPage() {
               <ul className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {team.map((member, index) => (
                   <Reveal as="li" key={member.id} delay={index * 90}>
-                    <TeamMemberCard member={member} />
+                    <TeamMemberTile member={member} to={`${ROUTES.equipe}?membre=${member.id}`} actionLabel={teamText.showProfile} />
                   </Reveal>
                 ))}
               </ul>

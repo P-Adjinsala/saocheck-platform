@@ -210,15 +210,6 @@ export default function LierSourcePage() {
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ============================ En-tête ============================ */}
           <PageHeader
-            breadcrumb={
-              <>
-                <button type="button" onClick={() => navigate("/sources")} className="transition hover:text-gray-900">
-                  {t("sources.title")}
-                </button>
-                <i className="fa-solid fa-chevron-right text-[0.5625rem]" aria-hidden="true" />
-                <span className="text-gray-800">{t("sourceLink.title")}</span>
-              </>
-            }
             title={t("sourceLink.title")}
             subtitle={t("sourceLink.subtitle")}
           />

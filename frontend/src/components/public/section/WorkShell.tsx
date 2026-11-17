@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ROUTES } from "../../../constants/editorial";
 import { usePortalCommon } from "../../../content/public/common";
 import SectionShell from "./SectionShell";
 
@@ -9,13 +8,7 @@ export default function WorkShell({ title, subtitle, children }: { title: string
   const section = common.sections.howWeWork;
 
   return (
-    <SectionShell
-      eyebrow={section}
-      parent={{ label: section, to: ROUTES.methodologie }}
-      pages={common.workPages}
-      title={title}
-      subtitle={subtitle}
-    >
+    <SectionShell eyebrow={section} pages={common.workPages} title={title} subtitle={subtitle}>
       {children}
     </SectionShell>
   );

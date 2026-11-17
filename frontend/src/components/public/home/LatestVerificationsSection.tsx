@@ -30,6 +30,7 @@ function VerificationCard({ item }: { item: FactCheckCard }) {
           alt={item.imageAlt}
           lang={item.lang}
           thematique={item.thematique}
+          verdict={item.verdict}
           imageClassName="transition-transform duration-700 group-hover:scale-110"
         />
         {verdict && (

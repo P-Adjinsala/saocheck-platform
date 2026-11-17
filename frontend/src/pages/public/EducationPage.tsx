@@ -5,8 +5,6 @@ import { Reveal, prefersReducedMotion } from "../../components/public/motion";
 import PublicLayout from "../../components/public/PublicLayout";
 import SubmitPromoCard from "../../components/public/SubmitPromoCard";
 import usePageTitle from "../../components/public/usePageTitle";
-import { ROUTES } from "../../constants/editorial";
-import { usePortalCommon } from "../../content/public/common";
 import { educationContent } from "../../content/public/education";
 import {
   MEDIA_CATEGORIES,
@@ -63,7 +61,6 @@ const ALL = "all";
 
 export default function EducationPage() {
   const c = useLocalized(educationContent);
-  const common = usePortalCommon();
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
   usePageTitle(c.title);
@@ -95,13 +92,6 @@ export default function EducationPage() {
           {/* Bandeau : titre et rubriques */}
           <div className="flex flex-col gap-3 border-b border-gray-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <nav aria-label={common.breadcrumb} className="flex gap-2 text-xs text-gray-500">
-                <Link to={ROUTES.home} className="hover:text-brand-red">
-                  {common.home}
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span className="text-gray-800">{c.title}</span>
-              </nav>
               <h1 className="mt-1 font-display text-lg font-extrabold tracking-tight text-gray-900 sm:text-xl">{c.heading}</h1>
             </div>
 

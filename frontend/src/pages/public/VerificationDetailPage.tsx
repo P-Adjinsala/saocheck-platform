@@ -5,11 +5,11 @@ import { LoadError, LoadingBlock } from "../../components/public/DataState";
 import NotFoundState from "../../components/public/NotFoundState";
 import PublicLayout from "../../components/public/PublicLayout";
 import { getEditorialVocabulary, ROUTES, useEditorialVocabulary } from "../../constants/editorial";
-import { usePortalCommon } from "../../content/public/common";
 import { verificationsContent } from "../../content/public/verifications";
 import { useLanguage } from "../../context/LanguageContext";
 import { useFormatDate, useLocalized } from "../../i18n/localized";
 import CardVisual from "../../components/public/CardVisual";
+import VerdictStamp from "../../components/public/VerdictStamp";
 import { Reveal } from "../../components/public/motion";
 import ReadingProgress from "../../components/public/ReadingProgress";
 import RichText from "../../components/public/RichText";
@@ -48,8 +48,7 @@ function ExternalIcon() {
 export default function VerificationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { language } = useLanguage();
-  const { detail: c, list } = useLocalized(verificationsContent);
-  const common = usePortalCommon();
+  const { detail: c } = useLocalized(verificationsContent);
   const { verdictsByKey, thematiquesByKey } = useEditorialVocabulary();
   const formatDate = useFormatDate();
   const { factCheck, notFound, error, reload } = useFactCheck(id);
@@ -153,16 +152,6 @@ export default function VerificationDetailPage() {
 
         <article className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           <div>
-          {/* Fil d'Ariane */}
-          <nav aria-label={common.breadcrumb} className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-500">
-            <Link to={ROUTES.home} className="hover:text-brand-red">
-              {common.home}
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to={ROUTES.verifications} className="hover:text-brand-red">
-              {list.title}
-            </Link>
-          </nav>
 
           {/* Article publié dans une autre langue que celle de l'interface */}
           {showLanguageNotice && (
@@ -279,9 +268,13 @@ export default function VerificationDetailPage() {
               </div>
               <div className="md:text-center">
                 <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/70">{c.verdict}</p>
-                <span className={`pt-pop mt-2 inline-flex rounded-full px-5 py-2 text-base font-bold shadow-lg ${verdict.className}`}>
-                  {verdict.label}
-                </span>
+                <Link
+                  to={ROUTES.verdicts}
+                  title={verdict.description}
+                  className={`pt-pop mt-2 inline-flex h-32 w-32 rounded-full bg-white p-1.5 shadow-xl transition hover:-rotate-6 hover:scale-105 ${verdict.ink}`}
+                >
+                  <VerdictStamp verdict={verdict.key} label={verdict.label} className="h-full w-full" />
+                </Link>
               </div>
             </div>
           </section>
@@ -552,6 +545,7 @@ export default function VerificationDetailPage() {
                           <CardVisual
                             image={item.image}
                             thematique={item.thematique}
+                            verdict={item.verdict}
                             imageClassName="transition-transform duration-500 group-hover:scale-105"
                           />
                           {itemVerdict && (

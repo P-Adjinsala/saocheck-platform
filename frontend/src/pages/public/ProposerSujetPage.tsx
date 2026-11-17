@@ -89,15 +89,6 @@ export default function ProposerSujetPage() {
           <div className="grid items-start gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
             {/* Texte */}
             <div className="lg:sticky lg:top-28 lg:pt-6">
-              <nav aria-label={common.breadcrumb} className="mb-6 flex flex-wrap gap-2 text-xs text-gray-500">
-                <Link to={ROUTES.home} className="hover:text-brand-red">
-                  {common.home}
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span>{common.sections.participate}</span>
-                <span aria-hidden="true">/</span>
-                <span className="text-gray-800">{c.title}</span>
-              </nav>
 
               <p className="pt-rise text-xs font-semibold uppercase tracking-widest text-gray-500">{c.eyebrow}</p>
               <h1 className="pt-rise mt-3 font-display text-4xl font-light leading-tight text-gray-900 sm:text-5xl">

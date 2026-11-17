@@ -1,40 +1,74 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import AboutShell, { SectionTitle } from "../../components/public/about/AboutShell";
 import { ROUTES } from "../../constants/editorial";
-import TeamMemberCard from "../../components/public/about/TeamMemberCard";
+import TeamMemberTile, { MemberPortrait } from "../../components/public/about/TeamMemberTile";
 import { Reveal } from "../../components/public/motion";
-import StatTiles from "../../components/public/section/StatTiles";
 import { PillLink } from "../../components/public/ui";
 import { equipeContent } from "../../content/public/equipe";
-import { TEAM_FILTER_ORDER, TEAM_ROLE_LABELS, TEAM_ROLE_ORDER, useTeamMembers, type TeamRole } from "../../data/editorialTeam";
+import { TEAM_ROLE_LABELS, TEAM_ROLE_ORDER, useTeamMembers, type TeamMember } from "../../data/editorialTeam";
 import { useLocalized } from "../../i18n/localized";
 
-const ALL = "all";
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Membre mis en avant : grand portrait à gauche, présentation complète et points clés à droite. */
+function FeaturedMember({ member, highlightsTitle }: { member: TeamMember; highlightsTitle: string }) {
+  const paragraphs = member.bio.split(/\n\s*\n/).filter(Boolean);
+  return (
+    <div key={member.id} className="pt-fade grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
+      <MemberPortrait member={member} large className="mx-auto aspect-[4/5] w-full max-w-md lg:max-w-none" />
+      <div className="lg:py-4">
+        <h2 className="font-display text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{member.name}</h2>
+        <p className="mt-2 text-sm font-semibold text-brand-red">{member.title}</p>
+        <div className="mt-6 space-y-4 text-[0.95rem] leading-7 text-gray-600">
+          {paragraphs.map((paragraph) => (
+            <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+          ))}
+        </div>
+        {member.highlights && member.highlights.length > 0 && (
+          <>
+            <hr className="my-8 border-gray-200" />
+            <h3 className="font-display text-xl font-bold text-gray-900">{highlightsTitle}</h3>
+            <ul className="mt-4 space-y-3">
+              {member.highlights.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-sm leading-6 text-gray-700">
+                  <i className="fa-solid fa-circle-check mt-1 text-gray-900" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function EquipeEditorialePage() {
   const c = useLocalized(equipeContent);
   const roleLabels = useLocalized(TEAM_ROLE_LABELS);
   const teamMembers = useTeamMembers();
-  const [role, setRole] = useState<TeamRole | typeof ALL>(ALL);
+  const [params, setParams] = useSearchParams();
+  const profileRef = useRef<HTMLElement>(null);
 
-  const visible = role === ALL ? teamMembers : teamMembers.filter((member) => member.role === role);
-  const countRole = (key: TeamRole) => teamMembers.filter((member) => member.role === key).length;
+  // Membre mis en avant : celui de l'adresse (?membre=…), sinon le premier de l'équipe.
+  const selected = teamMembers.find((member) => member.id === params.get("membre")) ?? teamMembers[0];
 
-  // Seuls les rôles réellement occupés apparaissent dans les chiffres et les filtres.
-  const presentRoles = TEAM_FILTER_ORDER.filter((key) => countRole(key) > 0);
-  const stats = [
-    { value: teamMembers.length, label: c.stats.members },
-    ...presentRoles.map((key) => ({ value: countRole(key), label: roleLabels[key] })),
-  ];
-
-  const tabs: { key: TeamRole | typeof ALL; label: string }[] = [
-    { key: ALL, label: c.allTeam },
-    ...presentRoles.map((key) => ({ key, label: roleLabels[key] })),
-  ];
+  function select(member: TeamMember) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.set("membre", member.id);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+    profileRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  }
 
   return (
-    <AboutShell title={c.title} subtitle={c.subtitle}>
+    <AboutShell title={c.title} subtitle={c.subtitle} sectionNav={false} banner="dark">
       {teamMembers.length === 0 ? (
         <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-10 text-center text-sm leading-6 text-gray-600">
           {c.emptyBefore}
@@ -45,37 +79,29 @@ export default function EquipeEditorialePage() {
         </p>
       ) : (
         <>
-          {/* Chiffres */}
-          <StatTiles stats={stats} />
+          {/* Membre mis en avant */}
+          <section ref={profileRef} aria-live="polite" aria-label={selected.name} className="scroll-mt-28">
+            <p className="mx-auto mb-10 max-w-2xl text-center text-sm leading-6 text-gray-600">{c.teamIntro}</p>
+            <FeaturedMember member={selected} highlightsTitle={c.highlightsTitle} />
+          </section>
 
-          {/* Membres */}
-          <section>
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <SectionTitle title={c.teamTitle} />
-              <div role="group" aria-label={c.filterLabel} className="flex flex-wrap gap-2">
-                {tabs.map((tab) => {
-                  const active = tab.key === role;
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setRole(tab.key)}
-                      className={`rounded-full px-4 py-2 text-sm font-semibold transition duration-300 ${
-                        active ? "bg-gray-900 text-white shadow-lg" : "bg-gray-100 text-gray-700 hover:-translate-y-0.5 hover:bg-gray-200"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Toute l'équipe : cartes condensées ; un clic met le membre en avant */}
+          <section className="rounded-xl bg-gray-50 p-5 ring-1 ring-gray-100 sm:p-8">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <h2 className="font-display text-2xl font-bold text-gray-900 sm:text-3xl">
+                <span className="border-b-2 border-brand-red pb-1">{c.allTeam}</span>
+              </h2>
+              <p className="max-w-md text-sm leading-6 text-gray-500">{c.membersSubtitle}</p>
             </div>
-
-            <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((member, index) => (
+            <ul className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {teamMembers.map((member, index) => (
                 <Reveal as="li" key={member.id} delay={(index % 3) * 80}>
-                  <TeamMemberCard member={member} />
+                  <TeamMemberTile
+                    member={member}
+                    selected={member.id === selected.id}
+                    onSelect={() => select(member)}
+                    actionLabel={member.id === selected.id ? c.profileShown : c.showProfile}
+                  />
                 </Reveal>
               ))}
             </ul>
