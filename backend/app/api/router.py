@@ -13,6 +13,7 @@ from app.api.endpoints import (
     investigations,
     media,
     public,
+    public_dashboard,
     public_fact_checks,
     publications,
     settings,
@@ -43,6 +44,7 @@ api_router.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboar
 # Formulaires publics du portail (sans authentification).
 api_router.include_router(public.router, prefix="/public", tags=["Public"])
 api_router.include_router(public_fact_checks.router, prefix="/public", tags=["Public"])
+api_router.include_router(public_dashboard.router, prefix="/public", tags=["Public"])
 api_router.include_router(publications.public_router, prefix="/public", tags=["Public"])
 api_router.include_router(media.public_router, prefix="/public", tags=["Public"])
 

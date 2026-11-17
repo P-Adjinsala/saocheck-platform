@@ -1,7 +1,11 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
+import { usePublicDashboard } from "../../context/PublicDashboard";
+import { observatoireContent } from "../../content/public/observatoire";
+import { ROUTES } from "../../constants/editorial";
+import { useLocalized } from "../../i18n/localized";
 import { VERDICTS_BY_KEY } from "../../constants/editorial";
 import { useDashboardOverview, type AlertItem, type Period as ApiPeriod } from "../../services/team";
 import { INTL_LOCALES } from "../../i18n/localized";
@@ -88,8 +92,20 @@ function PillButton({ children, onClick }: { children: ReactNode; onClick: () =>
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function DashboardPage() {
-  const navigate = useNavigate();
+export default function DashboardPage({ onShowMonitoring }: { onShowMonitoring?: () => void } = {}) {
+  // Sur le portail (Observatoire) : même écran, lecture seule, sans le texte des alertes.
+  const publicView = usePublicDashboard();
+  const pub = useLocalized(observatoireContent);
+  const Shell = publicView ? Fragment : AppShell;
+  const Title = publicView ? "h2" : "h1";
+  const teamNavigate = useNavigate();
+  // Liens internes de l'équipe → équivalents publics (onglet Veille, formulaire public, vérifications).
+  const navigate = (to: string) => {
+    if (!publicView) return teamNavigate(to);
+    if (to === "/veille") return onShowMonitoring?.();
+    if (to === "/soumettre") return teamNavigate(ROUTES.soumettre);
+    if (to === "/investigations" || to === "/publications") return teamNavigate(ROUTES.verifications);
+  };
   const { t, language } = useLanguage();
 
   // Traduction avec repli : les nouvelles clés s'affichent en français
@@ -146,6 +162,7 @@ export default function DashboardPage() {
 
   /** « Analyser » ouvre l'atelier d'investigation sur l'affirmation liée à l'alerte. */
   function handleAnalyze(alert: AlertItem) {
+    if (publicView) return;
     navigate(`/investigations?claim=${encodeURIComponent(alert.claim_id)}`);
   }
 
@@ -209,15 +226,15 @@ export default function DashboardPage() {
   });
 
   return (
-    <AppShell>
+    <Shell>
       <div className="min-h-full bg-gray-100">
         <div className="space-y-6 px-3 py-4 md:px-4 md:py-5 lg:px-5 lg:py-6">
           {/* ===================== En-tête ===================== */}
           <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
+              <Title className="font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">
                 {t("dashboard.title")}
-              </h1>
+              </Title>
               <p className="mt-1.5 text-sm text-gray-500">{t("dashboard.subtitle")}</p>
             </div>
 
@@ -257,7 +274,7 @@ export default function DashboardPage() {
                 className="inline-flex items-center gap-2 rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand-red/30"
               >
                 <i className="fa-solid fa-plus" aria-hidden="true" />
-                {tr("dashboard.submitFact", "Soumettre un fait")}
+                {publicView ? pub.submit : tr("dashboard.submitFact", "Soumettre un fait")}
               </button>
             </div>
           </header>
@@ -381,7 +398,9 @@ export default function DashboardPage() {
                     </span>
                     {riskLabel(topAlert.risk_level)}
                   </span>
-                  <h3 className="mt-3 font-display text-xl font-bold leading-snug tracking-tight text-gray-900">{topAlert.title}</h3>
+                  <h3 className="mt-3 font-display text-xl font-bold leading-snug tracking-tight text-gray-900">
+                    {publicView ? pub.publicAlertTitle(topAlert.reference) : topAlert.title}
+                  </h3>
                   <p className="mt-2 text-xs text-gray-500">
                     {topAlert.reference} · {relativeTime(topAlert.created_at)}
                   </p>
@@ -396,6 +415,7 @@ export default function DashboardPage() {
                       </>
                     )}
                   </p>
+                  {!publicView && (
                   <div className="mt-auto pt-5">
                     <button
                       type="button"
@@ -406,6 +426,7 @@ export default function DashboardPage() {
                       {t("dashboard.analyze")}
                     </button>
                   </div>
+                  )}
                 </>
               ) : (
                 <p className="mt-6 flex flex-1 flex-col items-center justify-center gap-2 rounded-lg bg-gray-50 p-6 text-center text-sm text-gray-500">
@@ -428,7 +449,9 @@ export default function DashboardPage() {
                     <li key={report.id}>
                       <button
                         type="button"
-                        onClick={() => navigate("/publications")}
+                        onClick={() =>
+                          publicView && report.slug ? teamNavigate(`${ROUTES.verifications}/${report.slug}`) : navigate("/publications")
+                        }
                         className="group flex w-full items-center gap-3 rounded-lg p-2 text-left transition hover:bg-gray-50"
                       >
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-light text-brand-red transition duration-300 group-hover:bg-brand-red group-hover:text-white">
@@ -472,6 +495,7 @@ export default function DashboardPage() {
               />
 
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                {!publicView && (
                 <div className="relative flex-1">
                   <i
                     className="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400"
@@ -486,6 +510,7 @@ export default function DashboardPage() {
                     className="w-full rounded-full border border-transparent bg-gray-100 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
                   />
                 </div>
+                )}
                 <select
                   value={priority}
                   onChange={(event) => setPriority(event.target.value)}
@@ -516,7 +541,9 @@ export default function DashboardPage() {
                             />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-gray-900">{alert.title}</p>
+                            <p className="truncate text-sm font-semibold text-gray-900">
+                              {publicView ? pub.publicAlertTitle(alert.reference) : alert.title}
+                            </p>
                             <p className="mt-0.5 truncate text-[0.6875rem] text-gray-500">
                               {[alert.reference, alert.source_name ?? (alert.platform && platformMeta(alert.platform).label), relativeTime(alert.created_at)]
                                 .filter(Boolean)
@@ -538,6 +565,7 @@ export default function DashboardPage() {
                           >
                             {riskLabel(alert.risk_level)}
                           </span>
+                          {!publicView && (
                           <button
                             type="button"
                             onClick={() => handleAnalyze(alert)}
@@ -545,6 +573,7 @@ export default function DashboardPage() {
                           >
                             {t("dashboard.analyze")}
                           </button>
+                          )}
                         </div>
                       </li>
                     );
@@ -649,6 +678,7 @@ export default function DashboardPage() {
                 )}
               </ul>
 
+              {!publicView && (
               <div className="relative mt-auto pt-5">
                 <button
                   type="button"
@@ -659,10 +689,11 @@ export default function DashboardPage() {
                   <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
                 </button>
               </div>
+              )}
             </article>
           </section>
         </div>
       </div>
-    </AppShell>
+    </Shell>
   );
 }

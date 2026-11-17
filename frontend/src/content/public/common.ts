@@ -40,7 +40,7 @@ const fr = {
     { label: "Nos sources", to: ROUTES.sources, text: "Comment nous choisissons et citons nos sources." },
     { label: "Nos principes", to: ROUTES.principes, text: "Impartialité, transparence et indépendance." },
     { label: "Politique de correction", to: ROUTES.politiqueCorrection, text: "Comment nous corrigeons nos erreurs." },
-    { label: "Corrections et mises à jour", to: ROUTES.corrections, text: "L'historique des corrections publiées." },
+    { label: "Observatoire et corrections", to: ROUTES.observatoire, text: "La veille en chiffres et l'historique des corrections." },
   ] as SectionPageText[],
   aboutPages: [
     { label: "Qui sommes-nous ?", to: ROUTES.aPropos, text: "Notre raison d'être, notre vision et nos valeurs." },
@@ -117,7 +117,7 @@ const en: PortalCommon = {
     { label: "Our sources", to: ROUTES.sources, text: "How we choose and cite our sources." },
     { label: "Our principles", to: ROUTES.principes, text: "Impartiality, transparency and independence." },
     { label: "Corrections policy", to: ROUTES.politiqueCorrection, text: "How we correct our mistakes." },
-    { label: "Corrections and updates", to: ROUTES.corrections, text: "The record of published corrections." },
+    { label: "Observatory and corrections", to: ROUTES.observatoire, text: "Monitoring in figures and the record of corrections." },
   ],
   aboutPages: [
     { label: "Who we are", to: ROUTES.aPropos, text: "Our purpose, our vision and our values." },
@@ -192,7 +192,7 @@ const ar: PortalCommon = {
     { label: "مصادرنا", to: ROUTES.sources, text: "كيف نختار مصادرنا ونستشهد بها." },
     { label: "مبادئنا", to: ROUTES.principes, text: "الحياد والشفافية والاستقلالية." },
     { label: "سياسة التصحيح", to: ROUTES.politiqueCorrection, text: "كيف نصحّح أخطاءنا." },
-    { label: "التصحيحات والتحديثات", to: ROUTES.corrections, text: "سجلّ التصحيحات المنشورة." },
+    { label: "المرصد والتصحيحات", to: ROUTES.observatoire, text: "الرصد بالأرقام وسجلّ التصحيحات." },
   ],
   aboutPages: [
     { label: "من نحن؟", to: ROUTES.aPropos, text: "سبب وجودنا ورؤيتنا وقيمنا." },
