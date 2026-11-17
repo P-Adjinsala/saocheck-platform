@@ -11,12 +11,14 @@ export default function AboutShell({
   children,
   sectionNav,
   banner,
+  image,
 }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   sectionNav?: boolean;
   banner?: "light" | "dark";
+  image?: string;
 }) {
   const common = usePortalCommon();
   const section = common.sections.about;
@@ -26,6 +28,7 @@ export default function AboutShell({
       eyebrow={section}
       sectionNav={sectionNav}
       banner={banner}
+      image={image}
       pages={common.aboutPages}
       title={title}
       subtitle={subtitle}

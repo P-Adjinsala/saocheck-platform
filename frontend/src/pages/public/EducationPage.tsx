@@ -16,6 +16,8 @@ import {
   type MediaResource,
 } from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
+import { PAGE_PHOTOS, usePhotos } from "../../data/activityPhotos";
+import PhotoGallery from "../../components/public/PhotoGallery";
 import PortalIcon from "../../components/ui/PortalIcon";
 
 function SectionLabel({ children }: { children: string }) {
@@ -63,6 +65,7 @@ export default function EducationPage() {
   const c = useLocalized(educationContent);
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
+  const photos = usePhotos(PAGE_PHOTOS.education);
   usePageTitle(c.title);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -117,23 +120,25 @@ export default function EducationPage() {
           {/* Grand visuel à la une */}
           <section aria-label={c.featured} className="mt-6">
             <article
-              className="pt-rise relative flex min-h-[23.75rem] items-end overflow-hidden rounded-lg bg-gradient-to-br from-gray-900 via-red-900 to-brand-red text-white sm:min-h-[26.25rem]"
+              className="pt-rise relative flex min-h-[23.75rem] items-end overflow-hidden rounded-lg bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 text-white sm:min-h-[26.25rem]"
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
               onFocus={() => setPaused(true)}
               onBlur={() => setPaused(false)}
               aria-roledescription={c.carousel}
             >
-              <span
-                aria-hidden="true"
-                className="absolute -right-24 -top-24 h-96 w-96 rounded-full border-[1.75rem] border-white/10 motion-safe:animate-spin [animation-duration:80s]"
-              />
-              <span aria-hidden="true" className="pt-float absolute right-24 top-24 h-40 w-40 rounded-full bg-white/10 blur-xl" />
-              <PortalIcon
-                key={`icon-${current.slug}`}
-                name={current.icon}
-                className="pt-fade absolute bottom-6 right-10 hidden text-[16.25rem] leading-none text-white/10 sm:block"
-              />
+              {/* Photo d'une séance d'éducation aux médias, sous un voile sombre pour la lisibilité */}
+              {photos.length > 0 && (
+                <img
+                  key={`photo-${slide}`}
+                  src={photos[slide % photos.length].src}
+                  alt=""
+                  className="pt-fade absolute inset-0 h-full w-full object-cover"
+                  fetchPriority="high"
+                />
+              )}
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-gray-950/90 via-gray-950/65 to-gray-950/20" />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-gray-950/70 to-transparent" />
 
               <div key={current.slug} className="pt-rise relative w-full max-w-2xl p-6 sm:p-10" aria-live="polite">
                 <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white/80">{categoryLabels[current.category]}</p>
@@ -264,6 +269,11 @@ export default function EducationPage() {
                 <SubmitPromoCard />
               </div>
             </aside>
+          </div>
+
+          {/* Séances d'éducation aux médias en images */}
+          <div className="mt-14">
+            <PhotoGallery photos={photos} title={c.fieldPhotos} />
           </div>
         </div>
       </main>

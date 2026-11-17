@@ -6,7 +6,9 @@ import { ArrowUpRightIcon, PillLink } from "../../components/public/ui";
 import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES } from "../../constants/editorial";
 import { activitesContent } from "../../content/public/activites";
-import { activityPath, useActivityCategories } from "../../data/activities";
+import { activityPath, useActivityCategories, type ActivitySlug } from "../../data/activities";
+import { ACTIVITY_PHOTOS, activityCover, usePhotos } from "../../data/activityPhotos";
+import PhotoGallery from "../../components/public/PhotoGallery";
 import { useLocalized } from "../../i18n/localized";
 import PublishedArticles from "../../components/public/PublishedArticles";
 import { ARTICLE_TYPES, usePublishedPublications } from "../../services/publicPublications";
@@ -22,6 +24,7 @@ export default function ActiviteDetailPage() {
   // Catégorie « Publications » : les articles et rapports publiés depuis le tableau de bord.
   const articles = usePublishedPublications(ARTICLE_TYPES, slug === "publications");
   const published = articles.data ?? [];
+  const photos = usePhotos(ACTIVITY_PHOTOS[slug as ActivitySlug]);
   usePageTitle(category?.title);
 
   if (!category) {
@@ -29,31 +32,38 @@ export default function ActiviteDetailPage() {
   }
 
   const others = activityCategories.filter((item) => item.slug !== category.slug);
+  const [cover] = photos;
 
   return (
     <PublicLayout>
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
 
-          {/* Bandeau titre */}
-          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
-            <span
-              aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
-            />
-            <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
-            <span
-              aria-hidden="true"
-              className="pt-pop relative mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-white text-brand-red shadow-md"
-            >
-              <PortalIcon name={category.icon} className="text-[2.125rem]" />
-            </span>
-            <h1 className="pt-rise relative mx-auto mt-5 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-              {category.title}
-            </h1>
-            <p className="pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600" style={{ animationDelay: ".15s" }}>
-              {category.intro}
-            </p>
+          {/* Bandeau titre : photo de l'activité (ou fond gris foncé si la catégorie n'a pas encore de photo) */}
+          <header className="relative flex min-h-[18rem] items-end overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 sm:min-h-[24rem]">
+            {cover && (
+              <img
+                src={cover.src}
+                alt=""
+                className="pt-fade absolute inset-0 h-full w-full object-cover object-[center_30%]"
+                fetchPriority="high"
+              />
+            )}
+            <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/45 to-gray-950/5" />
+            <div className="relative w-full p-6 sm:p-10">
+              <span
+                aria-hidden="true"
+                className="pt-pop flex h-12 w-12 items-center justify-center rounded-lg bg-white/95 text-brand-red shadow-md"
+              >
+                <PortalIcon name={category.icon} className="text-[1.625rem]" />
+              </span>
+              <h1 className="pt-rise mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+                {category.title}
+              </h1>
+              <p className="pt-rise mt-3 max-w-2xl text-base leading-7 text-white/85" style={{ animationDelay: ".15s" }}>
+                {category.intro}
+              </p>
+            </div>
           </header>
 
           <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -93,7 +103,7 @@ export default function ActiviteDetailPage() {
                     </Reveal>
                   ))}
                 </ol>
-              ) : published.length > 0 || articles.loading ? null : (
+              ) : published.length > 0 || articles.loading || photos.length > 0 ? null : (
                 <Reveal className="relative overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-14 text-center">
                   <span aria-hidden="true" className="pt-float absolute -bottom-12 -right-8 h-40 w-40 rounded-full bg-brand-red/5" />
                   <span
@@ -110,6 +120,11 @@ export default function ActiviteDetailPage() {
                   </div>
                 </Reveal>
               )}
+              {photos.length > 0 && (
+                <div className={category.items.length > 0 || published.length > 0 ? "mt-12" : ""}>
+                  <PhotoGallery photos={photos} max={9} />
+                </div>
+              )}
             </section>
 
             {/* Autres catégories */}
@@ -122,12 +137,21 @@ export default function ActiviteDetailPage() {
                       to={activityPath(item.slug)}
                       className="group flex items-center gap-4 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-300 group-hover:bg-brand-red group-hover:text-white"
-                      >
-                        <PortalIcon name={item.icon} className="text-[1.375rem]" />
-                      </span>
+                      {activityCover(item.slug) ? (
+                        <img
+                          src={activityCover(item.slug)?.thumb}
+                          alt=""
+                          loading="lazy"
+                          className="h-11 w-11 shrink-0 rounded-lg object-cover shadow-sm"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-red shadow-sm transition duration-300 group-hover:bg-brand-red group-hover:text-white"
+                        >
+                          <PortalIcon name={item.icon} className="text-[1.375rem]" />
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1">
                         <span className="block font-display text-sm font-bold text-gray-900">{item.title}</span>
                         <span className="mt-0.5 line-clamp-1 block text-xs text-gray-500">{item.description}</span>

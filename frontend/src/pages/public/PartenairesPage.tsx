@@ -7,6 +7,8 @@ import { ROUTES } from "../../constants/editorial";
 import { partenairesContent } from "../../content/public/partenaires";
 import { activityPath, useActivityCategories } from "../../data/activities";
 import { partners } from "../../data/partners";
+import { PAGE_PHOTOS, usePhotos } from "../../data/activityPhotos";
+import PhotoGallery from "../../components/public/PhotoGallery";
 import { useLocalized } from "../../i18n/localized";
 import PortalIcon from "../../components/ui/PortalIcon";
 
@@ -15,9 +17,10 @@ import PortalIcon from "../../components/ui/PortalIcon";
 export default function PartenairesPage() {
   const c = useLocalized(partenairesContent);
   const activityCategories = useActivityCategories();
+  const photos = usePhotos(PAGE_PHOTOS.partenaires);
 
   return (
-    <AboutShell title={c.title} subtitle={c.subtitle}>
+    <AboutShell title={c.title} subtitle={c.subtitle} image={photos[0]?.src}>
       {/* Liste des partenaires */}
       <section>
         <SectionTitle title={c.listTitle} subtitle={c.listSubtitle} />
@@ -62,6 +65,9 @@ export default function PartenairesPage() {
           </Reveal>
         )}
       </section>
+
+      {/* Collaborations en images */}
+      <PhotoGallery photos={photos} title={c.photosTitle} />
 
       {/* Domaines de collaboration */}
       <section>

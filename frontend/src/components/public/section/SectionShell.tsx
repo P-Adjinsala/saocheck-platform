@@ -30,6 +30,7 @@ export default function SectionShell({
   children,
   sectionNav = true,
   banner = "light",
+  image,
 }: {
   eyebrow: string;
   pages: SectionPage[];
@@ -40,8 +41,10 @@ export default function SectionShell({
   sectionNav?: boolean;
   /** Bandeau gris clair (par défaut) ou gris foncé. */
   banner?: "light" | "dark";
+  /** Photo en fond du bandeau (texte en blanc sur un voile sombre). */
+  image?: string;
 }) {
-  const dark = banner === "dark";
+  const dark = banner === "dark" || Boolean(image);
   const { pathname } = useLocation();
   const common = usePortalCommon();
   const others = pages.filter((page) => page.to !== pathname);
@@ -53,10 +56,16 @@ export default function SectionShell({
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           {/* Bandeau titre */}
           <header
-            className={`relative overflow-hidden rounded-xl px-6 py-12 text-center sm:py-16 ${
+            className={`relative overflow-hidden rounded-xl px-6 py-12 text-center sm:py-16 ${image ? "flex min-h-[20rem] flex-col items-center justify-center sm:min-h-[24rem] " : ""}${
               dark ? "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700" : "bg-brand-light"
             }`}
           >
+            {image && (
+              <>
+                <img src={image} alt="" className="pt-fade absolute inset-0 h-full w-full object-cover object-[center_30%]" fetchPriority="high" />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/55 to-gray-950/30" />
+              </>
+            )}
             <span
               aria-hidden="true"
               className={`pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] ${dark ? "border-white/10" : "border-white/70"}`}
@@ -74,7 +83,7 @@ export default function SectionShell({
               {title}
             </h1>
             <p
-              className={`pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 ${dark ? "text-gray-300" : "text-gray-600"}`}
+              className={`pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 ${image ? "text-white/90" : dark ? "text-gray-300" : "text-gray-600"}`}
               style={{ animationDelay: ".15s" }}
             >
               {subtitle}
