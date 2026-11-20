@@ -10,7 +10,8 @@ import { useTr } from "./useTr";
 import { countWords, htmlToText } from "../../utils/html";
 import { api, isApiError } from "../../services/api";
 import { richTextStyles } from "../richTextStyles";
-import { FigureImage, PullQuote, TEXT_ALIGNS, TextAlignClass, type TextAlign } from "./editorExtensions";
+import { ChartBlock, FigureImage, PullQuote, TEXT_ALIGNS, TextAlignClass, VideoEmbed, type TextAlign } from "./editorExtensions";
+import { emptyChart, parseVideoUrl } from "../../utils/richMedia";
 
 /**
  * Éditeur de texte riche, sur le modèle de l'éditeur de WordPress (moteur TipTap / ProseMirror).
@@ -19,6 +20,8 @@ import { FigureImage, PullQuote, TEXT_ALIGNS, TextAlignClass, type TextAlign } f
  * indice, alignement, listes, citation et citation mise en avant, lien, séparateur, tableau,
  * images (position à gauche, à droite, centrée ou pleine largeur ; taille de 25 à 100 %).
  * « compact » : mise en forme du texte, listes et liens.
+ * Avec allowEmbeds : vidéos (YouTube, Vimeo, Dailymotion, fichier .mp4) et graphiques (colonnes, barres, courbe)
+ * saisis dans un petit tableau de données. Ils sont toujours relus s'ils figurent déjà dans le texte.
  *
  * Le HTML produit est nettoyé par l'API (liste blanche) puis affiché tel quel par le portail,
  * avec la même mise en forme que dans l'éditeur (components/richTextStyles.ts).
@@ -34,6 +37,8 @@ interface RichTextEditorProps {
   invalid?: boolean;
   /** Images dans le texte : envoi d'un fichier ou adresse web, glisser-déposer, texte alternatif obligatoire. */
   allowImages?: boolean;
+  /** Vidéos et graphiques (cours, guides, articles). */
+  allowEmbeds?: boolean;
   /** Compteur de mots sous la zone de saisie. */
   showWordCount?: boolean;
 }
@@ -59,11 +64,13 @@ export default function RichTextEditor({
   ariaLabel,
   invalid = false,
   allowImages = false,
+  allowEmbeds = false,
   showWordCount = true,
 }: RichTextEditorProps) {
   const tr = useTr();
   const full = variant === "full";
-  const [panel, setPanel] = useState<"link" | "image" | null>(null);
+  const [panel, setPanel] = useState<"link" | "image" | "video" | null>(null);
+  const [video, setVideo] = useState({ url: "", caption: "", error: "" });
   const [link, setLink] = useState("");
   const [image, setImage] = useState({ url: "", alt: "", caption: "" });
   const [imageError, setImageError] = useState("");
@@ -91,6 +98,9 @@ export default function RichTextEditor({
       PullQuote,
       ...(full ? [TableKit.configure({ table: { resizable: false } })] : []),
       ...(allowImages ? [FigureImage] : []),
+      // Toujours chargés : un texte qui contient déjà une vidéo ou un graphique les garde intacts.
+      VideoEmbed,
+      ChartBlock,
     ],
     content: value || "",
     shouldRerenderOnTransaction: true,
@@ -185,6 +195,31 @@ export default function RichTextEditor({
     (dropAt.current !== null ? chain.insertContentAt(dropAt.current, node) : chain.insertContent(node)).run();
     dropAt.current = null;
     setPanel(null);
+  }
+
+  /* ---------- Vidéo et graphique ---------- */
+  function openVideo() {
+    setVideo({ url: "", caption: "", error: "" });
+    setPanel(panel === "video" ? null : "video");
+  }
+  function insertVideo() {
+    if (!editor) return;
+    const source = parseVideoUrl(video.url);
+    if (!source || source.kind === "link") {
+      setVideo({ ...video, error: tr("editor.video.invalidUrl", "Collez l'adresse d'une vidéo YouTube, Vimeo ou Dailymotion, ou d'un fichier .mp4.") });
+      return;
+    }
+    editor.chain().focus().insertContent({ type: "videoEmbed", attrs: { url: source.url, caption: video.caption.trim() } }).run();
+    setPanel(null);
+  }
+  function insertChart() {
+    if (!editor) return;
+    const chart = emptyChart({ category: tr("editor.chart.category", "Catégorie"), series: tr("editor.chart.series", "Valeur") });
+    editor.chain().focus().insertContent({ type: "chartBlock", attrs: { chartType: chart.type, title: "", source: "", rows: chart.rows } }).run();
+    // Sélectionne le graphique inséré pour ouvrir directement sa saisie.
+    const { from } = editor.state.selection;
+    const before = editor.state.doc.resolve(from).nodeBefore;
+    if (before?.type.name === "chartBlock") editor.commands.setNodeSelection(from - before.nodeSize);
   }
 
   if (!editor) return null;
@@ -296,6 +331,12 @@ export default function RichTextEditor({
         <Sep />
         <Btn label={tr("editor.link", "Lien")} icon="fa-link" on={editor.isActive("link") || panel === "link"} onClick={openLink} />
         {allowImages && <Btn label={tr("editor.insertImage", "Insérer une image")} icon="fa-image" on={panel === "image"} onClick={openImage} />}
+        {allowEmbeds && (
+          <>
+            <Btn label={tr("editor.insertVideo", "Insérer une vidéo")} icon="fa-video" on={panel === "video"} onClick={openVideo} />
+            <Btn label={tr("editor.insertChart", "Insérer un graphique")} icon="fa-chart-column" onClick={insertChart} />
+          </>
+        )}
         {full && (
           <>
             <Btn
@@ -413,6 +454,42 @@ export default function RichTextEditor({
           {imageError && <p className="text-xs font-semibold text-brand-red">{imageError}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={insertImage} disabled={uploading} className="rounded-full bg-brand-red px-3 py-1.5 text-xs font-bold text-white disabled:opacity-60">
+              {tr("editor.insert", "Insérer")}
+            </button>
+            <button type="button" onClick={() => setPanel(null)} className="rounded-full px-2 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900">
+              {tr("editor.cancel", "Annuler")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Vidéo */}
+      {panel === "video" && (
+        <div className="space-y-3 border-b border-gray-100 bg-gray-50 px-3 py-3">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input
+              type="url"
+              autoFocus
+              value={video.url}
+              onChange={(event) => setVideo({ ...video, url: event.target.value, error: "" })}
+              placeholder="https://www.youtube.com/watch?v=…"
+              aria-label={tr("editor.video.url", "Adresse de la vidéo")}
+              className="rounded-lg bg-white px-3 py-1.5 text-sm outline-none ring-1 ring-gray-200 focus:ring-brand-red/40"
+            />
+            <input
+              value={video.caption}
+              onChange={(event) => setVideo({ ...video, caption: event.target.value })}
+              placeholder={tr("editor.video.caption", "Titre ou légende de la vidéo")}
+              aria-label={tr("editor.video.caption", "Titre ou légende de la vidéo")}
+              className="rounded-lg bg-white px-3 py-1.5 text-sm outline-none ring-1 ring-gray-200 focus:ring-brand-red/40"
+            />
+          </div>
+          <p className="text-xs text-gray-500">
+            {tr("editor.video.help", "YouTube, Vimeo, Dailymotion ou fichier .mp4 / .webm. Sur le site, la vidéo ne se charge qu'au clic du lecteur.")}
+          </p>
+          {video.error && <p className="text-xs font-semibold text-brand-red">{video.error}</p>}
+          <div className="flex gap-2">
+            <button type="button" onClick={insertVideo} className="rounded-full bg-brand-red px-3 py-1.5 text-xs font-bold text-white">
               {tr("editor.insert", "Insérer")}
             </button>
             <button type="button" onClick={() => setPanel(null)} className="rounded-full px-2 py-1.5 text-xs font-bold text-gray-500 hover:text-gray-900">

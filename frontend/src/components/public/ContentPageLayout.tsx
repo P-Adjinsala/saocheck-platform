@@ -16,6 +16,10 @@ export type ContentBlock = {
   after?: string[]; // paragraphes après la liste
   subs?: ContentBlock[];
   cta?: { label: string; to: string };
+  /** Texte riche (cours EMI) : paragraphes, intertitres, images, tableaux, graphiques, vidéos. Affiché à la place de paras. */
+  html?: string;
+  /** Texte riche affiché après la liste. */
+  afterHtml?: string;
 };
 
 /**

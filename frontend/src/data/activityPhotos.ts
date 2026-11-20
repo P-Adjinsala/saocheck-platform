@@ -152,6 +152,12 @@ export function activityCover(slug: ActivitySlug): { src: string; thumb: string 
   return name ? { src: file(name), thumb: file(`${name}-sm`) || file(name) } : undefined;
 }
 
+/** Adresse d'une photo et sa description, pour les textes des cours (data/courses). */
+export function photoFile(name: string, size: "full" | "sm" = "full"): string {
+  return (size === "sm" && file(`${name}-sm`)) || file(name);
+}
+export const photoAlt = (name: string, language: keyof Localized<string>) => ALT[name]?.[language] ?? "";
+
 export type Photo = { name: string; src: string; thumb: string; alt: string };
 
 /** Photos prêtes à afficher (adresse, vignette, texte alternatif dans la langue du site). */

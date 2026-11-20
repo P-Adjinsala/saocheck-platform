@@ -239,7 +239,7 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
       { key: "intro", label: tr("editor.check.intro", "Introduction"), ok: filled(pub.intro), section: "introduction" },
       {
         key: "blocks",
-        label: tr("editor.check.blocks", "Au moins une partie complète"),
+        label: tr("editor.check.modules", "Au moins un module rédigé"),
         ok: pub.blocks.some((b) => b.title.trim() && (filled(b.paras) || b.listItems.some((i) => i.trim()))),
         section: "parties",
       },
@@ -271,6 +271,8 @@ function toContentBlock(block: EditorBlock): ContentBlock {
   const items = block.listItems.map((i) => i.trim()).filter(Boolean);
   return {
     title: block.title,
+    html: block.paras.trim() || undefined,
+    afterHtml: block.after.trim() || undefined,
     paras: htmlToParagraphs(block.paras),
     highlight: block.highlight.trim() || undefined,
     list: items.length ? { intro: block.listIntro.trim() || undefined, items } : undefined,
@@ -288,6 +290,7 @@ export function toMediaResource(pub: Publication): MediaResource {
     description: pub.summary,
     icon: pub.icon,
     intro: htmlToParagraphs(pub.intro),
+    introHtml: pub.intro.trim() || undefined,
     blocks: pub.blocks.map(toContentBlock),
   };
 }

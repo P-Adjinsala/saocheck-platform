@@ -7,6 +7,9 @@ tableaux), les liens s'ouvrent sans transmettre la page d'origine ni donner la m
 ouverte, et les images du corps de l'article (figure, img, figcaption) ne gardent que leur adresse
 web et leur texte alternatif. Aucun style en ligne : la mise en page passe par une courte liste de
 classes (alignement du texte, position et taille des images, citation mise en avant).
+Vidéos et graphiques des cours et articles sont aussi du HTML simple : une figure « is-video » qui contient
+un lien vers la vidéo, et une figure « is-chart chart-… » qui contient le tableau des données. Le portail
+construit le lecteur et le graphique à partir de ces données ; aucun iframe ni script n'est enregistré.
 Le portail peut donc afficher ce HTML tel quel.
 """
 
@@ -35,7 +38,8 @@ ALLOWED_ATTRIBUTES = {
 }
 # Classes de mise en page produites par l'éditeur ; toute autre classe est retirée.
 ALLOWED_CLASS = re.compile(
-    r"^(has-text-align-(left|center|right|justify)|align-(left|right|center|wide)|size-(25|33|50|66|75|100)|is-pullquote)$"
+    r"^(has-text-align-(left|center|right|justify)|align-(left|right|center|wide)|size-(25|33|50|66|75|100)|is-pullquote"
+    r"|is-video|is-chart|chart-(column|bar|line))$"
 )
 SPAN = re.compile(r"^[1-9][0-9]?$")
 ABSOLUTE_URL = re.compile(r"^https?://\S+$", re.IGNORECASE)

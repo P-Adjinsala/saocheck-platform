@@ -6,7 +6,7 @@
 /** Texte brut d'un HTML : résumés, données structurées, comptage de mots. */
 export function htmlToText(html: string): string {
   return html
-    .replace(/<(br|\/p|\/h[1-6]|\/li|\/blockquote)[^>]*>/gi, " ")
+    .replace(/<(br|\/p|\/h[1-6]|\/li|\/blockquote|\/t[hd]|\/figcaption|\/a)[^>]*>/gi, " ")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
     .replace(/&lt;/g, "<")

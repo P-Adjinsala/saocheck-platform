@@ -270,6 +270,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     onChange={(html) => patch({ body: html })}
                     minHeight={460}
                     allowImages
+                    allowEmbeds
                     showWordCount={false}
                     ariaLabel={tr("editor.s.body", "Corps du texte")}
                     placeholder={tr("editor.simple.articlePlaceholder", "Rédigez votre article…")}

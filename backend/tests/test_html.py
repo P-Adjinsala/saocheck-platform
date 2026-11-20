@@ -51,3 +51,17 @@ def test_unknown_classes_and_styles_are_removed():
     dirty = '<p class="text-red-500" style="color:red" onclick="x()">Texte</p><div class="align-left">x</div>'
     cleaned = sanitize_html(dirty)
     assert cleaned == "<p>Texte</p>x"
+
+
+def test_course_video_and_chart_are_kept_without_frames_or_scripts():
+    """Vidéo (lien dans une figure) et graphique (tableau dans une figure) des cours : seules les données restent."""
+    cleaned = sanitize_html(
+        '<p>Leçon</p><figure class="is-video"><a href="https://www.youtube.com/watch?v=_clveDAqaYQ">Vidéo</a></figure>'
+        '<iframe src="https://evil.example/x"></iframe><script>alert(1)</script>'
+        '<figure class="is-chart chart-column chart-pie"><table><thead><tr><th>Année</th><th>Partages</th></tr></thead>'
+        '<tbody><tr><td>2024</td><td>12</td></tr></tbody></table><figcaption><strong>Titre</strong> Source : test</figcaption></figure>'
+    )
+    assert '<figure class="is-video"><a href="https://www.youtube.com/watch?v=_clveDAqaYQ" rel="noopener noreferrer nofollow">Vidéo</a></figure>' in cleaned
+    assert '<figure class="is-chart chart-column">' in cleaned and "chart-pie" not in cleaned
+    assert "<td>12</td>" in cleaned and "<strong>Titre</strong> Source : test" in cleaned
+    assert "iframe" not in cleaned and "script" not in cleaned and "alert" not in cleaned

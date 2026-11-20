@@ -73,7 +73,7 @@ function ResourceCard({ resource, tr }: { resource: MediaResource; tr: Tr }) {
               <path d="m12 3 9 5-9 5-9-5 9-5Z" />
               <path d="m3 13 9 5 9-5" />
             </MetaIcon>
-            {resource.blocks.length} {tr("portal.home.education.steps", "étapes")}
+            {resource.blocks.length} {tr("portal.home.education.steps", "modules")}
           </span>
           <span className="inline-flex items-center gap-2">
             <MetaIcon>
