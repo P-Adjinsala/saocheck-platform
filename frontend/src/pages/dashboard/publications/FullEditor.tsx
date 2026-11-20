@@ -145,7 +145,7 @@ export default function FullEditor({
             { id: "essentiel", icon: "fa-pen-nib", label: tr("editor.s.essential", "L'essentiel") },
             { id: "presentation", icon: "fa-palette", label: tr("editor.s.presentation", "Rubrique et icône") },
             { id: "introduction", icon: "fa-align-left", label: tr("editor.s.intro", "Introduction") },
-            { id: "parties", icon: "fa-layer-group", label: tr("editor.s.blocks", "Parties du guide") },
+            { id: "parties", icon: "fa-layer-group", label: tr("editor.s.modules", "Modules du cours") },
           ]
         : [
             { id: "essentiel", icon: "fa-pen-nib", label: tr("editor.s.essential", "L'essentiel") },
@@ -817,17 +817,17 @@ export default function FullEditor({
                     </div>
                   </EditorSection>
 
-                  <EditorSection id="introduction" icon="fa-align-left" title={tr("editor.s.intro", "Introduction")} hint={tr("editor.s.introHint", "Les paragraphes affichés sous le visuel, avant « Ce que vous allez apprendre ».")} done={sectionDone("introduction")} required>
-                    <RichTextEditor value={pub.intro} onChange={(html) => patch({ intro: html })} variant="compact" ariaLabel={tr("editor.s.intro", "Introduction")} invalid={showErrors && !pub.intro} />
+                  <EditorSection id="introduction" icon="fa-align-left" title={tr("editor.s.intro", "Introduction")} hint={tr("editor.s.courseIntroHint", "Texte de la section « Présentation du cours » : à qui s'adresse le cours, ce qu'il apporte. Les titres des modules forment ensuite les objectifs d'apprentissage.")} done={sectionDone("introduction")} required>
+                    <RichTextEditor value={pub.intro} onChange={(html) => patch({ intro: html })} allowImages ariaLabel={tr("editor.s.intro", "Introduction")} invalid={showErrors && !pub.intro} />
                   </EditorSection>
 
-                  <EditorSection id="parties" icon="fa-layer-group" title={tr("editor.s.blocks", "Parties du guide")} hint={tr("editor.s.blocksHint", "Chaque partie devient une carte repliable. Les titres forment la liste « Ce que vous allez apprendre ».")} done={sectionDone("parties")} required>
+                  <EditorSection id="parties" icon="fa-layer-group" title={tr("editor.s.modules", "Modules du cours")} hint={tr("editor.s.modulesHint", "Chaque module devient une section repliable du cours, avec le bouton « Marquer comme terminé ». Rédigez en paragraphes et illustrez avec des images, tableaux, graphiques ou vidéos.")} done={sectionDone("parties")} required>
                     <Repeater
                       items={pub.blocks}
                       onChange={(items) => patch({ blocks: items })}
                       create={emptyBlock}
-                      itemTitle={(item, i) => (item.title ? `${tr("editor.part", "Partie")} ${i + 1} : ${item.title}` : "")}
-                      addLabel={tr("editor.addPart", "Ajouter une partie")}
+                      itemTitle={(item, i) => (item.title ? `${tr("editor.module", "Module")} ${i + 1} : ${item.title}` : "")}
+                      addLabel={tr("editor.addModule", "Ajouter un module")}
                       render={(block, update) => <BlockFields block={block} update={update} allowSubs />}
                     />
                   </EditorSection>
@@ -841,7 +841,7 @@ export default function FullEditor({
                     <ImageField value={pub.image} onChange={(image) => patch({ image })} />
                   </EditorSection>
                   <EditorSection id="corps" icon="fa-file-lines" title={tr("editor.s.body", "Corps du texte")} hint={tr("editor.s.bodyHint", "Utilisez les titres de section pour structurer le texte.")} done={sectionDone("corps")} required>
-                    <RichTextEditor value={pub.body} onChange={(html) => patch({ body: html })} ariaLabel={tr("editor.s.body", "Corps du texte")} minHeight={420} invalid={showErrors && !pub.body} />
+                    <RichTextEditor value={pub.body} onChange={(html) => patch({ body: html })} allowImages allowEmbeds ariaLabel={tr("editor.s.body", "Corps du texte")} minHeight={420} invalid={showErrors && !pub.body} />
                   </EditorSection>
                 </>
               )}
@@ -1014,14 +1014,28 @@ function BlockFields({ block, update, allowSubs = false }: { block: EditorBlock;
 
   return (
     <>
-      <Field label={tr("editor.partTitle", "Titre de la partie")}>
+      <Field label={allowSubs ? tr("editor.moduleTitle", "Titre du module") : tr("editor.partTitle", "Titre de la sous-partie")}>
         <input value={block.title} onChange={(e) => update({ title: e.target.value })} className={`${inputCls} font-semibold`} />
       </Field>
       <div>
-        <p className="mb-2 text-sm font-semibold text-gray-700">{tr("editor.paragraphs", "Paragraphes")}</p>
-        <RichTextEditor value={block.paras} onChange={(html) => update({ paras: html })} variant="compact" ariaLabel={tr("editor.paragraphs", "Paragraphes")} minHeight={110} />
+        <p className="mb-1 text-sm font-semibold text-gray-700">{tr("editor.moduleContent", "Contenu de la leçon")}</p>
+        <p className="mb-2 text-xs text-gray-500">
+          {tr(
+            "editor.moduleContentHint",
+            "Rédigez en paragraphes complets. La barre d'outils insère intertitres, images, tableaux, graphiques et vidéos à l'endroit du curseur.",
+          )}
+        </p>
+        <RichTextEditor
+          value={block.paras}
+          onChange={(html) => update({ paras: html })}
+          allowImages
+          allowEmbeds
+          ariaLabel={tr("editor.moduleContent", "Contenu de la leçon")}
+          placeholder={tr("editor.modulePlaceholder", "Rédigez la leçon de ce module…")}
+          minHeight={allowSubs ? 240 : 140}
+        />
       </div>
-      <Field label={tr("editor.highlight", "Phrase mise en évidence (facultatif)")} hint={tr("editor.highlightHint", "Affichée dans un encadré rose.")}>
+      <Field label={tr("editor.highlight", "Phrase mise en évidence (facultatif)")} hint={tr("editor.highlightHint2", "Affichée dans un encadré, avec un liseré rouge : l'idée à retenir du module.")}>
         <input value={block.highlight} onChange={(e) => update({ highlight: e.target.value })} className={inputCls} />
       </Field>
 
@@ -1042,7 +1056,7 @@ function BlockFields({ block, update, allowSubs = false }: { block: EditorBlock;
       {showAfter && (
         <div>
           <p className="mb-2 text-sm font-semibold text-gray-700">{tr("editor.addAfter", "Texte après la liste")}</p>
-          <RichTextEditor value={block.after} onChange={(html) => update({ after: html })} variant="compact" ariaLabel={tr("editor.addAfter", "Texte après la liste")} minHeight={90} />
+          <RichTextEditor value={block.after} onChange={(html) => update({ after: html })} allowImages allowEmbeds ariaLabel={tr("editor.addAfter", "Texte après la liste")} minHeight={90} />
         </div>
       )}
       {showCta && (

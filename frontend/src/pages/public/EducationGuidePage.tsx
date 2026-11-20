@@ -1,8 +1,6 @@
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { MEDIA_TONE } from "../../components/public/mediaTone";
-import { Reveal } from "../../components/public/motion";
 import NotFoundState from "../../components/public/NotFoundState";
 import PublicLayout from "../../components/public/PublicLayout";
 import ReadingProgress from "../../components/public/ReadingProgress";
@@ -14,28 +12,55 @@ import SocialIcon from "../../components/ui/SocialIcon";
 import { LOGO_URL } from "../../constants/brand";
 import { ROUTES } from "../../constants/editorial";
 import { activeSocials } from "../../data/contactInfo";
+import { useCourseProgress } from "../../data/courseProgress";
 import { educationContent } from "../../content/public/education";
-import { MEDIA_CATEGORY_LABELS, readingMinutes, resourcePath, useMediaResources, usePublishedGuide } from "../../data/mediaResources";
+import RichText from "../../components/public/RichText";
+import {
+  MEDIA_CATEGORY_LABELS,
+  blockTexts,
+  readingMinutes,
+  resourcePath,
+  useMediaResources,
+  usePublishedGuide,
+  type MediaResource,
+} from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
 import PortalIcon from "../../components/ui/PortalIcon";
 
+/*
+ * Page d'un cours de l'espace EMI, présentée comme les cours en ligne de l'IFEF (Moodle) :
+ * bandeau du cours, sommaire latéral avec la progression, section « Présentation », puis un module
+ * par partie du guide, repliable, avec le bouton « Marquer comme terminé ».
+ */
+
 function blockWords(block: ContentBlock): number {
-  const texts = [
-    block.title,
-    ...(block.paras ?? []),
-    block.highlight ?? "",
-    ...(block.after ?? []),
-    block.list?.intro ?? "",
-    ...(block.list?.items ?? []),
-  ];
+  const texts = [...blockTexts(block), block.list?.intro ?? "", ...(block.list?.items ?? [])];
   const own = texts.join(" ").split(/\s+/).filter(Boolean).length;
   return own + (block.subs ?? []).reduce((sum, sub) => sum + blockWords(sub), 0);
 }
 
-function blockPoints(block: ContentBlock): number {
-  const own = (block.paras?.length ?? 0) + (block.highlight ? 1 : 0) + (block.list?.items.length ?? 0) + (block.after?.length ?? 0);
-  return own + (block.subs ?? []).reduce((sum, sub) => sum + blockPoints(sub), 0);
+/** Ce que contient la leçon : images, tableaux, graphiques et vidéos, affichés sous le titre du module. */
+function blockMedia(block: ContentBlock) {
+  const html = `${block.html ?? ""}${block.afterHtml ?? ""}`;
+  const count = (pattern: RegExp) => (html.match(pattern) ?? []).length;
+  const charts = count(/class="is-chart/g);
+  return {
+    video: count(/class="is-video/g),
+    chart: charts,
+    table: count(/<table/g) - charts,
+    image: count(/<img/g),
+  };
 }
+
+const moduleId = (index: number) => `module-${index + 1}`;
+const MEDIA_KINDS = ["video", "chart", "table", "image"] as const;
+const MEDIA_ICONS: Record<(typeof MEDIA_KINDS)[number], string> = {
+  video: "fa-circle-play",
+  chart: "fa-chart-column",
+  table: "fa-table",
+  image: "fa-image",
+};
+const OVERVIEW_ID = "presentation";
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -54,22 +79,56 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-/* Contenu d'une partie : paragraphes, mise en évidence, liste en lignes grises, sous-parties */
+function Check({ className = "h-3.5 w-3.5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m5 12 4 4L19 7" />
+    </svg>
+  );
+}
+
+/** Pastille d'un module : numéro, ou coche quand il est terminé. */
+function ModuleBadge({ index, done, size = "md" }: { index: number; done: boolean; size?: "sm" | "md" }) {
+  const box = size === "sm" ? "h-6 w-6 text-[0.6875rem]" : "h-10 w-10 text-sm";
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold transition duration-300 ${box} ${
+        done ? "bg-gray-900 text-white" : "bg-white text-gray-700 ring-2 ring-gray-200"
+      }`}
+    >
+      {done ? <Check className={size === "sm" ? "h-3 w-3" : "h-4 w-4"} /> : index + 1}
+    </span>
+  );
+}
+
+function ProgressBar({ percent, dark = false }: { percent: number; dark?: boolean }) {
+  return (
+    <span aria-hidden="true" className={`block h-1.5 overflow-hidden rounded-full ${dark ? "bg-white/20" : "bg-gray-200"}`}>
+      <span
+        className={`block h-full rounded-full transition-[width] duration-500 ${dark ? "bg-white" : "bg-brand-red"}`}
+        style={{ width: `${percent}%` }}
+      />
+    </span>
+  );
+}
+
+/* Contenu d'un module : paragraphes, mise en évidence, liste en lignes grises, sous-parties */
 function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: boolean }) {
   return (
     <div className={nested ? "mt-5" : ""}>
       {nested && <p className="font-display text-base font-bold text-gray-900">{block.title}</p>}
 
-      {block.paras?.map((text) => (
+      {block.html !== undefined ? (
+        <RichText html={block.html} className="text-[0.9375rem] leading-7 text-gray-700 sm:text-justify sm:hyphens-auto" />
+      ) : block.paras?.map((text) => (
         <p key={text} className="mt-3 text-[0.9375rem] leading-7 text-gray-700 first:mt-0">
           {text}
         </p>
       ))}
 
       {block.highlight && (
-        <p className="mt-4 rounded-xl bg-brand-light px-5 py-4 text-sm font-semibold leading-6 text-gray-900 ring-1 ring-brand-red/15">
-          {block.highlight}
-        </p>
+        <p className="mt-4 border-s-4 border-brand-red bg-gray-50 px-5 py-4 text-sm font-semibold leading-6 text-gray-900">{block.highlight}</p>
       )}
 
       {block.list && (
@@ -79,7 +138,7 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
             {block.list.items.map((item) => (
               <li
                 key={item}
-                className="rounded-xl bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-700 transition duration-200 hover:bg-white hover:text-gray-900 hover:shadow-md"
+                className="rounded-lg bg-gray-50 px-4 py-3 text-sm leading-6 text-gray-700 transition duration-200 hover:bg-white hover:text-gray-900 hover:shadow-md"
               >
                 {item}
               </li>
@@ -88,11 +147,15 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
         </div>
       )}
 
-      {block.after?.map((text) => (
-        <p key={text} className="mt-4 text-[0.9375rem] leading-7 text-gray-700">
-          {text}
-        </p>
-      ))}
+      {block.afterHtml !== undefined ? (
+        <RichText html={block.afterHtml} className="mt-4 text-[0.9375rem] leading-7 text-gray-700 sm:text-justify sm:hyphens-auto" />
+      ) : (
+        block.after?.map((text) => (
+          <p key={text} className="mt-4 text-[0.9375rem] leading-7 text-gray-700">
+            {text}
+          </p>
+        ))
+      )}
 
       {block.subs?.map((sub) => (
         <BlockBody key={sub.title} block={sub} nested />
@@ -101,63 +164,220 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
   );
 }
 
-/* Carte de partie, repliable */
-function Chapter({ block, index }: { block: ContentBlock; index: number }) {
-  const { guide } = useLocalized(educationContent);
-  const [open, setOpen] = useState(true);
+type ModuleProps = {
+  block: ContentBlock;
+  index: number;
+  open: boolean;
+  done: boolean;
+  hasNext: boolean;
+  onToggleOpen: () => void;
+  onToggleDone: () => void;
+  onNext: () => void;
+};
+
+/* Un module du cours (section Moodle) : en-tête repliable, leçon, achèvement */
+function CourseModule({ block, index, open, done, hasNext, onToggleOpen, onToggleDone, onNext }: ModuleProps) {
+  const c = useLocalized(educationContent);
+  const { courses } = c;
   const minutes = Math.max(1, Math.round(blockWords(block) / 200));
-  const points = blockPoints(block);
-  const id = `partie-${index + 1}`;
+  const media = blockMedia(block);
+  const id = moduleId(index);
+  const title = stripNumber(block.title);
 
   return (
-    <Reveal as="section" id={id} className="scroll-mt-28 rounded-lg border border-gray-200 bg-white p-5 shadow-sm hover:shadow-lg sm:p-6">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={`${id}-contenu`}
-        onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-start justify-between gap-4 text-left"
-      >
-        <span>
-          <span className="block font-display text-xl font-bold leading-7 text-brand-red">
-            {guide.chapterTitle(index + 1, stripNumber(block.title))}
+    <section
+      id={id}
+      aria-labelledby={`${id}-titre`}
+      className={`scroll-mt-28 rounded-lg border bg-white shadow-sm transition duration-300 hover:shadow-lg ${
+        done ? "border-gray-300" : "border-gray-200"
+      }`}
+    >
+      <h3 id={`${id}-titre`}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={`${id}-contenu`}
+          onClick={onToggleOpen}
+          className="flex w-full items-center gap-4 p-5 text-start sm:p-6"
+        >
+          <ModuleBadge index={index} done={done} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">
+              {courses.moduleLabel(index + 1)}
+            </span>
+            <span className="mt-1 block font-display text-lg font-bold leading-6 text-gray-900 sm:text-xl">{title}</span>
+            <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+              <span>
+                {courses.lesson} · {c.shortTime(minutes)}
+              </span>
+              {MEDIA_KINDS.filter((kind) => media[kind] > 0).map((kind) => (
+                <span key={kind} className="inline-flex items-center gap-1" title={courses.media[kind]}>
+                  <i className={`fa-solid ${MEDIA_ICONS[kind]}`} aria-hidden="true" />
+                  {courses.media[kind]}
+                </span>
+              ))}
+            </span>
           </span>
-          <span className="mt-2 block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">
-            {guide.points(points)} · {minutes} min
-          </span>
-        </span>
-        <Chevron open={open} />
-      </button>
+          {done && (
+            <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700 sm:inline-flex">
+              <Check className="h-3 w-3" />
+              {courses.markedDone}
+            </span>
+          )}
+          <Chevron open={open} />
+        </button>
+      </h3>
 
-      {/* Ouverture animée ; une partie fermée sort de la navigation au clavier */}
+      {/* Ouverture animée ; un module fermé sort de la navigation au clavier */}
       <div
         id={`${id}-contenu`}
         aria-hidden={!open}
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="overflow-hidden">
-          <div className={`pt-5 ${open ? "" : "invisible"}`}>
+          <div className={`border-t border-gray-100 px-5 pb-5 pt-5 sm:px-6 sm:pb-6 ${open ? "" : "invisible"}`}>
+            {/* Activité « Leçon », comme dans un cours Moodle */}
+            <p className="mb-5 flex items-center gap-3">
+              <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-md bg-gray-100 text-gray-700">
+                <i className="fa-solid fa-book-open text-sm" />
+              </span>
+              <span className="text-sm">
+                <span className="block text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">{courses.lesson}</span>
+                <span className="block font-semibold text-gray-900">{title}</span>
+              </span>
+            </p>
+
             <BlockBody block={block} />
             {block.cta && (
               <Link
                 to={block.cta.to}
-                className="mt-5 inline-flex rounded-full bg-brand-red px-6 py-2.5 text-sm font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+                className="mt-5 inline-flex rounded-full bg-gray-900 px-6 py-2.5 text-sm font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
               >
                 {block.cta.label}
               </Link>
             )}
+
+            {/* Achèvement du module */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5">
+              <button
+                type="button"
+                aria-pressed={done}
+                onClick={onToggleDone}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition duration-300 ${
+                  done
+                    ? "bg-gray-900 text-white hover:bg-gray-800"
+                    : "bg-white text-gray-800 ring-1 ring-gray-300 hover:-translate-y-0.5 hover:ring-gray-900"
+                }`}
+              >
+                {done ? <Check /> : <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full ring-2 ring-gray-400" />}
+                {done ? courses.markedDone : courses.markDone}
+              </button>
+              {hasNext && (
+                <button
+                  type="button"
+                  onClick={onNext}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 transition hover:text-brand-red"
+                >
+                  {courses.nextModule}
+                  <i className="fa-solid fa-arrow-right text-xs rtl:rotate-180" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </Reveal>
+    </section>
   );
 }
 
-function SideRow({ label, value }: { label: string; value: ReactNode }) {
+/* Sommaire du cours (index latéral Moodle) avec la progression */
+function CourseIndex({
+  resource,
+  progress,
+  active,
+  onGo,
+}: {
+  resource: MediaResource;
+  progress: ReturnType<typeof useCourseProgress>;
+  active: string;
+  onGo: (id: string) => void;
+}) {
+  const { courses } = useLocalized(educationContent);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const item = (id: string, label: string, badge: ReactNode) => (
+    <li key={id}>
+      <a
+        href={`#${id}`}
+        aria-current={active === id ? "location" : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          setMobileOpen(false);
+          onGo(id);
+        }}
+        className={`flex items-start gap-3 border-s-2 px-3 py-2.5 text-sm leading-5 transition-colors ${
+          active === id ? "border-brand-red bg-gray-50 font-semibold text-gray-900" : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+        }`}
+      >
+        {badge}
+        <span className="min-w-0 flex-1">{label}</span>
+      </a>
+    </li>
+  );
+
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-gray-100 py-3 text-sm last:border-b-0">
-      <dt className="text-gray-500">{label}</dt>
-      <dd className="text-right font-medium text-gray-900">{value}</dd>
+    <nav aria-label={courses.indexTitle} className="rounded-lg border border-gray-200 bg-white shadow-sm">
+      {/* Progression */}
+      <div className="hidden border-b border-gray-100 p-5 lg:block">
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-gray-500">{courses.progressTitle}</p>
+        <p className="mt-2 flex items-baseline justify-between gap-3">
+          <span className="font-display text-2xl font-extrabold text-gray-900">{progress.percent} %</span>
+          <span className="text-xs text-gray-500">{courses.status[progress.status]}</span>
+        </p>
+        <div className="mt-2">
+          <ProgressBar percent={progress.percent} />
+        </div>
+        <p className="mt-2 text-xs text-gray-500">{courses.progress(progress.count, progress.total)}</p>
+      </div>
+
+      <div className="p-2">
+        <button
+          type="button"
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((value) => !value)}
+          className="flex w-full items-center justify-between px-3 py-2 text-sm font-bold text-gray-900 lg:hidden"
+        >
+          {courses.indexToggle}
+          <Chevron open={mobileOpen} />
+        </button>
+        <p className="hidden px-3 pb-1 pt-2 font-display text-sm font-bold text-gray-900 lg:block">{courses.indexTitle}</p>
+        <ol className={`${mobileOpen ? "block" : "hidden"} pb-1 lg:block`}>
+          {item(
+            OVERVIEW_ID,
+            courses.overviewTitle,
+            <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+              <i className="fa-solid fa-circle-info text-[0.6875rem]" />
+            </span>,
+          )}
+          {resource.blocks.map((block, index) =>
+            item(moduleId(index), stripNumber(block.title), <ModuleBadge index={index} done={progress.isDone(index)} size="sm" />),
+          )}
+        </ol>
+      </div>
+    </nav>
+  );
+}
+
+function InfoTile({ icon, label, value }: { icon: string; label: string; value: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200">
+      <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white text-gray-700 shadow-sm">
+        <i className={`${icon.includes(" ") ? icon : `fa-solid ${icon}`} text-sm`} />
+      </span>
+      <span className="min-w-0">
+        <dt className="text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500">{label}</dt>
+        <dd className="mt-0.5 text-sm font-semibold leading-5 text-gray-900">{value}</dd>
+      </span>
     </div>
   );
 }
@@ -165,15 +385,53 @@ function SideRow({ label, value }: { label: string; value: ReactNode }) {
 export default function EducationGuidePage() {
   const { slug } = useParams<{ slug: string }>();
   const c = useLocalized(educationContent);
-  const { guide } = c;
+  const { guide, courses } = c;
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
   const own = mediaResources.find((item) => item.slug === slug && item.blocks.length > 0);
-  // Guide publié depuis le tableau de bord : son contenu complet est lu dans l'API.
+  // Cours publié depuis le tableau de bord : son contenu complet est lu dans l'API.
   const published = usePublishedGuide(own ? null : (slug ?? null));
   const resource = own ?? published.resource;
+  const total = resource?.blocks.length ?? 0;
+  const progress = useCourseProgress(resource?.slug ?? slug ?? "", total);
 
-  // Le retour en haut de page à chaque navigation est géré par PublicLayout.
+  // Modules ouverts : au départ, le premier module non terminé (comme « reprendre là où on s'est arrêté »).
+  const firstTodo = useMemo(() => {
+    const index = Array.from({ length: total }, (_, i) => i).find((i) => !progress.isDone(i));
+    return index ?? 0;
+  }, [resource?.slug, total]);
+  const [opened, setOpened] = useState<Set<number>>(() => new Set([firstTodo]));
+  const [active, setActive] = useState(OVERVIEW_ID);
+
+  useEffect(() => {
+    setOpened(new Set([firstTodo]));
+    setActive(OVERVIEW_ID);
+  }, [resource?.slug, firstTodo]);
+
+  // Sommaire : met en évidence la dernière section dont le haut a passé l'en-tête du site.
+  useEffect(() => {
+    if (!total) return;
+    const ids = [OVERVIEW_ID, ...Array.from({ length: total }, (_, index) => moduleId(index))];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = OVERVIEW_ID;
+      for (const id of ids) {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        if (top !== undefined && top <= 160) current = id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [resource?.slug, total]);
+
   usePageTitle(resource?.title);
 
   if (!resource && published.loading) {
@@ -192,86 +450,194 @@ export default function EducationGuidePage() {
   const index = Math.max(0, mediaResources.findIndex((item) => item.slug === resource.slug));
   const previous = mediaResources[(index - 1 + mediaResources.length) % mediaResources.length];
   const next = mediaResources[(index + 1) % mediaResources.length];
-  const others = mediaResources.filter((item) => item.slug !== resource.slug).slice(0, 5);
+  const others = mediaResources.filter((item) => item.slug !== resource.slug).slice(0, 3);
+
+  const goTo = (id: string) => {
+    const moduleIndex = resource.blocks.findIndex((_, i) => moduleId(i) === id);
+    if (moduleIndex >= 0) setOpened((current) => new Set(current).add(moduleIndex));
+    setActive(id);
+    // Laisse le module s'ouvrir avant de défiler jusqu'à lui.
+    window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const toggleOpen = (moduleIndex: number) =>
+    setOpened((current) => {
+      const nextSet = new Set(current);
+      if (nextSet.has(moduleIndex)) nextSet.delete(moduleIndex);
+      else nextSet.add(moduleIndex);
+      return nextSet;
+    });
+  const startLabel = progress.status === "done" ? courses.review : progress.status === "started" ? courses.resume : courses.start;
 
   return (
     <PublicLayout>
       <ReadingProgress />
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
+          {/* Bandeau du cours */}
+          <header className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 text-white">
+            <span aria-hidden="true" className="pt-float-slow absolute -right-16 -top-16 h-64 w-64 rounded-full border-[1.5rem] border-white/5" />
+            <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-center">
+              <div>
+                <p className="pt-rise flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span className="rounded-full bg-white/10 px-3 py-1 text-white/90 ring-1 ring-white/20">{courses.courseNumber(index + 1)}</span>
+                  <span className="rounded-full bg-white px-3 py-1 text-gray-900">{categoryLabels[resource.category]}</span>
+                </p>
+                <h1 className="pt-rise mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+                  {resource.title}
+                </h1>
+                <p className="pt-rise mt-4 max-w-2xl text-base leading-7 text-white/80" style={{ animationDelay: ".1s" }}>
+                  {resource.description}
+                </p>
+                <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs text-white/75">
+                  <span className="inline-flex items-center gap-2">
+                    <i className="fa-solid fa-layer-group" aria-hidden="true" />
+                    {courses.modules(total)}
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <i className="fa-regular fa-clock" aria-hidden="true" />
+                    {c.shortTime(minutes)}
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <i className="fa-solid fa-language" aria-hidden="true" />
+                    {guide.languageName}
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <i className="fa-solid fa-unlock" aria-hidden="true" />
+                    {courses.rows.accessValue}
+                  </span>
+                </p>
+              </div>
 
-          {/* Bandeau titre */}
-          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
-            <span
-              aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
-            />
-            <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
-            <p className="pt-rise relative inline-flex rounded-full bg-white px-4 py-1 text-xs font-semibold text-brand-red shadow-sm">
-              {categoryLabels[resource.category]}
-            </p>
-            <h1 className="pt-rise relative mx-auto mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-              {resource.title}
-            </h1>
-            <p className="relative mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600">{resource.description}</p>
+              {/* Progression et reprise */}
+              <div className="rounded-lg bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur-sm">
+                <span
+                  aria-hidden="true"
+                  className={`mb-4 hidden h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-br ${MEDIA_TONE[resource.category]} shadow-md lg:flex`}
+                >
+                  <PortalIcon name={resource.icon} className="text-[1.625rem] text-white" />
+                </span>
+                <p className="text-xs font-semibold text-white/80">{courses.progressTitle}</p>
+                <p className="mt-1 font-display text-2xl font-extrabold">{progress.percent} %</p>
+                <div className="mt-2">
+                  <ProgressBar percent={progress.percent} dark />
+                </div>
+                <p className="mt-2 text-xs text-white/70">{courses.progress(progress.count, total)}</p>
+                <button
+                  type="button"
+                  onClick={() => goTo(progress.status === "done" ? OVERVIEW_ID : moduleId(firstTodoNow(progress, total)))}
+                  className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  {startLabel}
+                  <i className="fa-solid fa-arrow-right text-xs rtl:rotate-180" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </header>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_21rem] lg:gap-12">
-            {/* Contenu du guide */}
-            <div className="min-w-0">
-              {/* Visuel */}
-              <div
-                aria-hidden="true"
-                className={`relative flex aspect-[16/7] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br ${MEDIA_TONE[resource.category]} shadow-lg`}
-              >
-                <span className="pt-float absolute -right-12 -top-12 h-56 w-56 rounded-full bg-white/10" />
-                <span className="pt-float-slow absolute -bottom-16 left-10 h-48 w-48 rounded-full border-[1.375rem] border-white/15" />
-                <PortalIcon name={resource.icon} className="pt-pop relative text-[6.875rem] text-white" />
-              </div>
+          <div className="mt-10 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-12">
+            {/* Sommaire du cours */}
+            <aside className="lg:sticky lg:top-28 lg:self-start">
+              <CourseIndex resource={resource} progress={progress} active={active} onGo={goTo} />
+              <p className="mt-3 px-1 text-[0.6875rem] leading-5 text-gray-500">{courses.savedOnDevice}</p>
+            </aside>
 
-              {/* Introduction */}
-              <div className="mt-8">
-                {resource.intro.map((text) => (
-                  <p key={text} className="text-base leading-8 text-gray-700">
-                    {text}
-                  </p>
-                ))}
-              </div>
+            <div className="min-w-0 space-y-5">
+              {/* Présentation du cours (section « Généralités » de Moodle) */}
+              <section id={OVERVIEW_ID} aria-labelledby={`${OVERVIEW_ID}-titre`} className="scroll-mt-28 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+                <h2 id={`${OVERVIEW_ID}-titre`} className="font-display text-xl font-bold text-gray-900">
+                  {courses.overviewTitle}
+                </h2>
+                {resource.introHtml ? (
+                  <RichText html={resource.introHtml} className="mt-4 text-base leading-8 text-gray-700" />
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {resource.intro.map((text) => (
+                      <p key={text} className="text-base leading-8 text-gray-700">
+                        {text}
+                      </p>
+                    ))}
+                  </div>
+                )}
 
-              {/* Ce que vous allez apprendre */}
-              <h2 className="mt-9 font-display text-xl font-bold text-gray-900">{guide.learnTitle}</h2>
-              <ul className="mt-4 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-gray-700 sm:grid-cols-2">
-                {resource.blocks.map((block, blockIndex) => (
-                  <li key={block.title}>
-                    <a href={`#partie-${blockIndex + 1}`} className="group flex items-start gap-3 transition-colors hover:text-brand-red">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="mt-1 h-4 w-4 shrink-0 text-brand-red"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
+                <h3 className="mt-7 font-display text-base font-bold text-gray-900">{courses.objectivesTitle}</h3>
+                <ul className="mt-3 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-gray-700 sm:grid-cols-2">
+                  {resource.blocks.map((block, blockIndex) => (
+                    <li key={block.title}>
+                      <a
+                        href={`#${moduleId(blockIndex)}`}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          goTo(moduleId(blockIndex));
+                        }}
+                        className="group flex items-start gap-3 transition-colors hover:text-gray-900"
                       >
-                        <path d="m5 12 4 4L19 7" />
-                      </svg>
-                      <span className="group-hover:underline">{stripNumber(block.title)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+                        <span className="mt-1 text-brand-red">
+                          <Check className="h-4 w-4" />
+                        </span>
+                        <span className="group-hover:underline">{stripNumber(block.title)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
 
-              {/* Contenu du guide */}
-              <h2 className="mt-12 font-display text-xl font-bold text-gray-900">{guide.contentTitle}</h2>
-              <div className="mt-5 space-y-5">
-                {resource.blocks.map((block, blockIndex) => (
-                  <Chapter key={block.title} block={block} index={blockIndex} />
-                ))}
-              </div>
+                <dl className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <InfoTile icon="fa-folder-open" label={guide.rows.category} value={categoryLabels[resource.category]} />
+                  <InfoTile icon="fa-layer-group" label={guide.rows.parts} value={total} />
+                  <InfoTile icon="fa-regular fa-clock" label={guide.rows.reading} value={c.shortTime(minutes)} />
+                  <InfoTile icon="fa-person-chalkboard" label={courses.rows.format} value={courses.rows.formatValue} />
+                  <InfoTile icon="fa-users" label={courses.rows.level} value={courses.rows.levelValue} />
+                  <InfoTile icon="fa-language" label={guide.rows.language} value={guide.languageName} />
+                </dl>
+              </section>
 
-              {/* Guide précédent et suivant */}
-              <nav aria-label={guide.otherGuides} className="mt-12 grid gap-4 sm:grid-cols-2">
+              {/* Modules */}
+              {resource.blocks.map((block, blockIndex) => (
+                <CourseModule
+                  key={block.title}
+                  block={block}
+                  index={blockIndex}
+                  open={opened.has(blockIndex)}
+                  done={progress.isDone(blockIndex)}
+                  hasNext={blockIndex < total - 1}
+                  onToggleOpen={() => toggleOpen(blockIndex)}
+                  onToggleDone={() => progress.toggle(blockIndex)}
+                  onNext={() => goTo(moduleId(blockIndex + 1))}
+                />
+              ))}
+
+              {/* Cours terminé */}
+              {progress.status === "done" && (
+                <div className="pt-rise flex flex-col gap-5 rounded-lg bg-gray-900 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+                  <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-gray-900">
+                    <i className="fa-solid fa-award text-2xl" />
+                  </span>
+                  <div className="flex-1">
+                    <p className="font-display text-xl font-bold">{courses.finishTitle}</p>
+                    <p className="mt-1 text-sm leading-6 text-white/80">{courses.finishText}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      to={resourcePath(next.slug)}
+                      className="inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 transition hover:-translate-y-0.5"
+                    >
+                      {c.next}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        progress.reset();
+                        goTo(moduleId(0));
+                      }}
+                      className="inline-flex rounded-full px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/40 transition hover:bg-white/10"
+                    >
+                      {courses.restart}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Cours précédent et suivant */}
+              <nav aria-label={guide.otherGuides} className="grid gap-4 pt-5 sm:grid-cols-2">
                 {[
                   { item: previous, label: c.previous },
                   { item: next, label: c.next },
@@ -286,29 +652,50 @@ export default function EducationGuidePage() {
                       {item.title}
                     </span>
                     <span className="mt-1 block text-xs text-gray-500">
-                      {categoryLabels[item.category]} · {c.shortTime(readingMinutes(item))}
+                      {categoryLabels[item.category]} · {courses.modules(item.blocks.length)} · {c.shortTime(readingMinutes(item))}
                     </span>
                   </Link>
                 ))}
               </nav>
             </div>
+          </div>
 
-            {/* Colonne latérale */}
-            <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start" aria-label={guide.infoLabel}>
-              <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="font-display text-xl font-bold text-gray-900">{guide.includes}</h2>
-                <dl className="mt-3">
-                  <SideRow label={guide.rows.category} value={categoryLabels[resource.category]} />
-                  <SideRow label={guide.rows.parts} value={resource.blocks.length} />
-                  <SideRow label={guide.rows.reading} value={c.shortTime(minutes)} />
-                  <SideRow label={guide.rows.format} value={c.practicalGuide} />
-                  <SideRow label={guide.rows.language} value={guide.languageName} />
-                </dl>
+          {/* Autres cours, équipe et signalement */}
+          <div className="mt-14 grid gap-6 border-t border-gray-200 pt-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <section aria-label={guide.otherGuides}>
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="font-display text-xl font-bold text-gray-900">{guide.otherGuides}</h2>
+                <Link to={ROUTES.education} className="text-sm font-semibold text-brand-red hover:underline">
+                  {guide.allResources}
+                </Link>
               </div>
+              <ul className="mt-5 grid gap-4 sm:grid-cols-3">
+                {others.map((item) => (
+                  <li key={item.slug}>
+                    <Link
+                      to={resourcePath(item.slug)}
+                      className="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    >
+                      <span aria-hidden="true" className={`flex h-24 items-center justify-center bg-gradient-to-br ${MEDIA_TONE[item.category]}`}>
+                        <PortalIcon name={item.icon} className="text-[2.25rem] text-white" />
+                      </span>
+                      <span className="flex flex-1 flex-col p-4">
+                        <span className="text-[0.6875rem] text-gray-500">{categoryLabels[item.category]}</span>
+                        <span className="mt-1 block font-display text-sm font-bold leading-5 text-gray-900 group-hover:text-brand-red">{item.title}</span>
+                        <span className="mt-auto pt-3 text-[0.6875rem] text-gray-500">
+                          {courses.modules(item.blocks.length)} · {c.shortTime(readingMinutes(item))}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
+            <div className="space-y-5">
               <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-light p-2">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gray-100 p-2">
                     <img src={LOGO_URL} alt="SaoCheck" className="h-full w-full object-contain" />
                   </span>
                   <div>
@@ -325,7 +712,7 @@ export default function EducationGuidePage() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={guide.socialLabel(social.label)}
-                          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition hover:bg-brand-red hover:text-white"
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 transition hover:bg-gray-900 hover:text-white"
                         >
                           <SocialIcon platform={social.platform} className="h-4 w-4" />
                         </a>
@@ -337,33 +724,17 @@ export default function EducationGuidePage() {
                   {guide.seeTeam}
                 </Link>
               </div>
-
-              <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="font-display text-lg font-bold text-gray-900">{guide.otherGuides}</h2>
-                <ul className="mt-3 divide-y divide-gray-100">
-                  {others.map((item) => (
-                    <li key={item.slug}>
-                      <Link to={resourcePath(item.slug)} className="group block py-3">
-                        <span className="block text-sm font-semibold leading-5 text-gray-900 transition-colors group-hover:text-brand-red">
-                          {item.title}
-                        </span>
-                        <span className="mt-1 block text-[0.6875rem] text-gray-500">
-                          {categoryLabels[item.category]} · {c.shortTime(readingMinutes(item))}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link to={ROUTES.education} className="mt-2 inline-block text-sm font-semibold text-brand-red hover:underline">
-                  {guide.allResources}
-                </Link>
-              </div>
-
               <SubmitPromoCard />
-            </aside>
+            </div>
           </div>
         </div>
       </main>
     </PublicLayout>
   );
+}
+
+/** Premier module encore à faire, au moment du clic sur « Continuer ». */
+function firstTodoNow(progress: ReturnType<typeof useCourseProgress>, total: number): number {
+  for (let index = 0; index < total; index += 1) if (!progress.isDone(index)) return index;
+  return 0;
 }

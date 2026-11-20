@@ -4,7 +4,8 @@
  *
  * Classes produites par l'éditeur (et seules gardées par l'API) :
  *  - alignement du texte : has-text-align-left | center | right | justify ;
- *  - images : align-left | align-right | align-center | align-wide, et size-25 | 33 | 50 | 66 | 75 | 100 ;
+ *  - images : align-left | align-right | align-center | align-wide, et une taille « size- » suivie de 25, 33, 50, 66, 75 ou 100
+ *    (jamais écrite en entier dans le code : Tailwind la prendrait pour sa classe « size-… », largeur et hauteur fixes) ;
  *  - citation mise en avant : is-pullquote.
  * Sur téléphone, les images flottantes reprennent toute la largeur.
  */
@@ -24,7 +25,7 @@ export const richTextStyles = [
   // Alignement du texte
   "[&_.has-text-align-left]:text-left [&_.has-text-align-center]:text-center [&_.has-text-align-right]:text-right [&_.has-text-align-justify]:text-justify",
   // Images
-  "[&_figure]:my-6 [&_figure_img]:w-full [&_figure_img]:rounded-lg [&_figcaption]:mt-2 [&_figcaption]:text-sm [&_figcaption]:text-gray-500",
+  "[&_figure]:my-6 [&_figure]:h-auto [&_figure_img]:w-full [&_figure_img]:rounded-lg [&_figcaption]:mt-2 [&_figcaption]:text-sm [&_figcaption]:text-gray-500",
   "[&_figure.align-center]:mx-auto [&_figure.align-center_figcaption]:text-center",
   "sm:[&_figure.align-left]:float-left sm:[&_figure.align-left]:mb-4 sm:[&_figure.align-left]:mr-6 sm:[&_figure.align-left]:mt-1",
   "sm:[&_figure.align-right]:float-right sm:[&_figure.align-right]:mb-4 sm:[&_figure.align-right]:ml-6 sm:[&_figure.align-right]:mt-1",

@@ -110,7 +110,7 @@ export default function PublicationsPage() {
       author: tr("editor.check.factChecker", "Fact-checker renseigné"),
       image_alt: tr("editor.check.image", "Texte alternatif de l'image"),
       intro: tr("editor.check.intro", "Introduction"),
-      blocks: tr("editor.check.blocks", "Au moins une partie complète"),
+      blocks: tr("editor.check.modules", "Au moins un module rédigé"),
       body: tr("editor.check.body", "Corps de l'article"),
     })[key] ?? key;
 
