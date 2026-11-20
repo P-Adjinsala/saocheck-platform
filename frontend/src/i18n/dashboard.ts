@@ -1104,7 +1104,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "presentationHint": "La rubrique définit l'onglet et la couleur du visuel sur le portail.",
         "introHint": "Les paragraphes affichés sous le visuel, avant « Ce que vous allez apprendre ».",
         "blocksHint": "Chaque partie devient une carte repliable. Les titres forment la liste « Ce que vous allez apprendre ».",
-        "bodyHint": "Utilisez les titres de section pour structurer le texte."
+        "bodyHint": "Utilisez les titres de section pour structurer le texte.",
+        "courseIntroHint": "Texte de la section « Présentation du cours » : à qui s'adresse le cours, ce qu'il apporte. Les titres des modules forment ensuite les objectifs d'apprentissage.",
+        "modules": "Modules du cours",
+        "modulesHint": "Chaque module devient une section repliable du cours, avec le bouton « Marquer comme terminé ». Rédigez en paragraphes et illustrez avec des images, tableaux, graphiques ou vidéos."
       },
       "nav": {
         "process": "Démarche",
@@ -1216,7 +1219,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "intro": "Introduction",
         "blocks": "Au moins une partie complète",
         "body": "Corps de l'article",
-        "factChecker": "Fact-checker renseigné"
+        "factChecker": "Fact-checker renseigné",
+        "modules": "Au moins un module rédigé"
       },
       "addCol": "+ colonne",
       "addRow": "+ ligne",
@@ -1292,7 +1296,16 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "status": "Statut",
         "summary": "Chapô : résumez l'article en une ou deux phrases",
         "title": "Ajouter un titre",
-        "update": "Mettre à jour"
+        "update": "Mettre à jour",
+        "courseIntro": "Présentation du cours",
+        "courseIntroPlaceholder": "À qui s'adresse le cours, ce qu'il apporte…",
+        "description": "Description courte : ce que le cours apporte, en une ou deux phrases",
+        "highlight": "Idée à retenir (facultatif), affichée dans un encadré",
+        "moduleAdvanced": "Ce module contient aussi une liste, un bouton ou des sous-parties.",
+        "modulePlaceholder": "Rédigez la leçon en paragraphes. La barre d'outils insère images, tableaux, graphiques et vidéos.",
+        "moduleTitle": "Titre du module",
+        "rubric": "Rubrique et icône",
+        "rubricField": "Rubrique de l'espace EMI"
       },
       "simpleMode": "Mode simple",
       "status": {
@@ -1308,7 +1321,52 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "superscript": "Exposant",
       "table": "Insérer un tableau",
       "tableTools": "Tableau :",
-      "uploading": "Envoi de l'image…"
+      "uploading": "Envoi de l'image…",
+      "addModule": "Ajouter un module",
+      "chart": {
+        "addRow": "+ catégorie",
+        "addSeries": "+ série",
+        "bar": "Barres",
+        "category": "Catégorie",
+        "cell": "Cellule",
+        "clickHint": "Cliquez sur le graphique pour modifier ses données.",
+        "column": "Colonnes",
+        "delRow": "− catégorie",
+        "delSeries": "− série",
+        "hint": "Première ligne : intitulés. Première colonne : catégories (années, régions…). Colonnes suivantes : une série de valeurs chacune.",
+        "line": "Courbe",
+        "remove": "Supprimer le graphique",
+        "series": "Valeur",
+        "source": "Source des données (ex. : Source : INSEED, 2024)",
+        "sourceLabel": "Source des données",
+        "title": "Titre du graphique"
+      },
+      "highlightHint2": "Affichée dans un encadré, avec un liseré rouge : l'idée à retenir du module.",
+      "insertChart": "Insérer un graphique",
+      "insertVideo": "Insérer une vidéo",
+      "module": "Module",
+      "moduleContent": "Contenu de la leçon",
+      "moduleContentHint": "Rédigez en paragraphes complets. La barre d'outils insère intertitres, images, tableaux, graphiques et vidéos à l'endroit du curseur.",
+      "modulePlaceholder": "Rédigez la leçon de ce module…",
+      "moduleTitle": "Titre du module",
+      "newType": {
+        "article": "Nouvel article",
+        "cours": "Nouveau cours",
+        "guide": "Nouveau guide",
+        "rapport": "Nouveau rapport",
+        "ressource": "Nouvelle ressource",
+        "verification": "Nouvelle vérification"
+      },
+      "removeModule": "Supprimer le module",
+      "video": {
+        "caption": "Titre ou légende de la vidéo",
+        "help": "YouTube, Vimeo, Dailymotion ou fichier .mp4 / .webm. Sur le site, la vidéo ne se charge qu'au clic du lecteur.",
+        "hint": "Cliquez sur la vidéo pour modifier son adresse ou sa légende.",
+        "invalid": "Adresse non reconnue : vérifiez le lien de la vidéo.",
+        "invalidUrl": "Collez l'adresse d'une vidéo YouTube, Vimeo ou Dailymotion, ou d'un fichier .mp4.",
+        "untitled": "Vidéo sans légende",
+        "url": "Adresse de la vidéo"
+      }
     },
     "member": {
       "roleDesc": {
@@ -2775,7 +2833,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "presentationHint": "The section sets the tab and the visual's colour on the portal.",
         "introHint": "Paragraphs shown under the visual, before \"What you will learn\".",
         "blocksHint": "Each section becomes a collapsible card. Titles form the \"What you will learn\" list.",
-        "bodyHint": "Use section headings to structure the text."
+        "bodyHint": "Use section headings to structure the text.",
+        "courseIntroHint": "Text of the \"About this course\" section: who the course is for and what it offers. The module titles then form the learning objectives.",
+        "modules": "Course modules",
+        "modulesHint": "Each module becomes a collapsible section of the course, with a \"Mark as done\" button. Write in paragraphs and illustrate with images, tables, charts or videos."
       },
       "nav": {
         "process": "Method",
@@ -2887,7 +2948,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "intro": "Introduction",
         "blocks": "At least one complete section",
         "body": "Article body",
-        "factChecker": "Fact-checker filled in"
+        "factChecker": "Fact-checker filled in",
+        "modules": "At least one written module"
       },
       "addCol": "+ column",
       "addRow": "+ row",
@@ -2963,7 +3025,16 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "status": "Status",
         "summary": "Standfirst: sum up the article in one or two sentences",
         "title": "Add a title",
-        "update": "Update"
+        "update": "Update",
+        "courseIntro": "About this course",
+        "courseIntroPlaceholder": "Who the course is for, what it offers…",
+        "description": "Short description: what the course offers, in one or two sentences",
+        "highlight": "Key idea (optional), shown in a box",
+        "moduleAdvanced": "This module also contains a list, a button or sub-sections.",
+        "modulePlaceholder": "Write the lesson in paragraphs. The toolbar inserts images, tables, charts and videos.",
+        "moduleTitle": "Module title",
+        "rubric": "Section and icon",
+        "rubricField": "Media literacy section"
       },
       "simpleMode": "Simple mode",
       "status": {
@@ -2979,7 +3050,52 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "superscript": "Superscript",
       "table": "Insert a table",
       "tableTools": "Table:",
-      "uploading": "Uploading image…"
+      "uploading": "Uploading image…",
+      "addModule": "Add a module",
+      "chart": {
+        "addRow": "+ category",
+        "addSeries": "+ series",
+        "bar": "Bars",
+        "category": "Category",
+        "cell": "Cell",
+        "clickHint": "Click the chart to edit its data.",
+        "column": "Columns",
+        "delRow": "− category",
+        "delSeries": "− series",
+        "hint": "First row: headings. First column: categories (years, regions…). Following columns: one series of values each.",
+        "line": "Line",
+        "remove": "Remove the chart",
+        "series": "Value",
+        "source": "Data source (e.g. Source: INSEED, 2024)",
+        "sourceLabel": "Data source",
+        "title": "Chart title"
+      },
+      "highlightHint2": "Shown in a box with a red rule: the key idea of the module.",
+      "insertChart": "Insert a chart",
+      "insertVideo": "Insert a video",
+      "module": "Module",
+      "moduleContent": "Lesson content",
+      "moduleContentHint": "Write in full paragraphs. The toolbar inserts subheadings, images, tables, charts and videos at the cursor.",
+      "modulePlaceholder": "Write the lesson for this module…",
+      "moduleTitle": "Module title",
+      "newType": {
+        "article": "New article",
+        "cours": "New course",
+        "guide": "New guide",
+        "rapport": "New report",
+        "ressource": "New resource",
+        "verification": "New fact-check"
+      },
+      "removeModule": "Remove the module",
+      "video": {
+        "caption": "Video title or caption",
+        "help": "YouTube, Vimeo, Dailymotion or a .mp4 / .webm file. On the site, the video only loads when the reader clicks.",
+        "hint": "Click the video to change its address or caption.",
+        "invalid": "Address not recognised: check the video link.",
+        "invalidUrl": "Paste the address of a YouTube, Vimeo or Dailymotion video, or of a .mp4 file.",
+        "untitled": "Video without a caption",
+        "url": "Video address"
+      }
     },
     "member": {
       "roleDesc": {
@@ -4446,7 +4562,10 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "presentationHint": "يحدد القسم التبويب ولون الصورة على البوابة.",
         "introHint": "الفقرات المعروضة تحت الصورة، قبل «ما ستتعلمه».",
         "blocksHint": "يصبح كل جزء بطاقة قابلة للطي. وتشكّل العناوين قائمة «ما ستتعلمه».",
-        "bodyHint": "استخدم عناوين الأقسام لتنظيم النص."
+        "bodyHint": "استخدم عناوين الأقسام لتنظيم النص.",
+        "courseIntroHint": "نص قسم «تقديم الدورة»: لمن تتوجه الدورة وما الذي تقدمه. ثم تشكّل عناوين الوحدات أهداف التعلم.",
+        "modules": "وحدات الدورة",
+        "modulesHint": "تصبح كل وحدة قسمًا قابلًا للطي في الدورة، مع زر «وضع علامة مكتمل». اكتب فقرات ووضّحها بالصور أو الجداول أو الرسوم البيانية أو الفيديوهات."
       },
       "nav": {
         "process": "المنهجية",
@@ -4558,7 +4677,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "intro": "المقدمة",
         "blocks": "جزء مكتمل واحد على الأقل",
         "body": "متن المقال",
-        "factChecker": "تم تحديد مدقق الحقائق"
+        "factChecker": "تم تحديد مدقق الحقائق",
+        "modules": "وحدة واحدة مكتوبة على الأقل"
       },
       "addCol": "+ عمود",
       "addRow": "+ صف",
@@ -4634,7 +4754,16 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "status": "الحالة",
         "summary": "المقدمة: لخّص المقال في جملة أو جملتين",
         "title": "أضف عنوانًا",
-        "update": "تحديث"
+        "update": "تحديث",
+        "courseIntro": "تقديم الدورة",
+        "courseIntroPlaceholder": "لمن تتوجه الدورة، وما الذي تقدمه…",
+        "description": "وصف قصير: ما تقدمه الدورة في جملة أو جملتين",
+        "highlight": "الفكرة الأساسية (اختياري)، تظهر في إطار",
+        "moduleAdvanced": "تحتوي هذه الوحدة أيضًا على قائمة أو زر أو أقسام فرعية.",
+        "modulePlaceholder": "اكتب الدرس في فقرات. يُدرج شريط الأدوات الصور والجداول والرسوم البيانية والفيديوهات.",
+        "moduleTitle": "عنوان الوحدة",
+        "rubric": "القسم والأيقونة",
+        "rubricField": "قسم التربية على وسائل الإعلام"
       },
       "simpleMode": "الوضع المبسّط",
       "status": {
@@ -4650,7 +4779,52 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "superscript": "نص علوي",
       "table": "إدراج جدول",
       "tableTools": "الجدول:",
-      "uploading": "جارٍ رفع الصورة…"
+      "uploading": "جارٍ رفع الصورة…",
+      "addModule": "إضافة وحدة",
+      "chart": {
+        "addRow": "+ فئة",
+        "addSeries": "+ سلسلة",
+        "bar": "أشرطة",
+        "category": "الفئة",
+        "cell": "خلية",
+        "clickHint": "انقر على الرسم البياني لتعديل بياناته.",
+        "column": "أعمدة",
+        "delRow": "− فئة",
+        "delSeries": "− سلسلة",
+        "hint": "الصف الأول: العناوين. العمود الأول: الفئات (السنوات، المناطق…). الأعمدة التالية: سلسلة قيم لكل عمود.",
+        "line": "منحنى",
+        "remove": "حذف الرسم البياني",
+        "series": "القيمة",
+        "source": "مصدر البيانات (مثال: المصدر: INSEED، 2024)",
+        "sourceLabel": "مصدر البيانات",
+        "title": "عنوان الرسم البياني"
+      },
+      "highlightHint2": "تظهر في إطار بخط أحمر: الفكرة الأساسية للوحدة.",
+      "insertChart": "إدراج رسم بياني",
+      "insertVideo": "إدراج فيديو",
+      "module": "الوحدة",
+      "moduleContent": "محتوى الدرس",
+      "moduleContentHint": "اكتب فقرات كاملة. يُدرج شريط الأدوات العناوين الفرعية والصور والجداول والرسوم البيانية والفيديوهات في موضع المؤشر.",
+      "modulePlaceholder": "اكتب درس هذه الوحدة…",
+      "moduleTitle": "عنوان الوحدة",
+      "newType": {
+        "article": "مقال جديد",
+        "cours": "دورة جديدة",
+        "guide": "دليل جديد",
+        "rapport": "تقرير جديد",
+        "ressource": "مورد جديد",
+        "verification": "تحقق جديد"
+      },
+      "removeModule": "حذف الوحدة",
+      "video": {
+        "caption": "عنوان الفيديو أو وصفه",
+        "help": "YouTube أو Vimeo أو Dailymotion أو ملف ‎.mp4 / ‎.webm. على الموقع، لا يُحمَّل الفيديو إلا عند نقر القارئ.",
+        "hint": "انقر على الفيديو لتغيير عنوانه أو وصفه.",
+        "invalid": "عنوان غير معروف: تحقّق من رابط الفيديو.",
+        "invalidUrl": "الصق عنوان فيديو على YouTube أو Vimeo أو Dailymotion، أو عنوان ملف ‎.mp4.",
+        "untitled": "فيديو بلا وصف",
+        "url": "عنوان الفيديو"
+      }
     },
     "member": {
       "roleDesc": {

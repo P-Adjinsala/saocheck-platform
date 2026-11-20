@@ -1,6 +1,6 @@
 import { useState } from "react";
 import FullEditor from "./FullEditor";
-import SimpleEditor, { supportsSimpleMode } from "./SimpleEditor";
+import SimpleEditor from "./SimpleEditor";
 import type { Publication } from "./model";
 import type { WorkflowAction } from "./workflow";
 
@@ -8,10 +8,10 @@ export { TYPE_META } from "./FullEditor";
 
 /*
  * Espace de rédaction.
- * Il s'ouvre sur l'éditeur simple, sur le modèle de WordPress. L'éditeur complet reste accessible
+ * Il s'ouvre sur l'éditeur simple, sur le modèle de WordPress, pour tous les types de publication
+ * (vérifications, articles, rapports, guides, cours et ressources). L'éditeur complet reste accessible
  * (« Plus d'options ») pour les champs avancés ; on passe de l'un à l'autre sans perdre la saisie,
  * et le dernier choix est retenu sur ce navigateur.
- * Les guides, cours et ressources, découpés en parties, s'ouvrent toujours dans l'éditeur complet.
  */
 
 const STORAGE_KEY = "saocheck.editorMode";
@@ -54,7 +54,7 @@ export default function PublicationEditor({ initial, ...props }: PublicationEdit
     setState((previous) => ({ pub: current, dirty, round: previous.round + 1 }));
   }
 
-  if (simple && supportsSimpleMode(state.pub.type)) {
+  if (simple) {
     return (
       <SimpleEditor
         key={state.round}

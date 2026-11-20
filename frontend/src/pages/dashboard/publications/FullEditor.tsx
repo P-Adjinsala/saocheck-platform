@@ -254,7 +254,7 @@ export default function FullEditor({
           {dirty ? tr("editor.unsaved", "Modifications non enregistrées") : tr("editor.saved", "Enregistré")}
         </span>
 
-        {onSwitchMode && kind !== "resource" && (
+        {onSwitchMode && (
           <button
             type="button"
             onClick={() => onSwitchMode(pub, dirty)}
