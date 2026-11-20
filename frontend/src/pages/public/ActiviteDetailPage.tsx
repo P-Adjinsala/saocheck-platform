@@ -7,8 +7,7 @@ import usePageTitle from "../../components/public/usePageTitle";
 import { ROUTES } from "../../constants/editorial";
 import { activitesContent } from "../../content/public/activites";
 import { activityPath, useActivityCategories, type ActivitySlug } from "../../data/activities";
-import { ACTIVITY_PHOTOS, ALL_ACTIVITY_PHOTOS, activityCover, usePhotos } from "../../data/activityPhotos";
-import TestimonialsSection from "../../components/public/activities/TestimonialsSection";
+import { ACTIVITY_PHOTOS, activityCover, usePhotos } from "../../data/activityPhotos";
 import PhotoGallery from "../../components/public/PhotoGallery";
 import { useLocalized } from "../../i18n/localized";
 import PublishedArticles from "../../components/public/PublishedArticles";
@@ -26,7 +25,6 @@ export default function ActiviteDetailPage() {
   const articles = usePublishedPublications(ARTICLE_TYPES, slug === "publications");
   const published = articles.data ?? [];
   const photos = usePhotos(ACTIVITY_PHOTOS[slug as ActivitySlug]);
-  const archPhotos = usePhotos(ALL_ACTIVITY_PHOTOS);
   usePageTitle(category?.title);
 
   if (!category) {
@@ -166,10 +164,6 @@ export default function ActiviteDetailPage() {
             </aside>
           </div>
 
-          {/* Témoignages des participants */}
-          <div className="mt-16 border-t border-gray-100 pt-14">
-            <TestimonialsSection photos={photos.length >= 4 ? photos : archPhotos} activity={category.slug} />
-          </div>
         </div>
       </main>
     </PublicLayout>
