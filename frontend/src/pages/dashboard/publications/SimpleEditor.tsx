@@ -18,7 +18,7 @@ import { SavedButActionFailed, type WorkflowAction } from "./workflow";
  *  - Au centre : le titre, le chapô, puis le texte.
  *      · vérification : affirmation, article, démarche, conclusion ;
  *      · article et rapport : un seul texte, avec images, tableaux, graphiques et vidéos ;
- *      · guide, cours et ressource : présentation, puis les modules les uns sous les autres
+ *      · cours EMI : présentation, puis les modules les uns sous les autres
  *        (titre, leçon en texte riche, idée à retenir).
  *  - À droite : Publier, Verdict, Catégorie ou Rubrique et icône, Image à la une, Sources.
  * Rien d'autre à l'écran. Les champs avancés (publication d'origine, preuves, droit de réponse,
@@ -76,9 +76,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
     ({
       verification: tr("publications.types.verification", "Vérification"),
       article: tr("publications.types.article", "Article"),
-      guide: tr("publications.types.guide", "Guide"),
       cours: tr("publications.types.cours", "Cours"),
-      ressource: tr("publications.types.ressource", "Ressource"),
       rapport: tr("publications.types.rapport", "Rapport"),
     })[type];
 
@@ -87,9 +85,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
     ({
       verification: tr("editor.newType.verification", "Nouvelle vérification"),
       article: tr("editor.newType.article", "Nouvel article"),
-      guide: tr("editor.newType.guide", "Nouveau guide"),
       cours: tr("editor.newType.cours", "Nouveau cours"),
-      ressource: tr("editor.newType.ressource", "Nouvelle ressource"),
       rapport: tr("editor.newType.rapport", "Nouveau rapport"),
     })[type];
 
@@ -492,7 +488,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
               </Box>
             )}
 
-            {/* ---------- Rubrique et icône (guides, cours, ressources) ---------- */}
+            {/* ---------- Rubrique et icône (cours EMI) ---------- */}
             {isResource && (
               <Box section="presentation" title={tr("editor.simple.rubric", "Rubrique et icône")}>
                 <div className="flex items-center gap-3">
@@ -553,12 +549,10 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
             </Box>
             )}
 
-            {/* ---------- Image à la une (les cours ont leur visuel : rubrique et icône) ---------- */}
-            {!isResource && (
-              <Box section="image" title={tr("editor.simple.featured", "Image à la une")}>
-                <ImageField value={pub.image} onChange={(image) => patch({ image })} withCaption={false} compact />
-              </Box>
-            )}
+            {/* ---------- Image à la une ---------- */}
+            <Box section="image" title={tr("editor.simple.featured", "Image à la une")} missing={isMissing("image")}>
+              <ImageField value={pub.image} onChange={(image) => patch({ image })} withCaption={false} compact />
+            </Box>
 
             {/* ---------- Sources ---------- */}
             {isFactCheck && (
@@ -681,7 +675,7 @@ function Box({ section, title, missing, children }: { section: string; title: st
   );
 }
 
-/** Un module de guide ou de cours : titre, leçon en texte riche, idée à retenir. */
+/** Un module de cours : titre, leçon en texte riche, idée à retenir. */
 function ModuleField({
   block,
   index,

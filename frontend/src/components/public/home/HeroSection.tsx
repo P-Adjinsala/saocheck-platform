@@ -61,7 +61,7 @@ export default function HeroSection() {
   const stats = [
     { key: "verdicts", value: VERDICTS.length, label: tr("portal.home.hero.statVerdicts", "verdicts") },
     { key: "themes", value: THEMATIQUES.length, label: tr("portal.home.hero.statThemes", "thématiques") },
-    { key: "guides", value: guides.length, label: tr("portal.home.hero.statGuides", "guides pratiques") },
+    { key: "guides", value: guides.length, label: tr("portal.home.hero.statGuides", "cours EMI") },
   ] as const;
 
   return (

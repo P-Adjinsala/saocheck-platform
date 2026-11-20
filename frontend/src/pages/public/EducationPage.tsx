@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { MEDIA_TONE } from "../../components/public/mediaTone";
 import { Reveal, prefersReducedMotion } from "../../components/public/motion";
 import PublicLayout from "../../components/public/PublicLayout";
 import SubmitPromoCard from "../../components/public/SubmitPromoCard";
@@ -9,6 +8,7 @@ import { educationContent } from "../../content/public/education";
 import {
   MEDIA_CATEGORIES,
   MEDIA_CATEGORY_LABELS,
+  moduleCount,
   readingMinutes,
   resourcePath,
   useMediaResources,
@@ -18,8 +18,8 @@ import {
 import { useLocalized } from "../../i18n/localized";
 import { PAGE_PHOTOS, usePhotos } from "../../data/activityPhotos";
 import PhotoGallery from "../../components/public/PhotoGallery";
-import PortalIcon from "../../components/ui/PortalIcon";
 import { useCourseProgress } from "../../data/courseProgress";
+import CourseVisual from "../../components/public/CourseVisual";
 
 function SectionLabel({ children }: { children: string }) {
   return (
@@ -29,16 +29,8 @@ function SectionLabel({ children }: { children: string }) {
   );
 }
 
-function Tile({ resource, className = "" }: { resource: MediaResource; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`relative flex items-center justify-center overflow-hidden bg-gradient-to-br ${MEDIA_TONE[resource.category]} ${className}`}
-    >
-      <span className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-white/10" />
-      <PortalIcon name={resource.icon} className="relative text-white" style={{ fontSize: "inherit" }} />
-    </span>
-  );
+function Tile({ resource, className = "", badge = "md" }: { resource: MediaResource; className?: string; badge?: "md" | "sm" | "none" }) {
+  return <CourseVisual resource={resource} className={className} badge={badge} />;
 }
 
 function Arrow({ direction }: { direction: "left" | "right" }) {
@@ -63,7 +55,7 @@ function CourseCard({ resource, number }: { resource: MediaResource; number: num
   const c = useLocalized(educationContent);
   const { courses } = c;
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
-  const total = resource.blocks.length;
+  const total = moduleCount(resource);
   const progress = useCourseProgress(resource.slug, total);
   const action = progress.status === "done" ? courses.review : progress.status === "started" ? courses.resume : courses.start;
 
@@ -187,11 +179,11 @@ export default function EducationPage() {
               onBlur={() => setPaused(false)}
               aria-roledescription={c.carousel}
             >
-              {/* Photo d'une séance d'éducation aux médias, sous un voile sombre pour la lisibilité */}
-              {photos.length > 0 && (
+              {/* Image à la une du cours (à défaut, photo d'une séance d'EMI), sous un voile sombre pour la lisibilité */}
+              {(current.image?.url || photos.length > 0) && (
                 <img
                   key={`photo-${slide}`}
-                  src={photos[slide % photos.length].src}
+                  src={current.image?.url || photos[slide % photos.length].src}
                   alt=""
                   className="pt-fade absolute inset-0 h-full w-full object-cover"
                   fetchPriority="high"
@@ -206,7 +198,7 @@ export default function EducationPage() {
                 <p className="mt-4 max-w-xl text-sm leading-6 text-white/80">{current.description}</p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-4 text-xs text-white/75">
                   <span>{c.practicalGuide}</span>
-                  <span>{c.courses.modules(current.blocks.length)}</span>
+                  <span>{c.courses.modules(moduleCount(current))}</span>
                   <span>{c.readingTime(readingMinutes(current))}</span>
                   <Link
                     to={resourcePath(current.slug)}
@@ -268,7 +260,7 @@ export default function EducationPage() {
               {briefs.map((resource, index) => (
                 <Reveal as="li" key={resource.slug} delay={index * 90}>
                   <Link to={resourcePath(resource.slug)} className="group flex items-center gap-3">
-                    <Tile resource={resource} className="h-14 w-[4.5rem] shrink-0 rounded-md text-[1.75rem]" />
+                    <Tile resource={resource} badge="none" className="h-14 w-[4.5rem] shrink-0 rounded-md text-[1.75rem]" />
                     <span>
                       <span className="line-clamp-2 text-sm font-semibold leading-5 text-gray-900 group-hover:text-brand-red">
                         {resource.title}

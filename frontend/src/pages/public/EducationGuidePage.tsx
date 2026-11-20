@@ -15,13 +15,15 @@ import { activeSocials } from "../../data/contactInfo";
 import { useCourseProgress } from "../../data/courseProgress";
 import { educationContent } from "../../content/public/education";
 import RichText from "../../components/public/RichText";
+import CourseVisual from "../../components/public/CourseVisual";
 import {
   MEDIA_CATEGORY_LABELS,
   blockTexts,
   readingMinutes,
   resourcePath,
   useMediaResources,
-  usePublishedGuide,
+  moduleCount,
+  useCourse,
   type MediaResource,
 } from "../../data/mediaResources";
 import { useLocalized } from "../../i18n/localized";
@@ -388,10 +390,8 @@ export default function EducationGuidePage() {
   const { guide, courses } = c;
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
-  const own = mediaResources.find((item) => item.slug === slug && item.blocks.length > 0);
-  // Cours publié depuis le tableau de bord : son contenu complet est lu dans l'API.
-  const published = usePublishedGuide(own ? null : (slug ?? null));
-  const resource = own ?? published.resource;
+  // Version de la base (modifiable dans le tableau de bord) ; celle du site en attendant la réponse de l'API.
+  const { resource, loading } = useCourse(slug);
   const total = resource?.blocks.length ?? 0;
   const progress = useCourseProgress(resource?.slug ?? slug ?? "", total);
 
@@ -434,7 +434,7 @@ export default function EducationGuidePage() {
 
   usePageTitle(resource?.title);
 
-  if (!resource && published.loading) {
+  if (!resource && loading) {
     return (
       <PublicLayout>
         <main className="min-h-[60vh] bg-gray-100" aria-busy="true" />
@@ -475,6 +475,13 @@ export default function EducationGuidePage() {
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
           {/* Bandeau du cours */}
           <header className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 text-white">
+            {/* Image à la une, sous un voile sombre pour la lisibilité du titre */}
+            {resource.image?.url && (
+              <>
+                <img src={resource.image.url} alt="" className="pt-fade absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+                <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-gray-950/90 via-gray-950/70 to-gray-950/35" />
+              </>
+            )}
             <span aria-hidden="true" className="pt-float-slow absolute -right-16 -top-16 h-64 w-64 rounded-full border-[1.5rem] border-white/5" />
             <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-center">
               <div>
@@ -652,7 +659,7 @@ export default function EducationGuidePage() {
                       {item.title}
                     </span>
                     <span className="mt-1 block text-xs text-gray-500">
-                      {categoryLabels[item.category]} · {courses.modules(item.blocks.length)} · {c.shortTime(readingMinutes(item))}
+                      {categoryLabels[item.category]} · {courses.modules(moduleCount(item))} · {c.shortTime(readingMinutes(item))}
                     </span>
                   </Link>
                 ))}
@@ -676,14 +683,12 @@ export default function EducationGuidePage() {
                       to={resourcePath(item.slug)}
                       className="group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                     >
-                      <span aria-hidden="true" className={`flex h-24 items-center justify-center bg-gradient-to-br ${MEDIA_TONE[item.category]}`}>
-                        <PortalIcon name={item.icon} className="text-[2.25rem] text-white" />
-                      </span>
+                      <CourseVisual resource={item} badge="sm" zoom className="h-28 w-full text-[2.25rem]" />
                       <span className="flex flex-1 flex-col p-4">
                         <span className="text-[0.6875rem] text-gray-500">{categoryLabels[item.category]}</span>
                         <span className="mt-1 block font-display text-sm font-bold leading-5 text-gray-900 group-hover:text-brand-red">{item.title}</span>
                         <span className="mt-auto pt-3 text-[0.6875rem] text-gray-500">
-                          {courses.modules(item.blocks.length)} · {c.shortTime(readingMinutes(item))}
+                          {courses.modules(moduleCount(item))} · {c.shortTime(readingMinutes(item))}
                         </span>
                       </span>
                     </Link>

@@ -4,7 +4,10 @@ import { ROUTES } from "../constants/editorial";
 import { useLanguage } from "../context/LanguageContext";
 import type { Language } from "../i18n";
 import type { Localized } from "../i18n/localized";
+import { ApiError } from "../services/api";
 import { htmlToText } from "../utils/html";
+import { photoAlt, photoFile } from "./activityPhotos";
+import { COURSE_META, type MediaCategory } from "./courses/meta";
 import { COURSES_AR } from "./courses/ar";
 import { COURSES_EN } from "./courses/en";
 import { COURSES_FR } from "./courses/fr";
@@ -19,10 +22,10 @@ import {
 } from "../services/publicPublications";
 
 // Cours d'éducation aux médias et à l'information (cahier : rubrique EMI).
-// Les intitulés suivent les sous-rubriques du cahier ; les textes (data/courses) sont des cours
-// rédigés pour SaoCheck et à faire valider par l'équipe éditoriale avant publication.
+// Les cours d'exemple (data/courses) sont aussi enregistrés dans la base (migration 0007 de l'API) :
+// l'équipe les modifie, les retire ou en ajoute depuis le tableau de bord.
 
-export type MediaCategory = "comprendre" | "verifier" | "se-proteger";
+export type { MediaCategory, ResourceSlug } from "./courses/meta";
 
 export const MEDIA_CATEGORIES: MediaCategory[] = ["comprendre", "verifier", "se-proteger"];
 
@@ -32,26 +35,19 @@ export const MEDIA_CATEGORY_LABELS: Localized<Record<MediaCategory, string>> = {
   ar: { comprendre: "الفهم", verifier: "التحقق", "se-proteger": "الحماية" },
 };
 
-/* Données communes à toutes les langues : adresse (slug), rubrique et icône Material Symbols. */
-const RESOURCES = [
-  { slug: "comprendre-la-desinformation", category: "comprendre", icon: "lightbulb" },
-  { slug: "verifier-une-information", category: "verifier", icon: "fact_check" },
-  { slug: "verifier-une-image", category: "verifier", icon: "image_search" },
-  { slug: "verifier-une-video", category: "verifier", icon: "videocam" },
-  { slug: "verifier-une-source", category: "verifier", icon: "travel_explore" },
-  { slug: "ia-et-desinformation", category: "se-proteger", icon: "smart_toy" },
-  { slug: "reconnaitre-une-manipulation", category: "comprendre", icon: "psychology_alt" },
-  { slug: "securite-numerique", category: "se-proteger", icon: "shield" },
-] as const satisfies readonly { slug: string; category: MediaCategory; icon: string }[];
-
-export type ResourceSlug = (typeof RESOURCES)[number]["slug"];
-
 export type MediaResource = CourseText & {
   slug: string; // les cours créés dans le tableau de bord ont leur propre adresse
   category: MediaCategory; // rubrique, utilisée pour les onglets de l'accueil
   icon: string;
   /** Présentation en texte riche (cours publiés depuis le tableau de bord). */
   introHtml?: string;
+  /** Image à la une : celle choisie dans le tableau de bord, ou la photo du cours d'exemple. */
+  image?: { url: string; alt: string };
+  /** Carte de la liste publique : nombre de modules et de mots (la liste n'envoie pas le contenu). */
+  moduleCount?: number;
+  words?: number;
+  /** Langue de la version enregistrée dans la base. */
+  lang?: string;
 };
 
 /* Textes des cours, par langue (data/courses) : rédaction en paragraphes, avec tableaux, photos, graphiques et vidéo. */
@@ -59,16 +55,23 @@ const TEXTS: Localized<CourseTexts> = { fr: COURSES_FR, en: COURSES_EN, ar: COUR
 
 export const resourcePath = (slug: string) => `${ROUTES.education}/${slug}`;
 
-/** Guides dans la langue demandée, dans l'ordre d'affichage. */
+/** Cours d'exemple dans la langue demandée, dans l'ordre d'affichage (textes du site). */
 export function getMediaResources(language: Language): MediaResource[] {
-  return RESOURCES.map((resource) => ({ ...resource, ...TEXTS[language][resource.slug] }));
+  return COURSE_META.map(({ photo, ...meta }) => ({
+    ...meta,
+    ...TEXTS[language][meta.slug],
+    image: { url: photoFile(photo), alt: photoAlt(photo, language) },
+  }));
 }
 
+/** Nombre de modules d'un cours (contenu complet, ou chiffre de la liste publique). */
+export const moduleCount = (resource: MediaResource) => resource.blocks.length || resource.moduleCount || 0;
+
 /* ------------------------------------------------------------------ */
-/* Guides, cours et ressources publiés depuis le tableau de bord        */
+/* Cours publiés depuis le tableau de bord                             */
 /* ------------------------------------------------------------------ */
 
-/** Texte de chaque paragraphe d'un HTML nettoyé par l'API (les guides affichent du texte simple). */
+/** Texte de chaque paragraphe d'un HTML nettoyé par l'API (comptage des mots, texte de secours). */
 function paragraphs(html?: string): string[] {
   if (!html?.trim()) return [];
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -96,7 +99,10 @@ function toBlock(block: PublicResourceBlock): ContentBlock {
 const asCategory = (value?: string | null): MediaCategory =>
   MEDIA_CATEGORIES.includes(value as MediaCategory) ? (value as MediaCategory) : "comprendre";
 
-/** Carte ou fiche complète d'une publication → guide affichable par les pages Éducation. */
+const imageOf = (publication: PublicPublicationCard) =>
+  publication.image?.url ? { url: publication.image.url, alt: publication.image.alt ?? "" } : undefined;
+
+/** Carte ou fiche complète d'une publication → cours affichable par les pages Éducation. */
 export function toMediaResource(publication: PublicPublicationCard | PublicPublication): MediaResource {
   const content = "content" in publication ? publication.content : undefined;
   const intro = content ? paragraphs(content.intro) : [];
@@ -109,29 +115,54 @@ export function toMediaResource(publication: PublicPublicationCard | PublicPubli
     intro: intro.length ? intro : publication.summary ? [publication.summary] : [],
     introHtml: content?.intro?.trim() || undefined,
     blocks: (content?.blocks ?? []).map(toBlock).filter((block) => block.title || block.paras?.length),
+    image: imageOf(publication),
+    moduleCount: publication.moduleCount,
+    words: publication.words,
+    lang: publication.lang,
   };
 }
 
-/** Guides du site, puis ceux publiés depuis le tableau de bord (les plus récents d'abord). */
+/*
+ * La base fait foi. Les textes du site (data/courses) s'affichent tout de suite, le temps que l'API réponde,
+ * ou si elle est injoignable. Une fois la liste reçue :
+ *  - un cours d'exemple retiré ou archivé dans le tableau de bord disparaît, dans toutes les langues ;
+ *  - dans la langue de la version enregistrée (le français), c'est elle qui s'affiche, avec les corrections de l'équipe ;
+ *  - dans les autres langues, la traduction du site s'affiche, avec l'image à la une choisie par l'équipe ;
+ *  - les cours créés par l'équipe suivent, les plus récents d'abord.
+ */
+function mergeCourses(own: MediaResource[], cards: PublicPublicationCard[] | undefined, language: Language): MediaResource[] {
+  if (!cards) return own;
+  const bySlug = new Map(cards.map((card) => [card.slug, card]));
+  const known = new Set(own.map((item) => item.slug));
+  const examples = own.flatMap((item) => {
+    const card = bySlug.get(item.slug);
+    if (!card) return [];
+    return card.lang === language ? [toMediaResource(card)] : [{ ...item, image: imageOf(card) ?? item.image }];
+  });
+  return [...examples, ...cards.filter((card) => !known.has(card.slug)).map(toMediaResource)];
+}
+
+/** Cours de l'espace EMI : exemples du site et cours publiés depuis le tableau de bord. */
 export function useMediaResources(): MediaResource[] {
   const { language } = useLanguage();
   const published = usePublishedPublications(RESOURCE_TYPES);
-  return useMemo(() => {
-    const own = getMediaResources(language);
-    const known = new Set<string>(own.map((item) => item.slug));
-    const fromTeam = (published.data ?? []).filter((item) => !known.has(item.slug)).map(toMediaResource);
-    return [...own, ...fromTeam];
-  }, [language, published.data]);
+  return useMemo(() => mergeCourses(getMediaResources(language), published.data, language), [language, published.data]);
 }
 
-/** Un guide publié depuis le tableau de bord, avec son contenu complet. */
-export function usePublishedGuide(slug: string | null) {
-  const query = usePublishedPublication(slug);
-  const resource = useMemo(
-    () => (query.data && RESOURCE_TYPES.includes(query.data.type) ? toMediaResource(query.data) : undefined),
-    [query.data],
-  );
-  return { resource, loading: Boolean(slug) && query.data === undefined && !query.error };
+/** Un cours avec son contenu complet : la version de la base, ou en attendant (ou en son absence) celle du site. */
+export function useCourse(slug: string | undefined) {
+  const { language } = useLanguage();
+  const query = usePublishedPublication(slug ?? null);
+  const own = useMemo(() => getMediaResources(language).find((item) => item.slug === slug), [language, slug]);
+  return useMemo(() => {
+    const fromApi = query.data && RESOURCE_TYPES.includes(query.data.type) ? toMediaResource(query.data) : undefined;
+    const notFound = query.error instanceof ApiError && query.error.status === 404;
+    let resource: MediaResource | undefined;
+    if (fromApi) resource = own && fromApi.lang !== language ? { ...own, image: fromApi.image ?? own.image } : fromApi;
+    else if (!notFound) resource = own; // l'API n'a pas encore répondu, ou elle est injoignable
+    const loading = !resource && !notFound && !query.error && query.data === undefined && Boolean(slug);
+    return { resource, loading };
+  }, [query.data, query.error, own, language, slug]);
 }
 
 /** Texte d'un module : texte riche s'il existe, sinon paragraphes (comptage des mots). */
@@ -144,6 +175,7 @@ export function blockTexts(block: ContentBlock): string[] {
 
 // Temps de lecture estimé (environ 200 mots par minute), au minimum 1 minute.
 export function readingMinutes(resource: MediaResource): number {
+  if (!resource.blocks.length && resource.words) return Math.max(1, Math.round(resource.words / 200));
   const texts: string[] = [...resource.intro];
   const walk = (blocks: ContentBlock[]) => {
     blocks.forEach((block) => {

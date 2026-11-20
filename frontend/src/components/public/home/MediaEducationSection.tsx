@@ -4,6 +4,7 @@ import { ROUTES } from "../../../constants/editorial";
 import {
   MEDIA_CATEGORIES,
   MEDIA_CATEGORY_LABELS,
+  moduleCount,
   readingMinutes,
   useMediaResources,
   resourcePath,
@@ -16,6 +17,7 @@ import { MEDIA_TONE } from "../mediaTone";
 import { Reveal } from "../motion";
 import { ArrowRightIcon } from "../ui";
 import PortalIcon from "../../ui/PortalIcon";
+import CourseVisual from "../CourseVisual";
 
 const ALL = "all";
 
@@ -55,9 +57,15 @@ function ResourceCard({ resource, tr }: { resource: MediaResource; tr: Tr }) {
         aria-hidden="true"
         className={`relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-gradient-to-br ${MEDIA_TONE[resource.category]}`}
       >
-        <span className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125" />
-        <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full border-[0.625rem] border-white/15 transition-transform duration-700 group-hover:rotate-45" />
-        <PortalIcon name={resource.icon} className="relative text-[3.75rem] text-white transition-transform duration-300 group-hover:scale-110" />
+        {resource.image?.url ? (
+          <CourseVisual resource={resource} zoom className="absolute inset-0 h-full w-full" />
+        ) : (
+          <>
+            <span className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125" />
+            <span className="absolute -bottom-10 -left-6 h-28 w-28 rounded-full border-[0.625rem] border-white/15 transition-transform duration-700 group-hover:rotate-45" />
+            <PortalIcon name={resource.icon} className="relative text-[3.75rem] text-white transition-transform duration-300 group-hover:scale-110" />
+          </>
+        )}
       </Link>
 
       <div className="px-5 pb-5 pt-4">
@@ -73,7 +81,7 @@ function ResourceCard({ resource, tr }: { resource: MediaResource; tr: Tr }) {
               <path d="m12 3 9 5-9 5-9-5 9-5Z" />
               <path d="m3 13 9 5 9-5" />
             </MetaIcon>
-            {resource.blocks.length} {tr("portal.home.education.steps", "modules")}
+            {moduleCount(resource)} {tr("portal.home.education.steps", "modules")}
           </span>
           <span className="inline-flex items-center gap-2">
             <MetaIcon>
@@ -142,7 +150,7 @@ export default function MediaEducationSection() {
             })}
           </div>
           <Link to={ROUTES.education} className="hidden w-48 justify-end pb-4 text-sm font-medium text-brand-red hover:underline lg:flex">
-            {tr("portal.home.education.cta", "Toutes les ressources")}
+            {tr("portal.home.education.cta", "Tous les cours")}
           </Link>
         </div>
       </div>
@@ -158,7 +166,7 @@ export default function MediaEducationSection() {
         </ul>
         <p className="mt-10 text-center lg:hidden">
           <Link to={ROUTES.education} className="text-sm font-semibold text-brand-red hover:underline">
-            {tr("portal.home.education.cta", "Toutes les ressources")}
+            {tr("portal.home.education.cta", "Tous les cours")}
           </Link>
         </p>
       </div>
@@ -167,7 +175,7 @@ export default function MediaEducationSection() {
       <Link
         to={ROUTES.education}
         aria-label={tr("portal.home.education.ctaAria", "Voir toutes les ressources")}
-        title={tr("portal.home.education.cta", "Toutes les ressources")}
+        title={tr("portal.home.education.cta", "Tous les cours")}
         className="absolute bottom-8 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-red text-white shadow-xl transition duration-300 hover:scale-110 sm:right-8 lg:right-[2.375rem]"
       >
         <ArrowRightIcon className="h-6 w-6" />

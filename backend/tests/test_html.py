@@ -59,9 +59,11 @@ def test_course_video_and_chart_are_kept_without_frames_or_scripts():
         '<p>Leçon</p><figure class="is-video"><a href="https://www.youtube.com/watch?v=_clveDAqaYQ">Vidéo</a></figure>'
         '<iframe src="https://evil.example/x"></iframe><script>alert(1)</script>'
         '<figure class="is-chart chart-column chart-pie"><table><thead><tr><th>Année</th><th>Partages</th></tr></thead>'
-        '<tbody><tr><td>2024</td><td>12</td></tr></tbody></table><figcaption><strong>Titre</strong> Source : test</figcaption></figure>'
+        '<tbody><tr><td>2024</td><td>12</td></tr></tbody></table>'
+        "<figcaption><strong>Titre</strong> Source : test</figcaption></figure>"
     )
-    assert '<figure class="is-video"><a href="https://www.youtube.com/watch?v=_clveDAqaYQ" rel="noopener noreferrer nofollow">Vidéo</a></figure>' in cleaned
+    video = '<a href="https://www.youtube.com/watch?v=_clveDAqaYQ" rel="noopener noreferrer nofollow">Vidéo</a>'
+    assert f'<figure class="is-video">{video}</figure>' in cleaned
     assert '<figure class="is-chart chart-column">' in cleaned and "chart-pie" not in cleaned
     assert "<td>12</td>" in cleaned and "<strong>Titre</strong> Source : test" in cleaned
     assert "iframe" not in cleaned and "script" not in cleaned and "alert" not in cleaned

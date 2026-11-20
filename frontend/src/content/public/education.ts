@@ -133,7 +133,7 @@ export const educationContent: Localized<EducationContent> = {
       teamRole: "Éducation aux médias",
       socialLabel: (network) => `SaoCheck sur ${network}`,
       seeTeam: "Voir l'équipe éditoriale",
-      allResources: "Toutes les ressources",
+      allResources: "Tous les cours",
     },
   },
   en: {
@@ -202,7 +202,7 @@ export const educationContent: Localized<EducationContent> = {
       teamRole: "Media literacy",
       socialLabel: (network) => `SaoCheck on ${network}`,
       seeTeam: "Meet the editorial team",
-      allResources: "All resources",
+      allResources: "All courses",
     },
   },
   ar: {
@@ -271,7 +271,7 @@ export const educationContent: Localized<EducationContent> = {
       teamRole: "التربية الإعلامية",
       socialLabel: (network) => `SaoCheck على ${network}`,
       seeTeam: "تعرّف على فريق التحرير",
-      allResources: "جميع الموارد",
+      allResources: "جميع الدورات",
     },
   },
 };

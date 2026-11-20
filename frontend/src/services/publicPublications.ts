@@ -5,10 +5,10 @@ import { useApiQuery } from "./useApiQuery";
  * Publications du tableau de bord affichées sur le portail public.
  * L'API ne renvoie que celles qui sont publiées ; leur HTML est déjà nettoyé à l'enregistrement.
  *  - articles et rapports : « Nos activités » → Publications ;
- *  - guides, cours et ressources : « Éducation aux médias ».
+ *  - cours : « Éducation aux médias » (EMI).
  */
 
-export type PublicPublicationType = "article" | "rapport" | "guide" | "cours" | "ressource";
+export type PublicPublicationType = "article" | "rapport" | "cours";
 
 export interface PublicPublicationCard {
   slug: string;
@@ -20,6 +20,9 @@ export interface PublicPublicationCard {
   icon?: string | null;
   image?: { url?: string; alt?: string; caption?: string; credit?: string } | null;
   publishedAt: string;
+  /** Cours : nombre de modules et de mots (cartes du catalogue). */
+  moduleCount?: number;
+  words?: number;
 }
 
 export interface PublicResourceBlock {
@@ -42,7 +45,7 @@ export interface PublicPublication extends PublicPublicationCard {
 }
 
 export const ARTICLE_TYPES: PublicPublicationType[] = ["article", "rapport"];
-export const RESOURCE_TYPES: PublicPublicationType[] = ["guide", "cours", "ressource"];
+export const RESOURCE_TYPES: PublicPublicationType[] = ["cours"];
 
 /** Clés de cache commençant par « public: » : vidées quand l'équipe publie ou modifie un contenu. */
 const KEY = "public:publications";

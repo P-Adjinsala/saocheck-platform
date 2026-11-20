@@ -1,5 +1,6 @@
 """
-Publications autres que les fact-checks (guides, cours, ressources, articles, rapports).
+Publications autres que les fact-checks : cours d'éducation aux médias (EMI), articles et rapports.
+Les anciens types « guide » et « ressource » ont été fondus dans « cours » (migration 0007).
 
 Noms en camelCase dans le JSON, comme le modèle de l'éditeur du tableau de bord (publications/model.ts).
 Les champs HTML sont nettoyés à l'enregistrement (app/core/html.py).
@@ -17,7 +18,7 @@ from app.core.editorial import ArticleLanguage, Thematique
 from app.core.html import sanitize_html
 from app.schemas.fact_check import Slug
 
-PublicationType = Literal["guide", "cours", "ressource", "article", "rapport"]
+PublicationType = Literal["cours", "article", "rapport"]
 PublicationStatus = Literal["draft", "review", "published", "archived"]
 MediaCategory = Literal["comprendre", "verifier", "se-proteger"]
 
@@ -129,6 +130,9 @@ class PublicPublicationCard(CamelModel):
     icon: str | None
     image: dict | None
     published_at: datetime
+    # Cours : nombre de modules et de mots, pour les cartes du catalogue (la liste n'envoie pas le contenu).
+    module_count: int = 0
+    words: int = 0
 
 
 class PublicPublication(PublicPublicationCard):

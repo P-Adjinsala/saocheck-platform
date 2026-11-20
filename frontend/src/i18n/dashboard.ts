@@ -945,10 +945,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
     "publications": {
       "types": {
         "article": "Article",
-        "cours": "Cours",
-        "guide": "Guide",
+        "cours": "Cours EMI",
         "rapport": "Rapport",
-        "ressource": "Ressource",
         "verification": "Vérification"
       },
       "status": {
@@ -983,7 +981,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "copySuffix": "copie",
       "kicker": "Contenus éditoriaux",
       "title": "Publications",
-      "subtitle": "Rédigez, relisez et publiez les articles, cours, guides, rapports et ressources du portail public.",
+      "subtitle": "Rédigez, relisez et publiez les vérifications, articles, rapports et cours EMI du portail public.",
       "new": "Nouvelle publication",
       "pipeline": "Circuit éditorial",
       "featured": "À la une",
@@ -1107,7 +1105,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "bodyHint": "Utilisez les titres de section pour structurer le texte.",
         "courseIntroHint": "Texte de la section « Présentation du cours » : à qui s'adresse le cours, ce qu'il apporte. Les titres des modules forment ensuite les objectifs d'apprentissage.",
         "modules": "Modules du cours",
-        "modulesHint": "Chaque module devient une section repliable du cours, avec le bouton « Marquer comme terminé ». Rédigez en paragraphes et illustrez avec des images, tableaux, graphiques ou vidéos."
+        "modulesHint": "Chaque module devient une section repliable du cours, avec le bouton « Marquer comme terminé ». Rédigez en paragraphes et illustrez avec des images, tableaux, graphiques ou vidéos.",
+        "courseImageHint": "Image à la une du cours : cartes du catalogue, bandeau du cours, accueil. Sans image, le visuel reprend la couleur de la rubrique et l'icône."
       },
       "nav": {
         "process": "Démarche",
@@ -1352,9 +1351,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "newType": {
         "article": "Nouvel article",
         "cours": "Nouveau cours",
-        "guide": "Nouveau guide",
         "rapport": "Nouveau rapport",
-        "ressource": "Nouvelle ressource",
         "verification": "Nouvelle vérification"
       },
       "removeModule": "Supprimer le module",
@@ -1617,7 +1614,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         },
         "education": {
           "all": "Tous",
-          "cta": "Toutes les ressources",
+          "cta": "Tous les cours",
           "minutes": "min de lecture",
           "steps": "modules",
           "subtitle": "Mieux s'informer, c'est aussi apprendre à vérifier : une information, une image, une vidéo ou une source.",
@@ -1636,7 +1633,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
           "ctaSubmit": "Soumettre une information",
           "intro": "SaoCheck est une initiative de WenakLabs dédiée à la vérification des faits, à la lutte contre la désinformation et à l'éducation aux médias et à l'information au Tchad.",
           "photoAlt": "Trois personnes en gilet SaoCheck vérifient ensemble une information sur un ordinateur portable",
-          "statGuides": "guides pratiques",
+          "statGuides": "cours EMI",
           "title1": "Vérifier l'information.",
           "title2": "Comprendre la désinformation.",
           "statThemes": "thématiques",
@@ -2674,10 +2671,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
     "publications": {
       "types": {
         "article": "Article",
-        "cours": "Course",
-        "guide": "Guide",
+        "cours": "MIL course",
         "rapport": "Report",
-        "ressource": "Resource",
         "verification": "Fact-check"
       },
       "status": {
@@ -2712,7 +2707,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "copySuffix": "copy",
       "kicker": "Editorial content",
       "title": "Publications",
-      "subtitle": "Write, review and publish the articles, courses, guides, reports and resources of the public portal.",
+      "subtitle": "Write, review and publish the fact-checks, articles, reports and media literacy courses of the public portal.",
       "new": "New publication",
       "pipeline": "Editorial workflow",
       "featured": "Featured",
@@ -2836,7 +2831,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "bodyHint": "Use section headings to structure the text.",
         "courseIntroHint": "Text of the \"About this course\" section: who the course is for and what it offers. The module titles then form the learning objectives.",
         "modules": "Course modules",
-        "modulesHint": "Each module becomes a collapsible section of the course, with a \"Mark as done\" button. Write in paragraphs and illustrate with images, tables, charts or videos."
+        "modulesHint": "Each module becomes a collapsible section of the course, with a \"Mark as done\" button. Write in paragraphs and illustrate with images, tables, charts or videos.",
+        "courseImageHint": "The course's featured image: catalogue cards, course banner, home page. Without an image, the visual uses the section colour and the icon."
       },
       "nav": {
         "process": "Method",
@@ -3081,9 +3077,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "newType": {
         "article": "New article",
         "cours": "New course",
-        "guide": "New guide",
         "rapport": "New report",
-        "ressource": "New resource",
         "verification": "New fact-check"
       },
       "removeModule": "Remove the module",
@@ -3346,7 +3340,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         },
         "education": {
           "all": "All",
-          "cta": "All resources",
+          "cta": "All courses",
           "minutes": "min read",
           "steps": "modules",
           "subtitle": "Being better informed also means learning to check a claim, an image, a video or a source.",
@@ -3365,7 +3359,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
           "ctaSubmit": "Submit a claim",
           "intro": "SaoCheck is a WenakLabs initiative dedicated to fact-checking, fighting disinformation and media and information literacy in Chad.",
           "photoAlt": "Three people in SaoCheck vests checking information together on a laptop",
-          "statGuides": "practical guides",
+          "statGuides": "media literacy courses",
           "title1": "Checking the facts.",
           "title2": "Understanding disinformation.",
           "statThemes": "topics",
@@ -4403,10 +4397,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
     "publications": {
       "types": {
         "article": "مقال",
-        "cours": "دورة",
-        "guide": "دليل",
+        "cours": "دورة التربية الإعلامية",
         "rapport": "تقرير",
-        "ressource": "مورد",
         "verification": "تحقق"
       },
       "status": {
@@ -4441,7 +4433,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "copySuffix": "نسخة",
       "kicker": "المحتوى التحريري",
       "title": "المنشورات",
-      "subtitle": "حرّر وراجع وانشر مقالات البوابة العامة ودوراتها وأدلتها وتقاريرها ومواردها.",
+      "subtitle": "حرّر وراجع وانشر تحققات البوابة العامة ومقالاتها وتقاريرها ودورات التربية على وسائل الإعلام.",
       "new": "منشور جديد",
       "pipeline": "المسار التحريري",
       "featured": "في الواجهة",
@@ -4565,7 +4557,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "bodyHint": "استخدم عناوين الأقسام لتنظيم النص.",
         "courseIntroHint": "نص قسم «تقديم الدورة»: لمن تتوجه الدورة وما الذي تقدمه. ثم تشكّل عناوين الوحدات أهداف التعلم.",
         "modules": "وحدات الدورة",
-        "modulesHint": "تصبح كل وحدة قسمًا قابلًا للطي في الدورة، مع زر «وضع علامة مكتمل». اكتب فقرات ووضّحها بالصور أو الجداول أو الرسوم البيانية أو الفيديوهات."
+        "modulesHint": "تصبح كل وحدة قسمًا قابلًا للطي في الدورة، مع زر «وضع علامة مكتمل». اكتب فقرات ووضّحها بالصور أو الجداول أو الرسوم البيانية أو الفيديوهات.",
+        "courseImageHint": "الصورة البارزة للدورة: بطاقات الفهرس، وشريط الدورة، والصفحة الرئيسية. من دون صورة، يعتمد المرئي على لون القسم والأيقونة."
       },
       "nav": {
         "process": "المنهجية",
@@ -4810,9 +4803,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "newType": {
         "article": "مقال جديد",
         "cours": "دورة جديدة",
-        "guide": "دليل جديد",
         "rapport": "تقرير جديد",
-        "ressource": "مورد جديد",
         "verification": "تحقق جديد"
       },
       "removeModule": "حذف الوحدة",
@@ -5075,7 +5066,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         },
         "education": {
           "all": "الكل",
-          "cta": "كل الموارد",
+          "cta": "جميع الدورات",
           "minutes": "دقيقة قراءة",
           "steps": "وحدات",
           "subtitle": "أن تكون أفضل اطلاعًا يعني أيضًا أن تتعلم التحقق من معلومة أو صورة أو فيديو أو مصدر.",
@@ -5094,7 +5085,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
           "ctaSubmit": "أرسل معلومة",
           "intro": "SaoCheck مبادرة من WenakLabs مخصصة للتحقق من الوقائع ومكافحة التضليل والتربية الإعلامية والمعلوماتية في تشاد.",
           "photoAlt": "ثلاثة أشخاص يرتدون سترات SaoCheck يتحققون معًا من معلومة على حاسوب محمول",
-          "statGuides": "دليلًا عمليًا",
+          "statGuides": "دورة في التربية الإعلامية",
           "title1": "التحقق من المعلومة.",
           "title2": "فهم التضليل.",
           "statThemes": "موضوعًا",

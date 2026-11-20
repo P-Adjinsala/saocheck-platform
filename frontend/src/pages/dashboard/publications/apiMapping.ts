@@ -188,7 +188,7 @@ export function toFactCheckInput(pub: Publication): FactCheckInput {
 export const needsChangeNote = (pub: Publication) => kindOf(pub.type) === "factcheck" && isPublic(pub.stage);
 
 // ---------------------------------------------------------------------------
-// Guides, cours, ressources, articles et rapports
+// Cours EMI, articles et rapports
 // ---------------------------------------------------------------------------
 
 export function fromPublication(record: PublicationRecord): Publication {

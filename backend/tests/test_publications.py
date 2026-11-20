@@ -1,11 +1,11 @@
-"""Guides, cours, ressources, articles et rapports ; HTML nettoyé des fact-checks."""
+"""Cours EMI, articles et rapports ; HTML nettoyé des fact-checks."""
 
 from tests.conftest import API, auth_headers, create_user
 from tests.test_fact_checks import COMPLETE, publish_new, team
 
 INTRO = "<p>Une image peut être vraie et pourtant trompeuse.</p><script>alert(1)</script>"
 GUIDE = {
-    "type": "guide",
+    "type": "cours",
     "title": "Comment repérer une image sortie de son contexte",
     "summary": "Méthode simple en quatre étapes pour retrouver l'origine d'une photo virale.",
     "thematique": "education",

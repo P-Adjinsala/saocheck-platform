@@ -27,7 +27,7 @@ export default function ActivitesPage() {
   usePageTitle(c.title);
   const photos = usePhotos(ALL_ACTIVITY_PHOTOS);
 
-  // Chiffres réels du site : catégories d'activités, guides pratiques et thématiques couvertes.
+  // Chiffres réels du site : catégories d'activités, cours EMI et thématiques couvertes.
   const figures = [
     { value: activityCategories.length, label: c.figures.categories },
     { value: guides.length, label: c.figures.guides },
