@@ -3,19 +3,27 @@ import RichTextEditor from "../../../components/editor/RichTextEditor";
 import { ImageField, inputCls, invalidCls } from "../../../components/editor/EditorFields";
 import { useTr } from "../../../components/editor/useTr";
 import { useEditorialVocabulary } from "../../../constants/editorial";
+import { MEDIA_TONE } from "../../../components/public/mediaTone";
+import PortalIcon from "../../../components/ui/PortalIcon";
+import { MEDIA_CATEGORIES, MEDIA_CATEGORY_LABELS } from "../../../data/mediaResources";
+import { useLocalized } from "../../../i18n/localized";
 import type { SourceType } from "../../../types/factCheck";
 import { needsChangeNote } from "./apiMapping";
-import { TYPE_ORDER, checklist, kindOf, slugify, type Publication, type PubType } from "./model";
+import { MEDIA_ICONS, TYPE_ORDER, checklist, emptyBlock, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
 import { findBlockingProblem, isPublishing } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 
 /*
- * Éditeur simple, sur le modèle de WordPress.
- *  - Au centre : le titre, le chapô, puis le texte, avec des images dans le corps de l'article.
- *  - À droite : Publier, Verdict, Catégorie, Image à la une, Sources.
+ * Éditeur simple, sur le modèle de WordPress, pour tous les types de publication.
+ *  - Au centre : le titre, le chapô, puis le texte.
+ *      · vérification : affirmation, article, démarche, conclusion ;
+ *      · article et rapport : un seul texte, avec images, tableaux, graphiques et vidéos ;
+ *      · guide, cours et ressource : présentation, puis les modules les uns sous les autres
+ *        (titre, leçon en texte riche, idée à retenir).
+ *  - À droite : Publier, Verdict, Catégorie ou Rubrique et icône, Image à la une, Sources.
  * Rien d'autre à l'écran. Les champs avancés (publication d'origine, preuves, droit de réponse,
- * équipe, adresse de la page) restent dans l'éditeur complet, ouvert par « Plus d'options ».
- * Les données enregistrées et les règles de publication sont celles de l'éditeur complet.
+ * équipe, adresse de la page, listes et sous-parties des modules) restent dans l'éditeur complet,
+ * ouvert par « Plus d'options ». Les données et les règles de publication sont les mêmes.
  */
 
 interface SimpleEditorProps {
@@ -29,9 +37,6 @@ interface SimpleEditorProps {
   /** Ouvre l'éditeur complet avec la saisie en cours ; `remember` : retenir ce choix. */
   onSwitchMode: (current: Publication, dirty: boolean, remember?: boolean) => void;
 }
-
-/** Les guides, cours et ressources (découpés en parties) restent dans l'éditeur complet. */
-export const supportsSimpleMode = (type: PubType) => kindOf(type) !== "resource";
 
 /** Parties de l'éditeur complet absentes d'ici. */
 const FULL_ONLY = new Set(["preuves", "reponse", "equipe"]);
@@ -50,6 +55,8 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
   const summaryRef = useAutoGrow(pub.summary);
 
   const isFactCheck = kindOf(pub.type) === "factcheck";
+  const isResource = kindOf(pub.type) === "resource";
+  const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const missing = useMemo(() => checklist(pub, tr).filter((c) => !c.ok), [pub, tr]);
   const isMissing = (key: string) => showErrors && missing.some((c) => c.key === key);
   const vocab = useEditorialVocabulary();
@@ -73,6 +80,17 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
       cours: tr("publications.types.cours", "Cours"),
       ressource: tr("publications.types.ressource", "Ressource"),
       rapport: tr("publications.types.rapport", "Rapport"),
+    })[type];
+
+  // Titre de la barre pour une nouvelle publication, accordé au type (« Nouveau cours », « Nouvel article »…).
+  const newLabel = (type: PubType) =>
+    ({
+      verification: tr("editor.newType.verification", "Nouvelle vérification"),
+      article: tr("editor.newType.article", "Nouvel article"),
+      guide: tr("editor.newType.guide", "Nouveau guide"),
+      cours: tr("editor.newType.cours", "Nouveau cours"),
+      ressource: tr("editor.newType.ressource", "Nouvelle ressource"),
+      rapport: tr("editor.newType.rapport", "Nouveau rapport"),
     })[type];
 
   const stage = isFactCheck ? (pub.stage ?? "draft") : pub.status;
@@ -154,7 +172,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
           <i className="fa-solid fa-arrow-left" aria-hidden="true" />
         </button>
         <p className="min-w-0 flex-1 truncate text-sm font-bold text-gray-900">
-          {isNew ? `${tr("editor.newShort", "Nouvelle")} ${typeLabel(pub.type).toLowerCase()}` : typeLabel(pub.type)}
+          {isNew ? newLabel(pub.type) : typeLabel(pub.type)}
         </p>
         <span className={`hidden text-xs font-semibold md:inline ${dirty ? "text-amber-600" : "text-gray-400"}`}>
           {dirty ? tr("editor.unsaved", "Modifications non enregistrées") : tr("editor.saved", "Enregistré")}
@@ -208,8 +226,12 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                 rows={1}
                 maxLength={280}
                 onChange={(e) => patch({ summary: e.target.value })}
-                placeholder={tr("editor.simple.summary", "Chapô : résumez l'article en une ou deux phrases")}
-                aria-label={tr("editor.excerpt", "Résumé (chapô)")}
+                placeholder={
+                  isResource
+                    ? tr("editor.simple.description", "Description courte : ce que le cours apporte, en une ou deux phrases")
+                    : tr("editor.simple.summary", "Chapô : résumez l'article en une ou deux phrases")
+                }
+                aria-label={isResource ? tr("editor.description", "Description courte") : tr("editor.excerpt", "Résumé (chapô)")}
                 className={`mt-3 w-full resize-none overflow-hidden rounded-xl border-0 bg-transparent px-0 text-lg leading-8 text-gray-600 outline-none placeholder:text-gray-300 ${err(pub.summary.trim().length < 20)}`}
               />
             </div>
@@ -262,6 +284,52 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                       invalid={isMissing("conclusion")}
                     />
                   </Part>
+                </>
+              ) : isResource ? (
+                <>
+                  <Part section="introduction" label={tr("editor.simple.courseIntro", "Présentation du cours")} missing={isMissing("intro")}>
+                    <RichTextEditor
+                      value={pub.intro}
+                      onChange={(html) => patch({ intro: html })}
+                      minHeight={140}
+                      allowImages
+                      showWordCount={false}
+                      ariaLabel={tr("editor.simple.courseIntro", "Présentation du cours")}
+                      placeholder={tr("editor.simple.courseIntroPlaceholder", "À qui s'adresse le cours, ce qu'il apporte…")}
+                      invalid={isMissing("intro")}
+                    />
+                  </Part>
+                  <section data-section="parties" className="space-y-5">
+                    <p className={`text-xs font-bold uppercase tracking-wider ${isMissing("blocks") ? "text-brand-red" : "text-gray-400"}`}>
+                      {tr("editor.s.modules", "Modules du cours")}
+                    </p>
+                    {pub.blocks.map((block, index) => (
+                      <ModuleField
+                        key={index}
+                        block={block}
+                        index={index}
+                        total={pub.blocks.length}
+                        invalid={isMissing("blocks") && index === 0}
+                        onChange={(values) => patch({ blocks: pub.blocks.map((item, i) => (i === index ? { ...item, ...values } : item)) })}
+                        onMove={(offset) => {
+                          const next = [...pub.blocks];
+                          const [moved] = next.splice(index, 1);
+                          next.splice(index + offset, 0, moved);
+                          patch({ blocks: next });
+                        }}
+                        onRemove={() => patch({ blocks: pub.blocks.filter((_, i) => i !== index) })}
+                        onMoreOptions={() => onSwitchMode(pub, dirty)}
+                      />
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => patch({ blocks: [...pub.blocks, emptyBlock()] })}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-gray-200 py-4 text-sm font-bold text-gray-500 transition hover:border-gray-900 hover:text-gray-900"
+                    >
+                      <i className="fa-solid fa-plus" aria-hidden="true" />
+                      {tr("editor.addModule", "Ajouter un module")}
+                    </button>
+                  </section>
                 </>
               ) : (
                 <div data-section="corps">
@@ -329,11 +397,7 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     <dd>
                       <select
                         value={pub.type}
-                        onChange={(e) => {
-                          const next = e.target.value as PubType;
-                          if (supportsSimpleMode(next)) patch({ type: next });
-                          else onSwitchMode({ ...pub, type: next }, true, false);
-                        }}
+                        onChange={(e) => patch({ type: e.target.value as PubType })}
                         aria-label={tr("editor.type", "Type")}
                         className="rounded-lg border-0 bg-gray-100 py-1 pl-2 pr-7 text-sm font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-brand-red/20"
                       >
@@ -428,7 +492,51 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
               </Box>
             )}
 
-            {/* ---------- Catégorie ---------- */}
+            {/* ---------- Rubrique et icône (guides, cours, ressources) ---------- */}
+            {isResource && (
+              <Box section="presentation" title={tr("editor.simple.rubric", "Rubrique et icône")}>
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm ${MEDIA_TONE[pub.category]}`}>
+                    <PortalIcon name={pub.icon} style={{ fontSize: 24 }} />
+                  </span>
+                  <select
+                    value={pub.category}
+                    onChange={(e) => patch({ category: e.target.value as Publication["category"] })}
+                    aria-label={tr("editor.simple.rubricField", "Rubrique de l'espace EMI")}
+                    className={inputCls}
+                  >
+                    {MEDIA_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {categoryLabels[cat]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="mt-3 grid grid-cols-6 gap-1.5" role="group" aria-label={tr("editor.icon", "Icône")}>
+                  {MEDIA_ICONS.map((icon) => {
+                    const active = pub.icon === icon;
+                    return (
+                      <button
+                        key={icon}
+                        type="button"
+                        aria-pressed={active}
+                        aria-label={icon}
+                        title={icon}
+                        onClick={() => patch({ icon })}
+                        className={`flex aspect-square items-center justify-center rounded-lg transition ${
+                          active ? "bg-gray-900 text-white shadow-md" : "bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900"
+                        }`}
+                      >
+                        <PortalIcon name={icon} style={{ fontSize: 18 }} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </Box>
+            )}
+
+            {/* ---------- Catégorie (vérifications, articles, rapports) ---------- */}
+            {!isResource && (
             <Box section="thematique" title={tr("editor.simple.category", "Catégorie")}>
               <select
                 value={pub.thematique}
@@ -443,11 +551,14 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                 ))}
               </select>
             </Box>
+            )}
 
-            {/* ---------- Image à la une ---------- */}
-            <Box section="image" title={tr("editor.simple.featured", "Image à la une")}>
-              <ImageField value={pub.image} onChange={(image) => patch({ image })} withCaption={false} compact />
-            </Box>
+            {/* ---------- Image à la une (les cours ont leur visuel : rubrique et icône) ---------- */}
+            {!isResource && (
+              <Box section="image" title={tr("editor.simple.featured", "Image à la une")}>
+                <ImageField value={pub.image} onChange={(image) => patch({ image })} withCaption={false} compact />
+              </Box>
+            )}
 
             {/* ---------- Sources ---------- */}
             {isFactCheck && (
@@ -567,5 +678,93 @@ function Box({ section, title, missing, children }: { section: string; title: st
       <h2 className="mb-3 text-sm font-bold text-gray-900">{title}</h2>
       {children}
     </section>
+  );
+}
+
+/** Un module de guide ou de cours : titre, leçon en texte riche, idée à retenir. */
+function ModuleField({
+  block,
+  index,
+  total,
+  invalid,
+  onChange,
+  onMove,
+  onRemove,
+  onMoreOptions,
+}: {
+  block: EditorBlock;
+  index: number;
+  total: number;
+  invalid: boolean;
+  onChange: (values: Partial<EditorBlock>) => void;
+  onMove: (offset: number) => void;
+  onRemove: () => void;
+  onMoreOptions: () => void;
+}) {
+  const tr = useTr();
+  // Listes, texte après la liste, bouton et sous-parties : gardés tels quels, modifiables dans l'éditeur complet.
+  const advanced = Boolean(block.listIntro.trim() || block.listItems.some((item) => item.trim()) || block.after.trim() || block.ctaLabel.trim() || block.subs.length);
+  const iconBtn = "flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900 disabled:opacity-30 disabled:hover:bg-transparent";
+
+  return (
+    <div className={`rounded-xl p-4 ring-1 sm:p-5 ${invalid ? "ring-2 ring-brand-red/40" : "ring-gray-200"}`}>
+      <div className="flex items-center gap-2">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-xs font-bold text-white">{index + 1}</span>
+        <span className="flex-1 text-[0.6875rem] font-bold uppercase tracking-wider text-gray-400">
+          {tr("editor.module", "Module")} {index + 1}
+        </span>
+        <button type="button" className={iconBtn} disabled={index === 0} onClick={() => onMove(-1)} aria-label={tr("editor.moveUp", "Monter")}>
+          <i className="fa-solid fa-arrow-up text-xs" aria-hidden="true" />
+        </button>
+        <button type="button" className={iconBtn} disabled={index === total - 1} onClick={() => onMove(1)} aria-label={tr("editor.moveDown", "Descendre")}>
+          <i className="fa-solid fa-arrow-down text-xs" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={`${iconBtn} hover:!bg-brand-light hover:!text-brand-red`}
+          disabled={total <= 1}
+          onClick={onRemove}
+          aria-label={tr("editor.removeModule", "Supprimer le module")}
+        >
+          <i className="fa-solid fa-trash text-xs" aria-hidden="true" />
+        </button>
+      </div>
+      <input
+        value={block.title}
+        onChange={(e) => onChange({ title: e.target.value })}
+        placeholder={tr("editor.simple.moduleTitle", "Titre du module")}
+        aria-label={tr("editor.moduleTitle", "Titre du module")}
+        className="mt-3 w-full border-0 bg-transparent px-0 font-display text-xl font-bold text-gray-900 outline-none placeholder:text-gray-300"
+      />
+      <div className="mt-3">
+        <RichTextEditor
+          value={block.paras}
+          onChange={(html) => onChange({ paras: html })}
+          minHeight={200}
+          allowImages
+          allowEmbeds
+          showWordCount={false}
+          ariaLabel={`${tr("editor.moduleContent", "Contenu de la leçon")} ${index + 1}`}
+          placeholder={tr("editor.simple.modulePlaceholder", "Rédigez la leçon en paragraphes. La barre d'outils insère images, tableaux, graphiques et vidéos.")}
+          invalid={invalid}
+        />
+      </div>
+      <input
+        value={block.highlight}
+        onChange={(e) => onChange({ highlight: e.target.value })}
+        placeholder={tr("editor.simple.highlight", "Idée à retenir (facultatif), affichée dans un encadré")}
+        aria-label={tr("editor.highlight", "Phrase mise en évidence (facultatif)")}
+        className="mt-3 w-full rounded-lg border-0 border-s-4 border-brand-red bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none placeholder:font-normal placeholder:text-gray-400 focus:ring-2 focus:ring-brand-red/20"
+      />
+      {advanced && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+          <i className="fa-solid fa-circle-info" aria-hidden="true" />
+          {tr("editor.simple.moduleAdvanced", "Ce module contient aussi une liste, un bouton ou des sous-parties.")}
+          <button type="button" onClick={onMoreOptions} className="font-bold text-gray-700 underline underline-offset-2 hover:text-gray-900">
+            {tr("editor.moreOptions", "Plus d'options")}
+          </button>
+        </p>
+      )}
+    </div>
   );
 }
