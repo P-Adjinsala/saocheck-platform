@@ -138,8 +138,8 @@ export default function HeroSection() {
           <div className="absolute inset-0 overflow-hidden lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]">
             <img
               src={heroTeamUrl}
-              alt={tr("portal.home.hero.photoAlt", "Trois jeunes professionnels tchadiens travaillant ensemble sur un ordinateur portable")}
-              className="h-full w-full object-cover object-[58%_40%] transition-transform duration-[1.5s] ease-out hover:scale-105"
+              alt={tr("portal.home.hero.photoAlt", "Trois personnes en gilet SaoCheck vérifient ensemble une information sur un ordinateur portable")}
+              className="h-full w-full object-cover object-[50%_40%] transition-transform duration-[1.5s] ease-out hover:scale-105"
             />
           </div>
 
