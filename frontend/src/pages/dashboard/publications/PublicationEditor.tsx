@@ -9,7 +9,7 @@ export { TYPE_META } from "./FullEditor";
 /*
  * Espace de rédaction.
  * Il s'ouvre sur l'éditeur simple, sur le modèle de WordPress, pour tous les types de publication
- * (vérifications, articles, rapports, guides, cours et ressources). L'éditeur complet reste accessible
+ * (vérifications, articles, rapports et cours EMI). L'éditeur complet reste accessible
  * (« Plus d'options ») pour les champs avancés ; on passe de l'un à l'autre sans perdre la saisie,
  * et le dernier choix est retenu sur ce navigateur.
  */

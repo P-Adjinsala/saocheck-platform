@@ -31,9 +31,7 @@ const TYPE_STYLE: Record<PubType, { icon: string; cover: string; chip: string }>
   verification: { icon: "fa-circle-check", cover: "from-gray-900 via-red-900 to-brand-red", chip: "bg-gray-900 text-white" },
   article: { icon: "fa-newspaper", cover: "from-brand-red via-red-700 to-red-900", chip: "bg-brand-light text-brand-red" },
   cours: { icon: "fa-graduation-cap", cover: "from-red-900 via-red-950 to-gray-900", chip: "bg-red-100 text-red-900" },
-  guide: { icon: "fa-compass", cover: "from-rose-400 via-brand-red to-red-800", chip: "bg-rose-50 text-rose-700" },
   rapport: { icon: "fa-chart-column", cover: "from-gray-800 via-gray-900 to-black", chip: "bg-gray-900 text-white" },
-  ressource: { icon: "fa-toolbox", cover: "from-gray-400 via-gray-500 to-gray-700", chip: "bg-gray-100 text-gray-700" },
 };
 
 
@@ -81,9 +79,7 @@ export default function PublicationsPage() {
       verification: tr("publications.types.verification", "Vérification"),
       article: tr("publications.types.article", "Article"),
       cours: tr("publications.types.cours", "Cours"),
-      guide: tr("publications.types.guide", "Guide"),
       rapport: tr("publications.types.rapport", "Rapport"),
-      ressource: tr("publications.types.ressource", "Ressource"),
     })[type];
 
   const statusLabel = (status: PubStatus) =>
@@ -437,7 +433,7 @@ export default function PublicationsPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-gray-500 max-sm:hidden">{tr("publications.kicker", "Contenus éditoriaux")}</p>
               <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">{tr("publications.title", "Publications")}</h1>
               <p className="mt-1.5 max-w-2xl text-sm text-gray-500">
-                {tr("publications.subtitle", "Rédigez, relisez et publiez les articles, cours, guides, rapports et ressources du portail public.")}
+                {tr("publications.subtitle", "Rédigez, relisez et publiez les vérifications, articles, rapports et cours EMI du portail public.")}
               </p>
             </div>
             <button
@@ -718,10 +714,18 @@ export default function PublicationsPage() {
                 <article key={p.id} className="group flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
                   {/* Couverture */}
                   <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${TYPE_STYLE[p.type].cover}`}>
-                    <i
-                      className={`fa-solid ${TYPE_STYLE[p.type].icon} absolute -bottom-5 right-4 text-8xl text-white/15 transition duration-500 group-hover:scale-110 group-hover:-rotate-6`}
-                      aria-hidden="true"
-                    />
+                    {/* Image à la une si elle existe, sous un voile pour garder les pastilles lisibles */}
+                    {p.image.url ? (
+                      <>
+                        <img src={p.image.url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-gray-950/50 via-gray-950/10 to-gray-950/30" />
+                      </>
+                    ) : (
+                      <i
+                        className={`fa-solid ${TYPE_STYLE[p.type].icon} absolute -bottom-5 right-4 text-8xl text-white/15 transition duration-500 group-hover:scale-110 group-hover:-rotate-6`}
+                        aria-hidden="true"
+                      />
+                    )}
                     <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
                       <Chip className="bg-white/95 text-gray-900 shadow-sm">
                         <i className={`fa-solid ${TYPE_STYLE[p.type].icon} text-brand-red`} aria-hidden="true" />

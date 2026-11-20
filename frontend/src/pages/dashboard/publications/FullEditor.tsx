@@ -41,9 +41,7 @@ import PortalIcon from "../../../components/ui/PortalIcon";
 export const TYPE_META: Record<PubType, { icon: string; cover: string }> = {
   verification: { icon: "fa-circle-check", cover: "from-gray-900 via-red-900 to-brand-red" },
   article: { icon: "fa-newspaper", cover: "from-brand-red via-red-700 to-red-900" },
-  guide: { icon: "fa-compass", cover: "from-rose-400 via-brand-red to-red-800" },
   cours: { icon: "fa-graduation-cap", cover: "from-red-900 via-red-950 to-gray-900" },
-  ressource: { icon: "fa-toolbox", cover: "from-gray-400 via-gray-500 to-gray-700" },
   rapport: { icon: "fa-chart-column", cover: "from-gray-800 via-gray-900 to-black" },
 };
 
@@ -117,9 +115,7 @@ export default function FullEditor({
     ({
       verification: tr("publications.types.verification", "Vérification"),
       article: tr("publications.types.article", "Article"),
-      guide: tr("publications.types.guide", "Guide"),
       cours: tr("publications.types.cours", "Cours"),
-      ressource: tr("publications.types.ressource", "Ressource"),
       rapport: tr("publications.types.rapport", "Rapport"),
     })[type];
 
@@ -144,6 +140,7 @@ export default function FullEditor({
         ? [
             { id: "essentiel", icon: "fa-pen-nib", label: tr("editor.s.essential", "L'essentiel") },
             { id: "presentation", icon: "fa-palette", label: tr("editor.s.presentation", "Rubrique et icône") },
+            { id: "image", icon: "fa-image", label: tr("editor.s.image", "Image principale") },
             { id: "introduction", icon: "fa-align-left", label: tr("editor.s.intro", "Introduction") },
             { id: "parties", icon: "fa-layer-group", label: tr("editor.s.modules", "Modules du cours") },
           ]
@@ -817,6 +814,10 @@ export default function FullEditor({
                     </div>
                   </EditorSection>
 
+                  <EditorSection id="image" icon="fa-image" title={tr("editor.s.image", "Image principale")} hint={tr("editor.s.courseImageHint", "Image à la une du cours : cartes du catalogue, bandeau du cours, accueil. Sans image, le visuel reprend la couleur de la rubrique et l'icône.")} done={sectionDone("image") && Boolean(pub.image.url)}>
+                    <ImageField value={pub.image} onChange={(image) => patch({ image })} />
+                  </EditorSection>
+
                   <EditorSection id="introduction" icon="fa-align-left" title={tr("editor.s.intro", "Introduction")} hint={tr("editor.s.courseIntroHint", "Texte de la section « Présentation du cours » : à qui s'adresse le cours, ce qu'il apporte. Les titres des modules forment ensuite les objectifs d'apprentissage.")} done={sectionDone("introduction")} required>
                     <RichTextEditor value={pub.intro} onChange={(html) => patch({ intro: html })} allowImages ariaLabel={tr("editor.s.intro", "Introduction")} invalid={showErrors && !pub.intro} />
                   </EditorSection>
@@ -859,7 +860,7 @@ export default function FullEditor({
                         kind === "resource" ? CATEGORY_TONE[pub.category] : TYPE_META[pub.type].cover
                       }`}
                     >
-                      {pub.image.url && kind !== "resource" ? (
+                      {pub.image.url ? (
                         <img src={pub.image.url} alt="" className="absolute inset-0 h-full w-full object-cover" />
                       ) : kind === "resource" ? (
                         <PortalIcon name={pub.icon} className="text-white" style={{ fontSize: 56 }} />
@@ -989,7 +990,7 @@ function htmlPreview(html: string): string {
 }
 
 /* ================================================================== */
-/* Champs d'une partie de guide (ContentBlock)                         */
+/* Champs d'un module de cours (ContentBlock)                          */
 /* ================================================================== */
 
 function BlockFields({ block, update, allowSubs = false }: { block: EditorBlock; update: (patch: Partial<EditorBlock>) => void; allowSubs?: boolean }) {

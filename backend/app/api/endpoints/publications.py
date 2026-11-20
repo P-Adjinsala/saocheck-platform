@@ -1,5 +1,5 @@
 """
-Publications de l'équipe autres que les fact-checks : guides, cours et ressources d'éducation aux médias,
+Publications de l'équipe autres que les fact-checks : cours d'éducation aux médias (EMI),
 articles et rapports.
 
 Circuit : brouillon → relecture → publié → archivé (→ brouillon). Toute l'équipe rédige et envoie en
@@ -52,7 +52,7 @@ def missing_for_publication(publication: Publication) -> list[str]:
         missing.append("title")
     if len((publication.summary or "").strip()) < 20:
         missing.append("summary")
-    if publication.type in ("guide", "cours", "ressource"):
+    if publication.type == "cours":
         if not html_to_text(content.get("intro")):
             missing.append("intro")
         blocks = content.get("blocks") or []
@@ -66,6 +66,27 @@ def missing_for_publication(publication: Publication) -> list[str]:
     if image.get("url") and not image.get("alt"):
         missing.append("image_alt")
     return missing
+
+
+def course_stats(content: dict) -> tuple[int, int]:
+    """Nombre de modules et de mots d'un cours (présentation, leçons, idées à retenir, listes, sous-parties)."""
+
+    def walk(blocks: list[dict]) -> tuple[int, list[str]]:
+        count, texts = 0, []
+        for block in blocks:
+            title = (block.get("title") or "").strip()
+            body = html_to_text(block.get("paras"))
+            if title or body:
+                count += 1
+            texts += [title, body, block.get("highlight") or "", block.get("listIntro") or ""]
+            texts.append(html_to_text(block.get("after")))
+            texts += [item or "" for item in block.get("listItems") or []]
+            texts += walk(block.get("subs") or [])[1]
+        return count, texts
+
+    modules, texts = walk(content.get("blocks") or [])
+    words = len(" ".join([html_to_text(content.get("intro")), *texts]).split())
+    return modules, words
 
 
 def _out(publication: Publication) -> PublicationOut:
@@ -269,7 +290,13 @@ def list_public_publications(
     items = (
         db.scalars(query.order_by(Publication.published_at.desc()).limit(page.limit).offset(page.offset)).unique().all()
     )
-    return [PublicPublicationCard.model_validate(item, from_attributes=True) for item in items]
+    cards = []
+    for item in items:
+        card = PublicPublicationCard.model_validate(item, from_attributes=True)
+        if item.type == "cours":
+            card.module_count, card.words = course_stats(item.content or {})
+        cards.append(card)
+    return cards
 
 
 @public_router.get("/publications/{slug}", response_model=PublicPublication)

@@ -10,24 +10,24 @@ import type { FactCheckStatus } from "../../../services/editorial";
 /* ------------------------------------------------------------------ */
 /* Il reprend les structures du portail public :                       */
 /*  - FactCheck (types/factCheck.ts) pour les vérifications ;          */
-/*  - MediaResource (data/mediaResources.ts) pour les guides,          */
-/*    cours et ressources d'éducation aux médias ;                     */
+/*  - MediaResource (data/mediaResources.ts) pour les cours            */
+/*    d'éducation aux médias (EMI) ;                                   */
 /*  - un corps libre pour les articles et rapports.                    */
 /* Les champs de texte long sont stockés en HTML (éditeur riche).      */
 /* ================================================================== */
 
-export type PubType = "verification" | "article" | "guide" | "cours" | "ressource" | "rapport";
+export type PubType = "verification" | "article" | "cours" | "rapport";
 export type PubStatus = "draft" | "review" | "published" | "archived";
 export type Kind = "factcheck" | "resource" | "article";
 
-export const TYPE_ORDER: PubType[] = ["verification", "article", "guide", "cours", "ressource", "rapport"];
+export const TYPE_ORDER: PubType[] = ["verification", "article", "cours", "rapport"];
 export const STATUS_ORDER: PubStatus[] = ["draft", "review", "published", "archived"];
 export const NEXT_STATUS: Record<PubStatus, PubStatus> = { draft: "review", review: "published", published: "archived", archived: "draft" };
 
 export const kindOf = (type: PubType): Kind =>
-  type === "verification" ? "factcheck" : type === "guide" || type === "cours" || type === "ressource" ? "resource" : "article";
+  type === "verification" ? "factcheck" : type === "cours" ? "resource" : "article";
 
-/** Partie d'un guide : mêmes champs que ContentBlock, textes longs en HTML. */
+/** Module d'un cours : mêmes champs que ContentBlock, textes longs en HTML. */
 export interface EditorBlock {
   title: string;
   paras: string; // HTML (paragraphes avant la liste)
@@ -56,7 +56,7 @@ export interface Publication {
   lang: "fr" | "en";
   slug: string;
   title: string;
-  summary: string; // excerpt (vérification) ou description (guide)
+  summary: string; // excerpt (vérification) ou description (cours)
   thematique: string;
   secondaryThematiques: string[];
   author: string;
@@ -83,7 +83,7 @@ export interface Publication {
   /** Note obligatoire pour modifier une vérification déjà publiée. */
   change: { kind: "correction" | "mise-a-jour"; reason: string; text: string };
 
-  /* Guide / ressource */
+  /* Cours EMI */
   category: MediaCategory;
   icon: string;
   intro: string; // HTML
@@ -243,6 +243,7 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
         ok: pub.blocks.some((b) => b.title.trim() && (filled(b.paras) || b.listItems.some((i) => i.trim()))),
         section: "parties",
       },
+      { key: "image", label: tr("editor.check.image", "Texte alternatif de l'image"), ok: imageOk, section: "image" },
     ];
   }
 
@@ -256,7 +257,7 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
 export const isReady = (pub: Publication, tr: Tr) => checklist(pub, tr).every((c) => c.ok);
 
 /* ------------------------------------------------------------------ */
-/* Conversion d'un guide vers la structure des pages du portail        */
+/* Conversion d'un cours vers la structure des pages du portail        */
 /* ------------------------------------------------------------------ */
 
 /** Découpe un HTML en paragraphes (contenu intérieur de chaque <p>). */

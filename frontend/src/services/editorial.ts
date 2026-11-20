@@ -120,7 +120,7 @@ export const factChecksApi = {
 // Guides, cours, ressources, articles et rapports
 // ---------------------------------------------------------------------------
 
-export type PublicationType = "guide" | "cours" | "ressource" | "article" | "rapport";
+export type PublicationType = "cours" | "article" | "rapport";
 export type PublicationStatus = "draft" | "review" | "published" | "archived";
 
 export type EditorBlockData = {

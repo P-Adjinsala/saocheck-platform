@@ -1,7 +1,6 @@
 """
-Publications éditoriales autres que les fact-checks : guides, cours et ressources d'éducation aux médias,
-articles et rapports. Le contenu (introduction, parties, corps) est stocké en JSON, avec un HTML nettoyé
-à l'enregistrement.
+Publications éditoriales autres que les fact-checks : cours d'éducation aux médias (EMI), articles et rapports.
+Le contenu (présentation, modules, corps) est stocké en JSON, avec un HTML nettoyé à l'enregistrement.
 """
 
 import uuid
@@ -19,7 +18,7 @@ class Publication(Base):
     __tablename__ = "publications"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
-    # guide | cours | ressource | article | rapport
+    # cours | article | rapport (les anciens « guide » et « ressource » sont devenus des cours)
     type: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     # draft | review | published | archived
     status: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft", nullable=False, index=True)

@@ -1,5 +1,5 @@
 import type { ContentBlock } from "../../components/public/ContentPageLayout";
-import type { ResourceSlug } from "../mediaResources";
+import type { ResourceSlug } from "./meta";
 
 /** Texte d'un cours d'exemple : présentation en paragraphes, puis un module par bloc (texte riche dans `html`). */
 export type CourseText = {
