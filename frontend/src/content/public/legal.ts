@@ -33,7 +33,7 @@ export type LegalContent = { mentions: LegalPage; privacy: LegalPage };
 /** Garde uniquement les lignes dont la valeur est renseignée. */
 const lines = (entries: [string, string][]): string[] => entries.filter(([, value]) => value).map(([label, value]) => `${label}${value}`);
 
-export const legalContent: Localized<LegalContent> = {
+const legalContent: Localized<LegalContent> = {
   fr: {
     mentions: {
       title: "Mentions légales",

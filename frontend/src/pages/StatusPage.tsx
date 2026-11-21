@@ -3,6 +3,7 @@ import { ROUTES } from "../constants/editorial";
 import { authContent } from "../content/auth";
 import { useAuth } from "../context/AuthContext";
 import { useLocalized } from "../i18n/localized";
+import usePageTitle from "../components/public/usePageTitle";
 
 const ICONS = { "403": "fa-lock", "404": "fa-compass", "500": "fa-triangle-exclamation", maintenance: "fa-screwdriver-wrench" } as const;
 
@@ -11,6 +12,7 @@ export default function StatusPage({ code }: { code: keyof typeof ICONS }) {
   const c = useLocalized(authContent).status;
   const { status } = useAuth();
   const page = c[code];
+  usePageTitle(page.title);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 p-4">

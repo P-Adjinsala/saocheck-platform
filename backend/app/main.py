@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="API de SaoCheck AI : veille, analyse et vérification des faits.",
+    description="API de SaoCheck : veille, analyse et vérification des faits.",
     version=API_VERSION,
     debug=settings.DEBUG,
     # La documentation interactive n'est pas exposée publiquement en production.

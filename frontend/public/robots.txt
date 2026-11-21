@@ -1,0 +1,19 @@
+# SaoCheck : le portail public est indexable ; l'espace de l'équipe et l'API ne le sont pas.
+User-agent: *
+Disallow: /api/
+Disallow: /connexion
+Disallow: /inscription
+Disallow: /mot-de-passe-oublie
+Disallow: /reinitialiser-mot-de-passe
+Disallow: /verifier-email
+Disallow: /dashboard
+Disallow: /veille
+Disallow: /investigations
+Disallow: /publications
+Disallow: /boite-de-reception
+Disallow: /sources
+Disallow: /soumettre
+Disallow: /administration
+Disallow: /parametres
+
+Sitemap: https://saocheck-demo.netlify.app/sitemap.xml

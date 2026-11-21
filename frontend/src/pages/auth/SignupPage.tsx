@@ -8,6 +8,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useLocalized } from "../../i18n/localized";
 import { isApiError } from "../../services/api";
 import { authButtonClass, authErrorClass, authInputClass, authLabelClass } from "./authStyles";
+import usePageTitle from "../../components/public/usePageTitle";
 
 /*
  * Inscription de l'équipe. Le compte créé est en attente : un administrateur le valide
@@ -18,6 +19,7 @@ export default function SignupPage() {
   const { register } = useAuth();
   const text = useLocalized(authContent);
   const c = text.signup;
+  usePageTitle(c.title);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

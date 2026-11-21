@@ -6,6 +6,7 @@ import { authContent } from "../../content/auth";
 import { useLocalized } from "../../i18n/localized";
 import { api, isApiError } from "../../services/api";
 import { authButtonClass, authErrorClass, authInputClass, authLabelClass } from "./authStyles";
+import usePageTitle from "../../components/public/usePageTitle";
 
 /*
  * Mot de passe oublié : l'API envoie un lien par e-mail si un compte actif correspond.
@@ -14,6 +15,7 @@ import { authButtonClass, authErrorClass, authInputClass, authLabelClass } from 
 export default function ForgotPasswordPage() {
   const text = useLocalized(authContent);
   const c = text.forgot;
+  usePageTitle(c.panelTitle.replace(/\s*[?؟]$/, ""));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);

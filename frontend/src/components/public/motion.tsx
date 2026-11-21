@@ -55,7 +55,7 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** Vrai dès que l'élément est entré une fois dans l'écran. */
-export function useInView<T extends Element>(options: IntersectionObserverInit = { rootMargin: "0px 0px -12% 0px" }) {
+function useInView<T extends Element>(options: IntersectionObserverInit = { rootMargin: "0px 0px -12% 0px" }) {
   const ref = useRef<T | null>(null);
   const optionsRef = useRef(options); // options figées au premier rendu
   const [inView, setInView] = useState(false);

@@ -4,8 +4,6 @@ import SimpleEditor from "./SimpleEditor";
 import type { Publication } from "./model";
 import type { WorkflowAction } from "./workflow";
 
-export { TYPE_META } from "./FullEditor";
-
 /*
  * Espace de rédaction.
  * Il s'ouvre sur l'éditeur simple, sur le modèle de WordPress, pour tous les types de publication

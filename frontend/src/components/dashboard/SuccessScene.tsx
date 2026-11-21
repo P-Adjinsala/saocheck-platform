@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 /* ================================================================== */
 /* Scène de succès animée (pages de confirmation du tableau de bord)   */
@@ -157,40 +157,4 @@ export default function SuccessScene({ orbit, kicker, title, message, children }
       )}
     </section>
   );
-}
-
-/** Compteur animé de 0 à la valeur cible. */
-export function useCountUp(target: number, durationMs = 1200, startDelayMs = 0): number {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setValue(target);
-      return;
-    }
-    let frame = 0;
-    let start = 0;
-    const timer = window.setTimeout(() => {
-      const step = (now: number) => {
-        if (!start) start = now;
-        const progress = Math.min(1, (now - start) / durationMs);
-        setValue(Math.round(target * (1 - Math.pow(1 - progress, 3))));
-        if (progress < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-    }, startDelayMs);
-    return () => {
-      window.clearTimeout(timer);
-      cancelAnimationFrame(frame);
-    };
-  }, [target, durationMs, startDelayMs]);
-  return value;
-}
-
-/** Référence lisible pour un signalement ou une source (ex. SIG-1022-4831). */
-export function makeReference(prefix: string): string {
-  const now = new Date();
-  const day = `${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}-${day}-${rand}`;
 }

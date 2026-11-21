@@ -42,7 +42,7 @@ const STAT_ICONS = {
       <rect x="14" y="14" width="7" height="7" rx="1.5" />
     </>
   ),
-  guides: (
+  courses: (
     <>
       <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z" />
       <path d="M4 19a2 2 0 0 1 2-2h13" />
@@ -55,13 +55,13 @@ const rise = (delay: number) => ({ animationDelay: `${delay}s` });
 
 export default function HeroSection() {
   const tr = useTr();
-  const guides = useMediaResources();
+  const courses = useMediaResources();
 
-  // Chiffres réels du site : verdicts, thématiques et guides publiés.
+  // Chiffres réels du site : verdicts, thématiques et cours EMI publiés.
   const stats = [
     { key: "verdicts", value: VERDICTS.length, label: tr("portal.home.hero.statVerdicts", "verdicts") },
     { key: "themes", value: THEMATIQUES.length, label: tr("portal.home.hero.statThemes", "thématiques") },
-    { key: "guides", value: guides.length, label: tr("portal.home.hero.statGuides", "cours EMI") },
+    { key: "courses", value: courses.length, label: tr("portal.home.hero.statCourses", "cours EMI") },
   ] as const;
 
   return (

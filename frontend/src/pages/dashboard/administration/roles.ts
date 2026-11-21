@@ -31,11 +31,11 @@ export function useRoleInfo(): Record<UserRole, RoleInfo> {
     mediaEditor: {
       label: tr("administration.roles.mediaEditor", "Éditeur média"),
       title: tr("member.roleTitle.mediaEditor", "Éditeur"),
-      description: tr("member.roleInfo.mediaEditor", "Relit et améliore les vérifications, les transmet au rédacteur en chef et publie les guides."),
+      description: tr("member.roleInfo.mediaEditor", "Relit et améliore les vérifications, les transmet au rédacteur en chef et publie les cours EMI."),
       permissions: [
         ...common,
         tr("member.perm.edit", "Modifier les vérifications en édition, les renvoyer ou les transmettre"),
-        tr("member.perm.education", "Publier les guides, cours, articles et rapports"),
+        tr("member.perm.education", "Publier les cours EMI, articles et rapports"),
       ],
     },
     seniorFactChecker: {
@@ -46,7 +46,7 @@ export function useRoleInfo(): Record<UserRole, RoleInfo> {
         ...common,
         tr("member.perm.validate", "Valider et publier les vérifications"),
         tr("member.perm.corrections", "Publier les corrections et retirer un article"),
-        tr("member.perm.education", "Publier les guides, cours, articles et rapports"),
+        tr("member.perm.education", "Publier les cours EMI, articles et rapports"),
       ],
     },
     administrator: {

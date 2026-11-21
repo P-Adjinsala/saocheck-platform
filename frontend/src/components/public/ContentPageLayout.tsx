@@ -26,7 +26,7 @@ export type ContentBlock = {
  * Identifiant d'ancre lisible à partir d'un titre (« Quels sont vos droits ? » → « quels-sont-vos-droits »).
  * Les lettres non latines (arabe) sont conservées, pour que chaque titre garde une ancre distincte.
  */
-export function slugify(text: string): string {
+function slugify(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD")

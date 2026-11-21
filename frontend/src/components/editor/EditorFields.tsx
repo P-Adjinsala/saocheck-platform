@@ -431,7 +431,7 @@ export function ImageField({
 /* Petits boutons                                                      */
 /* ------------------------------------------------------------------ */
 
-export function IconBtn({ label, icon, onClick, disabled, danger }: { label: string; icon: string; onClick: () => void; disabled?: boolean; danger?: boolean }) {
+function IconBtn({ label, icon, onClick, disabled, danger }: { label: string; icon: string; onClick: () => void; disabled?: boolean; danger?: boolean }) {
   return (
     <button
       type="button"
@@ -448,7 +448,7 @@ export function IconBtn({ label, icon, onClick, disabled, danger }: { label: str
   );
 }
 
-export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"

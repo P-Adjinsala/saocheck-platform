@@ -110,7 +110,7 @@ function CourseCard({ resource, number }: { resource: MediaResource; number: num
 }
 
 const SLIDES = 3;
-const SLIDE_MS = 7000; // durée d'affichage d'un guide à la une
+const SLIDE_MS = 7000; // durée d'affichage d'un cours à la une
 const ALL = "all";
 
 export default function EducationPage() {
@@ -232,7 +232,7 @@ export default function EducationPage() {
                 </button>
               </div>
 
-              {/* Progression du guide à la une (se remplit pendant l'affichage) */}
+              {/* Progression du cours à la une (se remplit pendant l'affichage) */}
               <div className="absolute inset-x-0 bottom-0 flex gap-1 px-6 pb-3 sm:px-10" aria-hidden="true">
                 {featured.map((item, index) => (
                   <span key={item.slug} className="h-1 flex-1 overflow-hidden rounded-full bg-white/20">
@@ -275,7 +275,7 @@ export default function EducationPage() {
             </ul>
           </section>
 
-          {/* Tous les guides et colonne latérale */}
+          {/* Tous les cours et colonne latérale */}
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <section aria-label={c.allGuides}>
               <SectionLabel>{c.allGuides}</SectionLabel>

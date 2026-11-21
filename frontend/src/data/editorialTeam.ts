@@ -50,8 +50,6 @@ export const TEAM_ROLE_LABELS: Localized<Record<TeamRole, string>> = {
 
 // Ordre de la chaîne éditoriale.
 export const TEAM_ROLE_ORDER: EditorialRole[] = ["redacteur-en-chef", "editeur", "fact-checker"];
-// Ordre d'affichage des filtres de la page Équipe.
-export const TEAM_FILTER_ORDER: TeamRole[] = ["redacteur-en-chef", "editeur", "fact-checker", "communication"];
 
 // Équipe SaoCheck (textes et photos fournis par l'équipe).
 const MEMBERS: MemberRecord[] = [
@@ -174,7 +172,7 @@ const MEMBERS: MemberRecord[] = [
 ];
 
 /** Membres de l'équipe dans la langue demandée. `order` est leur place dans l'équipe (couleur d'avatar stable). */
-export function getTeamMembers(language: Language): TeamMember[] {
+function getTeamMembers(language: Language): TeamMember[] {
   return MEMBERS.map(({ text, ...member }, order) => ({ ...member, ...text[language], order }));
 }
 

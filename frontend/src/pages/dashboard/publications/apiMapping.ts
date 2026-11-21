@@ -16,7 +16,7 @@ import { createPublication, emptyBlock, kindOf, type EditorBlock, type Publicati
  */
 
 /** Étape affichée dans la liste pour chaque étape du circuit des vérifications. */
-export const FACT_CHECK_DISPLAY_STATUS: Record<FactCheckStatus, PubStatus> = {
+const FACT_CHECK_DISPLAY_STATUS: Record<FactCheckStatus, PubStatus> = {
   draft: "draft",
   edition: "review",
   chief_review: "review",
