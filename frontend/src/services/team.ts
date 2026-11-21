@@ -214,12 +214,6 @@ export const claimsApi = {
     mutate(api.patch<Claim>(`/claims/${id}`, input)),
 };
 
-export const alertsApi = {
-  create: (input: { claim_id: string; risk_level: RiskLevel; message: string; title?: string }) =>
-    mutate(api.post<AlertItem>("/alerts", input)),
-  acknowledge: (id: string, acknowledged = true) => mutate(api.patch<AlertItem>(`/alerts/${id}`, { acknowledged })),
-};
-
 export const useKeywords = (period: Period) =>
   useTeamQuery<Keyword[]>(usePublicDashboard() ? "/public/dashboard/keywords" : "/keywords", { period });
 
@@ -349,10 +343,6 @@ export type Investigation = {
   /** Dernière analyse automatique (fiche d'une investigation seulement). */
   analysis?: Analysis | null;
 };
-
-/** Nombre de vérifications répondant aux filtres (ex. mes articles publiés). */
-export const useFactCheckTotal = (query: QueryParams) =>
-  useTeamQuery<{ total: number }>("/fact-checks", { ...query, limit: 1 });
 
 export const useInvestigations = (query: QueryParams = {}) =>
   useTeamQuery<Page<Investigation>>("/investigations", { limit: 20, ...query });

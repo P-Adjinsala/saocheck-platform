@@ -1,8 +1,7 @@
-import type { ContentBlock } from "../../../components/public/ContentPageLayout";
 import { htmlToText, countWords } from "../../../components/editor/RichTextEditor";
 import type { ImageValue } from "../../../components/editor/EditorFields";
 import type { Correction, Evidence, OriginalPost, Source } from "../../../types/factCheck";
-import type { MediaCategory, MediaResource } from "../../../data/mediaResources";
+import type { MediaCategory } from "../../../data/mediaResources";
 import type { FactCheckStatus } from "../../../services/editorial";
 
 /* ================================================================== */
@@ -10,7 +9,7 @@ import type { FactCheckStatus } from "../../../services/editorial";
 /* ------------------------------------------------------------------ */
 /* Il reprend les structures du portail public :                       */
 /*  - FactCheck (types/factCheck.ts) pour les vérifications ;          */
-/*  - MediaResource (data/mediaResources.ts) pour les cours            */
+/*  - présentation et modules (ContentBlock) pour les cours            */
 /*    d'éducation aux médias (EMI) ;                                   */
 /*  - un corps libre pour les articles et rapports.                    */
 /* Les champs de texte long sont stockés en HTML (éditeur riche).      */
@@ -22,7 +21,6 @@ export type Kind = "factcheck" | "resource" | "article";
 
 export const TYPE_ORDER: PubType[] = ["verification", "article", "cours", "rapport"];
 export const STATUS_ORDER: PubStatus[] = ["draft", "review", "published", "archived"];
-export const NEXT_STATUS: Record<PubStatus, PubStatus> = { draft: "review", review: "published", published: "archived", archived: "draft" };
 
 export const kindOf = (type: PubType): Kind =>
   type === "verification" ? "factcheck" : type === "cours" ? "resource" : "article";
@@ -252,46 +250,4 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
     { key: "body", label: tr("editor.check.body", "Corps de l'article"), ok: countWords(pub.body) >= 50, section: "corps" },
     { key: "image", label: tr("editor.check.image", "Texte alternatif de l'image"), ok: imageOk, section: "image" },
   ];
-}
-
-export const isReady = (pub: Publication, tr: Tr) => checklist(pub, tr).every((c) => c.ok);
-
-/* ------------------------------------------------------------------ */
-/* Conversion d'un cours vers la structure des pages du portail        */
-/* ------------------------------------------------------------------ */
-
-/** Découpe un HTML en paragraphes (contenu intérieur de chaque <p>). */
-export function htmlToParagraphs(html: string): string[] {
-  const matches = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => m[1].trim()).filter(Boolean);
-  if (matches.length) return matches;
-  const text = html.trim();
-  return text ? [text] : [];
-}
-
-function toContentBlock(block: EditorBlock): ContentBlock {
-  const items = block.listItems.map((i) => i.trim()).filter(Boolean);
-  return {
-    title: block.title,
-    html: block.paras.trim() || undefined,
-    afterHtml: block.after.trim() || undefined,
-    paras: htmlToParagraphs(block.paras),
-    highlight: block.highlight.trim() || undefined,
-    list: items.length ? { intro: block.listIntro.trim() || undefined, items } : undefined,
-    after: htmlToParagraphs(block.after),
-    subs: block.subs.length ? block.subs.map(toContentBlock) : undefined,
-    cta: block.ctaLabel.trim() && block.ctaTo.trim() ? { label: block.ctaLabel.trim(), to: block.ctaTo.trim() } : undefined,
-  };
-}
-
-export function toMediaResource(pub: Publication): MediaResource {
-  return {
-    slug: pub.slug || slugify(pub.title),
-    category: pub.category,
-    title: pub.title,
-    description: pub.summary,
-    icon: pub.icon,
-    intro: htmlToParagraphs(pub.intro),
-    introHtml: pub.intro.trim() || undefined,
-    blocks: pub.blocks.map(toContentBlock),
-  };
 }

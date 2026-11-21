@@ -9,7 +9,6 @@ import { chartHtml, videoHtml, type ChartData } from "../../utils/richMedia";
 
 export const p = (...texts: string[]) => texts.map((text) => `<p>${text}</p>`).join("");
 export const h3 = (text: string) => `<h3>${text}</h3>`;
-export const ul = (items: string[]) => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
 
 export function table(head: string[], rows: string[][]): string {
   return `<table><thead><tr>${head.map((cell) => `<th>${cell}</th>`).join("")}</tr></thead><tbody>${rows

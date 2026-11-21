@@ -50,7 +50,7 @@ export const RESOURCE_TYPES: PublicPublicationType[] = ["cours"];
 /** Clés de cache commençant par « public: » : vidées quand l'équipe publie ou modifie un contenu. */
 const KEY = "public:publications";
 
-export const publicPublicationsApi = {
+const publicPublicationsApi = {
   list: (type: PublicPublicationType, signal?: AbortSignal) =>
     api.get<PublicPublicationCard[]>("/public/publications", { query: { type, limit: 100 }, signal }),
   get: (slug: string, signal?: AbortSignal) =>

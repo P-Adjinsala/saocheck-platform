@@ -13,7 +13,6 @@ import {
   getInitialLanguage,
   isLanguage,
   LANGUAGE_STORAGE_KEY,
-  translations,
   type Language,
 } from "../i18n";
 import { dashboardTranslations } from "../i18n/dashboard";
@@ -78,13 +77,7 @@ export function LanguageProvider({
 
   const t = useCallback(
     (path: string): string => {
-      // 1. Vos traductions existantes (src/i18n) restent prioritaires.
-      const own = getNestedTranslation(translations[language], path);
-      if (own !== path) {
-        return own;
-      }
-
-      // 2. Traductions du tableau de bord dans la langue choisie.
+      // 1. Traductions du tableau de bord dans la langue choisie (src/i18n/dashboard.ts).
       const dashboard =
         dashboardTranslations[language as keyof typeof dashboardTranslations];
       const fromDashboard = getNestedTranslation(dashboard, path);
@@ -92,7 +85,7 @@ export function LanguageProvider({
         return fromDashboard;
       }
 
-      // 3. Repli sur le français plutôt que d'afficher la clé brute.
+      // 2. Repli sur le français plutôt que d'afficher la clé brute.
       return getNestedTranslation(dashboardTranslations.fr, path);
     },
     [language],

@@ -236,7 +236,7 @@ const ar: PortalCommon = {
   },
 };
 
-export const portalCommon: Localized<PortalCommon> = { fr, en, ar };
+const portalCommon: Localized<PortalCommon> = { fr, en, ar };
 
 /** Libellés communs du portail dans la langue choisie. */
 export function usePortalCommon(): PortalCommon {

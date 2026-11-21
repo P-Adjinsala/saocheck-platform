@@ -38,7 +38,7 @@ import PortalIcon from "../../../components/ui/PortalIcon";
 /* Configuration visuelle                                              */
 /* ================================================================== */
 
-export const TYPE_META: Record<PubType, { icon: string; cover: string }> = {
+const TYPE_META: Record<PubType, { icon: string; cover: string }> = {
   verification: { icon: "fa-circle-check", cover: "from-gray-900 via-red-900 to-brand-red" },
   article: { icon: "fa-newspaper", cover: "from-brand-red via-red-700 to-red-900" },
   cours: { icon: "fa-graduation-cap", cover: "from-red-900 via-red-950 to-gray-900" },
@@ -766,7 +766,7 @@ export default function FullEditor({
                 </>
               )}
 
-              {/* =================== GUIDE / COURS / RESSOURCE =================== */}
+              {/* =================== COURS EMI =================== */}
               {kind === "resource" && (
                 <>
                   <EditorSection id="presentation" icon="fa-palette" title={tr("editor.s.presentation", "Rubrique et icône")} hint={tr("editor.s.presentationHint", "La rubrique définit l'onglet et la couleur du visuel sur le portail.")}>

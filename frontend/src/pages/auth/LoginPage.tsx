@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useLocalized } from "../../i18n/localized";
 import { isApiError } from "../../services/api";
 import { authButtonClass, authErrorClass, authInputClass, authLabelClass } from "./authStyles";
+import usePageTitle from "../../components/public/usePageTitle";
 
 /** Page demandée avant la connexion (transmise par RequireAuth), sinon le tableau de bord. */
 function targetFrom(state: unknown): string {
@@ -21,6 +22,7 @@ export default function LoginPage() {
   const { status, login } = useAuth();
   const text = useLocalized(authContent);
   const c = text.login;
+  usePageTitle(c.title);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

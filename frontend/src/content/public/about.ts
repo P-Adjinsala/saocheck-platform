@@ -63,7 +63,7 @@ export const aboutContent: Localized<AboutContent> = {
     missions: [
       "Analyser et vérifier la véracité des informations circulant dans les médias et sur les réseaux sociaux pour identifier les fausses nouvelles ;",
       "Sensibiliser le public aux bonnes pratiques de consommation de l'information et aux dangers de la désinformation ;",
-      "Créer et diffuser des guides, outils et formations pour aider les citoyens à repérer et à éviter les fausses informations ;",
+      "Créer et diffuser des cours, des outils et des formations pour aider les citoyens à repérer et à éviter les fausses informations ;",
       "Suivre l'évolution des contenus médiatiques pour détecter et prévenir la propagation de fausses nouvelles.",
     ],
     scopeEyebrow: "Notre périmètre",
@@ -115,7 +115,7 @@ export const aboutContent: Localized<AboutContent> = {
     missions: [
       "Analyse and check the accuracy of information circulating in the media and on social networks to identify false news;",
       "Raise public awareness of good information habits and of the dangers of disinformation;",
-      "Create and share guides, tools and training to help citizens spot and avoid false information;",
+      "Create and share courses, tools and training to help citizens spot and avoid false information;",
       "Monitor media content to detect and prevent the spread of false news.",
     ],
     scopeEyebrow: "Our scope",
@@ -167,7 +167,7 @@ export const aboutContent: Localized<AboutContent> = {
     missions: [
       "تحليل المعلومات المتداولة في وسائل الإعلام وشبكات التواصل الاجتماعي والتحقق من صحتها لكشف الأخبار الكاذبة؛",
       "توعية الجمهور بالممارسات الجيدة في استهلاك المعلومات وبمخاطر التضليل؛",
-      "إعداد أدلة وأدوات ودورات تدريبية ونشرها لمساعدة المواطنين على كشف المعلومات الكاذبة وتجنّبها؛",
+      "إعداد دورات وأدوات وبرامج تدريبية ونشرها لمساعدة المواطنين على كشف المعلومات الكاذبة وتجنّبها؛",
       "متابعة تطور المحتويات الإعلامية لرصد انتشار الأخبار الكاذبة والوقاية منه.",
     ],
     scopeEyebrow: "نطاق عملنا",

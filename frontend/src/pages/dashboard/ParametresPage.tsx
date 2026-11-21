@@ -656,7 +656,7 @@ function SettingsView({ user }: { user: User }) {
 
   function exportProfile() {
     const content = [
-      "SaoCheck.AI",
+      "SaoCheck",
       "",
       `${t("settings.fullName")}: ${user.full_name}`,
       `${t("settings.email")}: ${user.email}`,

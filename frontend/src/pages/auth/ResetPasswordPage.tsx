@@ -6,6 +6,7 @@ import { authContent } from "../../content/auth";
 import { useLocalized } from "../../i18n/localized";
 import { api, isApiError } from "../../services/api";
 import { authButtonClass, authErrorClass, authInputClass, authLabelClass } from "./authStyles";
+import usePageTitle from "../../components/public/usePageTitle";
 
 /*
  * Choix du mot de passe à partir du lien reçu par e-mail (ou copié par un administrateur) :
@@ -19,6 +20,7 @@ export default function ResetPasswordPage() {
   const invitation = params.get("invitation") === "1";
   const text = useLocalized(authContent);
   const c = text.reset;
+  usePageTitle(c.panelTitle);
   const [show, setShow] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");

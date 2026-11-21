@@ -24,8 +24,8 @@ export const faqs: Localized<Faq[]> = {
     {
       question: "Comment développer mes compétences en éducation aux médias pour repérer la désinformation ?",
       answer:
-        "SaoCheck publie des guides et des ressources pour apprendre à vérifier une information, une image, une vidéo ou une source, et à reconnaître les manipulations.",
-      link: { to: ROUTES.education, label: "Découvrir les ressources" },
+        "L'espace Éducation aux médias (EMI) de SaoCheck propose des cours gratuits, à suivre à votre rythme : vérifier une information, une image, une vidéo ou une source, reconnaître les manipulations et se protéger en ligne. Chaque cours est découpé en modules, et votre progression est enregistrée sur votre appareil.",
+      link: { to: ROUTES.education, label: "Découvrir les cours" },
     },
     {
       question: "SaoCheck est-il indépendant ?",
@@ -62,8 +62,8 @@ export const faqs: Localized<Faq[]> = {
     {
       question: "How can I build my media literacy skills to spot disinformation?",
       answer:
-        "SaoCheck publishes guides and resources to help you learn how to check a piece of information, an image, a video or a source, and how to recognise manipulation.",
-      link: { to: ROUTES.education, label: "Explore the resources" },
+        "SaoCheck's media literacy space offers free, self-paced courses: checking a piece of information, an image, a video or a source, recognising manipulation and staying safe online. Each course is divided into modules, and your progress is saved on your device.",
+      link: { to: ROUTES.education, label: "Explore the courses" },
     },
     {
       question: "Is SaoCheck independent?",
@@ -75,7 +75,7 @@ export const faqs: Localized<Faq[]> = {
       question: "What happens if I submit information?",
       answer:
         "Our team reviews your report against our editorial criteria. Submitting information does not guarantee that it will be fact-checked.",
-      link: { to: ROUTES.soumettre, label: "Submit a claim" },
+      link: { to: ROUTES.soumettre, label: "Submit information" },
     },
     {
       question: "How do I report an error in a fact-check?",
@@ -99,8 +99,9 @@ export const faqs: Localized<Faq[]> = {
     },
     {
       question: "كيف أطوّر مهاراتي في التربية الإعلامية لرصد التضليل؟",
-      answer: "تنشر SaoCheck أدلة وموارد لتعلّم التحقق من معلومة أو صورة أو مقطع فيديو أو مصدر، والتعرّف على أساليب التلاعب.",
-      link: { to: ROUTES.education, label: "اكتشف الموارد" },
+      answer:
+        "يقدّم فضاء التربية على وسائل الإعلام في SaoCheck دورات مجانية تتابعها بإيقاعك: التحقق من معلومة أو صورة أو مقطع فيديو أو مصدر، والتعرّف على أساليب التلاعب، وحماية نفسك على الإنترنت. تنقسم كل دورة إلى وحدات، ويُحفظ تقدّمك على جهازك.",
+      link: { to: ROUTES.education, label: "اكتشف الدورات" },
     },
     {
       question: "هل SaoCheck مستقلة؟",

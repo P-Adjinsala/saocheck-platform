@@ -162,7 +162,7 @@ const TEXTS: Localized<Record<ActivitySlug, ActivityText>> = {
 export const activityPath = (slug: string) => `${ROUTES.activites}/${slug}`;
 
 /** Catégories d'activités dans la langue demandée, dans l'ordre d'affichage. */
-export function getActivityCategories(language: Language): ActivityCategory[] {
+function getActivityCategories(language: Language): ActivityCategory[] {
   return CATEGORIES.map((category) => ({ ...category, ...TEXTS[language][category.slug] }));
 }
 

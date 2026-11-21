@@ -11,7 +11,7 @@ import type { WorkflowAction } from "./workflow";
 type Tr = (key: string, fallback: string) => string;
 
 const URL_PATTERN = /^https?:\/\/\S+$/i;
-export const isBadUrl = (value?: string) => Boolean(value && value.trim() && !URL_PATTERN.test(value.trim()));
+const isBadUrl = (value?: string) => Boolean(value && value.trim() && !URL_PATTERN.test(value.trim()));
 
 /** Actions qui mettent la publication en ligne : elle doit alors être complète. */
 export const isPublishing = (action: WorkflowAction | null) =>

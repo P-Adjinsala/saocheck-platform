@@ -129,7 +129,7 @@ export default function MediaEducationSection() {
           <div className="hidden w-48 lg:block" aria-hidden="true" />
           <div
             role="group"
-            aria-label={tr("portal.home.education.tabs", "Rubriques des guides")}
+            aria-label={tr("portal.home.education.tabs", "Rubriques des cours")}
             className="flex flex-1 items-center justify-center gap-6 overflow-x-auto sm:gap-10"
           >
             {tabs.map((tab) => {
@@ -171,10 +171,10 @@ export default function MediaEducationSection() {
         </p>
       </div>
 
-      {/* Bouton flottant vers toutes les ressources */}
+      {/* Bouton flottant vers tous les cours */}
       <Link
         to={ROUTES.education}
-        aria-label={tr("portal.home.education.ctaAria", "Voir toutes les ressources")}
+        aria-label={tr("portal.home.education.ctaAria", "Voir tous les cours")}
         title={tr("portal.home.education.cta", "Tous les cours")}
         className="absolute bottom-8 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-red text-white shadow-xl transition duration-300 hover:scale-110 sm:right-8 lg:right-[2.375rem]"
       >

@@ -1,2 +1,46 @@
+# Netlify : l'API passe par le site (certains opérateurs bloquent onrender.com).
 /api/*  https://saocheck-api.onrender.com/api/:splat  200
-/*      /index.html  200
+
+# Pages du site : servies par l'application (code 200). Tenir cette liste à jour avec src/App.tsx.
+/                                   /index.html  200
+/portail                            /index.html  200
+/verifications                      /index.html  200
+/verifications/*                    /index.html  200
+/a-propos                           /index.html  200
+/a-propos/*                         /index.html  200
+/comment-nous-travaillons/*         /index.html  200
+/participez/*                       /index.html  200
+/education-aux-medias               /index.html  200
+/education-aux-medias/*             /index.html  200
+/nos-activites                      /index.html  200
+/nos-activites/*                    /index.html  200
+/contact                            /index.html  200
+/presse-et-partenariats             /index.html  200
+/mentions-legales                   /index.html  200
+/politique-de-confidentialite       /index.html  200
+/connexion                          /index.html  200
+/inscription                        /index.html  200
+/mot-de-passe-oublie                /index.html  200
+/reinitialiser-mot-de-passe         /index.html  200
+/verifier-email                     /index.html  200
+/dashboard                          /index.html  200
+/veille                             /index.html  200
+/investigations                     /index.html  200
+/investigations/*                   /index.html  200
+/publications                       /index.html  200
+/boite-de-reception                 /index.html  200
+/sources                            /index.html  200
+/sources/*                          /index.html  200
+/soumettre                          /index.html  200
+/soumettre/*                        /index.html  200
+/administration                     /index.html  200
+/administration/*                   /index.html  200
+/parametres                         /index.html  200
+/parametres/*                       /index.html  200
+/403                                /index.html  200
+/500                                /index.html  200
+/maintenance                        /index.html  200
+
+# Toute autre adresse : l'application affiche la page « introuvable », avec le code 404
+# (les moteurs de recherche n'indexent plus les adresses inexistantes).
+/*                                  /index.html  404

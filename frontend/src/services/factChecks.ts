@@ -39,7 +39,7 @@ function withoutNulls<T>(value: T): T {
   return value;
 }
 
-export const factCheckApi = {
+const factCheckApi = {
   list: (filters: FactCheckFilters = {}, signal?: AbortSignal) =>
     api.get<FactCheckPage>("/public/fact-checks", { query: filters, signal }).then(withoutNulls),
 

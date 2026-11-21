@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages fixes du portail. Les vérifications et les publications ont leur propre adresse : un sitemap généré par l'API pourra les ajouter. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://saocheck-demo.netlify.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/verifications</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/a-propos</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/a-propos/saocheck-et-wenaklabs</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/a-propos/equipe-editoriale</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/a-propos/financement-et-transparence</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/a-propos/partenaires</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/comment-nous-travaillons/nos-verdicts</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/comment-nous-travaillons/methodologie</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/comment-nous-travaillons/nos-sources</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/comment-nous-travaillons/nos-principes</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/comment-nous-travaillons/politique-de-correction</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/comment-nous-travaillons/observatoire</loc><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/participez/soumettre-une-information</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/participez/signaler-une-erreur</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/participez/proposer-un-sujet</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/comprendre-la-desinformation</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/verifier-une-information</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/verifier-une-image</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/verifier-une-video</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/verifier-une-source</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/ia-et-desinformation</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/reconnaitre-une-manipulation</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/education-aux-medias/securite-numerique</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/nos-activites</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/nos-activites/formations</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/nos-activites/sensibilisation</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/nos-activites/campagnes</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/nos-activites/projets</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/nos-activites/publications</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/contact</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/presse-et-partenariats</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/mentions-legales</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://saocheck-demo.netlify.app/politique-de-confidentialite</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+</urlset>

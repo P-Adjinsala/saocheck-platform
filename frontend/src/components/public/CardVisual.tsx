@@ -24,7 +24,7 @@ const THEMATIQUE_ICONS: Record<string, string> = {
   genre: "fa-venus-mars",
 };
 
-export function thematiqueIcon(key?: string): string {
+function thematiqueIcon(key?: string): string {
   return (key && THEMATIQUE_ICONS[key]) || "fa-magnifying-glass";
 }
 

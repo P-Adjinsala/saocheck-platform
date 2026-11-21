@@ -20,7 +20,7 @@ const HIGHLIGHTED_INDEX = 1;
 export default function ActivitesPage() {
   const c = useLocalized(activitesContent);
   const activityCategories = useActivityCategories();
-  const guides = useMediaResources();
+  const courses = useMediaResources();
   const articles = usePublishedPublications(ARTICLE_TYPES);
   const latest = (articles.data ?? []).slice(0, 3);
   const a = useLocalized(publishedArticlesContent);
@@ -30,7 +30,7 @@ export default function ActivitesPage() {
   // Chiffres réels du site : catégories d'activités, cours EMI et thématiques couvertes.
   const figures = [
     { value: activityCategories.length, label: c.figures.categories },
-    { value: guides.length, label: c.figures.guides },
+    { value: courses.length, label: c.figures.courses },
     { value: THEMATIQUES.length, label: c.figures.themes },
   ];
 

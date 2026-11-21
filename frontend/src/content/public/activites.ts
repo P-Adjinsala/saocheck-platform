@@ -17,7 +17,7 @@ export type ActivitesContent = {
   figuresTitle: string;
   figuresText: string;
   seeVerifications: string;
-  figures: { categories: string; guides: string; themes: string };
+  figures: { categories: string; courses: string; themes: string };
   collaborateLabel: string;
   collaborateEyebrow: string;
   collaborateTitle: string;
@@ -61,7 +61,7 @@ export const activitesContent: Localized<ActivitesContent> = {
     figuresTitle: "Chaque chiffre compte",
     figuresText: "Des cours, des thématiques et des activités pour mieux s'informer et agir face à la désinformation.",
     seeVerifications: "Voir les vérifications",
-    figures: { categories: "Catégories d'activités", guides: "Cours EMI", themes: "Thématiques couvertes" },
+    figures: { categories: "Catégories d'activités", courses: "Cours EMI", themes: "Thématiques couvertes" },
     collaborateLabel: "Collaborer avec SaoCheck",
     collaborateEyebrow: "Collaborer",
     collaborateTitle: "Ensemble, renforçons l'accès à une information fiable",
@@ -103,7 +103,7 @@ export const activitesContent: Localized<ActivitesContent> = {
     figuresTitle: "Every figure counts",
     figuresText: "Courses, topics and activities to help people stay better informed and take action against disinformation.",
     seeVerifications: "See the fact-checks",
-    figures: { categories: "Activity categories", guides: "Media literacy courses", themes: "Topics covered" },
+    figures: { categories: "Activity categories", courses: "Media literacy courses", themes: "Topics covered" },
     collaborateLabel: "Work with SaoCheck",
     collaborateEyebrow: "Collaborate",
     collaborateTitle: "Together, let's improve access to reliable information",
@@ -144,7 +144,7 @@ export const activitesContent: Localized<ActivitesContent> = {
     figuresTitle: "لكل رقم أهميته",
     figuresText: "دورات ومواضيع وأنشطة لنستعلم بشكل أفضل ونتصدّى للتضليل.",
     seeVerifications: "اطّلع على التحققات",
-    figures: { categories: "فئات الأنشطة", guides: "دورات التربية الإعلامية", themes: "مواضيع مشمولة" },
+    figures: { categories: "فئات الأنشطة", courses: "دورات التربية الإعلامية", themes: "مواضيع مشمولة" },
     collaborateLabel: "تعاون مع SaoCheck",
     collaborateEyebrow: "تعاون",
     collaborateTitle: "معًا، لنعزّز الوصول إلى معلومات موثوقة",

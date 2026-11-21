@@ -8,6 +8,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import { ROUTES } from "./constants/editorial";
 
 import StatusPage from "./pages/StatusPage";
+import NotFoundPage from "./pages/public/NotFoundPage";
 
 import PortailPublicPage from "./pages/public/PortailPublicPage";
 
@@ -191,7 +192,7 @@ export default function App() {
              ========================================================= */}
 
             <Route path="/403" element={<StatusPage code="403" />} />
-            <Route path="/404" element={<StatusPage code="404" />} />
+            <Route path="/404" element={<NotFoundPage />} />
             <Route path="/500" element={<StatusPage code="500" />} />
             <Route path="/maintenance" element={<StatusPage code="maintenance" />} />
 
@@ -199,7 +200,8 @@ export default function App() {
               ROUTE PAR DÉFAUT
              ========================================================= */}
 
-            <Route path="*" element={<Navigate to="/404" replace />} />
+            {/* Adresse inconnue : la page « introuvable » s'affiche à cette adresse (Netlify renvoie le code 404). */}
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
           </Suspense>
         </BrowserRouter>

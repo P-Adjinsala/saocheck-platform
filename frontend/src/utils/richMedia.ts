@@ -76,7 +76,7 @@ export interface ParsedChart {
 }
 
 /** Lit un nombre écrit à la française ou à l'anglaise (« 1 250,5 », « 1,250.5 », « 42 % »). */
-export function readNumber(raw: string): number | null {
+function readNumber(raw: string): number | null {
   let text = raw.replace(/[\s  %]/g, "");
   if (!text) return null;
   if (/,\d{1,2}$/.test(text) && !/\.\d/.test(text)) text = text.replace(/\./g, "").replace(",", ".");

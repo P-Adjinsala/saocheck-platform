@@ -56,7 +56,7 @@ const TEXTS: Localized<CourseTexts> = { fr: COURSES_FR, en: COURSES_EN, ar: COUR
 export const resourcePath = (slug: string) => `${ROUTES.education}/${slug}`;
 
 /** Cours d'exemple dans la langue demandée, dans l'ordre d'affichage (textes du site). */
-export function getMediaResources(language: Language): MediaResource[] {
+function getMediaResources(language: Language): MediaResource[] {
   return COURSE_META.map(({ photo, ...meta }) => ({
     ...meta,
     ...TEXTS[language][meta.slug],
@@ -103,7 +103,7 @@ const imageOf = (publication: PublicPublicationCard) =>
   publication.image?.url ? { url: publication.image.url, alt: publication.image.alt ?? "" } : undefined;
 
 /** Carte ou fiche complète d'une publication → cours affichable par les pages Éducation. */
-export function toMediaResource(publication: PublicPublicationCard | PublicPublication): MediaResource {
+function toMediaResource(publication: PublicPublicationCard | PublicPublication): MediaResource {
   const content = "content" in publication ? publication.content : undefined;
   const intro = content ? paragraphs(content.intro) : [];
   return {

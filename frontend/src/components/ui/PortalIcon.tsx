@@ -39,7 +39,7 @@ const FONT_AWESOME: Record<string, string> = {
   visibility: "fa-eye",
 };
 
-export function portalIconClass(name: string | null | undefined): string {
+function portalIconClass(name: string | null | undefined): string {
   return FONT_AWESOME[name ?? ""] ?? "fa-circle-info";
 }
 

@@ -61,8 +61,8 @@ export const PullQuote = Extension.create({
 /* Image légendée : position et taille réglables                       */
 /* ------------------------------------------------------------------ */
 
-export const IMAGE_ALIGNS = ["left", "center", "right", "wide"] as const;
-export const IMAGE_SIZES = ["25", "33", "50", "66", "75", "100"] as const;
+const IMAGE_ALIGNS = ["left", "center", "right", "wide"] as const;
+const IMAGE_SIZES = ["25", "33", "50", "66", "75", "100"] as const;
 export type ImageAlign = (typeof IMAGE_ALIGNS)[number];
 export type ImageSize = (typeof IMAGE_SIZES)[number];
 

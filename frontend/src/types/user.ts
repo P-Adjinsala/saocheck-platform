@@ -13,8 +13,6 @@ export const ROLES: UserRole[] = ["administrator", "seniorFactChecker", "mediaEd
 /** Langues de l'interface acceptées par l'API (schéma `InterfaceLanguage`). */
 export type InterfaceLanguage = "fr" | "en" | "ar";
 
-export const INTERFACE_LANGUAGES: InterfaceLanguage[] = ["fr", "en", "ar"];
-
 export type NotificationPreferences = { realtime: boolean; critical: boolean; weekly: boolean };
 
 export type UserPreferences = {
@@ -23,7 +21,7 @@ export type UserPreferences = {
 };
 
 /** Valeurs par défaut de l'API (schéma `Preferences`). */
-export const DEFAULT_PREFERENCES: UserPreferences = {
+const DEFAULT_PREFERENCES: UserPreferences = {
   language: "fr",
   notifications: { realtime: true, critical: true, weekly: false },
 };

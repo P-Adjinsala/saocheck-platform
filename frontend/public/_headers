@@ -1,0 +1,11 @@
+# En-têtes de sécurité Netlify, pour toutes les pages du site.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# Fichiers de l'application : leur nom change à chaque version, ils peuvent rester longtemps en cache.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

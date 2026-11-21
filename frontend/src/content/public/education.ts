@@ -8,7 +8,6 @@ export type EducationContent = {
   categoriesLabel: string;
   featured: string;
   practicalGuide: string;
-  steps: (count: number) => string;
   readingTime: (minutes: number) => string;
   shortTime: (minutes: number) => string;
   readGuide: string;
@@ -49,14 +48,8 @@ export type EducationContent = {
     notFoundTitle: string;
     notFoundText: string;
     backLabel: string;
-    learnTitle: string;
-    contentTitle: string;
-    chapterTitle: (index: number, title: string) => string;
-    points: (count: number) => string;
     otherGuides: string;
-    infoLabel: string;
-    includes: string;
-    rows: { category: string; parts: string; reading: string; format: string; language: string };
+    rows: { category: string; parts: string; reading: string; language: string };
     languageName: string;
     team: string;
     teamRole: string;
@@ -73,7 +66,6 @@ export const educationContent: Localized<EducationContent> = {
     categoriesLabel: "Rubriques",
     featured: "À la une",
     practicalGuide: "Micro-cours",
-    steps: (count) => `${count} étapes`,
     readingTime: (minutes) => `${minutes} min de lecture`,
     shortTime: (minutes) => `${minutes} min`,
     readGuide: "Accéder au cours",
@@ -119,15 +111,9 @@ export const educationContent: Localized<EducationContent> = {
     guide: {
       notFoundTitle: "Cours introuvable",
       notFoundText: "Ce cours n'existe pas ou n'est plus disponible.",
-      backLabel: "Retour aux ressources",
-      learnTitle: "Ce que vous allez apprendre",
-      contentTitle: "Contenu du guide",
-      chapterTitle: (index, title) => `Partie ${index} : ${title}`,
-      points: (count) => `${count} point${count > 1 ? "s" : ""}`,
+      backLabel: "Retour aux cours",
       otherGuides: "Autres cours",
-      infoLabel: "Informations sur le cours",
-      includes: "Ce cours comprend :",
-      rows: { category: "Rubrique", parts: "Modules", reading: "Lecture", format: "Format", language: "Langue" },
+      rows: { category: "Rubrique", parts: "Modules", reading: "Lecture", language: "Langue" },
       languageName: "Français",
       team: "Équipe SaoCheck",
       teamRole: "Éducation aux médias",
@@ -142,7 +128,6 @@ export const educationContent: Localized<EducationContent> = {
     categoriesLabel: "Sections",
     featured: "Featured",
     practicalGuide: "Micro-course",
-    steps: (count) => `${count} steps`,
     readingTime: (minutes) => `${minutes} min read`,
     shortTime: (minutes) => `${minutes} min`,
     readGuide: "Go to the course",
@@ -188,15 +173,9 @@ export const educationContent: Localized<EducationContent> = {
     guide: {
       notFoundTitle: "Course not found",
       notFoundText: "This course does not exist or is no longer available.",
-      backLabel: "Back to the resources",
-      learnTitle: "What you will learn",
-      contentTitle: "Guide contents",
-      chapterTitle: (index, title) => `Part ${index}: ${title}`,
-      points: (count) => `${count} point${count === 1 ? "" : "s"}`,
+      backLabel: "Back to the courses",
       otherGuides: "Other courses",
-      infoLabel: "About this course",
-      includes: "This course includes:",
-      rows: { category: "Section", parts: "Modules", reading: "Reading time", format: "Format", language: "Language" },
+      rows: { category: "Section", parts: "Modules", reading: "Reading time", language: "Language" },
       languageName: "English",
       team: "SaoCheck team",
       teamRole: "Media literacy",
@@ -211,7 +190,6 @@ export const educationContent: Localized<EducationContent> = {
     categoriesLabel: "الأقسام",
     featured: "في الواجهة",
     practicalGuide: "دورة مصغّرة",
-    steps: (count) => `${count} خطوات`,
     readingTime: (minutes) => `${minutes} د للقراءة`,
     shortTime: (minutes) => `${minutes} د`,
     readGuide: "ادخل إلى الدورة",
@@ -257,15 +235,9 @@ export const educationContent: Localized<EducationContent> = {
     guide: {
       notFoundTitle: "الدورة غير موجودة",
       notFoundText: "هذه الدورة غير موجودة أو لم تعد متاحة.",
-      backLabel: "العودة إلى الموارد",
-      learnTitle: "ما الذي ستتعلّمه",
-      contentTitle: "محتوى الدليل",
-      chapterTitle: (index, title) => `الجزء ${index}: ${title}`,
-      points: (count) => `عدد النقاط: ${count}`,
+      backLabel: "العودة إلى الدورات",
       otherGuides: "دورات أخرى",
-      infoLabel: "معلومات عن الدورة",
-      includes: "تتضمّن هذه الدورة:",
-      rows: { category: "القسم", parts: "الوحدات", reading: "مدة القراءة", format: "الصيغة", language: "اللغة" },
+      rows: { category: "القسم", parts: "الوحدات", reading: "مدة القراءة", language: "اللغة" },
       languageName: "العربية",
       team: "فريق SaoCheck",
       teamRole: "التربية الإعلامية",

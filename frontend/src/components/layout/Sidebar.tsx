@@ -129,7 +129,7 @@ export default function Sidebar({ open = false, onClose }: SidebarProps) {
             </button>
           </span>
           <span className="min-w-0 flex-1 pl-5">
-            <span className="block font-display text-xl font-extrabold leading-tight tracking-tight">SaoCheck.AI</span>
+            <span className="block font-display text-xl font-extrabold leading-tight tracking-tight">SaoCheck</span>
             <span className="mt-0.5 block whitespace-nowrap text-[0.5625rem] font-bold uppercase tracking-[0.16em] text-white/65">Fact-checking Chad</span>
           </span>
           <button
