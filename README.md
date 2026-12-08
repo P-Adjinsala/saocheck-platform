@@ -39,17 +39,17 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/portail-accueil.jpg" alt="Accueil du portail public"><br><sub><b>Portail public</b> · accueil, design d'origine conservé</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/portail-accueil.jpg" alt="Accueil du portail public"><br><sub><b>Portail public</b> · accueil</sub></td>
     <td width="50%"><img src="docs/assets/screenshots/analyse-ia.jpg" alt="Analyse automatique d'une rumeur"><br><sub><b>Investigations</b> · analyse automatique et vérifications similaires</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/tableau-de-bord.jpg" alt="Tableau de bord de l'équipe"><br><sub><b>Tableau de bord</b> · indicateurs, alertes et rapports récents</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/veille.jpg" alt="Veille avec badges Déjà vérifié"><br><sub><b>Veille</b> · signaux, risque, badge « Déjà vérifié ? »</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/tableau-de-bord.jpg" alt="Tableau de bord de l'équipe"><br><sub><b>Tableau de bord</b> · contenus collectés, signaux, alertes, certitude de l'IA</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/veille.jpg" alt="Veille avec badges Déjà vérifié"><br><sub><b>Veille</b> · derniers signaux, risque, badge « Déjà vérifié ? », mots-clés</sub></td>
   </tr>
 </table>
 
 <details>
-<summary><b>Autres écrans</b> (vérifications publiques, publications, configuration IA)</summary>
+<summary><b>Autres écrans</b> (sources, cours EMI, vérifications publiques, publications, configuration IA)</summary>
 <br>
 <table>
   <tr>
@@ -57,11 +57,15 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
     <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="Gestion des publications"><br><sub><b>Publications</b> · circuit éditorial et relecture</sub></td>
   </tr>
   <tr>
+    <td width="50%"><img src="docs/assets/screenshots/sources.jpg" alt="Sources de veille aux couleurs des plateformes"><br><sub><b>Sources</b> · presse (RSS) et pages Facebook lues par flux RSS</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="Espace d'éducation aux médias"><br><sub><b>Éducation aux médias</b> · cours en modules</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/assets/screenshots/administration-ia.jpg" alt="Configuration de l'IA dans l'administration"><br><sub><b>Administration</b> · état des modèles et réglages de l'IA</sub></td>
     <td width="50%"></td>
   </tr>
 </table>
-<sub>Captures réalisées avec des données de démonstration.</sub>
+<sub>Captures du 8 décembre 2026 sur une base locale de démonstration : articles publiés de SaoCheck, base de référence de 450 claims, signaux et chiffres de démonstration, analyse en mode « comparaison lexicale » (sans téléchargement de CamemBERT).</sub>
 </details>
 
 ---
