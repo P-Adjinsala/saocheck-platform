@@ -37,7 +37,7 @@ It combines a **public portal** (fact-checks, media literacy, activities) with a
 </p>
 
 > [!IMPORTANT]
-> **Online as a demo version** since November 2026: site on Netlify, API on Render, PostgreSQL database on Neon. Monitoring runs every hour: as of 8 December 2026, **903 articles** collected and **16 Facebook pages** of Chadian media followed, **10 of them connected** through RSS feeds. Next steps: a pilot with the newsroom, other social networks, richer training data.
+> **Online as a demo version** since November 2026: site on Netlify, API on Render, PostgreSQL database on Neon. Monitoring runs every hour: as of 8 December 2026, **903 articles** collected and **21 sources** followed, **15 of them connected**: 5 RSS feeds of news sites and 10 of the 16 Facebook pages of Chadian media (read through RSS feeds). Next steps: a pilot with the newsroom, other social networks, richer training data.
 
 ---
 

@@ -37,7 +37,7 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 </p>
 
 > [!IMPORTANT]
-> **En ligne en version de démonstration** depuis novembre 2026 : site sur Netlify, API sur Render, base PostgreSQL sur Neon. La veille tourne toutes les heures : au 8 décembre 2026, **903 articles** collectés, **16 pages Facebook** de médias tchadiens suivies, dont **10 connectées** par flux RSS. Prochaines étapes : pilote avec la rédaction, autres réseaux sociaux, enrichissement des données d'entraînement.
+> **En ligne en version de démonstration** depuis novembre 2026 : site sur Netlify, API sur Render, base PostgreSQL sur Neon. La veille tourne toutes les heures : au 8 décembre 2026, **903 articles** collectés et **21 sources** suivies, dont **15 connectées** : 5 flux RSS de sites de presse et 10 des 16 pages Facebook de médias tchadiens (lues par flux RSS). Prochaines étapes : pilote avec la rédaction, autres réseaux sociaux, enrichissement des données d'entraînement.
 
 ---
 
