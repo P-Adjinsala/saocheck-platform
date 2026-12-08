@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="SaoCheck AI — vérification de l'information assistée par l'intelligence artificielle, sous contrôle éditorial humain" width="100%">
+<img src="docs/assets/banner.svg" alt="SaoCheck — vérification de l'information assistée par l'intelligence artificielle, sous contrôle éditorial humain" width="100%">
 
 <br>
 
-[![Statut](https://img.shields.io/badge/statut-MVP%20valid%C3%A9%20en%20local-af101a?style=flat-square&labelColor=1f2937)](#feuille-de-route)
+[![Démo](https://img.shields.io/badge/d%C3%A9mo-en%20ligne-af101a?style=flat-square&labelColor=1f2937)](https://saocheck-demo.netlify.app)
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![IA](https://img.shields.io/badge/IA-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#analyse-automatique)
-[![Tests](https://img.shields.io/badge/tests-80%20r%C3%A9ussis-3f8f5a?style=flat-square&labelColor=1f2937)](#qualité-et-tests)
+[![Tests](https://img.shields.io/badge/tests-115%20r%C3%A9ussis-3f8f5a?style=flat-square&labelColor=1f2937)](#qualité-et-tests)
 [![Langues](https://img.shields.io/badge/langues-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#fonctionnalités)
 [![Licence](https://img.shields.io/badge/licence-%C3%A0%20d%C3%A9finir-9ca3af?style=flat-square&labelColor=1f2937)](#licence)
 
-**[Aperçu](#aperçu)** · **[Captures](#captures-décran)** · **[Fonctionnalités](#fonctionnalités)** · **[Architecture](#architecture)** · **[Analyse IA](#analyse-automatique)** · **[Démarrage](#démarrage-rapide)** · **[Feuille de route](#feuille-de-route)**
+**[Démo en ligne](https://saocheck-demo.netlify.app)** · **[Aperçu](#aperçu)** · **[Fonctionnalités](#fonctionnalités)** · **[Veille](#veille-automatisée)** · **[Analyse IA](#analyse-automatique)** · **[Démarrage](#démarrage-rapide)** · **[Feuille de route](#feuille-de-route)**
 
 </div>
 
@@ -20,16 +20,18 @@
 
 ## Aperçu
 
-**SaoCheck AI** est la plateforme de fact-checking de [SaoCheck](https://saocheck.org), développée avec **WenakLabs** dans le cadre de l'**AI for Good Fellowship de Code for Africa**. Elle aide les rédactions du Tchad et du Sahel à repérer, prioriser et vérifier les informations trompeuses, puis à publier leurs vérifications.
+**SaoCheck** est la plateforme de fact-checking de [SaoCheck](https://saocheck.org), initiative de **WenakLabs**, développée dans le cadre de l'**AI for Good Fellowship de Code for Africa** (projet SaoCheck AI). Elle aide les rédactions du Tchad et du Sahel à repérer, prioriser et vérifier les informations trompeuses, puis à publier leurs vérifications.
 
-Elle réunit un **portail public** de vérifications et un **tableau de bord** pour l'équipe : veille, investigations, circuit éditorial et analyse automatique. L'IA retrouve les rumeurs déjà vérifiées et propose un type de manipulation et une thématique ; **le verdict reste toujours une décision humaine**.
+Elle réunit un **portail public** (vérifications, éducation aux médias, activités) et un **tableau de bord** pour l'équipe : veille automatisée de la presse et des pages Facebook, investigations, circuit éditorial et analyse automatique. L'IA retrouve les rumeurs déjà vérifiées et propose un type de manipulation et une thématique ; **le verdict reste toujours une décision humaine**.
+
+**Démo en ligne : [saocheck-demo.netlify.app](https://saocheck-demo.netlify.app)** (portail public ; le tableau de bord est réservé aux comptes de l'équipe).
 
 <p align="center">
-  <img src="docs/assets/stats.svg" alt="38 écrans, 99 opérations d'API, 25 tables, 80 tests automatisés, 450 claims de référence, 3 langues" width="100%">
+  <img src="docs/assets/stats.svg" alt="65 écrans, 108 opérations d'API, 26 tables, 115 tests automatisés, 450 claims de référence, 3 langues" width="100%">
 </p>
 
 > [!IMPORTANT]
-> Le MVP fonctionne de bout en bout et a été validé sur un poste local. Il n'est **pas encore déployé en production** : la mise en ligne, un pilote avec la rédaction et l'enrichissement des données d'entraînement sont les prochaines étapes.
+> **En ligne en version de démonstration** depuis novembre 2026 : site sur Netlify, API sur Render, base PostgreSQL sur Neon. La veille tourne toutes les heures : au 8 décembre 2026, **903 articles** collectés, **16 pages Facebook** de médias tchadiens suivies, dont **10 connectées** par flux RSS. Prochaines étapes : pilote avec la rédaction, autres réseaux sociaux, enrichissement des données d'entraînement.
 
 ---
 
@@ -68,23 +70,26 @@ Elle réunit un **portail public** de vérifications et un **tableau de bord** p
 
 | Module | Ce que fait la plateforme | État |
 | --- | --- | :---: |
-| **Portail public** | Vérifications avec recherche et filtres, fiche détaillée, corrections publiques, éducation aux médias, données structurées ClaimReview | ✅ |
+| **Portail public** | Vérifications avec recherche et filtres, fiche détaillée, corrections publiques, activités, partenaires, données structurées ClaimReview, vraie page 404, partage (Open Graph), plan du site | ✅ |
+| **Éducation aux médias** | 8 cours rédigés en modules (images, graphiques, vidéos), progression gardée sur l'appareil, FR / EN / AR | ✅ |
 | **Formulaires du public** | Soumettre une information (avec fichiers), signaler une erreur, proposer un sujet, contact, newsletter | ✅ |
 | **Comptes et rôles** | Fact-checker, éditeur, rédacteur en chef, administrateur ; inscription soumise à validation, invitation par lien | ✅ |
-| **Tableau de bord** | Indicateurs sur 24 h, 7 ou 30 jours, alertes prioritaires, contenus suspects, rapports récents | ✅ |
-| **Veille** | Signaux, niveaux de risque, mots-clés surveillés, export CSV, répartition par plateforme | ✅ |
+| **Tableau de bord** | Indicateurs sur 24 h, 7 ou 30 jours : contenus collectés, signaux à vérifier, alertes, certitude de l'IA, rapports récents | ✅ |
+| **Veille** | Signaux, niveaux de risque, mots-clés surveillés, export CSV, répartition par plateforme, badge « Déjà vérifié ? » | ✅ |
+| **Collecte automatique** | Flux RSS de la presse en ligne et pages Facebook lues par flux RSS (rss.app), toutes les heures | ✅ |
 | **Investigations** | Analyse de texte, lien, audio, document ou réseau de comptes ; historique des analyses | ✅ |
 | **Circuit éditorial** | Brouillon → édition → rédaction en chef → publication ; renvois avec note, retrait, journal des corrections | ✅ |
+| **Publications** | Éditeur simplifié pour vérifications, articles, rapports et cours : images, tableaux, graphiques, vidéos, image à la une | ✅ |
 | **Boîte de réception** | Traitement des messages du public, conversion d'une soumission en signal | ✅ |
-| **Sources** | Liaison des comptes de veille, test de connexion, jetons chiffrés | ✅ |
+| **Sources** | Liaison des comptes de veille, flux RSS associé à une page Facebook, test de connexion, collecte à la demande, jetons chiffrés | ✅ |
 | **Paramètres** | Profil, photo, langue, notifications, mot de passe | ✅ |
 | **Vérifications similaires** | Rumeurs déjà vérifiées retrouvées par le sens (CamemBERT) | ✅ |
 | **Type et thématique** | 7 types de manipulation et thématiques officielles, présentés comme indices | 🧪 |
 | **Verdict suggéré** | S'active seulement au-delà de seuils de fiabilité, avec l'accord de l'administration | 🔒 |
-| **Collecteurs de veille** | Branchement des réseaux sociaux sur l'API d'ingestion déjà prête | 🗓️ |
-| **Mise en ligne** | Serveur, HTTPS, sauvegardes, e-mails | 🗓️ |
+| **Autres réseaux** | X, Telegram, WhatsApp, TikTok : branchement sur l'API d'ingestion déjà prête (`POST /contents/batch`) | 🗓️ |
+| **Mise en ligne** | Démo en ligne (Netlify, Render, Neon, HTTPS) ✅ ; hébergement définitif, sauvegardes et e-mails 🗓️ | 🚧 |
 
-<sub>✅ opérationnel · 🧪 indice, fiabilité en amélioration · 🔒 désactivé par conception · 🗓️ prévu</sub>
+<sub>✅ opérationnel · 🚧 en partie · 🧪 indice, fiabilité en amélioration · 🔒 désactivé par conception · 🗓️ prévu</sub>
 
 ---
 
@@ -95,17 +100,18 @@ Elle réunit un **portail public** de vérifications et un **tableau de bord** p
 flowchart TB
     PUB(["Public"]) --> PORTAL
     TEAM(["Équipe éditoriale<br/>et administration"]) --> DASH
+    FEEDS(["Presse en ligne (RSS)<br/>pages Facebook (flux rss.app)"]) -- "collecte horaire<br/>GitHub Actions" --> API
 
     subgraph FRONT["Frontend · React + TypeScript"]
         direction LR
-        PORTAL["Portail public<br/>25 pages · FR / EN / AR"]
-        DASH["Tableau de bord<br/>13 écrans"]
+        PORTAL["Portail public<br/>28 pages · FR / EN / AR"]
+        DASH["Tableau de bord<br/>28 écrans"]
     end
 
     PORTAL -- "REST /api/v1" --> API
     DASH -- "REST /api/v1 · JWT" --> API
 
-    API["API FastAPI · 99 opérations<br/>comptes et rôles · veille · investigations<br/>circuit éditorial · formulaires publics"]
+    API["API FastAPI · 108 opérations<br/>comptes et rôles · veille et collecte · investigations<br/>circuit éditorial · formulaires publics"]
 
     subgraph IA["Moteur d'analyse"]
         direction LR
@@ -114,7 +120,7 @@ flowchart TB
     end
 
     API -- "analyse d'une affirmation" --> ENC
-    API --> DB[("PostgreSQL · 25 tables")]
+    API --> DB[("PostgreSQL · 26 tables")]
     API --> FILES[("Fichiers envoyés")]
     IDX -. "vecteurs" .-> DB
 
@@ -123,6 +129,23 @@ flowchart TB
     class API accent
     class DB,FILES dark
 ```
+
+<sub>Démo : site sur **Netlify** (qui relaie `/api` vers l'API), API sur **Render**, PostgreSQL sur **Neon**. Les fichiers envoyés sont rangés dans la base (`STORAGE_BACKEND=database`), car le disque de Render est effacé à chaque redémarrage.</sub>
+
+---
+
+## Veille automatisée
+
+| Source | Lecture | Réglage |
+| --- | --- | --- |
+| **Presse en ligne** | Flux RSS ou Atom des sites (Tchad Infos, Alwihda Info, Journal du Tchad, Le Pays, allAfrica…) | `python -m scripts.add_press_sources` |
+| **Pages Facebook** | Facebook ne publie pas de flux : un service de conversion ([rss.app](https://rss.app)) en crée un par page, et la veille le lit comme celui d'un site de presse | Sources → « ⋮ » → *Associer un flux RSS* |
+| **Autres collecteurs** | Tout programme peut déposer des contenus | `POST /contents/batch` |
+
+- **Toutes les heures**, le workflow GitHub Actions [`veille.yml`](.github/workflows/veille.yml) réveille l'API et lui demande de lire les sources dont l'heure est venue (en-tête `X-Collect-Token`).
+- Seuls les articles des 7 derniers jours sont repris ; un article déjà reçu n'est pas enregistré deux fois.
+- Un article devient un **signal** s'il contient un mot-clé surveillé ou si l'analyse automatique le rapproche fortement d'une rumeur déjà vérifiée. Les autres restent consultables et alimentent le décompte des mots-clés.
+- Les adresses lues sont vérifiées : pas d'adresse interne, redirections contrôlées, taille limitée.
 
 ---
 
@@ -247,7 +270,7 @@ erDiagram
 ```
 
 <details>
-<summary><b>Les 25 tables</b></summary>
+<summary><b>Les 26 tables</b></summary>
 <br>
 
 | Domaine | Tables |
@@ -258,9 +281,10 @@ erDiagram
 | Éditorial | `fact_checks`, `fact_check_events`, `fact_check_corrections`, `publications` |
 | Public | `public_submissions`, `submission_files`, `error_reports`, `topic_suggestions`, `contact_messages`, `newsletter_subscribers` |
 | Analyse IA | `ai_analyses`, `ai_embeddings`, `reference_claims` |
+| Fichiers | `stored_files` (fichiers envoyés rangés dans la base) |
 | Réglages | `app_settings` |
 
-Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial_fact_checks` → `0004_dashboard` → `0005_ai`, chacune reprenant les données existantes.
+Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial_fact_checks` → `0004_dashboard` → `0005_ai` → `0006_stored_files` → `0007_emi_cours` → `0008_pages_facebook` → `0009_source_feed_url`, chacune reprenant les données existantes.
 </details>
 
 ---
@@ -274,7 +298,7 @@ Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial
 | **Sécurité** | bcrypt, jetons JWT, limitation des tentatives, chiffrement Fernet des jetons de sources, nettoyage HTML (nh3), contrôle du contenu réel des fichiers |
 | **IA** | sentence-transformers (`dangvantuan/sentence-camembert-base`), PyTorch CPU, scikit-learn, NumPy |
 | **Qualité** | pytest sur une vraie base PostgreSQL, Ruff, compilation TypeScript stricte, parcours navigateur Playwright |
-| **Déploiement** | Docker (API + PostgreSQL), Nginx et HTTPS prévus |
+| **Déploiement** | Netlify (site), Render (API), Neon (PostgreSQL), GitHub Actions (collecte horaire) ; Docker pour le développement local |
 
 ---
 
@@ -375,7 +399,10 @@ docker compose up --build          # les migrations s'appliquent au démarrage d
 | `CREDENTIALS_KEY` | Clé Fernet de chiffrement des jetons de sources |
 | `POSTGRES_SERVER`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Connexion à PostgreSQL |
 | `CORS_ORIGINS` | Adresses autorisées à appeler l'API |
-| `DASHBOARD_URL`, `SITE_URL` | Liens envoyés dans les e-mails |
+| `DASHBOARD_URL`, `SITE_URL`, `PUBLIC_API_URL` | Liens envoyés dans les e-mails et adresse publique des images |
+| `STORAGE_BACKEND` | `disk` (dossier `UPLOAD_DIR`) ou `database` (hébergeurs sans disque persistant) |
+| `COLLECT_TOKEN` | Jeton de la collecte planifiée (même valeur que le secret GitHub `SAOCHECK_COLLECT_TOKEN`) |
+| `CFA_SANDBOX_*` | Sandbox IA de Code for Africa (clé d'équipe dans le `.env` du serveur, jamais dans le dépôt) |
 | `UPLOAD_DIR`, `MAX_UPLOAD_MB`, `MAX_ANALYSIS_MB` | Stockage et taille des fichiers |
 | `SMTP_*`, `NOTIFY_EMAILS` | Envoi d'e-mails (désactivé si vide) |
 | `AI_EMBEDDING_MODEL`, `AI_MODELS_DIR`, `AI_MATCH_MIN`, `AI_MATCH_STRONG` | Modèle de phrases, classifieurs et seuils de similarité |
@@ -384,7 +411,7 @@ La liste complète et commentée est dans `backend/.env.example`.
 </details>
 
 > [!CAUTION]
-> Ne commitez jamais de fichier `.env`, de mot de passe ou de clé. Les dossiers `.env`, `.venv`, `uploads/` et `ai_models/` sont ignorés par Git.
+> Ne commitez jamais de fichier `.env`, de mot de passe ou de clé, même dans un fichier `.env.example` : ces modèles ne contiennent que des valeurs fictives. Les fichiers `.env`, `.env.*`, les dossiers `.venv`, `uploads/`, `ai_models/` et les modèles `*.joblib` sont ignorés par Git.
 
 ---
 
@@ -399,14 +426,15 @@ La liste complète et commentée est dans `backend/.env.example`.
 | Santé | `GET /health`, `GET /health/database` |
 | Authentification | `POST /auth/register`, `POST /auth/login`, `GET/PATCH /auth/me`, `POST /auth/me/password`, `POST /auth/password/forgot`, `POST /auth/password/reset` |
 | Membres | `GET/POST /users`, `GET/PATCH/DELETE /users/{id}`, `POST /users/{id}/invitation` |
-| Sources | `GET/POST /sources`, `GET /sources/overview`, `GET/PATCH/DELETE /sources/{id}`, `POST /sources/{id}/test` |
+| Sources | `GET/POST /sources`, `GET /sources/overview`, `GET/PATCH/DELETE /sources/{id}`, `GET /sources/{id}/events`, `POST /sources/{id}/test`, `POST /sources/{id}/collect`, `POST /sources/collect`, `POST /sources/collect/scheduled` |
 | Contenus | `GET/POST /contents`, `POST /contents/batch` (collecteurs) |
-| Signaux | `GET/POST /claims`, `GET/PATCH /claims/{id}`, `GET /claims/{id}/signal` |
+| Signaux | `GET/POST /claims` (avec compteurs par niveau de risque), `GET/PATCH /claims/{id}`, `GET /claims/{id}/signal` |
+| Alertes et mots-clés | `GET/POST /alerts`, `PATCH /alerts/{id}`, `GET/POST /keywords`, `PATCH/DELETE /keywords/{id}`, `GET/PATCH /settings` |
 | Investigations | `GET/POST /investigations`, `POST /investigations/analyses`, `GET/PATCH /investigations/{id}` |
-| Analyse IA | `GET /ai/status`, `POST /ai/similar`, `GET/POST /ai/claims/{id}/analysis`, `POST /ai/reindex`, `POST /ai/analyze-pending` |
+| Analyse IA | `GET /ai/status`, `POST /ai/similar`, `POST /ai/knowledge`, `GET/POST /ai/claims/{id}/analysis`, `POST /ai/reindex`, `POST /ai/analyze-pending` |
 | Fact-checks | `GET/POST /fact-checks`, `GET/PATCH/DELETE /fact-checks/{id}`, `POST /fact-checks/{id}/transitions` |
-| Publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status` |
-| Portail | `GET /public/fact-checks`, `GET /public/fact-checks/{slug}`, `GET /public/corrections`, `GET /public/redirects`, `GET /public/publications` |
+| Publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status`, `POST /media/images` |
+| Portail | `GET /public/fact-checks`, `GET /public/fact-checks/{slug}`, `GET /public/fact-checks/verdict-counts`, `GET /public/corrections`, `GET /public/redirects`, `GET /public/publications`, `GET /public/publications/{slug}`, `GET /public/media/{fichier}`, `GET /public/dashboard/*` (observatoire) |
 | Formulaires publics | `POST /public/contact`, `/public/error-reports`, `/public/topic-suggestions`, `/public/newsletter`, `/public/submissions` |
 | Réception | `GET /inbox/{type}`, `GET/PATCH /inbox/{type}/{id}`, `POST /inbox/submissions/{id}/claim` |
 | Tableau de bord | `GET /dashboard/stats`, `GET /dashboard/overview`, `GET /dashboard/monitoring` |
@@ -421,14 +449,16 @@ Le détail est dans `backend/README.md` et dans la documentation interactive `/d
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 80 tests sur une base PostgreSQL dédiée (saocheck_test)
+pytest                     # 115 tests sur une base PostgreSQL dédiée (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
-npx tsc --noEmit           # compilation TypeScript stricte
+npx tsc -b --noEmit        # compilation TypeScript stricte
+npm run lint               # oxlint
+npm run build
 ```
 
-Les tests couvrent les comptes et rôles, le circuit éditorial, les formulaires publics, les médias, la veille, la cohérence des migrations avec les modèles et l'analyse automatique (similaires, classifieurs, verdict verrouillé). Les parcours principaux du tableau de bord ont aussi été vérifiés dans un navigateur automatisé.
+Les tests couvrent les comptes et rôles, le circuit éditorial, les formulaires publics, les médias, la veille et sa collecte (flux RSS, pages Facebook par flux, adresses internes refusées), les cours EMI, la cohérence des migrations avec les modèles et l'analyse automatique (similaires, classifieurs, verdict verrouillé). Les parcours principaux du tableau de bord ont aussi été vérifiés dans un navigateur automatisé.
 
 ---
 
@@ -438,10 +468,13 @@ Les tests couvrent les comptes et rôles, le circuit éditorial, les formulaires
 <summary><b>Arborescence</b></summary>
 
 ```text
-saocheck-ai/
+saocheck-platform/
+├── .github/workflows/       # veille.yml : collecte horaire
 ├── frontend/
 │   └── src/
 │       ├── components/      # ai, auth, editor, layout, public, ui
+│       ├── content/ data/   # textes du portail, cours EMI, partenaires
+│       ├── hooks/           # listes défilantes…
 │       ├── pages/           # public (portail), dashboard (équipe), auth
 │       ├── services/        # client API, cache, accès par domaine (ai, team, editorial…)
 │       ├── context/         # authentification, langue
@@ -451,13 +484,15 @@ saocheck-ai/
 ├── backend/
 │   ├── app/
 │   │   ├── ai/              # encodeurs, index de similarité, classifieurs, analyse
-│   │   ├── api/endpoints/   # 17 modules de routes
+│   │   ├── api/endpoints/   # 18 modules de routes
 │   │   ├── core/            # configuration, sécurité, limites, chiffrement
 │   │   ├── models/ schemas/ services/
 │   │   └── main.py
-│   ├── alembic/versions/    # 0001 → 0005
-│   ├── scripts/             # create_admin, import_fact_checks, import_reference_claims, train_ai_models
-│   ├── tests/               # 12 fichiers, 80 tests
+│   ├── alembic/versions/    # 0001 → 0009
+│   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
+│   │                        # train_ai_models, sandbox_ingest
+│   ├── saocheck-sandbox/    # vérification de l'accès à la Sandbox IA de Code for Africa
+│   ├── tests/               # 19 fichiers, 115 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures et captures de ce README
@@ -471,16 +506,18 @@ saocheck-ai/
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'cScale0': '#1f2937', 'cScaleLabel0': '#ffffff', 'cScale1': '#4b5563', 'cScaleLabel1': '#ffffff', 'cScale2': '#af101a', 'cScaleLabel2': '#ffffff', 'cScale3': '#9ca3af', 'cScaleLabel3': '#1f2937'}}}%%
 timeline
-    title SaoCheck AI — feuille de route
+    title SaoCheck — feuille de route
     section Réalisé
         Fondations : Cahier des charges : Architecture de l'information : Design system et maquettes
         Plateforme : Portail public relié à l'API : Tableau de bord et circuit éditorial : Comptes, rôles, paramètres
         Analyse IA : Base de 450 claims : Vérifications similaires CamemBERT : Type et thématique
+        Mise en ligne : Démo Netlify, Render, Neon : Veille horaire presse et Facebook : Cours EMI
     section En cours
-        Mise en ligne : Serveur, Nginx, HTTPS : Sauvegardes et e-mails
+        Ouverture : Demo Day Code for Africa : Code en open source
     section Prochaines étapes
-        Données : Plan de collecte sur 8 semaines : 122 claims vrais régionaux : Réentraînement et décision sur le verdict
-        Pilote : Rédaction SaoCheck : Collecteurs de veille : Retours des utilisateurs
+        Veille : Autres réseaux sociaux : Meta Content Library
+        Données : 122 claims vrais régionaux : Réentraînement et décision sur le verdict
+        Pilote : Rédaction SaoCheck : Retours des utilisateurs : Hébergement définitif
 ```
 
 ---
@@ -498,7 +535,7 @@ timeline
 
 ## Équipe et contexte
 
-SaoCheck AI est développé par **Pantouin Adjinsala** ([P-Adjinsala](https://github.com/P-Adjinsala)), AI for Good Fellow de **Code for Africa**, avec **WenakLabs** et l'équipe éditoriale de SaoCheck au Tchad.
+SaoCheck est développé par **Pantouin Adjinsala** ([P-Adjinsala](https://github.com/P-Adjinsala)), AI for Good Fellow de **Code for Africa**, avec **WenakLabs** et l'équipe éditoriale de SaoCheck au Tchad.
 
 ## Contribuer
 
@@ -508,18 +545,22 @@ git commit -m "feat: description courte"
 git push origin feature/nom-de-la-fonctionnalite
 ```
 
-Conventions de commit : `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `style`. Avant une demande de fusion : `pytest`, `ruff check` et `npx tsc --noEmit` doivent passer.
+Conventions de commit : `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `style`. Avant une demande de fusion : `pytest`, `ruff check`, `npx tsc -b --noEmit` et `npm run build` doivent passer.
+
+## Sécurité
+
+Pour signaler une faille, écrivez à **contact@wenaklabs.org** plutôt que d'ouvrir un ticket public. Aucun secret ne doit entrer dans le dépôt : les clés et mots de passe restent dans les variables d'environnement des hébergeurs.
 
 ## Licence
 
 À définir.
 
 > [!WARNING]
-> SaoCheck AI est un outil d'aide à la vérification. Ses analyses automatiques sont des éléments d'aide à la décision : elles doivent être confrontées aux sources et validées par un fact-checker.
+> SaoCheck est un outil d'aide à la vérification. Ses analyses automatiques sont des éléments d'aide à la décision : elles doivent être confrontées aux sources et validées par un fact-checker.
 
 <div align="center">
 <br>
-<sub><b>SaoCheck AI</b> · Pour une information plus fiable, plus transparente et plus accessible au Tchad et au Sahel.</sub>
+<sub><b>SaoCheck</b> · Pour une information plus fiable, plus transparente et plus accessible au Tchad et au Sahel.</sub>
 <br>
 <sub>Détecter · Analyser · Vérifier · Publier</sub>
 </div>
