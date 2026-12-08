@@ -35,13 +35,10 @@ interface Source {
   /** Lue par la collecte intégrée : flux RSS de presse, ou page sociale avec un flux associé. */
   readable: boolean;
   icon: string;
-  /** Teinte de la charte attribuée à la plateforme (jauge, pastilles). */
-  shade: { hex: string; bg: string; text: string };
+  /** Couleurs d'origine de la plateforme : teinte unie (jauge) et style des pastilles. */
+  brand: { hex: string; style: { background: string; color: string } };
   raw: SourceItem;
 }
-
-// Pastilles claires : texte foncé pour rester lisible.
-const LIGHT_DOTS = /-(200|300|400)$/;
 
 /* ================================================================== */
 /* Éléments réutilisables                                              */
@@ -135,8 +132,9 @@ export default function SourcesPage() {
           waiting: item.active && item.last_status === "never" && !item.last_checked_at,
           feedUrl: item.feed_url,
           readable: item.platform === "rss" || item.type === "rss" || Boolean(item.feed_url),
-          icon: meta.icon,
-          shade: { hex: meta.color, bg: meta.dot, text: LIGHT_DOTS.test(meta.dot) ? "text-gray-900" : "text-white" },
+          icon: meta.brand.icon,
+          // Couleurs et pictogramme d'origine de la plateforme (Facebook bleu, X noir, Telegram, RSS orange…).
+          brand: { hex: meta.brand.solid, style: { background: meta.brand.background, color: meta.brand.color } },
           raw: item,
         };
       }),
@@ -421,8 +419,9 @@ export default function SourcesPage() {
                       <div className="relative flex items-start justify-between">
                         <span
                           className={`flex h-11 w-11 items-center justify-center rounded-lg text-lg ${
-                            featured ? "bg-white/15 text-white ring-1 ring-white/30" : `${source.shade.bg} ${source.shade.text}`
+                            featured ? "ring-2 ring-white/40" : ""
                           }`}
+                          style={source.brand.style}
                         >
                           <i className={source.icon} aria-hidden="true" />
                         </span>
@@ -527,7 +526,8 @@ export default function SourcesPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <span
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg shadow-sm transition duration-300 group-hover:scale-105 ${source.shade.bg} ${source.shade.text}`}
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg shadow-sm transition duration-300 group-hover:scale-105"
+                          style={source.brand.style}
                         >
                           <i className={source.icon} aria-hidden="true" />
                         </span>
@@ -719,7 +719,8 @@ export default function SourcesPage() {
                           <td className="rounded-l-lg px-3 py-2.5">
                             <span className="flex items-center gap-3">
                               <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs ${source.shade.bg} ${source.shade.text}`}
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs"
+                                style={source.brand.style}
                               >
                                 <i className={source.icon} aria-hidden="true" />
                               </span>
@@ -774,7 +775,7 @@ export default function SourcesPage() {
                       d="M 18 100 A 82 82 0 0 1 182 100"
                       pathLength={100}
                       fill="none"
-                      stroke={arc.source.shade.hex}
+                      stroke={arc.source.brand.hex}
                       strokeWidth={hoveredSlice === arc.source.id ? 24 : 20}
                       strokeDasharray={`${arc.length} 100`}
                       strokeDashoffset={-arc.start}
@@ -814,7 +815,8 @@ export default function SourcesPage() {
                         }`}
                       >
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm ${source.shade.bg} ${source.shade.text}`}
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm"
+                          style={source.brand.style}
                         >
                           <i className={source.icon} aria-hidden="true" />
                         </span>
