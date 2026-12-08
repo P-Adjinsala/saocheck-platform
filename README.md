@@ -4,7 +4,11 @@
 
 <br>
 
-**Français** · [English](README.en.md)
+<a href="README.md"><img src="https://img.shields.io/badge/FR-Fran%C3%A7ais-af101a?style=for-the-badge&labelColor=7f0d14" alt="Français"></a>
+<a href="README.en.md"><img src="https://img.shields.io/badge/EN-English-4b5563?style=for-the-badge&labelColor=374151" alt="English"></a>
+<a href="README.ar.md"><img src="https://img.shields.io/badge/AR-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-4b5563?style=for-the-badge&labelColor=374151" alt="العربية"></a>
+
+<br>
 
 [![Démo](https://img.shields.io/badge/d%C3%A9mo-en%20ligne-af101a?style=flat-square&labelColor=1f2937)](https://saocheck-demo.netlify.app)
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
@@ -501,7 +505,7 @@ saocheck-platform/
 │   ├── tests/               # 19 fichiers, 115 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
-└── docs/assets/             # figures et captures de ce README (figures anglaises dans docs/assets/en)
+└── docs/assets/             # figures et captures de ce README (figures en anglais et en arabe : docs/assets/en, docs/assets/ar)
 ```
 </details>
 
