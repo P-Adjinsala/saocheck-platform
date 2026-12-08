@@ -28,6 +28,7 @@ interface Source {
   reliability: number;
   active: boolean;
   hasError: boolean;
+  waiting: boolean;
   icon: string;
   /** Teinte de la charte attribuée à la plateforme (jauge, pastilles). */
   shade: { hex: string; bg: string; text: string };
@@ -52,11 +53,13 @@ function SectionHeading({ title, action }: { title: string; action?: ReactNode }
   );
 }
 
-function StatusDot({ active }: { active: boolean }) {
+/** Pastille d'état : verte (collecte en cours), grise (pas encore de contenu reçu), orange (en pause). */
+function StatusDot({ active, waiting = false }: { active: boolean; waiting?: boolean }) {
+  const live = active && !waiting;
   return (
     <span className="relative flex h-2 w-2">
-      {active && <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60 motion-safe:animate-ping" />}
-      <span className={`relative inline-flex h-2 w-2 rounded-full ${active ? "bg-green-500" : "bg-amber-500"}`} />
+      {live && <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60 motion-safe:animate-ping" />}
+      <span className={`relative inline-flex h-2 w-2 rounded-full ${live ? "bg-green-500" : active ? "bg-gray-400" : "bg-amber-500"}`} />
     </span>
   );
 }
@@ -114,6 +117,8 @@ export default function SourcesPage() {
           reliability: Math.round(item.reliability_score * 1000) / 10,
           active: item.active,
           hasError: item.last_status === "error",
+          // Aucun contenu reçu ni lecture faite : la source n'est pas encore alimentée.
+          waiting: item.active && item.last_status === "never" && !item.last_checked_at,
           icon: meta.icon,
           shade: { hex: meta.color, bg: meta.dot, text: LIGHT_DOTS.test(meta.dot) ? "text-gray-900" : "text-white" },
           raw: item,
@@ -383,7 +388,7 @@ export default function SourcesPage() {
                         {name(source)}
                       </p>
                       <p className={`relative mt-0.5 flex items-center gap-2 text-xs ${featured ? "text-white/75" : "text-gray-500"}`}>
-                        <StatusDot active={source.active} />
+                        <StatusDot active={source.active} waiting={source.waiting} />
                         {source.activity}
                       </p>
                     </button>
@@ -572,12 +577,14 @@ export default function SourcesPage() {
 
                       <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs">
                         <span className="inline-flex items-center gap-2 font-semibold text-gray-600">
-                          <StatusDot active={source.active} />
+                          <StatusDot active={source.active} waiting={source.waiting} />
                           {!source.active
                             ? tr("sources.paused", "En pause")
                             : source.hasError
                               ? tr("sources.toCheck", "À vérifier")
-                              : t("sources.connected")}
+                              : source.waiting
+                                ? tr("sources.waitingCollect", "En attente de collecte")
+                                : t("sources.connected")}
                         </span>
                         <span className="font-bold text-brand-red">
                           {source.alerts} <span className="font-semibold text-gray-400">{tr("sources.alertsShort", "alertes")}</span>
