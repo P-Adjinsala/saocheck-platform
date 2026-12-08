@@ -99,3 +99,6 @@ class SignalOut(BaseModel):
 class SignalPage(BaseModel):
     items: list[SignalOut]
     total: int
+    # Nombre de signaux par niveau de risque avec les mêmes filtres, sauf le niveau de risque
+    # (compteurs des boutons de filtre de la veille).
+    risk_counts: dict[str, int] | None = None

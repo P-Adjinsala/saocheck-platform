@@ -175,7 +175,7 @@ export default function DashboardPage({ onShowMonitoring }: { onShowMonitoring?:
     {
       key: "analyzed",
       label: t("dashboard.analyzedContent"),
-      value: data ? formatNumber(data.contents.value, { notation: "compact" }) : "—",
+      value: data ? formatNumber(data.contents.value) : "—",
       trend:
         change == null
           ? tr("dashboard.noComparison", "Pas de période précédente à comparer")
@@ -345,8 +345,12 @@ export default function DashboardPage({ onShowMonitoring }: { onShowMonitoring?:
             {/* Tendance hebdomadaire */}
             <article className={`${card} lg:col-span-2`}>
               <CardTitle
-                title={tr("dashboard.weeklyTrend", "Contenus suspects détectés")}
-                subtitle={`${formatNumber(weekTotal)} ${tr("dashboard.thisWeek", "sur les 7 derniers jours")}`}
+                title={tr("dashboard.weeklyTrend", "Signaux détectés")}
+                subtitle={`${formatNumber(weekTotal)} ${
+                  weekTotal === 1
+                    ? tr("dashboard.thisWeekOne", "signal sur les 7 derniers jours")
+                    : tr("dashboard.thisWeek", "signaux sur les 7 derniers jours")
+                }`}
               />
               <div
                 className="mt-8 flex h-48 items-end justify-between gap-3 sm:gap-5"

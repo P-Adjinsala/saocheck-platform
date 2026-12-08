@@ -8,7 +8,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
 from sqlalchemy import Select, func, or_, select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import Session, selectinload
 
 from app.ai.analysis import analyze_in_background
 from app.api.deps import CurrentUser, DbSession, PageParams
@@ -79,6 +79,15 @@ def _filters(
     return query
 
 
+def risk_counts(db: Session, *args) -> dict[str, int]:
+    """Signaux par niveau de risque pour les filtres donnés (le filtre de risque doit être None)."""
+    rows = db.execute(
+        _filters(select(Claim.risk_level, func.count(Claim.id)), *args).group_by(Claim.risk_level)
+    ).all()
+    found = dict(rows)
+    return {level: found.get(level, 0) for level in ("critical", "high", "medium", "low")}
+
+
 @router.post("", response_model=ClaimOut, status_code=status.HTTP_201_CREATED)
 def create_claim(payload: ClaimCreate, db: DbSession, current_user: CurrentUser, background: BackgroundTasks) -> Claim:
     """Enregistre une affirmation à vérifier (page « Soumettre un fait », veille)."""
@@ -121,7 +130,11 @@ def list_claims(
         .offset(page.offset)
     ).all()
     total = db.scalar(_filters(select(func.count(Claim.id)), *args)) or 0
-    return SignalPage(items=[to_signal(claim) for claim in claims], total=total)
+    return SignalPage(
+        items=[to_signal(claim) for claim in claims],
+        total=total,
+        risk_counts=risk_counts(db, q, status_filter, None, platform, origin, thematique, period),
+    )
 
 
 @router.get("/{claim_id}", response_model=ClaimOut)

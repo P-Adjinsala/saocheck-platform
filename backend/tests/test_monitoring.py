@@ -155,6 +155,8 @@ def test_signals_alerts_and_dashboard(client, admin_headers, analyst_headers):
 
     signals = client.get(f"{API}/claims", params={"risk": "high"}, headers=analyst_headers).json()
     assert signals["total"] == 1
+    # Les compteurs des filtres ignorent le filtre de risque : ils décrivent toute la liste.
+    assert signals["risk_counts"] == {"critical": 0, "high": 1, "medium": 1, "low": 0}
     signal = signals["items"][0]
     assert signal["shares"] == 850 and signal["source_name"] == "Tchad Infos"
     assert client.get(f"{API}/claims", params={"q": claim["reference"]}, headers=analyst_headers).json()["total"] == 1
