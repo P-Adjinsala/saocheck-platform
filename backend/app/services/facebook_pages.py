@@ -1,9 +1,10 @@
 """
 Pages Facebook de médias tchadiens suivies par la veille (liste fournie par la rédaction, décembre 2026).
 
-Elles sont enregistrées comme sources « réseaux sociaux / Facebook ». La collecte intégrée ne lit que
-les flux RSS (app/services/collection.py) : le contenu de ces pages arrive par un collecteur externe qui
-le dépose avec POST /contents/batch. Une page déjà enregistrée (même adresse) n'est pas ajoutée deux fois.
+Elles sont enregistrées comme sources « réseaux sociaux / Facebook ». Leurs publications sont lues par la
+collecte intégrée dès qu'un flux RSS qui les reprend est associé à la page (Source.feed_url, depuis la page
+Sources du tableau de bord) ; un collecteur externe peut aussi les déposer avec POST /contents/batch.
+Une page déjà enregistrée (même adresse) n'est pas ajoutée deux fois.
 """
 
 from urllib.parse import parse_qs, urlparse

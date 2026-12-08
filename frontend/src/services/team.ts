@@ -243,6 +243,8 @@ export type SourceItem = {
   url: string;
   platform: string | null;
   identifier: string | null;
+  /** Flux RSS/Atom qui reprend les publications d'une page de réseau social (lu par la collecte intégrée). */
+  feed_url: string | null;
   category: string | null;
   region: string | null;
   frequency: "realtime" | "fifteenMinutes" | "hourly" | "daily";
@@ -283,6 +285,7 @@ export type SourceInput = {
   url: string;
   platform: string;
   identifier?: string;
+  feed_url?: string;
   category?: string;
   region?: string;
   frequency: SourceItem["frequency"];
@@ -312,6 +315,8 @@ export const useSourcesOverview = () => useTeamQuery<SourcesOverview>("/sources/
 export const sourcesApi = {
   create: (input: SourceInput) => mutate(api.post<SourceItem>("/sources", input)),
   setActive: (id: string, active: boolean) => mutate(api.patch<SourceItem>(`/sources/${id}`, { active })),
+  /** Associe (ou retire, avec null) le flux RSS d'une page de réseau social. */
+  setFeed: (id: string, feedUrl: string | null) => mutate(api.patch<SourceItem>(`/sources/${id}`, { feed_url: feedUrl })),
   test: (id: string) => mutate(api.post<SourceTestResult>(`/sources/${id}/test`)),
   /** Lit tout de suite le flux RSS de la source (collecte intégrée de la veille). */
   collect: (id: string) => mutate(api.post<SourceCollectResult>(`/sources/${id}/collect`)),

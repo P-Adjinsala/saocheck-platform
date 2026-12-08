@@ -1,4 +1,5 @@
-import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import useRowsHeight, { rowsHeightStyle } from "../../hooks/useRowsHeight";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useAuth } from "../../context/AuthContext";
@@ -165,40 +166,6 @@ function TrendBadge({ value, inverted = false }: { value: number | null; inverte
 
 /** Nombre de signaux visibles d'emblée ; les suivants défilent dans la liste. */
 const VISIBLE_SIGNALS = 4;
-
-/**
- * Limite la hauteur d'une liste à ses `rows` premiers éléments (hauteur réelle, mesurée),
- * pour faire défiler le reste dans la liste plutôt que d'allonger la page.
- */
-function useRowsHeight<T extends HTMLElement>(rows: number, deps: unknown) {
-  const ref = useRef<T>(null);
-  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
-
-  const measure = useCallback(() => {
-    const list = ref.current;
-    if (!list) return;
-    const last = list.children[rows - 1] as HTMLElement | undefined;
-    if (list.children.length <= rows || !last) {
-      setMaxHeight(undefined);
-      return;
-    }
-    const paddingBottom = Number.parseFloat(getComputedStyle(list).paddingBottom) || 0;
-    setMaxHeight(Math.ceil(last.offsetTop + last.offsetHeight + paddingBottom));
-  }, [rows]);
-
-  useLayoutEffect(() => {
-    const list = ref.current;
-    if (!list) return;
-    list.scrollTop = 0;
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    Array.from(list.children).forEach((child) => observer.observe(child));
-    return () => observer.disconnect();
-  }, [measure, deps]);
-
-  return { ref, maxHeight };
-}
 
 export default function VeillePage() {
   // Sur le portail (Observatoire) : même écran, lecture seule, sans le texte des signaux.
@@ -1011,7 +978,7 @@ export default function VeillePage() {
                 ) : (
                   <ul
                     ref={signalListRef}
-                    style={{ maxHeight: signalListHeight ? `min(${signalListHeight}px, 70vh)` : undefined }}
+                    style={rowsHeightStyle(signalListHeight)}
                     tabIndex={signalListHeight ? 0 : undefined}
                     aria-label={tr("monitoring.latestSignals", "Derniers signaux")}
                     className="relative -mx-1 space-y-2 overflow-y-auto px-1 py-1 pr-2 outline-none [scrollbar-color:#d1d5db_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-brand-red/20"

@@ -8,7 +8,9 @@ Chaque article nouveau est enregistré comme contenu de la source. Il devient un
 Les autres articles restent consultables comme contenus de la source et alimentent le décompte des
 mots-clés, sans encombrer la liste des signaux.
 
-Les réseaux sociaux ne sont pas lus ici : ils demandent des accès propres à chaque plateforme.
+Les réseaux sociaux ne sont pas lus ici directement : ils demandent des accès propres à chaque plateforme.
+Une page de réseau social est lue quand un flux RSS/Atom qui reprend ses publications lui est associé
+(Source.feed_url, fourni par un service de conversion comme RSS.app ou FetchRSS).
 """
 
 import logging
@@ -74,7 +76,14 @@ class CollectionSummary:
 
 
 def is_collectable(source: Source) -> bool:
+    if source.feed_url:
+        return True
     return (source.platform or ("rss" if source.type == "rss" else "")) in COLLECTABLE_PLATFORMS
+
+
+def feed_address(source: Source) -> str:
+    """Adresse lue par la collecte : le flux associé à une page sociale, sinon l'adresse de la source."""
+    return source.feed_url or source.url
 
 
 def is_due(source: Source) -> bool:
@@ -153,7 +162,8 @@ def collect_source(db: Session, source: Source, signal_budget: int = MAX_SIGNALS
         return result
 
     try:
-        items = parse(fetch(source.url), base_url=source.url)
+        address = feed_address(source)
+        items = parse(fetch(address), base_url=address)
     except FeedError as error:
         result.error = str(error)
         store_contents(db, source, [], error=result.error)
@@ -191,12 +201,15 @@ def collect_source(db: Session, source: Source, signal_budget: int = MAX_SIGNALS
 
 
 def collect_due_sources(db: Session, force: bool = False) -> CollectionSummary:
-    """Collecte toutes les sources RSS actives dont l'heure est venue (toutes avec `force`)."""
+    """Collecte les sources actives lisibles (flux RSS, pages sociales avec flux) dont l'heure est venue."""
     summary = CollectionSummary()
     started = time.monotonic()
     sources = db.scalars(
         select(Source)
-        .where(Source.active.is_(True), or_(Source.platform == "rss", Source.type == "rss"))
+        .where(
+            Source.active.is_(True),
+            or_(Source.platform == "rss", Source.type == "rss", Source.feed_url.is_not(None)),
+        )
         .order_by(Source.last_checked_at.asc().nulls_first(), Source.name)
     ).all()
     for source in sources:

@@ -42,6 +42,10 @@ def check_source(source: Source) -> SourceTestResult:
     platform = source.platform or (
         "rss" if source.type == "rss" else "website" if source.type == "website" else "other"
     )
+    # Page de réseau social reprise par un flux RSS : c'est ce flux qui est testé.
+    address = source.feed_url or source.url
+    if source.feed_url:
+        platform = "rss"
     if platform not in READABLE_PLATFORMS:
         steps = [
             CheckStep(label="Adresse de la source", ok=bool(source.url)),
@@ -59,7 +63,7 @@ def check_source(source: Source) -> SourceTestResult:
         )
 
     steps: list[CheckStep] = []
-    parsed = urlparse(source.url)
+    parsed = urlparse(address)
     try:
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             raise ValueError("adresse invalide")
@@ -70,7 +74,7 @@ def check_source(source: Source) -> SourceTestResult:
         return SourceTestResult(ok=False, message="Adresse introuvable ou non autorisée.", steps=steps)
 
     opener = urllib.request.build_opener(_NoRedirect)
-    request = urllib.request.Request(source.url, headers={"User-Agent": "SaoCheck-SourceCheck/1.0"})
+    request = urllib.request.Request(address, headers={"User-Agent": "SaoCheck-SourceCheck/1.0"})
     try:
         with opener.open(request, timeout=TIMEOUT) as response:
             status = response.status

@@ -562,7 +562,23 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "lastCollect": "Collecte",
       "paused": "En pause",
       "reliabilityHint": "estimée par l'équipe",
-      "waitingFirstCollect": "En attente de la première collecte"
+      "waitingFirstCollect": "En attente de la première collecte",
+      "scrollHint": "{count} sources : faites défiler la liste pour voir les autres.",
+      "feed": {
+        "add": "Associer un flux RSS",
+        "edit": "Modifier le flux RSS",
+        "badge": "Flux RSS",
+        "title": "Flux RSS de la page",
+        "help": "Facebook ne propose pas de flux RSS. Créez-en un pour cette page avec un service de conversion (RSS.app, FetchRSS…), puis collez ici l'adresse du flux : la veille le lira comme celui d'un site de presse.",
+        "openPage": "Ouvrir la page",
+        "label": "Adresse du flux RSS",
+        "after": "Après l'enregistrement, le flux est lu tout de suite, puis à chaque collecte de la veille.",
+        "remove": "Retirer le flux",
+        "save": "Enregistrer et lire",
+        "saving": "Enregistrement…",
+        "invalid": "Collez une adresse complète, commençant par https://",
+        "removed": "« {name} » : flux RSS retiré."
+      }
     },
     "administration": {
       "aiHeadVerdict": "Verdict suggéré",
@@ -830,7 +846,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "forbidden": "Seuls les administrateurs peuvent ajouter une source.",
       "invalid": "L'adresse de la source n'est pas valide. Vérifiez l'identifiant saisi.",
       "saveError": "L'enregistrement a échoué. Réessayez dans un instant.",
-      "testOnSave": "La connexion est testée à l'enregistrement."
+      "testOnSave": "La connexion est testée à l'enregistrement.",
+      "feedLabel": "Flux RSS de la page (facultatif)",
+      "feedHint": "Adresse fournie par un service de conversion (RSS.app, FetchRSS…). La veille lira ce flux comme celui d'un site de presse."
     },
     "sourceConfirmation": {
       "title": "Source liée",
@@ -2223,7 +2241,23 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "lastCollect": "Collection",
       "paused": "Paused",
       "reliabilityHint": "estimated by the team",
-      "waitingFirstCollect": "Waiting for the first collection"
+      "waitingFirstCollect": "Waiting for the first collection",
+      "scrollHint": "{count} sources: scroll the list to see the others.",
+      "feed": {
+        "add": "Link an RSS feed",
+        "edit": "Edit the RSS feed",
+        "badge": "RSS feed",
+        "title": "Page RSS feed",
+        "help": "Facebook does not offer RSS feeds. Create one for this page with a conversion service (RSS.app, FetchRSS…), then paste the feed address here: monitoring will read it like a news site's feed.",
+        "openPage": "Open the page",
+        "label": "RSS feed address",
+        "after": "Once saved, the feed is read right away, then at every monitoring collection.",
+        "remove": "Remove the feed",
+        "save": "Save and read",
+        "saving": "Saving…",
+        "invalid": "Paste a full address starting with https://",
+        "removed": "“{name}”: RSS feed removed."
+      }
     },
     "administration": {
       "aiHeadVerdict": "Suggested verdict",
@@ -2491,7 +2525,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "forbidden": "Only administrators can add a source.",
       "invalid": "The source address is not valid. Check the identifier you entered.",
       "saveError": "Saving failed. Try again in a moment.",
-      "testOnSave": "The connection is tested when saving."
+      "testOnSave": "The connection is tested when saving.",
+      "feedLabel": "Page RSS feed (optional)",
+      "feedHint": "Address provided by a conversion service (RSS.app, FetchRSS…). Monitoring will read this feed like a news site's feed."
     },
     "sourceConfirmation": {
       "title": "Source linked",
@@ -3884,7 +3920,23 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "lastCollect": "الجمع",
       "paused": "متوقف مؤقتًا",
       "reliabilityHint": "حسب تقدير الفريق",
-      "waitingFirstCollect": "في انتظار أول عملية جمع"
+      "waitingFirstCollect": "في انتظار أول عملية جمع",
+      "scrollHint": "{count} مصدرًا: مرّر القائمة لعرض البقية.",
+      "feed": {
+        "add": "ربط موجز RSS",
+        "edit": "تعديل موجز RSS",
+        "badge": "موجز RSS",
+        "title": "موجز RSS للصفحة",
+        "help": "لا يوفّر فيسبوك موجزات RSS. أنشئ موجزًا لهذه الصفحة عبر خدمة تحويل (RSS.app أو FetchRSS…) ثم الصق عنوانه هنا: ستقرؤه المراقبة مثل موجز موقع إخباري.",
+        "openPage": "فتح الصفحة",
+        "label": "عنوان موجز RSS",
+        "after": "بعد الحفظ يُقرأ الموجز فورًا، ثم في كل عملية جمع للمراقبة.",
+        "remove": "إزالة الموجز",
+        "save": "حفظ وقراءة",
+        "saving": "جارٍ الحفظ…",
+        "invalid": "الصق عنوانًا كاملًا يبدأ بـ https://",
+        "removed": "«{name}»: أُزيل موجز RSS."
+      }
     },
     "administration": {
       "aiHeadVerdict": "الحكم المقترح",
@@ -4152,7 +4204,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "forbidden": "يمكن للمسؤولين فقط إضافة مصدر.",
       "invalid": "عنوان المصدر غير صالح. تحقق من المعرّف المدخل.",
       "saveError": "فشل الحفظ. حاول مجددًا بعد لحظات.",
-      "testOnSave": "يُختبر الاتصال عند الحفظ."
+      "testOnSave": "يُختبر الاتصال عند الحفظ.",
+      "feedLabel": "موجز RSS للصفحة (اختياري)",
+      "feedHint": "عنوان توفّره خدمة تحويل (RSS.app أو FetchRSS…). ستقرأ المراقبة هذا الموجز مثل موجز موقع إخباري."
     },
     "sourceConfirmation": {
       "title": "تم ربط المصدر",

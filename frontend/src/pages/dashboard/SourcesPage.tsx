@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import useRowsHeight, { rowsHeightStyle, scrollListClass } from "../../hooks/useRowsHeight";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useAuth } from "../../context/AuthContext";
@@ -29,6 +30,10 @@ interface Source {
   active: boolean;
   hasError: boolean;
   waiting: boolean;
+  /** Flux RSS associé à une page de réseau social (collecte intégrée). */
+  feedUrl: string | null;
+  /** Lue par la collecte intégrée : flux RSS de presse, ou page sociale avec un flux associé. */
+  readable: boolean;
   icon: string;
   /** Teinte de la charte attribuée à la plateforme (jauge, pastilles). */
   shade: { hex: string; bg: string; text: string };
@@ -53,7 +58,7 @@ function SectionHeading({ title, action }: { title: string; action?: ReactNode }
   );
 }
 
-/** Pastille d'état : verte (collecte en cours), grise (pas encore de contenu reçu), orange (en pause). */
+/** Pastille d'état : verte (collecte en cours), grise (pas encore de contenu reçu), orange (en pause ou en erreur). */
 function StatusDot({ active, waiting = false }: { active: boolean; waiting?: boolean }) {
   const live = active && !waiting;
   return (
@@ -63,6 +68,10 @@ function StatusDot({ active, waiting = false }: { active: boolean; waiting?: boo
     </span>
   );
 }
+
+/** Sources visibles d'emblée dans « Canaux surveillés » (2 rangées) et dans « Alertes par source ». */
+const VISIBLE_SOURCES = 4;
+const VISIBLE_ALERT_ROWS = 5;
 
 /* ================================================================== */
 /* Page                                                                */
@@ -90,6 +99,11 @@ export default function SourcesPage() {
   const [channelFilter, setChannelFilter] = useState("all");
   const [notice, setNotice] = useState<string | null>(null);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  // Dialogue « flux RSS de la page » (pages de réseaux sociaux).
+  const [feedFor, setFeedFor] = useState<Source | null>(null);
+  const [feedValue, setFeedValue] = useState("");
+  const [feedBusy, setFeedBusy] = useState(false);
+  const [feedError, setFeedError] = useState("");
   const [hoveredSlice, setHoveredSlice] = useState<string | null>(null);
 
   const otherLabel = tr("monitoring.otherPlatform", "Autre");
@@ -119,6 +133,8 @@ export default function SourcesPage() {
           hasError: item.last_status === "error",
           // Aucun contenu reçu ni lecture faite : la source n'est pas encore alimentée.
           waiting: item.active && item.last_status === "never" && !item.last_checked_at,
+          feedUrl: item.feed_url,
+          readable: item.platform === "rss" || item.type === "rss" || Boolean(item.feed_url),
           icon: meta.icon,
           shade: { hex: meta.color, bg: meta.dot, text: LIGHT_DOTS.test(meta.dot) ? "text-gray-900" : "text-white" },
           raw: item,
@@ -165,6 +181,10 @@ export default function SourcesPage() {
       return matchesSearch && matchesStatus && matchesChannel;
     });
   }, [sources, search, statusFilter, channelFilter]);
+
+  // Listes longues : les premières sources sont visibles, les autres défilent.
+  const sourceGrid = useRowsHeight<HTMLDivElement>(VISIBLE_SOURCES, filteredSources);
+  const alertList = useRowsHeight<HTMLUListElement>(VISIBLE_ALERT_ROWS, sources);
 
   const overview = overviewQuery.data;
   const activeCount = overview?.active ?? sources.filter((s) => s.active).length;
@@ -223,6 +243,36 @@ export default function SourcesPage() {
       );
     } catch (error) {
       setNotice(describe(error));
+    }
+  }
+
+  function openFeedDialog(source: Source) {
+    setFeedFor(source);
+    setFeedValue(source.feedUrl ?? "");
+    setFeedError("");
+  }
+
+  async function saveFeed(event: FormEvent<HTMLFormElement>, remove = false) {
+    event.preventDefault();
+    if (!feedFor) return;
+    const value = remove ? "" : feedValue.trim();
+    if (value && !/^https?:\/\/\S+$/i.test(value)) {
+      setFeedError(tr("sources.feed.invalid", "Collez une adresse complète, commençant par https://"));
+      return;
+    }
+    setFeedBusy(true);
+    setFeedError("");
+    try {
+      await sourcesApi.setFeed(feedFor.id, value || null);
+      const source = { ...feedFor, feedUrl: value || null, readable: Boolean(value) };
+      setFeedFor(null);
+      refresh();
+      if (value) await collectSource(source);
+      else setNotice(tr("sources.feed.removed", "« {name} » : flux RSS retiré.").replace("{name}", name(source)));
+    } catch (error) {
+      setFeedError(isApiError(error, 422) ? tr("sources.feed.invalid", "Collez une adresse complète, commençant par https://") : describe(error));
+    } finally {
+      setFeedBusy(false);
     }
   }
 
@@ -388,7 +438,7 @@ export default function SourcesPage() {
                         {name(source)}
                       </p>
                       <p className={`relative mt-0.5 flex items-center gap-2 text-xs ${featured ? "text-white/75" : "text-gray-500"}`}>
-                        <StatusDot active={source.active} waiting={source.waiting} />
+                        <StatusDot active={source.active && !source.hasError} waiting={source.waiting} />
                         {source.activity}
                       </p>
                     </button>
@@ -461,7 +511,13 @@ export default function SourcesPage() {
               </div>
 
               {filteredSources.length > 0 ? (
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 min-[1152px]:grid-cols-3">
+                <div
+                  ref={sourceGrid.ref}
+                  style={rowsHeightStyle(sourceGrid.maxHeight)}
+                  tabIndex={sourceGrid.maxHeight ? 0 : undefined}
+                  aria-label={tr("sources.channels", "Canaux surveillés")}
+                  className={`-mx-1 mt-3 grid grid-cols-1 gap-4 px-1 pb-1 pt-1 outline-none sm:grid-cols-2 min-[1152px]:grid-cols-3 focus-visible:ring-2 focus-visible:ring-brand-red/20 ${scrollListClass}`}
+                >
                   {filteredSources.map((source) => (
                     <article
                       key={source.id}
@@ -499,13 +555,25 @@ export default function SourcesPage() {
                                 className="absolute right-0 top-full z-20 mt-2 w-52 rounded-lg bg-white p-1.5 shadow-xl ring-1 ring-gray-200"
                               >
                                 {[
-                                  // Collecte intégrée : flux RSS seulement (les réseaux sociaux demandent leurs propres accès).
-                                  ...(source.platform === "rss" || source.type === "rss"
+                                  // Collecte intégrée : flux RSS de presse, ou page sociale reprise par un flux RSS.
+                                  ...(source.readable
                                     ? [
                                         {
                                           icon: "fa-cloud-arrow-down",
                                           label: tr("sources.collectNow", "Collecter maintenant"),
                                           action: () => void collectSource(source),
+                                          tone: "text-gray-700 hover:bg-gray-50",
+                                        },
+                                      ]
+                                    : []),
+                                  ...(source.platform !== "rss" && source.type !== "rss"
+                                    ? [
+                                        {
+                                          icon: "fa-rss",
+                                          label: source.feedUrl
+                                            ? tr("sources.feed.edit", "Modifier le flux RSS")
+                                            : tr("sources.feed.add", "Associer un flux RSS"),
+                                          action: () => openFeedDialog(source),
                                           tone: "text-gray-700 hover:bg-gray-50",
                                         },
                                       ]
@@ -560,6 +628,12 @@ export default function SourcesPage() {
                           <i className="fa-solid fa-location-dot mr-1" aria-hidden="true" />
                           {source.region}
                         </span>
+                        {source.feedUrl && (
+                          <span className="rounded-md bg-gray-900 px-2 py-0.5 text-[0.6875rem] font-semibold text-white" title={source.feedUrl}>
+                            <i className="fa-solid fa-rss mr-1" aria-hidden="true" />
+                            {tr("sources.feed.badge", "Flux RSS")}
+                          </span>
+                        )}
                       </div>
 
                       <div className="mt-4">
@@ -577,7 +651,7 @@ export default function SourcesPage() {
 
                       <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs">
                         <span className="inline-flex items-center gap-2 font-semibold text-gray-600">
-                          <StatusDot active={source.active} waiting={source.waiting} />
+                          <StatusDot active={source.active && !source.hasError} waiting={source.waiting} />
                           {!source.active
                             ? tr("sources.paused", "En pause")
                             : source.hasError
@@ -608,6 +682,15 @@ export default function SourcesPage() {
                     {t("sources.resetFilters")}
                   </button>
                 </div>
+              )}
+              {filteredSources.length > VISIBLE_SOURCES && (
+                <p className="mt-3 text-xs text-gray-400">
+                  <i className="fa-solid fa-arrows-up-down mr-1.5" aria-hidden="true" />
+                  {tr("sources.scrollHint", "{count} sources : faites défiler la liste pour voir les autres.").replace(
+                    "{count}",
+                    String(filteredSources.length),
+                  )}
+                </p>
               )}
             </section>
 
@@ -710,7 +793,13 @@ export default function SourcesPage() {
                 </div>
               </div>
 
-              <ul className="mt-6 space-y-1">
+              <ul
+                ref={alertList.ref}
+                style={rowsHeightStyle(alertList.maxHeight)}
+                tabIndex={alertList.maxHeight ? 0 : undefined}
+                aria-label={tr("sources.alertSplit", "Alertes par source")}
+                className={`-mx-1 mt-6 space-y-1 px-1 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20 ${scrollListClass}`}
+              >
                 {[...sources]
                   .sort((a, b) => b.alerts - a.alerts)
                   .map((source) => (
@@ -821,6 +910,99 @@ export default function SourcesPage() {
           </aside>
         </div>
       </div>
+
+      {/* ============================ Flux RSS d'une page ============================ */}
+      {feedFor && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-[2px]"
+          onClick={() => !feedBusy && setFeedFor(null)}
+        >
+          <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="feed-title"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => void saveFeed(e)}
+            className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl"
+          >
+            <div className="flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-light text-lg text-brand-red">
+                <i className="fa-solid fa-rss" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 id="feed-title" className="font-display text-lg font-bold text-gray-900">
+                  {tr("sources.feed.title", "Flux RSS de la page")}
+                </h2>
+                <p className="mt-0.5 truncate text-sm text-gray-500">« {name(feedFor)} »</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-gray-600">
+              {tr(
+                "sources.feed.help",
+                "Facebook ne propose pas de flux RSS. Créez-en un pour cette page avec un service de conversion (RSS.app, FetchRSS…), puis collez ici l'adresse du flux : la veille le lira comme celui d'un site de presse.",
+              )}
+            </p>
+            <a
+              href={feedFor.raw.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-red hover:underline"
+            >
+              <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+              {tr("sources.feed.openPage", "Ouvrir la page")}
+            </a>
+            <label className="mt-4 block">
+              <span className="text-sm font-semibold text-gray-700">{tr("sources.feed.label", "Adresse du flux RSS")}</span>
+              <input
+                type="url"
+                inputMode="url"
+                autoFocus
+                value={feedValue}
+                onChange={(e) => setFeedValue(e.target.value)}
+                placeholder="https://rss.app/feeds/…"
+                aria-invalid={feedError ? true : undefined}
+                aria-describedby={feedError ? "feed-error" : undefined}
+                className="mt-2 w-full rounded-full border border-transparent bg-gray-100 px-4 py-2.5 text-sm outline-none transition focus:bg-white focus:ring-2 focus:ring-brand-red/20"
+              />
+            </label>
+            {feedError && (
+              <p id="feed-error" role="alert" className="mt-2 text-xs font-semibold text-brand-red">
+                {feedError}
+              </p>
+            )}
+            <p className="mt-2 text-xs text-gray-400">
+              {tr("sources.feed.after", "Après l'enregistrement, le flux est lu tout de suite, puis à chaque collecte de la veille.")}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+              {feedFor.feedUrl && (
+                <button
+                  type="button"
+                  disabled={feedBusy}
+                  onClick={(e) => void saveFeed(e as unknown as FormEvent<HTMLFormElement>, true)}
+                  className="mr-auto rounded-full px-4 py-2.5 text-sm font-bold text-brand-red transition hover:bg-brand-light disabled:opacity-60"
+                >
+                  {tr("sources.feed.remove", "Retirer le flux")}
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={feedBusy}
+                onClick={() => setFeedFor(null)}
+                className="rounded-full px-4 py-2.5 text-sm font-bold text-gray-700 ring-1 ring-gray-300 transition hover:bg-gray-50 disabled:opacity-60"
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={feedBusy || !feedValue.trim()}
+                className="rounded-full bg-brand-red px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-red/25 transition hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {feedBusy ? tr("sources.feed.saving", "Enregistrement…") : tr("sources.feed.save", "Enregistrer et lire")}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </AppShell>
   );
 }
