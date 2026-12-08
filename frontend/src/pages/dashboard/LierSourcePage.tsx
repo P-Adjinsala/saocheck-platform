@@ -23,6 +23,8 @@ interface SourceForm {
   region: Region;
   frequency: Frequency;
   token: string;
+  /** Page Facebook : flux RSS qui reprend ses publications (facultatif). */
+  feedUrl: string;
 }
 
 const CHANNELS: { id: Channel; icon: string; tile: string; prefix: string; placeholder: string; pattern: RegExp }[] = [
@@ -122,8 +124,9 @@ export default function LierSourcePage() {
     region: "national",
     frequency: "realtime",
     token: "",
+    feedUrl: "",
   });
-  const [errors, setErrors] = useState<Partial<Record<"name" | "identifier", string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<"name" | "identifier" | "feedUrl", string>>>({});
   const [showToken, setShowToken] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -135,14 +138,16 @@ export default function LierSourcePage() {
 
   function update<K extends keyof SourceForm>(key: K, value: SourceForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
-    if (key === "name" || key === "identifier") setErrors((current) => ({ ...current, [key]: undefined }));
+    if (key === "name" || key === "identifier" || key === "feedUrl") setErrors((current) => ({ ...current, [key]: undefined }));
   }
 
   function validate(): boolean {
-    const next: Partial<Record<"name" | "identifier", string>> = {};
+    const next: Partial<Record<"name" | "identifier" | "feedUrl", string>> = {};
     if (!form.name.trim()) next.name = t("sourceLink.validationName");
     if (!form.identifier.trim()) next.identifier = t("sourceLink.validationIdentifier");
     else if (!identifierValid) next.identifier = tr("sourceLink.invalidFormat", "Le format ne correspond pas au canal choisi.");
+    if (form.channel === "facebook" && form.feedUrl.trim() && !/^https?:\/\/\S+$/i.test(form.feedUrl.trim()))
+      next.feedUrl = tr("sources.feed.invalid", "Collez une adresse complète, commençant par https://");
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -164,6 +169,7 @@ export default function LierSourcePage() {
         region: form.region,
         frequency: form.frequency,
         credentials: form.token.trim() || undefined,
+        feed_url: form.channel === "facebook" ? form.feedUrl.trim() || undefined : undefined,
       });
       let test: SourceTestResult | null = null;
       try {
@@ -387,6 +393,34 @@ export default function LierSourcePage() {
                     </div>
                     <span className="mt-1.5 block text-xs text-gray-400">{tr("sourceLink.tokenHint", "Chiffré côté serveur, jamais affiché à l'équipe.")}</span>
                   </label>
+
+                  {form.channel === "facebook" && (
+                    <label className="mt-5 block">
+                      <span className="text-sm font-semibold text-gray-700">{tr("sourceLink.feedLabel", "Flux RSS de la page (facultatif)")}</span>
+                      <div className="relative mt-2">
+                        <i className="fa-solid fa-rss pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xs text-gray-400" aria-hidden="true" />
+                        <input
+                          type="url"
+                          inputMode="url"
+                          value={form.feedUrl}
+                          onChange={(e) => update("feedUrl", e.target.value)}
+                          placeholder="https://rss.app/feeds/…"
+                          aria-invalid={errors.feedUrl ? true : undefined}
+                          className={`${field} pl-10 ${errors.feedUrl ? fieldError : ""}`}
+                        />
+                      </div>
+                      {errors.feedUrl ? (
+                        <span className="mt-1.5 block text-xs font-semibold text-brand-red">{errors.feedUrl}</span>
+                      ) : (
+                        <span className="mt-1.5 block text-xs text-gray-400">
+                          {tr(
+                            "sourceLink.feedHint",
+                            "Adresse fournie par un service de conversion (RSS.app, FetchRSS…). La veille lira ce flux comme celui d'un site de presse.",
+                          )}
+                        </span>
+                      )}
+                    </label>
+                  )}
                 </Step>
 
                 <span className="absolute bottom-10 left-5 top-10 w-px bg-gray-200" aria-hidden="true" />

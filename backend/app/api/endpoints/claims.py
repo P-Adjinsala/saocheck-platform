@@ -81,9 +81,7 @@ def _filters(
 
 def risk_counts(db: Session, *args) -> dict[str, int]:
     """Signaux par niveau de risque pour les filtres donnés (le filtre de risque doit être None)."""
-    rows = db.execute(
-        _filters(select(Claim.risk_level, func.count(Claim.id)), *args).group_by(Claim.risk_level)
-    ).all()
+    rows = db.execute(_filters(select(Claim.risk_level, func.count(Claim.id)), *args).group_by(Claim.risk_level)).all()
     found = dict(rows)
     return {level: found.get(level, 0) for level in ("critical", "high", "medium", "low")}
 

@@ -18,6 +18,8 @@ class SourceBase(BaseModel):
     url: HttpUrl
     platform: SourcePlatform | None = None
     identifier: Annotated[str, Field(max_length=255)] | None = None
+    # Flux RSS/Atom d'une page de réseau social (lu par la collecte intégrée).
+    feed_url: HttpUrl | None = None
     category: Annotated[str, Field(max_length=40)] | None = None
     region: ShortLabel | None = None
     frequency: SourceFrequency = "hourly"
@@ -36,6 +38,8 @@ class SourceUpdate(BaseModel):
     url: HttpUrl | None = None
     platform: SourcePlatform | None = None
     identifier: Annotated[str, Field(max_length=255)] | None = None
+    # null : retirer le flux.
+    feed_url: HttpUrl | None = None
     category: Annotated[str, Field(max_length=40)] | None = None
     region: ShortLabel | None = None
     frequency: SourceFrequency | None = None
@@ -54,6 +58,7 @@ class SourceOut(BaseModel):
     url: str
     platform: str | None
     identifier: str | None
+    feed_url: str | None = None
     category: str | None
     region: str | None
     frequency: str

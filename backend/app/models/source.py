@@ -25,6 +25,9 @@ class Source(Base):
     platform: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
     # Identifiant saisi (@compte, page, canal, adresse du flux).
     identifier: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Flux RSS/Atom qui reprend les publications d'une page de réseau social (service de conversion
+    # comme RSS.app ou FetchRSS) : s'il est renseigné, la collecte intégrée lit ce flux.
+    feed_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     category: Mapped[str | None] = mapped_column(String(40), nullable=True)
     region: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     # realtime | fifteenMinutes | hourly | daily

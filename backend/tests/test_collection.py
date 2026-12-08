@@ -197,3 +197,45 @@ def test_scheduled_collection_requires_token_and_respects_frequency(client, admi
     # La collecte manuelle de toutes les sources ne tient pas compte de la fréquence.
     forced = client.post(f"{API}/sources/collect", headers=admin_headers).json()
     assert len(forced["sources"]) == 1 and feed["calls"] == 2
+
+
+FACEBOOK_PAGE = {
+    "name": "Tchad One",
+    "type": "social_media",
+    "url": "https://www.facebook.com/TchadOne",
+    "platform": "facebook",
+    "identifier": "TchadOne",
+    "frequency": "hourly",
+}
+
+
+def test_facebook_page_is_read_through_its_rss_feed(client, admin_headers, analyst_headers, feed, monkeypatch):
+    urls = []
+    original = collection.fetch
+
+    def recording_fetch(url):
+        urls.append(url)
+        return original(url)
+
+    monkeypatch.setattr(collection, "fetch", recording_fetch)
+    page = client.post(f"{API}/sources", json=FACEBOOK_PAGE, headers=admin_headers).json()
+    assert page["feed_url"] is None
+    # Sans flux associé, la page attend un collecteur externe.
+    assert client.post(f"{API}/sources/{page['id']}/collect", headers=admin_headers).status_code == 422
+
+    feed_url = "https://rss.app/feeds/tchadone.xml"
+    updated = client.patch(f"{API}/sources/{page['id']}", json={"feed_url": feed_url}, headers=admin_headers).json()
+    assert updated["feed_url"] == feed_url
+
+    client.post(f"{API}/keywords", json={"term": "Fraude electorale"}, headers=analyst_headers)
+    result = client.post(f"{API}/sources/{page['id']}/collect", headers=admin_headers).json()
+    assert result["ok"] is True and result["created"] == 2 and result["signals"] == 1
+    assert urls == [feed_url]  # c'est le flux qui est lu, pas la page Facebook
+    signal = client.get(f"{API}/claims", headers=analyst_headers).json()["items"][0]
+    assert signal["platform"] == "facebook" and signal["source_name"] == "Tchad One"
+
+    # La collecte de toutes les sources inclut la page ; retirer le flux la sort de la collecte.
+    forced = client.post(f"{API}/sources/collect", headers=admin_headers).json()
+    assert [item["name"] for item in forced["sources"]] == ["Tchad One"]
+    client.patch(f"{API}/sources/{page['id']}", json={"feed_url": None}, headers=admin_headers)
+    assert client.post(f"{API}/sources/{page['id']}/collect", headers=admin_headers).status_code == 422
