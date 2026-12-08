@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="190" viewBox="0 0 1280 190" role="img" aria-labelledby="title desc">
   <title id="title">SaoCheck AI en chiffres</title>
-  <desc id="desc">38 écrans, 99 opérations d'API, 25 tables, 80 tests automatisés, 450 claims de référence, 3 langues.</desc>
+  <desc id="desc">65 écrans, 108 opérations d'API, 26 tables, 115 tests automatisés, 450 claims de référence, 3 langues.</desc>
   <defs>
     <style>
       text { font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
@@ -16,25 +16,25 @@
   <rect width="1280" height="190" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
 
   <g class="tile">
-    <text x="48" y="82" font-size="46" font-weight="800" fill="#1f2937">38</text>
+    <text x="48" y="82" font-size="46" font-weight="800" fill="#1f2937">65</text>
     <line x1="48" y1="102" x2="168" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="48" y="130" font-size="15" font-weight="700" fill="#374151">écrans</text>
-    <text x="48" y="152" font-size="13" fill="#6b7280">25 publics · 13 équipe</text>
+    <text x="48" y="152" font-size="13" fill="#6b7280">28 portail · 37 équipe</text>
   </g>
   <g class="tile t2">
-    <text x="258" y="82" font-size="46" font-weight="800" fill="#1f2937">99</text>
+    <text x="258" y="82" font-size="46" font-weight="800" fill="#1f2937">108</text>
     <line x1="258" y1="102" x2="378" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="258" y="130" font-size="15" font-weight="700" fill="#374151">opérations d'API</text>
-    <text x="258" y="152" font-size="13" fill="#6b7280">FastAPI · 72 routes</text>
+    <text x="258" y="152" font-size="13" fill="#6b7280">FastAPI · 81 routes</text>
   </g>
   <g class="tile t3">
-    <text x="468" y="82" font-size="46" font-weight="800" fill="#1f2937">25</text>
+    <text x="468" y="82" font-size="46" font-weight="800" fill="#1f2937">26</text>
     <line x1="468" y1="102" x2="588" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="468" y="130" font-size="15" font-weight="700" fill="#374151">tables PostgreSQL</text>
-    <text x="468" y="152" font-size="13" fill="#6b7280">5 migrations Alembic</text>
+    <text x="468" y="152" font-size="13" fill="#6b7280">9 migrations Alembic</text>
   </g>
   <g class="tile t4">
-    <text x="678" y="82" font-size="46" font-weight="800" fill="#1f2937">80</text>
+    <text x="678" y="82" font-size="46" font-weight="800" fill="#1f2937">115</text>
     <line x1="678" y1="102" x2="798" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="678" y="130" font-size="15" font-weight="700" fill="#374151">tests automatisés</text>
     <text x="678" y="152" font-size="13" fill="#6b7280">pytest · vraie base</text>

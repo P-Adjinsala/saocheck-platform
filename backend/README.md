@@ -43,7 +43,7 @@ python -m scripts.create_admin
 | Santé | `GET /health`, `GET /health/database` |
 | Authentification | `POST /auth/register`, `POST /auth/login`, `GET/PATCH /auth/me` (profil), `POST /auth/me/password`, `POST /auth/password/forgot`, `POST /auth/password/reset` |
 | Membres (admin) | `GET/POST /users`, `GET/PATCH/DELETE /users/{id}`, `POST /users/{id}/invitation` |
-| Sources | `GET /sources`, `GET /sources/overview`, `POST` (admin), `GET/PATCH/DELETE /sources/{id}` (admin), `GET /sources/{id}/events`, `POST /sources/{id}/test` (admin) |
+| Sources | `GET /sources`, `GET /sources/overview`, `POST` (admin), `GET/PATCH/DELETE /sources/{id}` (admin), `GET /sources/{id}/events`, `POST /sources/{id}/test` (admin), `POST /sources/{id}/collect` et `POST /sources/collect` (admin), `POST /sources/collect/scheduled` (en-tête `X-Collect-Token`) |
 | Contenus collectés | `GET/POST /contents`, `POST /contents/batch` (collecteurs) |
 | Signaux (affirmations) | `GET/POST /claims` (filtres `q`, `status`, `risk`, `platform`, `origin`, `thematique`, `period`), `GET/PATCH /claims/{id}`, `GET /claims/{id}/signal` |
 | Investigations | `GET/POST /investigations`, `POST /investigations/analyses` (texte, audio, document, réseau), `GET/PATCH /investigations/{id}`, `GET /investigations/{id}/files/{file_id}` |
@@ -54,6 +54,7 @@ python -m scripts.create_admin
 | Autres publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status` |
 | Images des contenus | `POST /media/images` (équipe), `GET /public/media/{fichier}` (public, mis en cache) |
 | Portail (lecture) | `GET /public/fact-checks` (filtres `q`, `verdict`, `thematique`, `lang`, `year`, `month`, `from`, `to`), `GET /public/fact-checks/{slug}`, `GET /public/fact-checks/verdict-counts`, `GET /public/corrections`, `GET /public/redirects?path=`, `GET /public/publications`, `GET /public/publications/{slug}` |
+| Observatoire public | `GET /public/dashboard/overview`, `/monitoring`, `/stats`, `/keywords`, `/signals` (sans le texte des signaux) |
 | Formulaires publics (sans compte) | `POST /public/contact`, `/public/error-reports`, `/public/topic-suggestions`, `/public/newsletter`, `/public/newsletter/unsubscribe`, `/public/submissions` (multipart, fichiers dans `files`) |
 | Boîte de réception | `GET /inbox/{type}` (filtre `?status=`), `GET/PATCH /inbox/{type}/{id}` pour `submissions`, `error-reports`, `topic-suggestions`, `contact-messages` |
 | Soumissions | `GET /inbox/submissions/{id}/files/{file_id}` (téléchargement), `POST /inbox/submissions/{id}/claim` (créer le signal) |
@@ -63,6 +64,17 @@ Les listes sont paginées : `?limit=50&offset=0` (100 au maximum).
 
 La connexion et l'inscription sont limitées par adresse IP (mêmes réglages `RATE_LIMIT_PER_MINUTE` / `RATE_LIMIT_PER_HOUR`),
 pour freiner les essais de mots de passe en série.
+
+## Collecte de la veille
+
+La collecte intégrée lit les flux RSS ou Atom des sources actives (`app/services/collection.py`) :
+
+- **presse en ligne** : `python -m scripts.add_press_sources` ajoute les flux des sites tchadiens et les lit une première fois ;
+- **pages Facebook** : 16 pages de médias sont enregistrées (migration `0008`, liste dans `app/services/facebook_pages.py`). Une page est lue dès qu'un flux RSS qui reprend ses publications lui est associé (`feed_url`, créé avec un service comme rss.app) ;
+- **collecte planifiée** : `.github/workflows/veille.yml` appelle `POST /sources/collect/scheduled` toutes les heures avec `COLLECT_TOKEN` ;
+- **autres collecteurs** : `POST /contents/batch`.
+
+Un article devient un signal s'il contient un mot-clé surveillé ou s'il est fortement rapproché d'une rumeur déjà vérifiée.
 
 ## Analyse automatique (CamemBERT)
 
