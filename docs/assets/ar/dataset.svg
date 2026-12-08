@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="title desc">
+  <title id="title">‫تكوين القاعدة المرجعية‬</title>
+  <desc id="desc">‫450 ادعاءً. حسب المصدر: X-Fact 198، PesaCheck 95، Africa Check 40، منصات أخرى في الساحل 33، استمارة SaoCheck AI 31، SaoCheck وStudio Hirondelle 28، وقائع مؤكدة 25. حسب الحكم: خاطئ 231، مضلِّل 85، صحيح 77، يصعب تصنيفه 40، خارج السياق 12، غير مثبت 5.‬</desc>
+  <defs>
+    <clipPath id="r1"><rect x="40" y="96" width="1200" height="34" rx="8"/></clipPath>
+    <clipPath id="r2"><rect x="40" y="210" width="1200" height="34" rx="8"/></clipPath>
+    <style>
+      text { font-family: 'Noto Sans Arabic', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+      .seg { transform-box: fill-box; transform-origin: left center; animation: grow .7s cubic-bezier(.2,.8,.2,1) backwards; }
+      .s2 { animation-delay: .12s; } .s3 { animation-delay: .24s; } .s4 { animation-delay: .36s; } .s5 { animation-delay: .48s; } .s6 { animation-delay: .6s; } .s7 { animation-delay: .72s; }
+      @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { .seg { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1280" height="300" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="40" y="48" font-size="13" font-weight="700" fill="#af101a">‫القاعدة المرجعية · 450 ادعاءً‬</text>
+  <text x="1240" y="48" text-anchor="end" font-size="13" fill="#6b7280">‫جُمعت في إنجمينا، سبتمبر 2026‬</text>
+
+  <!-- Par source (1200 px = 450 claims) -->
+  <text x="40" y="84" font-size="15" font-weight="700" fill="#1f2937">‫حسب المصدر‬</text>
+  <g clip-path="url(#r1)">
+    <rect class="seg"    x="40"   y="96" width="528" height="34" fill="#6b7280"/>
+    <rect class="seg s2" x="568"  y="96" width="253" height="34" fill="#9ca3af"/>
+    <rect class="seg s3" x="821"  y="96" width="107" height="34" fill="#b8bec7"/>
+    <rect class="seg s4" x="928"  y="96" width="88"  height="34" fill="#d1d5db"/>
+    <rect class="seg s5" x="1016" y="96" width="83"  height="34" fill="#af101a"/>
+    <rect class="seg s6" x="1099" y="96" width="75"  height="34" fill="#c9424b"/>
+    <rect class="seg s7" x="1174" y="96" width="66"  height="34" fill="#e08a90"/>
+  </g>
+  <g font-size="12" fill="#ffffff" font-weight="700">
+    <text x="56" y="118">X-Fact (Africa Check FR) · 198</text>
+    <text x="584" y="118">PesaCheck · 95</text>
+    <text x="1026" y="118">31</text><text x="1109" y="118">28</text><text x="1184" y="118">25</text>
+  </g>
+  <g font-size="12" font-weight="700" fill="#374151"><text x="831" y="118">40</text><text x="938" y="118">33</text></g>
+  <g font-size="12" fill="#6b7280">
+    <text x="821" y="150">Africa Check</text>
+    <text x="928" y="166">‫أخرى (الساحل)‬</text>
+    <text x="1016" y="150">SaoCheck AI</text>
+    <text x="1099" y="166">SaoCheck · Hirondelle</text>
+    <text x="1240" y="150" text-anchor="end">‫وقائع مؤكدة‬</text>
+  </g>
+
+  <!-- Par verdict -->
+  <text x="40" y="198" font-size="15" font-weight="700" fill="#1f2937">‫حسب الحكم‬</text>
+  <g clip-path="url(#r2)">
+    <rect class="seg"    x="40"   y="210" width="616" height="34" fill="#af101a"/>
+    <rect class="seg s2" x="656"  y="210" width="227" height="34" fill="#d9622b"/>
+    <rect class="seg s3" x="883"  y="210" width="205" height="34" fill="#3f8f5a"/>
+    <rect class="seg s4" x="1088" y="210" width="107" height="34" fill="#9ca3af"/>
+    <rect class="seg s5" x="1195" y="210" width="32"  height="34" fill="#d4a017"/>
+    <rect class="seg s6" x="1227" y="210" width="13"  height="34" fill="#6b7280"/>
+  </g>
+  <g font-size="12" fill="#ffffff" font-weight="700">
+    <text x="56" y="232">‫خاطئ · 231‬</text>
+    <text x="672" y="232">‫مضلِّل · 85‬</text>
+    <text x="899" y="232">‫صحيح · 77‬</text>
+    <text x="1098" y="232">40</text>
+  </g>
+  <g font-size="12" fill="#6b7280">
+    <text x="1088" y="264">‫يصعب تصنيفه (X-Fact)‬</text>
+    <text x="1240" y="282" text-anchor="end">‫خارج السياق 12 · غير مثبت 5‬</text>
+  </g>
+  <text x="40" y="282" font-size="12" fill="#6b7280">‫الادعاءات الإقليمية الصحيحة لا تزال نادرة: إنها أولوية خطة الجمع.‬</text>
+</svg>
