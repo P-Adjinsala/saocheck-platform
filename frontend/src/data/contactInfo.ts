@@ -17,15 +17,13 @@ export const contactInfo = {
   whatsapp: "", // lien complet, ex. "https://wa.me/235..."
   newsletter: false, // true pour afficher le bandeau d'abonnement (nécessite POST /public/newsletter)
   mapEmbedUrl: "", // lien d'intégration OpenStreetMap ou Google Maps ; la carte du footer ne s'affiche que s'il est renseigné
-  // LIENS FICTIFS À REMPLACER par les comptes officiels avant la mise en ligne.
-  // Seuls les réseaux qui ont un lien (href) s'affichent ; laissez "" pour en masquer un.
-  // Le cahier cite Facebook et X ; les autres sont facultatifs.
+  // Comptes officiels de SaoCheck. Seuls les réseaux qui ont un lien (href) s'affichent ;
+  // pour en ajouter un (Instagram, TikTok, WhatsApp), ajoutez une ligne ici.
   socials: [
-    { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/saocheck.exemple" },
-    { platform: "x", label: "X", href: "https://x.com/saocheck_exemple" },
-    { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/saocheck-exemple" },
-    { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/@saocheck-exemple" },
-    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/saocheck.exemple" },
+    { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/SaoCheck" },
+    { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/saocheck/" },
+    { platform: "x", label: "X", href: "https://x.com/SaoCheck" },
+    { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/@Saochecktd" },
   ] as SocialLink[],
 };
 
