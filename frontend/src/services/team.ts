@@ -13,6 +13,8 @@ import { usePublicDashboard } from "../context/PublicDashboard";
 export type Period = "24h" | "7d" | "30d";
 export type RiskLevel = "low" | "medium" | "high" | "critical";
 export type Page<T> = { items: T[]; total: number };
+/** Liste des signaux, avec le nombre de signaux par niveau de risque (mêmes filtres, sauf le risque). */
+export type SignalPage = Page<Signal> & { risk_counts?: Record<RiskLevel, number> | null };
 
 const PREFIX = "team:";
 
@@ -182,7 +184,7 @@ export const useSignals = (filters: SignalFilters) => {
   const publicView = usePublicDashboard();
   // Version publique : pas de recherche dans le texte, 30 signaux au plus.
   const query = publicView ? { risk: filters.risk, platform: filters.platform, limit: Math.min(filters.limit ?? 30, 30) } : filters;
-  return useTeamQuery<Page<Signal>>(publicView ? "/public/dashboard/signals" : "/claims", query, { keepPrevious: true });
+  return useTeamQuery<SignalPage>(publicView ? "/public/dashboard/signals" : "/claims", query, { keepPrevious: true });
 };
 
 export type ClaimInput = {

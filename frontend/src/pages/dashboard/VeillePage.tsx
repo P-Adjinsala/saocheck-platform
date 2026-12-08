@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
 import { useAuth } from "../../context/AuthContext";
@@ -163,6 +163,43 @@ function TrendBadge({ value, inverted = false }: { value: number | null; inverte
 /* Page                                                                */
 /* ================================================================== */
 
+/** Nombre de signaux visibles d'emblée ; les suivants défilent dans la liste. */
+const VISIBLE_SIGNALS = 4;
+
+/**
+ * Limite la hauteur d'une liste à ses `rows` premiers éléments (hauteur réelle, mesurée),
+ * pour faire défiler le reste dans la liste plutôt que d'allonger la page.
+ */
+function useRowsHeight<T extends HTMLElement>(rows: number, deps: unknown) {
+  const ref = useRef<T>(null);
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
+
+  const measure = useCallback(() => {
+    const list = ref.current;
+    if (!list) return;
+    const last = list.children[rows - 1] as HTMLElement | undefined;
+    if (list.children.length <= rows || !last) {
+      setMaxHeight(undefined);
+      return;
+    }
+    const paddingBottom = Number.parseFloat(getComputedStyle(list).paddingBottom) || 0;
+    setMaxHeight(Math.ceil(last.offsetTop + last.offsetHeight + paddingBottom));
+  }, [rows]);
+
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    list.scrollTop = 0;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    Array.from(list.children).forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, [measure, deps]);
+
+  return { ref, maxHeight };
+}
+
 export default function VeillePage() {
   // Sur le portail (Observatoire) : même écran, lecture seule, sans le texte des signaux.
   const publicView = usePublicDashboard();
@@ -208,6 +245,7 @@ export default function VeillePage() {
     limit: 30,
   });
   const filtered: Signal[] = signalsQuery.data?.items ?? [];
+  const { ref: signalListRef, maxHeight: signalListHeight } = useRowsHeight<HTMLUListElement>(VISIBLE_SIGNALS, filtered);
   const totalSignals = signalsQuery.data?.total ?? 0;
 
   const riskTotals: Record<RiskLevel, number> = overview?.risk_totals ?? { critical: 0, high: 0, medium: 0, low: 0 };
@@ -216,7 +254,10 @@ export default function VeillePage() {
   const hasFilters = query !== "" || riskFilter !== "all" || channelFilter !== "all";
   const confidences = filtered.map((item) => item.confidence).filter((value): value is number => value !== null);
   const avgConfidence = confidences.length ? Math.round((confidences.reduce((a, b) => a + b, 0) / confidences.length) * 1000) / 10 : null;
-  const riskCount = (r: RiskLevel | "all") => (r === "all" ? allRisks : riskTotals[r]);
+  // Compteurs des filtres : mêmes signaux que la liste (recherche et plateforme comprises), pas les seules 24 h.
+  const listRisks = signalsQuery.data?.risk_counts ?? null;
+  const riskCount = (r: RiskLevel | "all") =>
+    listRisks ? (r === "all" ? Object.values(listRisks).reduce((a, b) => a + b, 0) : listRisks[r]) : r === "all" ? allRisks : riskTotals[r];
 
   const locale = INTL_LOCALES[language];
 
@@ -968,7 +1009,13 @@ export default function VeillePage() {
                     <p className="mt-1 text-xs text-gray-500">{t("monitoring.modifyFilters")}</p>
                   </div>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul
+                    ref={signalListRef}
+                    style={{ maxHeight: signalListHeight ? `min(${signalListHeight}px, 70vh)` : undefined }}
+                    tabIndex={signalListHeight ? 0 : undefined}
+                    aria-label={tr("monitoring.latestSignals", "Derniers signaux")}
+                    className="relative -mx-1 space-y-2 overflow-y-auto px-1 py-1 pr-2 outline-none [scrollbar-color:#d1d5db_transparent] [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-brand-red/20"
+                  >
                     {filtered.map((item) => {
                       const style = riskStyle[item.risk_level];
                       const meta = platformMeta(item.platform, tr("monitoring.otherPlatform", "Autre"));
@@ -1063,6 +1110,12 @@ export default function VeillePage() {
               <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-4 text-xs text-gray-500 md:flex-row md:items-center md:justify-between">
                 <span className="font-semibold">
                   {t("monitoring.displayedSignals").replace("{shown}", String(filtered.length)).replace("{total}", String(totalSignals))}
+                  {filtered.length > VISIBLE_SIGNALS && (
+                    <span className="mt-0.5 block font-normal text-gray-400">
+                      <i className="fa-solid fa-arrows-up-down mr-1.5" aria-hidden="true" />
+                      {tr("monitoring.scrollSignals", "Faites défiler la liste pour voir les autres signaux.")}
+                    </span>
+                  )}
                 </span>
                 <span className="inline-flex items-start gap-2 md:max-w-md">
                   <i className="fa-solid fa-circle-info mt-0.5 text-brand-red" aria-hidden="true" />

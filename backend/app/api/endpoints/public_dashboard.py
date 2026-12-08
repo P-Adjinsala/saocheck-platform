@@ -175,4 +175,8 @@ def public_signals(
         .limit(limit)
     ).all()
     total = db.scalar(claims_endpoint._filters(select(func.count(Claim.id)), *args)) or 0
-    return SignalPage(items=[public_signal(to_signal(claim)) for claim in rows], total=total)
+    return SignalPage(
+        items=[public_signal(to_signal(claim)) for claim in rows],
+        total=total,
+        risk_counts=claims_endpoint.risk_counts(db, None, None, None, platform, None, None, None),
+    )
