@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="190" viewBox="0 0 1280 190" role="img" aria-labelledby="title desc">
+  <title id="title">SaoCheck AI in numbers</title>
+  <desc id="desc">65 screens, 108 API operations, 26 tables, 115 automated tests, 450 reference claims, 3 languages.</desc>
+  <defs>
+    <style>
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+      .tile { animation: rise 0.7s cubic-bezier(.2,.8,.2,1) backwards; }
+      .t2 { animation-delay: .12s; } .t3 { animation-delay: .24s; } .t4 { animation-delay: .36s; }
+      .t5 { animation-delay: .48s; } .t6 { animation-delay: .60s; }
+      .line { stroke-dasharray: 120; animation: draw 1.2s ease-out .8s backwards; }
+      @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes draw { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) { .tile, .line { animation: none; } }
+    </style>
+  </defs>
+  <rect width="1280" height="190" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
+
+  <g class="tile">
+    <text x="48" y="82" font-size="46" font-weight="800" fill="#1f2937">65</text>
+    <line x1="48" y1="102" x2="168" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
+    <text x="48" y="130" font-size="15" font-weight="700" fill="#374151">screens</text>
+    <text x="48" y="152" font-size="13" fill="#6b7280">28 portal · 37 team</text>
+  </g>
+  <g class="tile t2">
+    <text x="258" y="82" font-size="46" font-weight="800" fill="#1f2937">108</text>
+    <line x1="258" y1="102" x2="378" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
+    <text x="258" y="130" font-size="15" font-weight="700" fill="#374151">API operations</text>
+    <text x="258" y="152" font-size="13" fill="#6b7280">FastAPI · 81 routes</text>
+  </g>
+  <g class="tile t3">
+    <text x="468" y="82" font-size="46" font-weight="800" fill="#1f2937">26</text>
+    <line x1="468" y1="102" x2="588" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
+    <text x="468" y="130" font-size="15" font-weight="700" fill="#374151">PostgreSQL tables</text>
+    <text x="468" y="152" font-size="13" fill="#6b7280">9 Alembic migrations</text>
+  </g>
+  <g class="tile t4">
+    <text x="678" y="82" font-size="46" font-weight="800" fill="#1f2937">115</text>
+    <line x1="678" y1="102" x2="798" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
+    <text x="678" y="130" font-size="15" font-weight="700" fill="#374151">automated tests</text>
+    <text x="678" y="152" font-size="13" fill="#6b7280">pytest · real database</text>
+  </g>
+  <g class="tile t5">
+    <text x="888" y="82" font-size="46" font-weight="800" fill="#af101a">450</text>
+    <line x1="888" y1="102" x2="1008" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
+    <text x="888" y="130" font-size="15" font-weight="700" fill="#374151">reference claims</text>
+    <text x="888" y="152" font-size="13" fill="#6b7280">Chad, Sahel, X-Fact</text>
+  </g>
+  <g class="tile t6">
+    <text x="1098" y="82" font-size="46" font-weight="800" fill="#1f2937">3</text>
+    <line x1="1098" y1="102" x2="1218" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
+    <text x="1098" y="130" font-size="15" font-weight="700" fill="#374151">languages</text>
+    <text x="1098" y="152" font-size="13" fill="#6b7280">French · English · Arabic</text>
+  </g>
+</svg>
