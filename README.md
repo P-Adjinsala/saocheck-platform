@@ -4,6 +4,8 @@
 
 <br>
 
+**Français** · [English](README.en.md)
+
 [![Démo](https://img.shields.io/badge/d%C3%A9mo-en%20ligne-af101a?style=flat-square&labelColor=1f2937)](https://saocheck-demo.netlify.app)
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
@@ -297,7 +299,7 @@ Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial
 
 | Couche | Technologies |
 | --- | --- |
-| **Frontend** | React, TypeScript (strict), Vite, Tailwind CSS, React Router, Font Awesome · interface FR / EN / AR (droite à gauche) |
+| **Frontend** | React, TypeScript (strict), Vite, Tailwind CSS, React Router, Font Awesome · interface FR / EN / AR (texte arabe aligné à droite) |
 | **Backend** | Python, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, PostgreSQL |
 | **Sécurité** | bcrypt, jetons JWT, limitation des tentatives, chiffrement Fernet des jetons de sources, nettoyage HTML (nh3), contrôle du contenu réel des fichiers |
 | **IA** | sentence-transformers (`dangvantuan/sentence-camembert-base`), PyTorch CPU, scikit-learn, NumPy |
@@ -499,7 +501,7 @@ saocheck-platform/
 │   ├── tests/               # 19 fichiers, 115 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
-└── docs/assets/             # figures et captures de ce README
+└── docs/assets/             # figures et captures de ce README (figures anglaises dans docs/assets/en)
 ```
 </details>
 
