@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import ArrowRight from "../../ui/ArrowRight";
 import { ROUTES, THEMATIQUES, VERDICTS } from "../../../constants/editorial";
 import { useMediaResources } from "../../../data/mediaResources";
-import { heroTeamUrl } from "../../../pages/public/portailImages";
+import { heroImageUrl } from "../../../pages/public/portailImages";
 import { useTr } from "../../editor/useTr";
 import { CountUp } from "../motion";
 
@@ -137,9 +137,9 @@ export default function HeroSection() {
 
           <div className="absolute inset-0 overflow-hidden lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]">
             <img
-              src={heroTeamUrl}
-              alt={tr("portal.home.hero.photoAlt", "Trois personnes en gilet SaoCheck vérifient ensemble une information sur un ordinateur portable")}
-              className="h-full w-full object-cover object-[50%_40%] transition-transform duration-[1.5s] ease-out hover:scale-105"
+              src={heroImageUrl}
+              alt={tr("portal.home.hero.photoAlt", "Un formateur présente une séance sur un tableau de papier lors d'un atelier de SaoCheck contre les désordres de l'information")}
+              className="h-full w-full object-cover object-[30%_35%] transition-transform duration-[1.5s] ease-out hover:scale-105"
             />
           </div>
 

@@ -1,4 +1,4 @@
 import faqImageUrl from "../../assets/portail/faq.svg";
-import heroTeamUrl from "../../assets/portail/hero-team.jpg";
+import heroImageUrl from "../../assets/portail/hero-formation.jpg";
 
-export { faqImageUrl, heroTeamUrl };
+export { faqImageUrl, heroImageUrl };
