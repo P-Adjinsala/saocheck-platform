@@ -20,11 +20,8 @@ import { useNumberFormat, useRelativeTime } from "./useRelativeTime";
 /* ================================================================== */
 
 // Couleurs des courbes des trois plateformes les plus actives (contraste fort entre les séries).
-const lineColors = [
-  { stroke: "#450a0a", dot: "bg-red-950" },
-  { stroke: "#af101a", dot: "bg-brand-red" },
-  { stroke: "#9ca3af", dot: "bg-gray-400" },
-];
+/** Couleur d'origine de la plateforme (Facebook bleu, X noir, Telegram, RSS orange…), comme sur la page Sources. */
+const platformColor = (platform: string | null | undefined) => platformMeta(platform).brand.solid;
 
 const riskOptions: { value: RiskLevel | "all"; labelKey: string }[] = [
   { value: "all", labelKey: "all" },
@@ -131,12 +128,12 @@ function CardTitle({ title, subtitle, action }: { title: string; subtitle?: stri
   );
 }
 
-function Legend({ items: entries }: { items: { label: string; dot: string }[] }) {
+function Legend({ items: entries }: { items: { label: string; dot: string; color?: string }[] }) {
   return (
     <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.6875rem] text-gray-500">
       {entries.map((e) => (
         <li key={e.label} className="inline-flex items-center gap-1.5">
-          <span className={`h-2.5 w-2.5 rounded-full ${e.dot}`} />
+          <span className={`h-2.5 w-2.5 rounded-full ${e.dot}`} style={e.color ? { background: e.color } : undefined} />
           {e.label}
         </li>
       ))}
@@ -544,7 +541,7 @@ export default function VeillePage() {
                         r="44"
                         fill="none"
                         pathLength={100}
-                        stroke={platformMeta(s.source).color}
+                        stroke={platformColor(s.source)}
                         strokeWidth={focusedSlice?.source === s.source ? 26 : 22}
                         strokeDasharray={`${Math.max(s.share - 1, 0)} 100`}
                         strokeDashoffset={-s.start}
@@ -581,7 +578,7 @@ export default function VeillePage() {
                           active ? "bg-white shadow-sm ring-1 ring-brand-red/30" : "hover:bg-white/80"
                         }`}
                       >
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${platformMeta(p.source).dot}`} />
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: platformColor(p.source) }} />
                         <span className="min-w-0 flex-1 truncate font-semibold text-gray-800">{platformLabel(p.source)}</span>
                         <span className="tabular-nums text-gray-600">{fmtNumber(p.volume)}</span>
                         <TrendBadge value={p.trend} />
@@ -683,12 +680,12 @@ export default function VeillePage() {
                   {hoveredDay !== null && (
                     <line x1={xAt(hoveredDay)} x2={xAt(hoveredDay)} y1="0" y2={lineH} stroke="#111827" strokeOpacity="0.15" vectorEffect="non-scaling-stroke" />
                   )}
-                  {weeklyByPlatform.map((serie, index) => (
+                  {weeklyByPlatform.map((serie) => (
                     <path
                       key={serie.source}
                       d={smoothPath(serie.values.map((v, i) => ({ x: xAt(i), y: yAt(v) })))}
                       fill="none"
-                      stroke={lineColors[index].stroke}
+                      stroke={platformColor(serie.source)}
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       vectorEffect="non-scaling-stroke"
@@ -699,11 +696,11 @@ export default function VeillePage() {
                 {/* Points et zones de survol (HTML pour garder des cercles ronds) */}
                 <div className="absolute inset-x-0 top-0 h-44">
                   {hoveredDay !== null &&
-                    weeklyByPlatform.map((serie, index) => (
+                    weeklyByPlatform.map((serie) => (
                       <span
                         key={serie.source}
-                        className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white ${lineColors[index].dot}`}
-                        style={{ left: `${(xAt(hoveredDay) / lineW) * 100}%`, top: `${(yAt(serie.values[hoveredDay]) / lineH) * 100}%` }}
+                        className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white"
+                        style={{ background: platformColor(serie.source), left: `${(xAt(hoveredDay) / lineW) * 100}%`, top: `${(yAt(serie.values[hoveredDay]) / lineH) * 100}%` }}
                       />
                     ))}
                   <div className="absolute inset-0 flex">
@@ -744,7 +741,7 @@ export default function VeillePage() {
               </div>
               <div className="mt-4">
                 <Legend
-                  items={weeklyByPlatform.map((s, index) => ({ label: platformLabel(s.source), dot: lineColors[index].dot }))}
+                  items={weeklyByPlatform.map((s) => ({ label: platformLabel(s.source), dot: "", color: platformColor(s.source) }))}
                 />
               </div>
             </section>
