@@ -1,6 +1,7 @@
 import wenaklabsLogo from "../assets/partenaires/wenaklabs.png";
 import oifLogo from "../assets/partenaires/oif.png";
 import odilLogo from "../assets/partenaires/odil.png";
+import codeForAfricaLogo from "../assets/partenaires/code-for-africa.png";
 
 /**
  * Partenaires affichés sur l'accueil (section « Partenaires ») et sur la page À propos > Partenaires.
@@ -14,4 +15,5 @@ export const partners: Partner[] = [
   { name: "WenakLabs", logo: wenaklabsLogo },
   { name: "Organisation internationale de la Francophonie (OIF)", logo: oifLogo },
   { name: "ODIL", logo: odilLogo },
+  { name: "Code for Africa", logo: codeForAfricaLogo },
 ];
