@@ -14,7 +14,8 @@ import { useTr } from "../../../components/editor/useTr";
 import { useEditorialVocabulary } from "../../../constants/editorial";
 import { MEDIA_TONE } from "../../../components/public/mediaTone";
 import { MEDIA_CATEGORIES, MEDIA_CATEGORY_LABELS, type MediaCategory } from "../../../data/mediaResources";
-import { useLocalized } from "../../../i18n/localized";
+import { INTL_LOCALES, useLocalized } from "../../../i18n/localized";
+import { useLanguage } from "../../../context/LanguageContext";
 import type { SourceType } from "../../../types/factCheck";
 import {
   MEDIA_ICONS,
@@ -81,6 +82,7 @@ export default function FullEditor({
   onSwitchMode,
 }: FullEditorProps) {
   const tr = useTr();
+  const { language } = useLanguage();
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const [pub, setPub] = useState<Publication>(initial);
   const [dirty, setDirty] = useState(initialDirty);
@@ -710,7 +712,7 @@ export default function FullEditor({
                           <li key={`${item.date}-${index}`} className="rounded-lg bg-gray-50 p-4 text-sm ring-1 ring-gray-200">
                             <p className="text-xs font-bold text-gray-500">
                               {item.kind === "mise-a-jour" ? tr("editor.update", "Mise à jour") : tr("editor.correction", "Correction")} ·{" "}
-                              {new Date(item.date).toLocaleDateString()}
+                              {new Date(item.date).toLocaleDateString(INTL_LOCALES[language], { dateStyle: "long" })}
                             </p>
                             <p className="mt-1 text-gray-800">{item.text}</p>
                             <p className="mt-1 text-xs text-gray-500">

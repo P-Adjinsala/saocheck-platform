@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTr } from "../../../components/editor/useTr";
 import { useAuth } from "../../../context/AuthContext";
+import { useLanguage } from "../../../context/LanguageContext";
+import { INTL_LOCALES } from "../../../i18n/localized";
 import { aiApi, useAIStatus } from "../../../services/ai";
 import { isApiError } from "../../../services/api";
 import type { ApiQuery } from "../../../services/useApiQuery";
@@ -252,6 +254,7 @@ function SettingRow({
 
 export function AiPanel({ query, onNotice }: { query: ApiQuery<PlatformSettings>; onNotice: Notify }) {
   const tr = useTr();
+  const { language } = useLanguage();
   const { saving, save } = useSettingsSaver(query, onNotice);
   const status = useAIStatus();
   const [busy, setBusy] = useState<"reload" | "batch" | null>(null);
@@ -375,7 +378,7 @@ export function AiPanel({ query, onNotice }: { query: ApiQuery<PlatformSettings>
                   </dd>
                   {info.classifiers.trained_at && (
                     <dd className="mt-2 text-xs text-gray-500">
-                      {tr("administration.aiTrainedAt", "Entraînés le")} {new Date(info.classifiers.trained_at).toLocaleString()}
+                      {tr("administration.aiTrainedAt", "Entraînés le")} {new Date(info.classifiers.trained_at).toLocaleString(INTL_LOCALES[language], { dateStyle: "long", timeStyle: "short" })}
                     </dd>
                   )}
                 </>
