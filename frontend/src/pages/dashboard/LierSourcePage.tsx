@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { brandStyle } from "./monitoring/platforms";
 import AppShell from "../../components/layout/AppShell";
 import PageHeader from "../../components/layout/PageHeader";
 import { useLanguage } from "../../context/LanguageContext";
@@ -27,11 +28,11 @@ interface SourceForm {
   feedUrl: string;
 }
 
-const CHANNELS: { id: Channel; icon: string; tile: string; prefix: string; placeholder: string; pattern: RegExp }[] = [
-  { id: "twitter", icon: "fa-brands fa-x-twitter", tile: "bg-gray-900 text-white", prefix: "@", placeholder: "compte_officiel", pattern: /^(@?[A-Za-z0-9_]{1,15}|https?:\/\/(www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/?)$/ },
-  { id: "facebook", icon: "fa-brands fa-facebook-f", tile: "bg-red-950 text-white", prefix: "facebook.com/", placeholder: "nom.de.la.page", pattern: /^((https?:\/\/)?(www\.|m\.)?facebook\.com\/)?[A-Za-z0-9.\-_/?=]{3,}$/ },
-  { id: "telegram", icon: "fa-brands fa-telegram", tile: "bg-red-400 text-white", prefix: "t.me/", placeholder: "nom_du_canal", pattern: /^((https?:\/\/)?t\.me\/|@)?[A-Za-z0-9_]{5,32}$/ },
-  { id: "rss", icon: "fa-solid fa-rss", tile: "bg-gray-400 text-white", prefix: "", placeholder: "https://site.td/feed.xml", pattern: /^https?:\/\/[^\s/$.?#].[^\s]*$/i },
+const CHANNELS: { id: Channel; icon: string; prefix: string; placeholder: string; pattern: RegExp }[] = [
+  { id: "twitter", icon: "fa-brands fa-x-twitter", prefix: "@", placeholder: "compte_officiel", pattern: /^(@?[A-Za-z0-9_]{1,15}|https?:\/\/(www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/?)$/ },
+  { id: "facebook", icon: "fa-brands fa-facebook-f", prefix: "facebook.com/", placeholder: "nom.de.la.page", pattern: /^((https?:\/\/)?(www\.|m\.)?facebook\.com\/)?[A-Za-z0-9.\-_/?=]{3,}$/ },
+  { id: "telegram", icon: "fa-solid fa-paper-plane", prefix: "t.me/", placeholder: "nom_du_canal", pattern: /^((https?:\/\/)?t\.me\/|@)?[A-Za-z0-9_]{5,32}$/ },
+  { id: "rss", icon: "fa-solid fa-rss", prefix: "", placeholder: "https://site.td/feed.xml", pattern: /^https?:\/\/[^\s/$.?#].[^\s]*$/i },
 ];
 
 const UPCOMING = [
@@ -241,7 +242,10 @@ export default function LierSourcePage() {
                           }`}
                         >
                           {active && <i className="fa-solid fa-circle-check absolute right-2.5 top-2.5 text-gray-900" aria-hidden="true" />}
-                          <span className={`flex h-12 w-12 items-center justify-center rounded-lg text-lg shadow-sm transition duration-300 group-hover:scale-110 ${c.tile}`}>
+                          <span
+                            className="flex h-12 w-12 items-center justify-center rounded-lg text-lg shadow-sm transition duration-300 group-hover:scale-110"
+                            style={brandStyle(c.id).style}
+                          >
                             <i className={c.icon} aria-hidden="true" />
                           </span>
                           {t(`sourceLink.channels.${c.id}`)}
@@ -281,7 +285,7 @@ export default function LierSourcePage() {
                           errors.identifier ? fieldError : ""
                         }`}
                       >
-                        <span className={`ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm ${channel.tile}`}>
+                        <span className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm" style={brandStyle(channel.id).style}>
                           <i className={channel.icon} aria-hidden="true" />
                         </span>
                         {channel.prefix && <span className="pl-3 text-sm text-gray-400">{channel.prefix}</span>}
@@ -461,7 +465,7 @@ export default function LierSourcePage() {
                 <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("sourceLink.preview", "Aperçu dans les sources")}</p>
                 <div className="mt-4 rounded-xl bg-gray-50 p-5 ring-1 ring-gray-100">
                   <div className="flex items-start justify-between">
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-lg text-lg shadow-sm ${channel.tile}`}>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-lg text-lg shadow-sm" style={brandStyle(channel.id).style}>
                       <i className={channel.icon} aria-hidden="true" />
                     </span>
                     <span

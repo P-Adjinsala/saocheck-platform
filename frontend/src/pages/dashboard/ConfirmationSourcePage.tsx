@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { brandStyle } from "./monitoring/platforms";
 import AppShell from "../../components/layout/AppShell";
 import { useLanguage } from "../../context/LanguageContext";
 import SuccessScene, { rise } from "../../components/dashboard/SuccessScene";
@@ -21,11 +22,11 @@ interface SourceState {
   test?: SourceTestResult | null;
 }
 
-const CHANNELS: Record<Channel, { icon: string; tile: string; label: string; prefix: string }> = {
-  twitter: { icon: "fa-brands fa-x-twitter", tile: "bg-gray-900 text-white", label: "X (Twitter)", prefix: "@" },
-  facebook: { icon: "fa-brands fa-facebook-f", tile: "bg-red-950 text-white", label: "Facebook", prefix: "facebook.com/" },
-  telegram: { icon: "fa-brands fa-telegram", tile: "bg-red-400 text-white", label: "Telegram", prefix: "t.me/" },
-  rss: { icon: "fa-solid fa-rss", tile: "bg-gray-400 text-white", label: "RSS", prefix: "" },
+const CHANNELS: Record<Channel, { icon: string; label: string; prefix: string }> = {
+  twitter: { icon: "fa-brands fa-x-twitter", label: "X (Twitter)", prefix: "@" },
+  facebook: { icon: "fa-brands fa-facebook-f", label: "Facebook", prefix: "facebook.com/" },
+  telegram: { icon: "fa-solid fa-paper-plane", label: "Telegram", prefix: "t.me/" },
+  rss: { icon: "fa-solid fa-rss", label: "RSS", prefix: "" },
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -70,6 +71,8 @@ export default function ConfirmationSourcePage() {
   const sourceName = state.name?.trim();
   const channel: Channel = state.channel && CHANNELS[state.channel] ? state.channel : "rss";
   const meta = CHANNELS[channel];
+  // Couleurs d'origine de la plateforme (Facebook bleu, X noir, Telegram, RSS orange).
+  const brand = brandStyle(channel).style;
   const category = state.category && CATEGORY_ICONS[state.category] ? state.category : undefined;
   const frequency = state.frequency && FREQUENCY_ICONS[state.frequency] ? state.frequency : "hourly";
   const region = state.region ?? "national";
@@ -123,7 +126,7 @@ export default function ConfirmationSourcePage() {
             message={message}
           >
             <div className="inline-flex max-w-full items-center gap-3 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 text-sm ring-1 ring-white/25 backdrop-blur-sm">
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${meta.tile} ring-2 ring-white/30`}>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-2 ring-white/30" style={brand}>
                 <i className={meta.icon} aria-hidden="true" />
               </span>
               <span className="truncate font-bold">{sourceName || meta.label}</span>
@@ -142,13 +145,13 @@ export default function ConfirmationSourcePage() {
             </div>
             <div className="mt-6 flex items-center">
               {[
-                { icon: meta.icon, tile: meta.tile, label: meta.label },
-                { icon: "fa-solid fa-microchip", tile: "bg-gradient-to-br from-gray-900 via-red-950 to-brand-red text-white", label: "SaoCheck IA" },
-                { icon: "fa-solid fa-satellite-dish", tile: "bg-brand-light text-brand-red", label: tr("sourceConfirmation.monitoring", "Veille") },
+                { icon: meta.icon, tile: "", style: brand, label: meta.label },
+                { icon: "fa-solid fa-microchip", tile: "bg-gradient-to-br from-gray-900 via-red-950 to-brand-red text-white", style: undefined, label: "SaoCheck IA" },
+                { icon: "fa-solid fa-satellite-dish", tile: "bg-brand-light text-brand-red", style: undefined, label: tr("sourceConfirmation.monitoring", "Veille") },
               ].map((node, i, all) => (
                 <div key={node.label} className={`flex items-center ${i < all.length - 1 ? "flex-1" : ""}`}>
                   <div className="flex w-[4.5rem] shrink-0 flex-col items-center gap-2 text-center sm:w-24">
-                    <span className={`sc-float flex h-14 w-14 items-center justify-center rounded-lg text-xl shadow-lg ${node.tile}`} style={{ animationDelay: `${i * 0.5}s` }}>
+                    <span className={`sc-float flex h-14 w-14 items-center justify-center rounded-lg text-xl shadow-lg ${node.tile}`} style={{ ...node.style, animationDelay: `${i * 0.5}s` }}>
                       <i className={node.icon} aria-hidden="true" />
                     </span>
                     <span className="text-[0.6875rem] font-bold leading-tight text-gray-700">{node.label}</span>
@@ -179,7 +182,7 @@ export default function ConfirmationSourcePage() {
             <section className="sc-rise flex flex-col rounded-xl bg-white p-6 ring-1 ring-gray-200" style={rise(1.15)}>
               <p className="text-[0.625rem] font-bold uppercase tracking-widest text-gray-400">{tr("sourceConfirmation.recap", "Fiche de la source")}</p>
               <div className="mt-4 flex items-center gap-4">
-                <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-xl ${meta.tile}`}>
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg text-xl" style={brand}>
                   <i className={meta.icon} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
