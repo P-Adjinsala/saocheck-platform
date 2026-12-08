@@ -1,4 +1,4 @@
-import { partners } from "../../../data/partners";
+import { partners, type Partner } from "../../../data/partners";
 import { useTr } from "../../editor/useTr";
 import { Reveal } from "../motion";
 
@@ -16,16 +16,28 @@ export default function PartnersSection() {
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-8">
           {partners.map((partner, index) => (
             <Reveal as="li" key={partner.name} delay={index * 80}>
-              <img
-                alt={partner.name}
-                className="h-12 w-auto object-contain grayscale transition duration-300 hover:grayscale-0"
-                loading="lazy"
-                src={partner.logo}
-              />
+              {partner.url ? (
+                <a href={partner.url} target="_blank" rel="noopener noreferrer" title={partner.name} className="block">
+                  <PartnerLogo partner={partner} />
+                </a>
+              ) : (
+                <PartnerLogo partner={partner} />
+              )}
             </Reveal>
           ))}
         </ul>
       </div>
     </section>
+  );
+}
+
+function PartnerLogo({ partner }: { partner: Partner }) {
+  return (
+    <img
+      alt={partner.name}
+      className="h-12 w-auto object-contain grayscale transition duration-300 hover:grayscale-0"
+      loading="lazy"
+      src={partner.logo}
+    />
   );
 }

@@ -1,5 +1,17 @@
-export type Partner = { name: string; logo: string };
+import wenaklabsLogo from "../assets/partenaires/wenaklabs.png";
+import oifLogo from "../assets/partenaires/oif.png";
+import odilLogo from "../assets/partenaires/odil.png";
 
-// TODO CMS : renseigner uniquement les partenaires validés sur contrats ou communications officielles
-// (cahier, sections 26.2 et 55). La section ne s'affiche que si la liste n'est pas vide.
-export const partners: Partner[] = [];
+/**
+ * Partenaires affichés sur l'accueil (section « Partenaires ») et sur la page À propos > Partenaires.
+ * N'ajouter que des partenaires validés (contrats ou communications officielles).
+ * Logos : PNG à fond transparent dans assets/partenaires, environ 160 px de haut.
+ * url : site du partenaire, à renseigner plus tard ; le logo devient alors un lien.
+ */
+export type Partner = { name: string; logo: string; url?: string };
+
+export const partners: Partner[] = [
+  { name: "WenakLabs", logo: wenaklabsLogo },
+  { name: "Organisation internationale de la Francophonie (OIF)", logo: oifLogo },
+  { name: "ODIL", logo: odilLogo },
+];

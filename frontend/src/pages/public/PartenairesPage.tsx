@@ -29,14 +29,27 @@ export default function PartenairesPage() {
           <ul className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {partners.map((partner, index) => (
               <Reveal as="li" key={partner.name} delay={(index % 4) * 80}>
-                <div className="group flex h-32 items-center justify-center rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl">
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    className="max-h-full w-auto object-contain opacity-70 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
-                    loading="lazy"
-                  />
-                </div>
+                {(() => {
+                  const box =
+                    "group flex h-32 items-center justify-center rounded-lg bg-gray-50 p-5 ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-xl";
+                  const logo = (
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      className="max-h-full w-auto object-contain opacity-70 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+                      loading="lazy"
+                    />
+                  );
+                  return partner.url ? (
+                    <a href={partner.url} target="_blank" rel="noopener noreferrer" title={partner.name} className={box}>
+                      {logo}
+                    </a>
+                  ) : (
+                    <div className={box} title={partner.name}>
+                      {logo}
+                    </div>
+                  );
+                })()}
               </Reveal>
             ))}
           </ul>
