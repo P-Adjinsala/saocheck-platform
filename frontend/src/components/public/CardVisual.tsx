@@ -4,9 +4,9 @@ import VerdictStamp from "./VerdictStamp";
 /* ================================================================== */
 /* Image d'une carte de vérification                                   */
 /* ------------------------------------------------------------------ */
-/* Affiche l'image de l'article ou, à défaut, un visuel gris sobre     */
-/* (tampon du verdict, ou icône de la thématique et nom du site) au    */
-/* lieu d'un cadre vide.                                               */
+/* Affiche l'image de l'article, avec le tampon du verdict posé en     */
+/* haut à droite, ou, à défaut, un visuel gris sobre (tampon du        */
+/* verdict, ou icône de la thématique et nom du site).                 */
 /* Le parent fixe la taille (aspect-*, h-*, w-*) et l'arrondi.          */
 /* ================================================================== */
 
@@ -41,7 +41,7 @@ export default function CardVisual({
   alt?: string;
   lang?: string;
   thematique?: string;
-  /** Clé du verdict : sans image, le visuel affiche le tampon du verdict. */
+  /** Clé du verdict : son tampon s'affiche sur l'image, ou seul sans image. */
   verdict?: string;
   /** Petite vignette : icône seule, sans le nom du site. */
   compact?: boolean;
@@ -49,10 +49,23 @@ export default function CardVisual({
   imageClassName?: string;
 }) {
   const { verdictsByKey } = useEditorialVocabulary();
-  if (image) {
-    return <img src={image} alt={alt} lang={lang} loading="lazy" className={`h-full w-full object-cover ${imageClassName}`} />;
-  }
   const stamp = !compact && verdict ? verdictsByKey[verdict] : undefined;
+  if (image) {
+    return (
+      <span className="relative block h-full w-full overflow-hidden">
+        <img src={image} alt={alt} lang={lang} loading="lazy" className={`h-full w-full object-cover ${imageClassName}`} />
+        {/* Le tampon du verdict reste visible, posé sur l'image */}
+        {stamp && (
+          <VerdictStamp
+            verdict={stamp.key}
+            label={stamp.label}
+            title=""
+            className="pointer-events-none absolute right-3 top-3 h-[40%] max-h-32 w-auto drop-shadow-[0_6px_14px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105"
+          />
+        )}
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden="true"
