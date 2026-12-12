@@ -140,6 +140,8 @@ export default function ContentPageLayout({
   children,
   section = "howWeWork",
   related = "work",
+  image,
+  imagePosition = "center",
 }: {
   title: string;
   subtitle?: string;
@@ -149,6 +151,10 @@ export default function ContentPageLayout({
   section?: keyof PortalCommon["sections"];
   /** Liste de liens « Voir aussi ». */
   related?: keyof PortalCommon["related"];
+  /** Photo du bandeau titre : bandeau sombre plein cadre, titre en blanc. Sans photo, bandeau clair. */
+  image?: string;
+  /** Cadrage de la photo (CSS object-position), par défaut « center ». */
+  imagePosition?: string;
 }) {
   const { pathname } = useLocation();
   const common = usePortalCommon();
@@ -163,25 +169,67 @@ export default function ContentPageLayout({
       <main className="bg-gray-100 px-5 py-6 sm:py-10 lg:px-[2.375rem]">
         <div className="mx-auto w-full max-w-[100rem] rounded-xl bg-white p-5 shadow-xl sm:p-8 lg:p-12">
 
-          {/* Bandeau titre (identique aux rubriques À propos et Comment nous travaillons) */}
-          <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
-            <span
-              aria-hidden="true"
-              className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
-            />
-            <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
-            <span className="pt-rise relative inline-flex rounded-full bg-white px-4 py-1 text-xs font-semibold text-brand-red shadow-sm">
-              {sectionLabel}
-            </span>
-            <h1 className="pt-rise relative mx-auto mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600" style={{ animationDelay: ".15s" }}>
-                {subtitle}
-              </p>
-            )}
-          </header>
+          {image ? (
+            /* Bandeau titre avec photo : image plein cadre, voile sombre côté texte, titre en blanc */
+            <header className="relative isolate overflow-hidden rounded-xl bg-gray-900 px-6 py-16 sm:px-12 sm:py-24 lg:px-16 lg:py-28">
+              <img
+                src={image}
+                alt=""
+                aria-hidden="true"
+                className="pt-zoom-out absolute inset-0 -z-20 h-full w-full object-cover"
+                style={{ objectPosition: imagePosition }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-gradient-to-r from-gray-900/95 via-gray-900/75 to-gray-900/25 rtl:bg-gradient-to-l"
+              />
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-gradient-to-t from-gray-900/70 to-transparent" />
+              <span
+                aria-hidden="true"
+                className="pt-float-slow absolute -end-16 -top-16 -z-10 h-56 w-56 rounded-full border-[1.5rem] border-white/10"
+              />
+              <span aria-hidden="true" className="absolute -bottom-20 end-1/4 -z-10 hidden h-40 w-40 rounded-full border-[1.25rem] border-brand-red/40 sm:block" />
+
+              <div className="relative max-w-2xl text-start">
+                <span className="pt-rise inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/25 backdrop-blur-sm">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-red" />
+                  {sectionLabel}
+                </span>
+                <h1
+                  className="pt-rise mt-5 font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl"
+                  style={{ animationDelay: ".1s" }}
+                >
+                  {title}
+                </h1>
+                <span aria-hidden="true" className="pt-rise mt-6 block h-1 w-16 rounded-full bg-brand-red" style={{ animationDelay: ".2s" }} />
+                {subtitle && (
+                  <p className="pt-rise mt-6 max-w-xl text-base leading-7 text-white/80 sm:text-lg" style={{ animationDelay: ".25s" }}>
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+            </header>
+          ) : (
+            /* Bandeau titre clair (identique aux rubriques À propos et Comment nous travaillons) */
+            <header className="relative overflow-hidden rounded-xl bg-brand-light px-6 py-12 text-center sm:py-16">
+              <span
+                aria-hidden="true"
+                className="pt-float-slow absolute -left-10 -top-10 h-40 w-40 rounded-full border-[1.125rem] border-white/70"
+              />
+              <span aria-hidden="true" className="pt-float absolute -bottom-12 right-8 h-44 w-44 rounded-full bg-white/60" />
+              <span className="pt-rise relative inline-flex rounded-full bg-white px-4 py-1 text-xs font-semibold text-brand-red shadow-sm">
+                {sectionLabel}
+              </span>
+              <h1 className="pt-rise relative mx-auto mt-4 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="pt-rise relative mx-auto mt-4 max-w-2xl text-base leading-7 text-gray-600" style={{ animationDelay: ".15s" }}>
+                  {subtitle}
+                </p>
+              )}
+            </header>
+          )}
 
           <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <article className="max-w-3xl">

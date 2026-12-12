@@ -3,12 +3,13 @@ import ContentPageLayout, { ContentBlocks } from "../../components/public/Conten
 import { ROUTES } from "../../constants/editorial";
 import { presseContent } from "../../content/public/presse";
 import { useLocalized } from "../../i18n/localized";
+import presseImage from "../../assets/pages/presse-partenariats.webp";
 
 export default function PressePartenariatsPage() {
   const c = useLocalized(presseContent);
 
   return (
-    <ContentPageLayout title={c.title} section="contact" related="contact" intro={c.intro}>
+    <ContentPageLayout title={c.title} section="contact" related="contact" intro={c.intro} image={presseImage}>
       <ContentBlocks blocks={c.blocks} />
       <p className="mt-8 text-sm text-gray-600">
         {c.noteBefore}

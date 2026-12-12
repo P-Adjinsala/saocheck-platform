@@ -23,6 +23,7 @@ const KEYFRAMES = `
 @keyframes pt-scan { 0% { transform: translateY(-120%) } 100% { transform: translateY(220%) } }
 @keyframes pt-pulse-ring { 0% { transform: scale(.8); opacity: .6 } 100% { transform: scale(2.2); opacity: 0 } }
 @keyframes pt-progress { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes pt-zoom-out { from { transform: scale(1.08) } to { transform: none } }
 @keyframes pt-pop { 0% { opacity: 0; transform: scale(1.8) rotate(-8deg) } 60% { opacity: 1; transform: scale(.94) rotate(0) } 100% { opacity: 1; transform: none } }
 
 .pt-reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1) }
@@ -38,11 +39,12 @@ const KEYFRAMES = `
 .pt-scan { animation: pt-scan 2.8s ease-in-out infinite }
 .pt-pulse-ring { animation: pt-pulse-ring 2.2s ease-out infinite }
 .pt-pop { animation: pt-pop .6s .3s cubic-bezier(.2,.9,.3,1.2) both }
+.pt-zoom-out { animation: pt-zoom-out 1.8s cubic-bezier(.2,.8,.2,1) both }
 
 @media (prefers-reduced-motion: reduce) {
   .pt-reveal { transform: none !important; transition: opacity .6s ease-out !important }
   .pt-rise, .pt-drop, .pt-pop { animation-name: pt-fade !important }
-  .pt-slide-in, .pt-float, .pt-float-slow, .pt-shine::after, .pt-scan, .pt-pulse-ring { animation: none !important }
+  .pt-slide-in, .pt-float, .pt-float-slow, .pt-shine::after, .pt-scan, .pt-pulse-ring, .pt-zoom-out { animation: none !important }
 }
 `;
 
