@@ -220,12 +220,23 @@ export default function VerificationDetailPage() {
 
             {factCheck.image && (
               <figure lang={factCheck.lang} className="mt-8">
-                <img
-                  src={factCheck.image}
-                  alt={factCheck.imageAlt}
-                  lang={factCheck.lang}
-                  className="aspect-[16/9] w-full bg-gray-100 object-cover"
-                />
+                <div className="relative">
+                  <img
+                    src={factCheck.image}
+                    alt={factCheck.imageAlt}
+                    lang={factCheck.lang}
+                    className="aspect-[16/9] w-full bg-gray-100 object-cover"
+                  />
+                  {/* Tampon du verdict sur l'image de couverture (décoratif : le verdict est écrit plus bas) */}
+                  {verdict && (
+                    <VerdictStamp
+                      verdict={verdict.key}
+                      label={verdict.label}
+                      title=""
+                      className="pt-pop pointer-events-none absolute right-4 top-4 h-[30%] max-h-40 w-auto drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)] sm:right-6 sm:top-6"
+                    />
+                  )}
+                </div>
                 {(factCheck.imageCaption || factCheck.imageCredit) && (
                   <figcaption className="mt-2 text-xs leading-5 text-gray-500">
                     {factCheck.imageCaption}
