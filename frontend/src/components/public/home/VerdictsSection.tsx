@@ -56,7 +56,7 @@ export default function VerdictsSection() {
                       verdict={verdict.key}
                       label={verdict.label}
                       title=""
-                      className="h-20 w-20 text-white/70 transition duration-500 group-hover:-rotate-6 group-hover:scale-105 group-hover:text-white sm:h-24 sm:w-24"
+                      className="h-20 w-20 transition duration-500 group-hover:-rotate-6 group-hover:scale-105 sm:h-24 sm:w-24"
                     />
                     <span
                       aria-hidden="true"
