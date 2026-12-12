@@ -65,7 +65,7 @@ export default function CardVisual({
           verdict={stamp.key}
           label={stamp.label}
           title=""
-          className={`relative h-[62%] max-h-36 w-auto transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105 ${stamp.ink}`}
+          className="relative h-[62%] max-h-36 w-auto transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105"
         />
       ) : (
         <>

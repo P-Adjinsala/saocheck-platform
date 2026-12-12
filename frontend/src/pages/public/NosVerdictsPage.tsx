@@ -36,7 +36,7 @@ export default function NosVerdictsPage() {
                     verdict={verdict.key}
                     label={verdict.label}
                     title=""
-                    className={`relative h-24 w-24 shrink-0 transition duration-500 group-hover:-rotate-6 group-hover:scale-105 group-hover:text-white sm:h-36 sm:w-36 ${verdict.ink}`}
+                    className="relative h-24 w-24 shrink-0 transition duration-500 group-hover:-rotate-6 group-hover:scale-105 sm:h-36 sm:w-36"
                   />
 
                   <span className="relative w-full min-w-0 flex-1">

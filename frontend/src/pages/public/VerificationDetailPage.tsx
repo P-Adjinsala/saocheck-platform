@@ -255,7 +255,7 @@ export default function VerificationDetailPage() {
               <Link
                 to={ROUTES.verdicts}
                 title={c.understandVerdicts}
-                className={`pt-pop h-20 w-20 shrink-0 transition hover:-rotate-6 hover:scale-105 sm:h-24 sm:w-24 ${verdict.ink}`}
+                className="pt-pop h-20 w-20 shrink-0 transition hover:-rotate-6 hover:scale-105 sm:h-24 sm:w-24"
               >
                 <VerdictStamp verdict={verdict.key} label={verdict.label} className="h-full w-full" />
               </Link>
