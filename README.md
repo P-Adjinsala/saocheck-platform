@@ -14,7 +14,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![IA](https://img.shields.io/badge/IA-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#analyse-automatique)
-[![Tests](https://img.shields.io/badge/tests-115%20r%C3%A9ussis-3f8f5a?style=flat-square&labelColor=1f2937)](#qualité-et-tests)
+[![Tests](https://img.shields.io/badge/tests-122%20r%C3%A9ussis-3f8f5a?style=flat-square&labelColor=1f2937)](#qualité-et-tests)
 [![Langues](https://img.shields.io/badge/langues-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#fonctionnalités)
 [![Licence](https://img.shields.io/badge/licence-%C3%A0%20d%C3%A9finir-9ca3af?style=flat-square&labelColor=1f2937)](#licence)
 
@@ -33,11 +33,11 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 **Démo en ligne : [saocheck-demo.netlify.app](https://saocheck-demo.netlify.app)** (portail public ; le tableau de bord est réservé aux comptes de l'équipe).
 
 <p align="center">
-  <img src="docs/assets/stats.svg" alt="65 écrans, 108 opérations d'API, 26 tables, 115 tests automatisés, 450 claims de référence, 3 langues" width="100%">
+  <img src="docs/assets/stats.svg" alt="65 écrans, 110 opérations d'API, 27 tables, 122 tests automatisés, 450 claims de référence, 3 langues" width="100%">
 </p>
 
 > [!IMPORTANT]
-> **En ligne en version de démonstration** depuis novembre 2026 : site sur Netlify, API sur Render, base PostgreSQL sur Neon. La veille tourne toutes les heures : au 8 décembre 2026, **903 articles** collectés et **21 sources** suivies, dont **15 connectées** : 5 flux RSS de sites de presse et 10 des 16 pages Facebook de médias tchadiens (lues par flux RSS). Prochaines étapes : pilote avec la rédaction, autres réseaux sociaux, enrichissement des données d'entraînement.
+> **En ligne en version de démonstration** depuis novembre 2026 : site sur Netlify, API sur Render, base PostgreSQL sur Neon. La veille tourne toutes les heures : au 14 décembre 2026, **1 683 contenus** collectés en 30 jours et **21 sources** suivies, dont **15 connectées** : 5 flux RSS de sites de presse et 10 des 16 pages Facebook de médias tchadiens (lues par flux RSS). Prochaines étapes : pilote avec la rédaction, autres réseaux sociaux, enrichissement des données d'entraînement.
 
 ---
 
@@ -55,23 +55,27 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 </table>
 
 <details>
-<summary><b>Autres écrans</b> (sources, cours EMI, vérifications publiques, publications, configuration IA)</summary>
+<summary><b>Autres écrans</b> (sources, cours EMI et attestation, vérifications publiques, publications, configuration IA)</summary>
 <br>
 <table>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/portail-verifications.jpg" alt="Liste des vérifications publiques"><br><sub><b>Vérifications</b> · recherche et filtres par verdict, thématique, date</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="Gestion des publications"><br><sub><b>Publications</b> · circuit éditorial et relecture</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="Gestion des publications"><br><sub><b>Publications</b> · brouillon ou publication directe, 4 types de contenus</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/sources.jpg" alt="Sources de veille aux couleurs des plateformes"><br><sub><b>Sources</b> · presse (RSS) et pages Facebook lues par flux RSS</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="Espace d'éducation aux médias"><br><sub><b>Éducation aux médias</b> · cours en modules</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="Espace d'éducation aux médias"><br><sub><b>Éducation aux médias</b> · 8 parcours de formation</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/cours-emi.jpg" alt="Présentation d'un parcours de formation EMI"><br><sub><b>Cours EMI</b> · fiche pédagogique, objectifs, programme, quiz noté</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/attestation.jpg" alt="Attestation de fin de formation en PDF"><br><sub><b>Attestation</b> · PDF généré dans le navigateur après le quiz</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/administration-ia.jpg" alt="Configuration de l'IA dans l'administration"><br><sub><b>Administration</b> · état des modèles et réglages de l'IA</sub></td>
     <td width="50%"></td>
   </tr>
 </table>
-<sub>Captures du 8 décembre 2026 sur une base locale de démonstration : articles publiés de SaoCheck, base de référence de 450 claims, signaux et chiffres de démonstration, analyse en mode « comparaison lexicale » (sans téléchargement de CamemBERT).</sub>
+<sub>Tableau de bord : capture de la démo en ligne du 14 décembre 2026. Publications, éducation aux médias, cours et attestation : captures du 14 décembre 2026 ; autres écrans : 8 décembre 2026. Captures locales sur une base de démonstration : articles publiés de SaoCheck, base de référence de 450 claims, signaux et chiffres de démonstration, analyse en mode « comparaison lexicale » (sans téléchargement de CamemBERT).</sub>
 </details>
 
 ---
@@ -88,8 +92,8 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 | **Veille** | Signaux, niveaux de risque, mots-clés surveillés, export CSV, répartition par plateforme, badge « Déjà vérifié ? » | ✅ |
 | **Collecte automatique** | Flux RSS de la presse en ligne et pages Facebook lues par flux RSS (rss.app), toutes les heures | ✅ |
 | **Investigations** | Analyse de texte, lien, audio, document ou réseau de comptes ; historique des analyses | ✅ |
-| **Circuit éditorial** | Brouillon → édition → rédaction en chef → publication ; renvois avec note, retrait, journal des corrections | ✅ |
-| **Publications** | Éditeur simplifié pour vérifications, articles, rapports et cours : images, tableaux, graphiques, vidéos, image à la une | ✅ |
+| **Circuit éditorial** | Brouillon → publication directe par la personne qui rédige (sans chaîne de validation) ; bouton « Publier » actif seulement quand le contenu est complet ; retrait avec note, journal des corrections | ✅ |
+| **Publications** | Choix du type à la création (vérification en texte libre, article, cours EMI, rapport) ; images, tableaux, graphiques, vidéos, image à la une ; documents PDF et Word téléchargeables pour les rapports et les cours | ✅ |
 | **Boîte de réception** | Traitement des messages du public, conversion d'une soumission en signal | ✅ |
 | **Sources** | Liaison des comptes de veille, flux RSS associé à une page Facebook, test de connexion, collecte à la demande, jetons chiffrés | ✅ |
 | **Paramètres** | Profil, photo, langue, notifications, mot de passe | ✅ |
@@ -121,7 +125,7 @@ flowchart TB
     PORTAL -- "REST /api/v1" --> API
     DASH -- "REST /api/v1 · JWT" --> API
 
-    API["API FastAPI · 108 opérations<br/>comptes et rôles · veille et collecte · investigations<br/>circuit éditorial · formulaires publics"]
+    API["API FastAPI · 110 opérations<br/>comptes et rôles · veille et collecte · investigations<br/>circuit éditorial · formulaires publics"]
 
     subgraph IA["Moteur d'analyse"]
         direction LR
@@ -130,7 +134,7 @@ flowchart TB
     end
 
     API -- "analyse d'une affirmation" --> ENC
-    API --> DB[("PostgreSQL · 26 tables")]
+    API --> DB[("PostgreSQL · 27 tables")]
     API --> FILES[("Fichiers envoyés")]
     IDX -. "vecteurs" .-> DB
 
@@ -216,20 +220,15 @@ D'où le choix de trois briques, et d'un verdict suggéré qui ne s'active qu'un
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryBorderColor': '#9ca3af', 'primaryTextColor': '#1f2937', 'lineColor': '#6b7280'}}}%%
 stateDiagram-v2
     direction LR
-    [*] --> Brouillon
-    Brouillon --> Édition : envoi (fact-checker)
-    Édition --> Brouillon : renvoi avec note
-    Édition --> RédactionEnChef : transmission (éditeur)
-    RédactionEnChef --> Édition : renvoi avec note
-    RédactionEnChef --> Publié : publication (rédacteur en chef)
+    [*] --> Brouillon : nouvelle publication (choix du type)
+    Brouillon --> Brouillon : enregistrement
+    Brouillon --> Publié : publication directe (contenu complet)
     Publié --> Retiré : retrait avec note
     Retiré --> Publié : remise en ligne
     Publié --> Publié : correction publique
-
-    RédactionEnChef : Rédaction en chef
 ```
 
-Chaque transition est vérifiée par l'API selon le rôle, journalisée, et une modification d'article publié exige une note de correction visible sur le portail.
+Pas de chaîne de validation : la personne qui rédige enregistre un brouillon ou publie directement. Le bouton « Publier » reste gris et inactif tant que les éléments obligatoires manquent. L'auteur, un éditeur, le rédacteur en chef ou un administrateur peut reprendre, publier, corriger ou retirer une publication ; l'API le vérifie et journalise chaque action. Une modification d'article publié exige toujours une note de correction visible sur le portail.
 
 ---
 
@@ -280,7 +279,7 @@ erDiagram
 ```
 
 <details>
-<summary><b>Les 26 tables</b></summary>
+<summary><b>Les 27 tables</b></summary>
 <br>
 
 | Domaine | Tables |
@@ -288,13 +287,13 @@ erDiagram
 | Comptes | `users`, `password_tokens` |
 | Veille | `sources`, `source_events`, `contents`, `claims`, `alerts`, `watch_keywords` |
 | Investigations | `investigations`, `investigation_files`, `evidence` |
-| Éditorial | `fact_checks`, `fact_check_events`, `fact_check_corrections`, `publications` |
+| Éditorial | `fact_checks`, `fact_check_events`, `fact_check_corrections`, `publications`, `publication_backups` |
 | Public | `public_submissions`, `submission_files`, `error_reports`, `topic_suggestions`, `contact_messages`, `newsletter_subscribers` |
 | Analyse IA | `ai_analyses`, `ai_embeddings`, `reference_claims` |
 | Fichiers | `stored_files` (fichiers envoyés rangés dans la base) |
 | Réglages | `app_settings` |
 
-Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial_fact_checks` → `0004_dashboard` → `0005_ai` → `0006_stored_files` → `0007_emi_cours` → `0008_pages_facebook` → `0009_source_feed_url`, chacune reprenant les données existantes.
+Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial_fact_checks` → `0004_dashboard` → `0005_ai` → `0006_stored_files` → `0007_emi_cours` → `0008_pages_facebook` → `0009_source_feed_url` → `0010_publication_directe` → `0011_parcours_emi`, chacune reprenant les données existantes.
 </details>
 
 ---
@@ -443,8 +442,8 @@ La liste complète et commentée est dans `backend/.env.example`.
 | Investigations | `GET/POST /investigations`, `POST /investigations/analyses`, `GET/PATCH /investigations/{id}` |
 | Analyse IA | `GET /ai/status`, `POST /ai/similar`, `POST /ai/knowledge`, `GET/POST /ai/claims/{id}/analysis`, `POST /ai/reindex`, `POST /ai/analyze-pending` |
 | Fact-checks | `GET/POST /fact-checks`, `GET/PATCH/DELETE /fact-checks/{id}`, `POST /fact-checks/{id}/transitions` |
-| Publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status`, `POST /media/images` |
-| Portail | `GET /public/fact-checks`, `GET /public/fact-checks/{slug}`, `GET /public/fact-checks/verdict-counts`, `GET /public/corrections`, `GET /public/redirects`, `GET /public/publications`, `GET /public/publications/{slug}`, `GET /public/media/{fichier}`, `GET /public/dashboard/*` (observatoire) |
+| Publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status`, `POST /media/images`, `POST /media/documents` |
+| Portail | `GET /public/fact-checks`, `GET /public/fact-checks/{slug}`, `GET /public/fact-checks/verdict-counts`, `GET /public/corrections`, `GET /public/redirects`, `GET /public/publications`, `GET /public/publications/{slug}`, `GET /public/media/{fichier}`, `GET /public/documents/{fichier}`, `GET /public/dashboard/*` (observatoire) |
 | Formulaires publics | `POST /public/contact`, `/public/error-reports`, `/public/topic-suggestions`, `/public/newsletter`, `/public/submissions` |
 | Réception | `GET /inbox/{type}`, `GET/PATCH /inbox/{type}/{id}`, `POST /inbox/submissions/{id}/claim` |
 | Tableau de bord | `GET /dashboard/stats`, `GET /dashboard/overview`, `GET /dashboard/monitoring` |
@@ -459,7 +458,7 @@ Le détail est dans `backend/README.md` et dans la documentation interactive `/d
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 115 tests sur une base PostgreSQL dédiée (saocheck_test)
+pytest                     # 122 tests sur une base PostgreSQL dédiée (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
@@ -499,11 +498,11 @@ saocheck-platform/
 │   │   ├── models/ schemas/ services/
 │   │   ├── data/            # cours EMI : sources Markdown (emi_parcours/) et JSON importé par les migrations
 │   │   └── main.py
-│   ├── alembic/versions/    # 0001 → 0009
+│   ├── alembic/versions/    # 0001 → 0011
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
 │   │                        # train_ai_models, sandbox_ingest
 │   ├── saocheck-sandbox/    # vérification de l'accès à la Sandbox IA de Code for Africa
-│   ├── tests/               # 19 fichiers, 115 tests
+│   ├── tests/               # 19 fichiers, 122 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures et captures de ce README (figures en anglais et en arabe : docs/assets/en, docs/assets/ar)
@@ -523,6 +522,7 @@ timeline
         Plateforme : Portail public relié à l'API : Tableau de bord et circuit éditorial : Comptes, rôles, paramètres
         Analyse IA : Base de 450 claims : Vérifications similaires CamemBERT : Type et thématique
         Mise en ligne : Démo Netlify, Render, Neon : Veille horaire presse et Facebook : Cours EMI
+        Éducation aux médias : 8 parcours de formation : Quiz noté et attestation : Publication directe
     section En cours
         Ouverture : Demo Day Code for Africa : Code en open source
     section Prochaines étapes

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="190" viewBox="0 0 1280 190" role="img" aria-labelledby="title desc">
   <title id="title">‫SaoCheck AI بالأرقام‬</title>
-  <desc id="desc">‫65 شاشة، 108 عمليات API، 26 جدولًا، 115 اختبارًا آليًا، 450 ادعاءً مرجعيًا، 3 لغات.‬</desc>
+  <desc id="desc">‫65 شاشة، 110 عمليات API، 27 جدولًا، 122 اختبارًا آليًا، 450 ادعاءً مرجعيًا، 3 لغات.‬</desc>
   <defs>
     <style>
       text { font-family: 'Noto Sans Arabic', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
@@ -22,19 +22,19 @@
     <text x="48" y="152" font-size="13" fill="#6b7280">‫28 للبوابة · 37 للفريق‬</text>
   </g>
   <g class="tile t2">
-    <text x="258" y="82" font-size="46" font-weight="800" fill="#1f2937">108</text>
+    <text x="258" y="82" font-size="46" font-weight="800" fill="#1f2937">110</text>
     <line x1="258" y1="102" x2="378" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="258" y="130" font-size="15" font-weight="700" fill="#374151">‫عملية API‬</text>
-    <text x="258" y="152" font-size="13" fill="#6b7280">‫FastAPI · 81 مسارًا‬</text>
+    <text x="258" y="152" font-size="13" fill="#6b7280">‫FastAPI · 83 مسارًا‬</text>
   </g>
   <g class="tile t3">
-    <text x="468" y="82" font-size="46" font-weight="800" fill="#1f2937">26</text>
+    <text x="468" y="82" font-size="46" font-weight="800" fill="#1f2937">27</text>
     <line x1="468" y1="102" x2="588" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="468" y="130" font-size="15" font-weight="700" fill="#374151">‫جدول PostgreSQL‬</text>
-    <text x="468" y="152" font-size="13" fill="#6b7280">‫9 ترحيلات Alembic‬</text>
+    <text x="468" y="152" font-size="13" fill="#6b7280">‫11 ترحيلًا Alembic‬</text>
   </g>
   <g class="tile t4">
-    <text x="678" y="82" font-size="46" font-weight="800" fill="#1f2937">115</text>
+    <text x="678" y="82" font-size="46" font-weight="800" fill="#1f2937">122</text>
     <line x1="678" y1="102" x2="798" y2="102" stroke="#af101a" stroke-width="3" class="line"/>
     <text x="678" y="130" font-size="15" font-weight="700" fill="#374151">‫اختبارًا آليًا‬</text>
     <text x="678" y="152" font-size="13" fill="#6b7280">‫pytest · قاعدة بيانات حقيقية‬</text>
