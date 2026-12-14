@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.html import html_to_text
 from app.models.fact_check import FactCheck
 from app.models.user import User
 
@@ -96,18 +97,24 @@ def find_transition(user: User, fact_check: FactCheck, action: str) -> Transitio
     return None
 
 
+# Intertitres seuls (plan type inséré mais pas encore rédigé) : ils ne comptent pas comme du texte.
+HEADINGS = re.compile(r"<h[1-6][^>]*>.*?</h[1-6]>", re.IGNORECASE | re.DOTALL)
+
+
 def missing_for_publication(fact_check: FactCheck) -> list[str]:
-    """Éléments obligatoires d'une fiche de fact-check (section 12) encore absents."""
+    """Éléments obligatoires d'une fiche de fact-check encore absents.
+
+    Le texte de l'article est libre : un seul texte (champ « context »), que la rédaction
+    organise elle-même (ce qui circule, contexte, démarche, conclusion). L'affirmation
+    courte, la démarche étape par étape et la conclusion séparée restent facultatives.
+    """
     required = {
         "verdict": fact_check.verdict,
         "thematique": fact_check.thematique,
         "title": fact_check.title,
         "excerpt": fact_check.excerpt,
-        "claim_statement": fact_check.claim_statement,
-        "context": fact_check.context,
-        "process": fact_check.process,
+        "context": html_to_text(HEADINGS.sub(" ", fact_check.context or "")).strip(),
         "sources": fact_check.sources,
-        "conclusion": fact_check.conclusion,
         "author": fact_check.author_id or (fact_check.credits or {}).get("verifiedBy"),
     }
     missing = [name for name, value in required.items() if not value]
@@ -183,14 +190,14 @@ def to_public(db: Session, fact_check: FactCheck) -> dict:
         "seo_title": fact_check.seo_title,
         "meta_description": fact_check.meta_description,
         "keywords": fact_check.keywords,
-        "claim": fact_check.claim_statement,
+        "claim": fact_check.claim_statement or "",
         "context": fact_check.context,
         "process": fact_check.process,
         "evidence": fact_check.evidence,
         "sources": fact_check.sources,
         "original_post": fact_check.original_post,
         "contact": fact_check.contact,
-        "conclusion": fact_check.conclusion,
+        "conclusion": fact_check.conclusion or "",
         "image_caption": fact_check.image_caption,
         "image_credit": fact_check.image_credit,
         "verified_by": _name(fact_check.author, fact_check.credits, "verifiedBy"),

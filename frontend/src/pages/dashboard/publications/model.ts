@@ -65,9 +65,12 @@ export interface Publication {
 
   /* Vérification */
   verdict: string;
+  /** Affirmation vérifiée, courte et facultative : recherche « Déjà vérifié ? » et données pour Google. */
   claim: string; // HTML
   originalPost: OriginalPost;
+  /** Texte de la vérification (modèle libre) : un seul texte, organisé par la rédaction. */
   context: string; // HTML
+  /** Anciennes parties imposées (démarche, conclusion) : regroupées dans le texte à l'ouverture. */
   process: string[];
   evidence: Evidence[];
   contact: { enabled: boolean; party: string; contactedAt: string; response: string };
@@ -147,7 +150,7 @@ export function createPublication(type: PubType, author = ""): Publication {
     claim: "",
     originalPost: { platform: "", url: "", author: "", publishedAt: "", archiveUrl: "", archivedAt: "", deleted: false },
     context: "",
-    process: [""],
+    process: [],
     evidence: [],
     contact: { enabled: false, party: "", contactedAt: "", response: "" },
     sources: [],
@@ -202,6 +205,8 @@ type Tr = (key: string, fallback: string) => string;
 
 export function checklist(pub: Publication, tr: Tr): Check[] {
   const filled = (html: string) => htmlToText(html).length > 0;
+  // Texte libre : les intertitres seuls (plan type inséré, pas encore rédigé) ne suffisent pas.
+  const written = (html: string) => htmlToText(html.replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, " ")).trim().length > 0;
   const kind = kindOf(pub.type);
   const imageOk = !pub.image.url || pub.image.alt.trim().length > 0;
 
@@ -214,11 +219,9 @@ export function checklist(pub: Publication, tr: Tr): Check[] {
     return [
       ...common,
       { key: "verdict", label: tr("editor.check.verdict", "Verdict choisi"), ok: Boolean(pub.verdict), section: "verdict" },
-      { key: "claim", label: tr("editor.check.claim", "Affirmation vérifiée"), ok: filled(pub.claim), section: "affirmation" },
-      { key: "context", label: tr("editor.check.context", "Contexte"), ok: filled(pub.context), section: "contexte" },
-      { key: "process", label: tr("editor.check.process", "Démarche de vérification"), ok: pub.process.some((s) => s.trim()), section: "demarche" },
+      // Modèle libre : un seul texte, organisé par la rédaction (ce qui circule, contexte, démarche, conclusion).
+      { key: "text", label: tr("editor.check.text", "Texte de la vérification"), ok: written(pub.context), section: "contexte" },
       { key: "sources", label: tr("editor.check.sources", "Au moins une source"), ok: pub.sources.some((s) => s.label.trim()), section: "sources" },
-      { key: "conclusion", label: tr("editor.check.conclusion", "Conclusion"), ok: filled(pub.conclusion), section: "conclusion" },
       { key: "image", label: tr("editor.check.image", "Texte alternatif de l'image"), ok: imageOk, section: "image" },
       // L'éditeur et le rédacteur en chef sont enregistrés par le circuit éditorial ;
       // seul le nom du fact-checker est indispensable (compte de l'auteur ou nom saisi).

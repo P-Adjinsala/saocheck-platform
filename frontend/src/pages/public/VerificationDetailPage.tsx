@@ -15,7 +15,7 @@ import ReadingProgress from "../../components/public/ReadingProgress";
 import RichText from "../../components/public/RichText";
 import usePageTitle from "../../components/public/usePageTitle";
 import { useFactCheck, useRelatedFactChecks } from "../../services/factChecks";
-import { countWords } from "../../utils/html";
+import { countWords, htmlToText } from "../../utils/html";
 
 /** Intertitre de l'article, dans le fil du texte. */
 function Heading({ id, children }: { id: string; children: ReactNode }) {
@@ -89,6 +89,9 @@ export default function VerificationDetailPage() {
 
   // Données structurées ClaimReview (cahier, section 39), lues notamment par Google Fact Check Explorer.
   const post = factCheck.originalPost;
+  // Ancien modèle par parties (démarche étape par étape, conclusion séparée) ou texte libre :
+  // dans le texte libre, la rédaction organise elle-même l'article avec ses intertitres.
+  const structured = factCheck.process.length > 0 || htmlToText(factCheck.conclusion ?? "").trim().length > 0;
   const claimReview = {
     "@context": "https://schema.org",
     "@type": "ClaimReview",
@@ -97,7 +100,7 @@ export default function VerificationDetailPage() {
     datePublished: factCheck.publishedAt,
     ...(factCheck.updatedAt && { dateModified: factCheck.updatedAt }),
     ...(factCheck.image && { image: factCheck.image }),
-    claimReviewed: factCheck.claim,
+    claimReviewed: factCheck.claim || factCheck.title,
     itemReviewed: {
       "@type": "Claim",
       ...(post?.author && { author: { "@type": "Person", name: post.author } }),
@@ -130,8 +133,39 @@ export default function VerificationDetailPage() {
     : undefined;
   const showLanguageNotice = factCheck.lang !== language;
 
-  const words = countWords([factCheck.claim, factCheck.context, factCheck.conclusion, ...factCheck.process].join(" "));
+  const words = countWords([structured ? factCheck.claim : "", factCheck.context, factCheck.conclusion ?? "", ...factCheck.process].join(" "));
   const readingMinutes = Math.max(1, Math.round(words / 200));
+
+  // Ligne « publication d'origine » : plateforme, auteur, date, liens vers la publication et son archive.
+  const postLine = (className: string) =>
+    post && (
+      <p className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 ${className}`}>
+        <span className="font-medium text-gray-700">{post.platform}</span>
+        {post.author && <span>{post.author}</span>}
+        {post.publishedAt && <span>{formatDate(post.publishedAt)}</span>}
+        {post.deleted && <span className="font-medium text-amber-800">{c.postDeleted}</span>}
+        {post.url && !post.deleted && (
+          <a
+            href={post.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1 font-semibold text-gray-900 underline underline-offset-4 hover:text-brand-red"
+          >
+            {c.seePost} <ExternalIcon />
+          </a>
+        )}
+        {post.archiveUrl && (
+          <a
+            href={post.archiveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1 font-semibold text-gray-900 underline underline-offset-4 hover:text-brand-red"
+          >
+            {c.archive(post.archivedAt && formatDate(post.archivedAt))} <ExternalIcon />
+          </a>
+        )}
+      </p>
+    );
 
   const team = [
     { role: c.verifiedBy, name: factCheck.verifiedBy },
@@ -279,59 +313,52 @@ export default function VerificationDetailPage() {
 
             {/* Corps de l'article */}
             <div lang={factCheck.lang} className="mt-8 space-y-8 hyphens-auto text-justify text-[1.125rem] leading-8 text-gray-800">
-              {/* Ce qui est affirmé */}
-              <section>
-                <Heading id="affirmation">{c.claim}</Heading>
-                <blockquote className="mt-4 border-s-4 border-gray-900 ps-5 font-display text-xl font-medium leading-8 text-gray-900">
-                  {factCheck.claim}
-                </blockquote>
-                {post && (
-                  <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 ps-6 text-sm text-gray-500">
-                    <span className="font-medium text-gray-700">{post.platform}</span>
-                    {post.author && <span>{post.author}</span>}
-                    {post.publishedAt && <span>{formatDate(post.publishedAt)}</span>}
-                    {post.deleted && <span className="font-medium text-amber-800">{c.postDeleted}</span>}
-                    {post.url && !post.deleted && (
-                      <a
-                        href={post.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-1 font-semibold text-gray-900 underline underline-offset-4 hover:text-brand-red"
-                      >
-                        {c.seePost} <ExternalIcon />
-                      </a>
-                    )}
-                    {post.archiveUrl && (
-                      <a
-                        href={post.archiveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-1 font-semibold text-gray-900 underline underline-offset-4 hover:text-brand-red"
-                      >
-                        {c.archive(post.archivedAt && formatDate(post.archivedAt))} <ExternalIcon />
-                      </a>
-                    )}
+              {/* Texte libre : publication d'origine en tête, puis le texte tel que la rédaction l'a organisé */}
+              {!structured && (
+                <section>
+                  {postLine("mb-6")}
+                  <RichText html={factCheck.context} lang={factCheck.lang} className="text-[1.125rem] leading-8 text-gray-800" />
+                  <p className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+                    <span className={`inline-flex rounded-full px-4 py-1.5 font-bold ${verdict.className}`}>{c.verdictLabel(verdict.label)}</span>
+                    <Link to={ROUTES.verdicts} className="font-semibold text-gray-700 underline underline-offset-4 hover:text-brand-red">
+                      {c.understandVerdicts}
+                    </Link>
                   </p>
-                )}
-              </section>
+                </section>
+              )}
+
+              {/* Ancien modèle par parties : ce qui est affirmé */}
+              {structured && (
+                <section>
+                  <Heading id="affirmation">{c.claim}</Heading>
+                  <blockquote className="mt-4 border-s-4 border-gray-900 ps-5 font-display text-xl font-medium leading-8 text-gray-900">
+                    {factCheck.claim}
+                  </blockquote>
+                  {postLine("mt-3 ps-6")}
+                </section>
+              )}
 
               {/* Contexte */}
-              <section>
-                <Heading id="contexte">{c.context}</Heading>
-                <RichText html={factCheck.context} lang={factCheck.lang} className="mt-4 text-[1.125rem] leading-8 text-gray-800" />
-              </section>
+              {structured && (
+                <section>
+                  <Heading id="contexte">{c.context}</Heading>
+                  <RichText html={factCheck.context} lang={factCheck.lang} className="mt-4 text-[1.125rem] leading-8 text-gray-800" />
+                </section>
+              )}
 
               {/* Démarche de vérification */}
-              <section>
-                <Heading id="verification">{c.howWeChecked}</Heading>
-                <ol className="mt-4 list-decimal space-y-3 ps-6 marker:font-bold marker:text-gray-400">
-                  {factCheck.process.map((step) => (
-                    <li key={step} className="ps-2">
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-              </section>
+              {factCheck.process.length > 0 && (
+                <section>
+                  <Heading id="verification">{c.howWeChecked}</Heading>
+                  <ol className="mt-4 list-decimal space-y-3 ps-6 marker:font-bold marker:text-gray-400">
+                    {factCheck.process.map((step) => (
+                      <li key={step} className="ps-2">
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
 
               {/* Preuves : images dans le fil du texte */}
               {factCheck.evidence && factCheck.evidence.length > 0 && (
@@ -367,17 +394,19 @@ export default function VerificationDetailPage() {
                 </section>
               )}
 
-              {/* Conclusion */}
-              <section>
-                <Heading id="conclusion">{c.conclusion}</Heading>
-                <RichText html={factCheck.conclusion} lang={factCheck.lang} className="mt-4 text-[1.125rem] leading-8 text-gray-800" />
-                <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
-                  <span className={`inline-flex rounded-full px-4 py-1.5 font-bold ${verdict.className}`}>{c.verdictLabel(verdict.label)}</span>
-                  <Link to={ROUTES.verdicts} className="font-semibold text-gray-700 underline underline-offset-4 hover:text-brand-red">
-                    {c.understandVerdicts}
-                  </Link>
-                </p>
-              </section>
+              {/* Conclusion (ancien modèle par parties) */}
+              {structured && (
+                <section>
+                  <Heading id="conclusion">{c.conclusion}</Heading>
+                  <RichText html={factCheck.conclusion} lang={factCheck.lang} className="mt-4 text-[1.125rem] leading-8 text-gray-800" />
+                  <p className="mt-5 flex flex-wrap items-center gap-3 text-sm">
+                    <span className={`inline-flex rounded-full px-4 py-1.5 font-bold ${verdict.className}`}>{c.verdictLabel(verdict.label)}</span>
+                    <Link to={ROUTES.verdicts} className="font-semibold text-gray-700 underline underline-offset-4 hover:text-brand-red">
+                      {c.understandVerdicts}
+                    </Link>
+                  </p>
+                </section>
+              )}
 
               {/* Sources utilisées : liste numérotée, en fin d'article */}
               <section>

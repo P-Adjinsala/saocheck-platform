@@ -7,6 +7,7 @@ import { MEDIA_TONE } from "../../../components/public/mediaTone";
 import PortalIcon from "../../../components/ui/PortalIcon";
 import { MEDIA_CATEGORIES, MEDIA_CATEGORY_LABELS } from "../../../data/mediaResources";
 import { useLocalized } from "../../../i18n/localized";
+import { htmlToText } from "../../../utils/html";
 import type { SourceType } from "../../../types/factCheck";
 import { needsChangeNote } from "./apiMapping";
 import { MEDIA_ICONS, TYPE_ORDER, checklist, emptyBlock, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
@@ -16,7 +17,7 @@ import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 /*
  * Éditeur simple, sur le modèle de WordPress, pour tous les types de publication.
  *  - Au centre : le titre, le chapô, puis le texte.
- *      · vérification : affirmation, article, démarche, conclusion ;
+ *      · vérification : un seul texte libre (avec un rappel des parties attendues et un plan type) ;
  *      · article et rapport : un seul texte, avec images, tableaux, graphiques et vidéos ;
  *      · cours EMI : présentation, puis les modules les uns sous les autres
  *        (titre, leçon en texte riche, idée à retenir).
@@ -39,7 +40,7 @@ interface SimpleEditorProps {
 }
 
 /** Parties de l'éditeur complet absentes d'ici. */
-const FULL_ONLY = new Set(["preuves", "reponse", "equipe"]);
+const FULL_ONLY = new Set(["affirmation", "preuves", "reponse", "equipe"]);
 
 export default function SimpleEditor({ initial, initialDirty = false, isNew, primaryAction, canSave, onSave, onClose, onSwitchMode }: SimpleEditorProps) {
   const tr = useTr();
@@ -234,53 +235,37 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
 
             <div className="mt-8 space-y-7">
               {isFactCheck ? (
-                <>
-                  <Part section="affirmation" label={tr("editor.simple.claim", "Affirmation vérifiée")} missing={isMissing("claim")}>
-                    <RichTextEditor
-                      value={pub.claim}
-                      onChange={(html) => patch({ claim: html })}
-                      variant="compact"
-                      minHeight={70}
-                      showWordCount={false}
-                      ariaLabel={tr("editor.simple.claim", "Affirmation vérifiée")}
-                      placeholder={tr("editor.simple.claimPlaceholder", "Ce qui circule, mot pour mot")}
-                      invalid={isMissing("claim")}
-                    />
-                  </Part>
-                  <Part section="contexte" label={tr("editor.simple.body", "Article")} missing={isMissing("context")}>
-                    <RichTextEditor
-                      value={pub.context}
-                      onChange={(html) => patch({ context: html })}
-                      minHeight={320}
-                      allowImages
-                      showWordCount={false}
-                      ariaLabel={tr("editor.simple.body", "Article")}
-                      placeholder={tr("editor.simple.bodyPlaceholder", "Rédigez l'article : contexte, ce que vous avez trouvé, images à l'appui…")}
-                      invalid={isMissing("context")}
-                    />
-                  </Part>
-                  <Part section="demarche" label={tr("editor.simple.process", "Comment nous avons vérifié (une étape par ligne)")} missing={isMissing("process")}>
-                    <textarea
-                      value={pub.process.join("\n")}
-                      rows={Math.max(3, pub.process.length + 1)}
-                      onChange={(e) => patch({ process: e.target.value.split("\n") })}
-                      placeholder={tr("editor.simple.processPlaceholder", "Recherche inversée de l'image\nAppel au ministère concerné")}
-                      aria-label={tr("editor.s.process", "Comment nous avons vérifié")}
-                      className={`${inputCls} resize-y leading-7 ${err(isMissing("process"))}`}
-                    />
-                  </Part>
-                  <Part section="conclusion" label={tr("editor.s.conclusion", "Conclusion")} missing={isMissing("conclusion")}>
-                    <RichTextEditor
-                      value={pub.conclusion}
-                      onChange={(html) => patch({ conclusion: html })}
-                      variant="compact"
-                      minHeight={90}
-                      showWordCount={false}
-                      ariaLabel={tr("editor.s.conclusion", "Conclusion")}
-                      invalid={isMissing("conclusion")}
-                    />
-                  </Part>
-                </>
+                <Part section="contexte" label={tr("editor.simple.factText", "Texte de la vérification")} missing={isMissing("text")}>
+                  <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-600 ring-1 ring-gray-200">
+                    <i className="fa-solid fa-list-check text-gray-400" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      {tr(
+                        "editor.simple.factPlan",
+                        "Texte libre. Vérifiez qu'il couvre : ce qui circule, le contexte, la démarche de vérification et la conclusion.",
+                      )}
+                    </span>
+                    {!htmlToText(pub.context).trim() && (
+                      <button
+                        type="button"
+                        onClick={() => patch({ context: planTemplate(pub.lang, tr) })}
+                        className="rounded-full bg-white px-3 py-1 text-xs font-bold text-gray-700 ring-1 ring-gray-300 transition hover:text-gray-900 hover:ring-gray-900"
+                      >
+                        {tr("editor.simple.insertPlan", "Insérer le plan type")}
+                      </button>
+                    )}
+                  </div>
+                  <RichTextEditor
+                    value={pub.context}
+                    onChange={(html) => patch({ context: html })}
+                    minHeight={460}
+                    allowImages
+                    allowEmbeds
+                    showWordCount={false}
+                    ariaLabel={tr("editor.simple.factText", "Texte de la vérification")}
+                    placeholder={tr("editor.simple.factTextPlaceholder", "Rédigez la vérification, avec vos intertitres, images et vidéos…")}
+                    invalid={isMissing("text")}
+                  />
+                </Part>
               ) : isResource ? (
                 <>
                   <Part section="introduction" label={tr("editor.simple.courseIntro", "Présentation du cours")} missing={isMissing("intro")}>
@@ -485,6 +470,20 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     ))}
                   </select>
                 </div>
+                <label className="mt-4 block text-xs font-semibold text-gray-600">
+                  {tr("editor.simple.claimShort", "Affirmation vérifiée (facultatif)")}
+                  <textarea
+                    value={pub.claim.includes("<") ? htmlToText(pub.claim) : pub.claim}
+                    rows={2}
+                    maxLength={500}
+                    onChange={(e) => patch({ claim: e.target.value })}
+                    placeholder={tr("editor.simple.claimPlaceholder", "Ce qui circule, mot pour mot")}
+                    className={`${inputCls} mt-1.5 resize-y font-normal leading-6`}
+                  />
+                  <span className="mt-1 block font-normal text-gray-400">
+                    {tr("editor.simple.claimHint", "Sert à retrouver les rumeurs déjà vérifiées et aux moteurs de recherche.")}
+                  </span>
+                </label>
               </Box>
             )}
 
@@ -761,4 +760,18 @@ function ModuleField({
       )}
     </div>
   );
+}
+
+/** Plan type d'une vérification : les intertitres attendus, que la rédaction complète ou réorganise. */
+function planTemplate(lang: Publication["lang"], tr: (key: string, fallback: string) => string): string {
+  const headings =
+    lang === "en"
+      ? ["What is circulating", "Context", "How we checked", "Conclusion"]
+      : [
+          tr("editor.plan.claim", "Ce qui circule"),
+          tr("editor.plan.context", "Contexte"),
+          tr("editor.plan.process", "Comment nous avons vérifié"),
+          tr("editor.plan.conclusion", "Conclusion"),
+        ];
+  return headings.map((heading) => `<h2>${heading}</h2><p></p>`).join("");
 }
