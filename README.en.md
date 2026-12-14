@@ -14,7 +14,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#tech-stack)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#tech-stack)
 [![AI](https://img.shields.io/badge/AI-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#automated-analysis)
-[![Tests](https://img.shields.io/badge/tests-115%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#quality-and-tests)
+[![Tests](https://img.shields.io/badge/tests-122%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#quality-and-tests)
 [![Languages](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#features)
 [![Licence](https://img.shields.io/badge/licence-to%20be%20decided-9ca3af?style=flat-square&labelColor=1f2937)](#licence)
 
@@ -33,11 +33,11 @@ It combines a **public portal** (fact-checks, media literacy, activities) with a
 **Live demo: [saocheck-demo.netlify.app](https://saocheck-demo.netlify.app)** (public portal; the dashboard is restricted to team accounts). The interface is available in French, English and Arabic.
 
 <p align="center">
-  <img src="docs/assets/en/stats.svg" alt="65 screens, 108 API operations, 26 tables, 115 automated tests, 450 reference claims, 3 languages" width="100%">
+  <img src="docs/assets/en/stats.svg" alt="65 screens, 110 API operations, 27 tables, 122 automated tests, 450 reference claims, 3 languages" width="100%">
 </p>
 
 > [!IMPORTANT]
-> **Online as a demo version** since November 2026: site on Netlify, API on Render, PostgreSQL database on Neon. Monitoring runs every hour: as of 8 December 2026, **903 articles** collected and **21 sources** followed, **15 of them connected**: 5 RSS feeds of news sites and 10 of the 16 Facebook pages of Chadian media (read through RSS feeds). Next steps: a pilot with the newsroom, other social networks, richer training data.
+> **Online as a demo version** since November 2026: site on Netlify, API on Render, PostgreSQL database on Neon. Monitoring runs every hour: as of 14 December 2026, **1,683 items** collected over 30 days and **21 sources** followed, **15 of them connected**: 5 RSS feeds of news sites and 10 of the 16 Facebook pages of Chadian media (read through RSS feeds). Next steps: a pilot with the newsroom, other social networks, richer training data.
 
 ---
 
@@ -55,23 +55,27 @@ It combines a **public portal** (fact-checks, media literacy, activities) with a
 </table>
 
 <details>
-<summary><b>More screens</b> (sources, media literacy courses, public fact-checks, publications, AI configuration)</summary>
+<summary><b>More screens</b> (sources, media literacy courses and certificate, public fact-checks, publications, AI configuration)</summary>
 <br>
 <table>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/portail-verifications.jpg" alt="Public fact-check list"><br><sub><b>Fact-checks</b> · search and filters by verdict, topic, date</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="Publications management"><br><sub><b>Publications</b> · editorial workflow and review</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="Publications management"><br><sub><b>Publications</b> · draft or direct publication, 4 content types</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/sources.jpg" alt="Monitoring sources in their platform colours"><br><sub><b>Sources</b> · press (RSS) and Facebook pages read through RSS feeds</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="Media literacy area"><br><sub><b>Media literacy</b> · courses in modules</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="Media literacy area"><br><sub><b>Media literacy</b> · 8 training courses</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/cours-emi.jpg" alt="Overview of a media literacy training course"><br><sub><b>Media literacy course</b> · course sheet, objectives, programme, graded quiz</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/attestation.jpg" alt="PDF certificate of completion"><br><sub><b>Certificate</b> · PDF generated in the browser after the quiz</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/administration-ia.jpg" alt="AI settings in the administration"><br><sub><b>Administration</b> · model status and AI configuration</sub></td>
     <td width="50%"></td>
   </tr>
 </table>
-<sub>Screenshots of the French interface, taken on 8 December 2026 on a local demo database: SaoCheck's published articles, the 450-claim reference base, demo signals and figures, analysis in “lexical comparison” mode (without downloading CamemBERT).</sub>
+<sub>Screenshots of the French interface. Dashboard: online demo, 14 December 2026. Publications, media literacy, course and certificate: 14 December 2026; other screens: 8 December 2026. Local captures use a demo database: SaoCheck's published articles, the 450-claim reference base, demo signals and figures, analysis in “lexical comparison” mode (without downloading CamemBERT).</sub>
 </details>
 
 ---
@@ -81,15 +85,15 @@ It combines a **public portal** (fact-checks, media literacy, activities) with a
 | Module | What the platform does | Status |
 | --- | --- | :---: |
 | **Public portal** | Fact-checks with search and filters, detailed pages, public corrections, activities, partners, ClaimReview structured data, real 404 page, link previews (Open Graph), sitemap | ✅ |
-| **Media literacy** | 8 courses written in modules (images, charts, videos), progress saved on the device, FR / EN / AR | ✅ |
+| **Media literacy** | 8 training courses (course sheet, objectives, modules and lessons, case studies, graded quiz with PDF certificate, practical assessment, trainer's guide), progress saved on the device, FR / EN / AR | ✅ |
 | **Public forms** | Submit information (with files), report an error, suggest a topic, contact, newsletter | ✅ |
 | **Accounts and roles** | Fact-checker, editor, editor-in-chief, administrator; sign-up subject to approval, invitation links | ✅ |
 | **Dashboard** | Indicators over 24 h, 7 or 30 days: collected content, signals to verify, alerts, AI confidence, recent reports | ✅ |
 | **Monitoring** | Signals, risk levels, tracked keywords, CSV export, breakdown by platform, “Already checked?” badge | ✅ |
 | **Automated collection** | RSS feeds of online news sites and Facebook pages read through RSS feeds (rss.app), every hour | ✅ |
 | **Investigations** | Analysis of text, links, audio, documents or account networks; analysis history | ✅ |
-| **Editorial workflow** | Draft → editing → editor-in-chief → publication; send-backs with notes, unpublishing, corrections log | ✅ |
-| **Publications** | Simplified editor for fact-checks, articles, reports and courses: images, tables, charts, videos, featured image | ✅ |
+| **Editorial workflow** | Draft → direct publication by the writer (no approval chain); “Publish” button enabled only when the content is complete; unpublishing with a note, corrections log | ✅ |
+| **Publications** | Content type chosen at creation (free-text fact-check, article, media literacy course, report); images, tables, charts, videos, featured image; downloadable PDF and Word documents for reports and courses | ✅ |
 | **Inbox** | Handling of messages from the public, turning a submission into a signal | ✅ |
 | **Sources** | Linking monitoring accounts, RSS feed attached to a Facebook page, connection test, on-demand collection, encrypted tokens | ✅ |
 | **Settings** | Profile, photo, language, notifications, password | ✅ |
@@ -121,7 +125,7 @@ flowchart TB
     PORTAL -- "REST /api/v1" --> API
     DASH -- "REST /api/v1 · JWT" --> API
 
-    API["FastAPI · 108 operations<br/>accounts and roles · monitoring and collection · investigations<br/>editorial workflow · public forms"]
+    API["FastAPI · 110 operations<br/>accounts and roles · monitoring and collection · investigations<br/>editorial workflow · public forms"]
 
     subgraph IA["Analysis engine"]
         direction LR
@@ -130,7 +134,7 @@ flowchart TB
     end
 
     API -- "claim analysis" --> ENC
-    API --> DB[("PostgreSQL · 26 tables")]
+    API --> DB[("PostgreSQL · 27 tables")]
     API --> FILES[("Uploaded files")]
     IDX -. "vectors" .-> DB
 
@@ -216,20 +220,15 @@ Hence the choice of three building blocks, and of a suggested verdict that turns
 %%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#f3f4f6', 'primaryBorderColor': '#9ca3af', 'primaryTextColor': '#1f2937', 'lineColor': '#6b7280'}}}%%
 stateDiagram-v2
     direction LR
-    [*] --> Draft
-    Draft --> Editing : submit (fact-checker)
-    Editing --> Draft : send back with note
-    Editing --> EditorInChief : forward (editor)
-    EditorInChief --> Editing : send back with note
-    EditorInChief --> Published : publish (editor-in-chief)
+    [*] --> Draft : new publication (type chosen)
+    Draft --> Draft : save
+    Draft --> Published : direct publication (complete content)
     Published --> Unpublished : unpublish with note
     Unpublished --> Published : republish
     Published --> Published : public correction
-
-    EditorInChief : Editor-in-chief
 ```
 
-Each transition is checked by the API according to the role and logged, and any change to a published article requires a correction note shown on the portal.
+There is no approval chain: the writer saves a draft or publishes directly. The “Publish” button stays grey and disabled until the required elements are filled in. The author, an editor, the editor-in-chief or an administrator can take over, publish, correct or unpublish a publication; the API checks and logs every action. Any change to a published article still requires a correction note shown on the portal.
 
 ---
 
@@ -280,7 +279,7 @@ erDiagram
 ```
 
 <details>
-<summary><b>The 26 tables</b></summary>
+<summary><b>The 27 tables</b></summary>
 <br>
 
 | Area | Tables |
@@ -288,13 +287,13 @@ erDiagram
 | Accounts | `users`, `password_tokens` |
 | Monitoring | `sources`, `source_events`, `contents`, `claims`, `alerts`, `watch_keywords` |
 | Investigations | `investigations`, `investigation_files`, `evidence` |
-| Editorial | `fact_checks`, `fact_check_events`, `fact_check_corrections`, `publications` |
+| Editorial | `fact_checks`, `fact_check_events`, `fact_check_corrections`, `publications`, `publication_backups` |
 | Public | `public_submissions`, `submission_files`, `error_reports`, `topic_suggestions`, `contact_messages`, `newsletter_subscribers` |
 | AI analysis | `ai_analyses`, `ai_embeddings`, `reference_claims` |
 | Files | `stored_files` (uploaded files stored in the database) |
 | Settings | `app_settings` |
 
-Alembic migrations: `0001_initial` → `0002_public_inputs` → `0003_editorial_fact_checks` → `0004_dashboard` → `0005_ai` → `0006_stored_files` → `0007_emi_cours` → `0008_pages_facebook` → `0009_source_feed_url`, each one carrying existing data over.
+Alembic migrations: `0001_initial` → `0002_public_inputs` → `0003_editorial_fact_checks` → `0004_dashboard` → `0005_ai` → `0006_stored_files` → `0007_emi_cours` → `0008_pages_facebook` → `0009_source_feed_url` → `0010_publication_directe` → `0011_parcours_emi`, each one carrying existing data over.
 </details>
 
 ---
@@ -443,8 +442,8 @@ The full, commented list is in `backend/.env.example`.
 | Investigations | `GET/POST /investigations`, `POST /investigations/analyses`, `GET/PATCH /investigations/{id}` |
 | AI analysis | `GET /ai/status`, `POST /ai/similar`, `POST /ai/knowledge`, `GET/POST /ai/claims/{id}/analysis`, `POST /ai/reindex`, `POST /ai/analyze-pending` |
 | Fact-checks | `GET/POST /fact-checks`, `GET/PATCH/DELETE /fact-checks/{id}`, `POST /fact-checks/{id}/transitions` |
-| Publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status`, `POST /media/images` |
-| Portal | `GET /public/fact-checks`, `GET /public/fact-checks/{slug}`, `GET /public/fact-checks/verdict-counts`, `GET /public/corrections`, `GET /public/redirects`, `GET /public/publications`, `GET /public/publications/{slug}`, `GET /public/media/{file}`, `GET /public/dashboard/*` (observatory) |
+| Publications | `GET/POST /publications`, `GET/PATCH/DELETE /publications/{id}`, `POST /publications/{id}/status`, `POST /media/images`, `POST /media/documents` |
+| Portal | `GET /public/fact-checks`, `GET /public/fact-checks/{slug}`, `GET /public/fact-checks/verdict-counts`, `GET /public/corrections`, `GET /public/redirects`, `GET /public/publications`, `GET /public/publications/{slug}`, `GET /public/media/{file}`, `GET /public/documents/{file}`, `GET /public/dashboard/*` (observatory) |
 | Public forms | `POST /public/contact`, `/public/error-reports`, `/public/topic-suggestions`, `/public/newsletter`, `/public/submissions` |
 | Inbox | `GET /inbox/{type}`, `GET/PATCH /inbox/{type}/{id}`, `POST /inbox/submissions/{id}/claim` |
 | Dashboard | `GET /dashboard/stats`, `GET /dashboard/overview`, `GET /dashboard/monitoring` |
@@ -459,7 +458,7 @@ Details are in `backend/README.md` (in French) and in the interactive documentat
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 115 tests on a dedicated PostgreSQL database (saocheck_test)
+pytest                     # 122 tests on a dedicated PostgreSQL database (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
@@ -498,11 +497,11 @@ saocheck-platform/
 │   │   ├── core/            # configuration, security, limits, encryption
 │   │   ├── models/ schemas/ services/
 │   │   └── main.py
-│   ├── alembic/versions/    # 0001 → 0009
+│   ├── alembic/versions/    # 0001 → 0011
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
 │   │                        # train_ai_models, sandbox_ingest
 │   ├── saocheck-sandbox/    # access check for the Code for Africa AI Sandbox
-│   ├── tests/               # 19 files, 115 tests
+│   ├── tests/               # 19 files, 122 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures and screenshots for this README (English and Arabic figures: docs/assets/en, docs/assets/ar)
@@ -524,6 +523,7 @@ timeline
         Platform : Public portal connected to the API : Dashboard and editorial workflow : Accounts, roles, settings
         AI analysis : 450-claim base : CamemBERT similar fact-checks : Type and topic
         Going live : Netlify, Render, Neon demo : Hourly press and Facebook monitoring : Media literacy courses
+        Media literacy : 8 training courses : Graded quiz and certificate : Direct publication
     section In progress
         Opening up : Code for Africa Demo Day : Open-source code
     section Next steps

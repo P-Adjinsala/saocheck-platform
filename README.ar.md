@@ -14,7 +14,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#التقنيات-المستخدمة)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#التقنيات-المستخدمة)
 [![AI](https://img.shields.io/badge/AI-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#التحليل-الآلي)
-[![Tests](https://img.shields.io/badge/tests-115%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#الجودة-والاختبارات)
+[![Tests](https://img.shields.io/badge/tests-122%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#الجودة-والاختبارات)
 [![Languages](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#الوظائف)
 
 </div>
@@ -36,13 +36,13 @@
 </div>
 
 <p align="center">
-  <img src="docs/assets/ar/stats.svg" alt="65 شاشة، 108 عمليات API، 26 جدولًا، 115 اختبارًا آليًا، 450 ادعاءً مرجعيًا، 3 لغات" width="100%">
+  <img src="docs/assets/ar/stats.svg" alt="65 شاشة، 110 عمليات API، 27 جدولًا، 122 اختبارًا آليًا، 450 ادعاءً مرجعيًا، 3 لغات" width="100%">
 </p>
 
 <div dir="rtl">
 
 > [!IMPORTANT]
-> **المنصة متاحة على الإنترنت في نسخة تجريبية** منذ نوفمبر 2026: الموقع على Netlify، وواجهة البرمجة (API) على Render، وقاعدة بيانات PostgreSQL على Neon. يعمل الرصد كل ساعة: حتى 8 ديسمبر 2026، جُمع **903 مقالات**، ويُتابَع **21 مصدرًا**، منها **15 مصدرًا موصولًا**: 5 موجزات RSS لمواقع إخبارية، و10 من أصل 16 صفحة فيسبوك لوسائل إعلام تشادية تُقرأ عبر موجزات RSS. الخطوات التالية: تجربة ميدانية مع غرفة التحرير، وشبكات تواصل أخرى، وإثراء بيانات التدريب.
+> **المنصة متاحة على الإنترنت في نسخة تجريبية** منذ نوفمبر 2026: الموقع على Netlify، وواجهة البرمجة (API) على Render، وقاعدة بيانات PostgreSQL على Neon. يعمل الرصد كل ساعة: حتى 14 ديسمبر 2026، جُمع **1683 محتوى** خلال 30 يومًا، ويُتابَع **21 مصدرًا**، منها **15 مصدرًا موصولًا**: 5 موجزات RSS لمواقع إخبارية، و10 من أصل 16 صفحة فيسبوك لوسائل إعلام تشادية تُقرأ عبر موجزات RSS. الخطوات التالية: تجربة ميدانية مع غرفة التحرير، وشبكات تواصل أخرى، وإثراء بيانات التدريب.
 
 ---
 
@@ -62,23 +62,27 @@
 </table>
 
 <details>
-<summary><b>شاشات أخرى</b> (المصادر، دورات التربية الإعلامية، التحققات العامة، المنشورات، إعدادات الذكاء الاصطناعي)</summary>
+<summary><b>شاشات أخرى</b> (المصادر، دورات التربية الإعلامية والشهادة، التحققات العامة، المنشورات، إعدادات الذكاء الاصطناعي)</summary>
 <br>
 <table>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/portail-verifications.jpg" alt="قائمة التحققات العامة"><br><sub><b>التحققات</b> · البحث والتصفية حسب الحكم والموضوع والتاريخ</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="إدارة المنشورات"><br><sub><b>المنشورات</b> · المسار التحريري والمراجعة</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/publications.jpg" alt="إدارة المنشورات"><br><sub><b>المنشورات</b> · مسودة أو نشر مباشر، 4 أنواع من المحتوى</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/sources.jpg" alt="مصادر الرصد بألوان منصاتها"><br><sub><b>المصادر</b> · الصحافة (RSS) وصفحات فيسبوك المقروءة عبر موجزات RSS</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="فضاء التربية الإعلامية"><br><sub><b>التربية الإعلامية</b> · دورات مقسّمة إلى وحدات</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/education.jpg" alt="فضاء التربية الإعلامية"><br><sub><b>التربية الإعلامية</b> · 8 مسارات تكوينية</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/cours-emi.jpg" alt="تقديم مسار تكويني في التربية الإعلامية"><br><sub><b>دورة التربية الإعلامية</b> · البطاقة التربوية، الأهداف، البرنامج، اختبار مُقيَّم</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/attestation.jpg" alt="شهادة إتمام التكوين بصيغة PDF"><br><sub><b>الشهادة</b> · ملف PDF يُنشأ في المتصفح بعد الاختبار</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/assets/screenshots/administration-ia.jpg" alt="إعدادات الذكاء الاصطناعي في الإدارة"><br><sub><b>الإدارة</b> · حالة النماذج وإعدادات الذكاء الاصطناعي</sub></td>
     <td width="50%"></td>
   </tr>
 </table>
-<sub dir="rtl">لقطات من الواجهة الفرنسية، التُقطت في 8 ديسمبر 2026 على قاعدة بيانات تجريبية محلية: مقالات SaoCheck المنشورة، والقاعدة المرجعية المكوّنة من 450 ادعاءً، وإشارات وأرقام تجريبية، والتحليل في وضع «المقارنة المعجمية» (دون تنزيل CamemBERT).</sub>
+<sub dir="rtl">لقطات من الواجهة الفرنسية. لوحة التحكم: النسخة التجريبية على الإنترنت، 14 ديسمبر 2026. المنشورات والتربية الإعلامية والدورة والشهادة: 14 ديسمبر 2026؛ الشاشات الأخرى: 8 ديسمبر 2026. اللقطات المحلية على قاعدة بيانات تجريبية: مقالات SaoCheck المنشورة، والقاعدة المرجعية المكوّنة من 450 ادعاءً، وإشارات وأرقام تجريبية، والتحليل في وضع «المقارنة المعجمية» (دون تنزيل CamemBERT).</sub>
 </details>
 
 <div dir="rtl">
@@ -90,15 +94,15 @@
 | الوحدة | ما تقوم به المنصة | الحالة |
 | --- | --- | :---: |
 | **البوابة العامة** | التحققات مع البحث والتصفية، صفحة مفصّلة لكل تحقق، التصحيحات العلنية، الأنشطة، الشركاء، بيانات ClaimReview المنظَّمة، صفحة 404 حقيقية، معاينة الروابط (Open Graph)، خريطة الموقع | ✅ |
-| **التربية الإعلامية** | 8 دورات مكتوبة في وحدات (صور، رسوم بيانية، فيديوهات)، مع حفظ التقدّم على الجهاز، بالفرنسية والإنجليزية والعربية | ✅ |
+| **التربية الإعلامية** | 8 مسارات تكوينية (بطاقة تربوية، أهداف، وحدات ودروس، دراسات حالة، اختبار مُقيَّم مع شهادة PDF، تقييم تطبيقي، دليل المكوّن)، مع حفظ التقدّم على الجهاز، بالفرنسية والإنجليزية والعربية | ✅ |
 | **استمارات الجمهور** | إرسال معلومة (مع ملفات)، الإبلاغ عن خطأ، اقتراح موضوع، التواصل، النشرة الإخبارية | ✅ |
 | **الحسابات والأدوار** | مدقّق معلومات، محرّر، رئيس تحرير، مدير؛ تسجيل يخضع للموافقة، ودعوة عبر رابط | ✅ |
 | **لوحة التحكم** | مؤشرات على 24 ساعة أو 7 أيام أو 30 يومًا: المحتوى المُجمَّع، الإشارات المطلوب التحقق منها، التنبيهات، يقين الذكاء الاصطناعي، أحدث التقارير | ✅ |
 | **الرصد** | الإشارات، مستويات الخطورة، الكلمات المفتاحية المرصودة، التصدير بصيغة CSV، التوزيع حسب المنصة، شارة «سبق التحقق منه؟» | ✅ |
 | **الجمع الآلي** | موجزات RSS للصحافة الإلكترونية وصفحات فيسبوك المقروءة عبر موجزات RSS (rss.app)، كل ساعة | ✅ |
 | **التحقيقات** | تحليل نص أو رابط أو تسجيل صوتي أو وثيقة أو شبكة حسابات؛ سجلّ التحليلات | ✅ |
-| **المسار التحريري** | مسودة ← تحرير ← رئاسة التحرير ← نشر؛ إعادة مع ملاحظة، سحب، سجلّ التصحيحات | ✅ |
-| **المنشورات** | محرّر مبسّط للتحققات والمقالات والتقارير والدورات: صور، جداول، رسوم بيانية، فيديوهات، صورة بارزة | ✅ |
+| **المسار التحريري** | مسودة ← نشر مباشر من كاتب المحتوى (دون سلسلة مصادقة)؛ زر «نشر» لا يُفعَّل إلا عند اكتمال المحتوى؛ سحب مع ملاحظة، سجلّ التصحيحات | ✅ |
+| **المنشورات** | اختيار النوع عند الإنشاء (تحقق بنص حر، مقال، دورة تربية إعلامية، تقرير)؛ صور، جداول، رسوم بيانية، فيديوهات، صورة بارزة؛ وثائق PDF وWord قابلة للتحميل للتقارير والدورات | ✅ |
 | **صندوق الوارد** | معالجة رسائل الجمهور، وتحويل معلومة مُرسَلة إلى إشارة | ✅ |
 | **المصادر** | ربط حسابات الرصد، موجز RSS مرتبط بصفحة فيسبوك، اختبار الاتصال، الجمع عند الطلب، رموز وصول مشفّرة | ✅ |
 | **الإعدادات** | الملف الشخصي، الصورة، اللغة، الإشعارات، كلمة المرور | ✅ |
@@ -132,7 +136,7 @@ flowchart TB
     PORTAL -- "REST /api/v1" --> API
     DASH -- "REST /api/v1 · JWT" --> API
 
-    API["‫FastAPI · 108 عمليات‬<br/>‫الحسابات والأدوار · الرصد والجمع · التحقيقات‬<br/>‫المسار التحريري · استمارات الجمهور‬"]
+    API["‫FastAPI · 110 عمليات‬<br/>‫الحسابات والأدوار · الرصد والجمع · التحقيقات‬<br/>‫المسار التحريري · استمارات الجمهور‬"]
 
     subgraph IA["‫محرّك التحليل‬"]
         direction LR
@@ -141,7 +145,7 @@ flowchart TB
     end
 
     API -- "‫تحليل ادعاء‬" --> ENC
-    API --> DB[("‫PostgreSQL · 26 جدولًا‬")]
+    API --> DB[("‫PostgreSQL · 27 جدولًا‬")]
     API --> FILES[("‫الملفات المُرسَلة‬")]
     IDX -. "‫متجهات‬" .-> DB
 
@@ -240,16 +244,11 @@ flowchart TB
 stateDiagram-v2
     direction LR
     Draft : ‫مسودة‬
-    Editing : ‫تحرير‬
-    Chief : ‫رئاسة التحرير‬
     Published : ‫منشور‬
     Unpublished : ‫مسحوب‬
-    [*] --> Draft
-    Draft --> Editing : ‫إرسال من مدقّق المعلومات‬
-    Editing --> Draft : ‫إعادة مع ملاحظة‬
-    Editing --> Chief : ‫إحالة من المحرّر‬
-    Chief --> Editing : ‫إعادة مع ملاحظة‬
-    Chief --> Published : ‫نشر من رئيس التحرير‬
+    [*] --> Draft : ‫منشور جديد (اختيار النوع)‬
+    Draft --> Draft : ‫حفظ‬
+    Draft --> Published : ‫نشر مباشر (محتوى مكتمل)‬
     Published --> Unpublished : ‫سحب مع ملاحظة‬
     Unpublished --> Published : ‫إعادة النشر‬
     Published --> Published : ‫تصحيح علني‬
@@ -257,7 +256,7 @@ stateDiagram-v2
 
 <div dir="rtl">
 
-تتحقق واجهة البرمجة من كل انتقال حسب الدور وتسجّله، ويتطلب أي تعديل على مقال منشور ملاحظة تصحيح تظهر على البوابة.
+لا توجد سلسلة مصادقة: يحفظ كاتب المحتوى مسودة أو ينشر مباشرة. يبقى زر «نشر» رماديًا وغير مفعَّل ما دامت العناصر الإلزامية ناقصة. يمكن للكاتب أو المحرّر أو رئيس التحرير أو المدير تولّي المنشور أو نشره أو تصحيحه أو سحبه؛ وتتحقق واجهة البرمجة من كل إجراء وتسجّله. ويتطلب أي تعديل على مقال منشور دائمًا ملاحظة تصحيح تظهر على البوابة.
 
 ---
 
@@ -312,7 +311,7 @@ erDiagram
 <div dir="rtl">
 
 <details>
-<summary><b>الجداول الـ26</b></summary>
+<summary><b>الجداول الـ27</b></summary>
 <br>
 
 | المجال | الجداول |
@@ -320,13 +319,13 @@ erDiagram
 | الحسابات | `users`، `password_tokens` |
 | الرصد | `sources`، `source_events`، `contents`، `claims`، `alerts`، `watch_keywords` |
 | التحقيقات | `investigations`، `investigation_files`، `evidence` |
-| التحرير | `fact_checks`، `fact_check_events`، `fact_check_corrections`، `publications` |
+| التحرير | `fact_checks`، `fact_check_events`، `fact_check_corrections`، `publications`، `publication_backups` |
 | الجمهور | `public_submissions`، `submission_files`، `error_reports`، `topic_suggestions`، `contact_messages`، `newsletter_subscribers` |
 | التحليل الآلي | `ai_analyses`، `ai_embeddings`، `reference_claims` |
 | الملفات | `stored_files` (الملفات المُرسَلة المخزَّنة في قاعدة البيانات) |
 | الإعدادات | `app_settings` |
 
-ترحيلات Alembic من `0001_initial` إلى `0009_source_feed_url` (تسعة ترحيلات)، ينقل كلٌّ منها البيانات الموجودة.
+ترحيلات Alembic من `0001_initial` إلى `0011_parcours_emi` (أحد عشر ترحيلًا)، ينقل كلٌّ منها البيانات الموجودة.
 </details>
 
 ---
@@ -495,8 +494,8 @@ docker compose up --build          # migrations run when the API starts
 | التحقيقات | `GET/POST /investigations`، `POST /investigations/analyses`، `GET/PATCH /investigations/{id}` |
 | التحليل الآلي | `GET /ai/status`، `POST /ai/similar`، `POST /ai/knowledge`، `GET/POST /ai/claims/{id}/analysis`، `POST /ai/reindex`، `POST /ai/analyze-pending` |
 | التحققات | `GET/POST /fact-checks`، `GET/PATCH/DELETE /fact-checks/{id}`، `POST /fact-checks/{id}/transitions` |
-| المنشورات | `GET/POST /publications`، `GET/PATCH/DELETE /publications/{id}`، `POST /publications/{id}/status`، `POST /media/images` |
-| البوابة | `GET /public/fact-checks`، `GET /public/fact-checks/{slug}`، `GET /public/fact-checks/verdict-counts`، `GET /public/corrections`، `GET /public/redirects`، `GET /public/publications`، `GET /public/publications/{slug}`، `GET /public/media/{file}`، `GET /public/dashboard/*` (المرصد) |
+| المنشورات | `GET/POST /publications`، `GET/PATCH/DELETE /publications/{id}`، `POST /publications/{id}/status`، `POST /media/images`، `POST /media/documents` |
+| البوابة | `GET /public/fact-checks`، `GET /public/fact-checks/{slug}`، `GET /public/fact-checks/verdict-counts`، `GET /public/corrections`، `GET /public/redirects`، `GET /public/publications`، `GET /public/publications/{slug}`، `GET /public/media/{file}`، `GET /public/documents/{file}`، `GET /public/dashboard/*` (المرصد) |
 | استمارات الجمهور | `POST /public/contact`، `/public/error-reports`، `/public/topic-suggestions`، `/public/newsletter`، `/public/submissions` |
 | صندوق الوارد | `GET /inbox/{type}`، `GET/PATCH /inbox/{type}/{id}`، `POST /inbox/submissions/{id}/claim` |
 | لوحة التحكم | `GET /dashboard/stats`، `GET /dashboard/overview`، `GET /dashboard/monitoring` |
@@ -513,7 +512,7 @@ docker compose up --build          # migrations run when the API starts
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 115 tests on a dedicated PostgreSQL database (saocheck_test)
+pytest                     # 122 tests on a dedicated PostgreSQL database (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
@@ -556,11 +555,11 @@ saocheck-platform/
 │   │   ├── core/            # configuration, security, limits, encryption
 │   │   ├── models/ schemas/ services/
 │   │   └── main.py
-│   ├── alembic/versions/    # 0001 → 0009
+│   ├── alembic/versions/    # 0001 → 0011
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
 │   │                        # train_ai_models, sandbox_ingest
 │   ├── saocheck-sandbox/    # access check for the Code for Africa AI Sandbox
-│   ├── tests/               # 19 files, 115 tests
+│   ├── tests/               # 19 files, 122 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures and screenshots (Arabic figures in docs/assets/ar)
@@ -577,7 +576,7 @@ saocheck-platform/
 
 | المرحلة | المحاور |
 | --- | --- |
-| **منجز** | الأسس: دفتر الشروط، هندسة المعلومات، نظام التصميم والنماذج الأولية · المنصة: البوابة العامة الموصولة بواجهة البرمجة، لوحة التحكم والمسار التحريري، الحسابات والأدوار والإعدادات · التحليل الآلي: قاعدة من 450 ادعاءً، التحققات المشابهة بـ CamemBERT، النوع والموضوع · الإطلاق: عرض تجريبي على Netlify وRender وNeon، رصد الصحافة وفيسبوك كل ساعة، دورات التربية الإعلامية |
+| **منجز** | الأسس: دفتر الشروط، هندسة المعلومات، نظام التصميم والنماذج الأولية · المنصة: البوابة العامة الموصولة بواجهة البرمجة، لوحة التحكم والمسار التحريري، الحسابات والأدوار والإعدادات · التحليل الآلي: قاعدة من 450 ادعاءً، التحققات المشابهة بـ CamemBERT، النوع والموضوع · الإطلاق: عرض تجريبي على Netlify وRender وNeon، رصد الصحافة وفيسبوك كل ساعة، دورات التربية الإعلامية · التربية الإعلامية: 8 مسارات تكوينية، اختبار مُقيَّم وشهادة، نشر مباشر |
 | **قيد الإنجاز** | الانفتاح: يوم العرض (Demo Day) لدى Code for Africa، نشر الشيفرة مفتوحة المصدر |
 | **الخطوات التالية** | الرصد: شبكات تواصل أخرى، Meta Content Library · البيانات: 122 ادعاءً إقليميًا صحيحًا، إعادة التدريب والقرار بشأن الحكم · التجربة الميدانية: غرفة تحرير SaoCheck، آراء المستخدمين، الاستضافة النهائية |
 

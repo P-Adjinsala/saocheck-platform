@@ -119,7 +119,7 @@ export const educationContent: Localized<EducationContent> = {
     heading: "Éducation aux médias et à l'information",
     categoriesLabel: "Rubriques",
     featured: "À la une",
-    practicalGuide: "Micro-cours",
+    practicalGuide: "Parcours de formation",
     readingTime: (minutes) => `${minutes} min de lecture`,
     shortTime: (minutes) => `${minutes} min`,
     readGuide: "Accéder au cours",
@@ -155,7 +155,7 @@ export const educationContent: Localized<EducationContent> = {
       restart: "Recommencer le cours",
       rows: {
         format: "Format",
-        formatValue: "Micro-cours à suivre à son rythme",
+        formatValue: "Cours à suivre à son rythme",
         level: "Public",
         levelValue: "Tous publics",
         access: "Accès",
