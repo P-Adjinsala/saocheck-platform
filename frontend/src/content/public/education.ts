@@ -83,7 +83,8 @@ export type EducationContent = {
     showTrainer: string;
     hideTrainer: string;
     pdf: {
-      heading: string;
+      /** Titre sur deux lignes : « ATTESTATION » / « DE FIN DE FORMATION ». */
+      heading: [string, string];
       certifies: string;
       followed: string;
       domain: string;
@@ -92,6 +93,9 @@ export type EducationContent = {
       issued: (date: string) => string;
       code: (value: string) => string;
       note: string;
+      referenceLabel: string;
+      issuer: string;
+      issuerRole: string;
     };
   };
   guide: {
@@ -199,15 +203,18 @@ export const educationContent: Localized<EducationContent> = {
       showTrainer: "Afficher le guide du formateur",
       hideTrainer: "Masquer le guide du formateur",
       pdf: {
-        heading: "ATTESTATION DE FIN DE FORMATION",
-        certifies: "SaoCheck atteste que",
-        followed: "a suivi le parcours de formation",
+        heading: ["ATTESTATION", "DE FIN DE FORMATION"],
+        certifies: "Cette attestation est décernée à",
+        followed: "POUR AVOIR SUIVI ET RÉUSSI LE PARCOURS DE FORMATION",
         domain: "Éducation aux médias et à l'information",
         duration: (value) => `Durée indicative : ${value}`,
-        result: (good, total, percent) => `et réussi l'évaluation finale avec ${good}/${total} bonnes réponses (${percent} %).`,
+        result: (good, total, percent) => `Évaluation finale réussie avec ${good}/${total} bonnes réponses (${percent} %).`,
         issued: (date) => `Délivrée le ${date}`,
         code: (value) => `Référence : ${value}`,
         note: "Attestation de suivi délivrée en ligne par SaoCheck, sans contrôle d'identité. Elle ne constitue pas une certification officielle.",
+        referenceLabel: "RÉFÉRENCE",
+        issuer: "SAOCHECK",
+        issuerRole: "Éducation aux médias et à l'information",
       },
     },
     guide: {
@@ -313,15 +320,18 @@ export const educationContent: Localized<EducationContent> = {
       showTrainer: "Show the trainer's guide",
       hideTrainer: "Hide the trainer's guide",
       pdf: {
-        heading: "CERTIFICATE OF COMPLETION",
-        certifies: "SaoCheck certifies that",
-        followed: "has completed the course",
+        heading: ["CERTIFICATE", "OF COMPLETION"],
+        certifies: "This certificate is presented to",
+        followed: "FOR COMPLETING AND PASSING THE COURSE",
         domain: "Media and information literacy",
         duration: (value) => `Indicative duration: ${value}`,
-        result: (good, total, percent) => `and passed the final assessment with ${good}/${total} correct answers (${percent}%).`,
+        result: (good, total, percent) => `Final assessment passed with ${good}/${total} correct answers (${percent}%).`,
         issued: (date) => `Issued on ${date}`,
         code: (value) => `Reference: ${value}`,
         note: "Certificate of attendance issued online by SaoCheck, without identity check. It is not an official qualification.",
+        referenceLabel: "REFERENCE",
+        issuer: "SAOCHECK",
+        issuerRole: "Media and information literacy",
       },
     },
     guide: {
@@ -426,15 +436,18 @@ export const educationContent: Localized<EducationContent> = {
       showTrainer: "عرض دليل المكوّن",
       hideTrainer: "إخفاء دليل المكوّن",
       pdf: {
-        heading: "CERTIFICATE OF COMPLETION",
-        certifies: "SaoCheck certifies that",
-        followed: "has completed the course",
+        heading: ["CERTIFICATE", "OF COMPLETION"],
+        certifies: "This certificate is presented to",
+        followed: "FOR COMPLETING AND PASSING THE COURSE",
         domain: "Media and information literacy",
         duration: (value) => `Indicative duration: ${value}`,
-        result: (good, total, percent) => `and passed the final assessment with ${good}/${total} correct answers (${percent}%).`,
+        result: (good, total, percent) => `Final assessment passed with ${good}/${total} correct answers (${percent}%).`,
         issued: (date) => `Issued on ${date}`,
         code: (value) => `Reference: ${value}`,
         note: "Certificate of attendance issued online by SaoCheck, without identity check. It is not an official qualification.",
+        referenceLabel: "REFERENCE",
+        issuer: "SAOCHECK",
+        issuerRole: "Media and information literacy",
       },
     },
     guide: {
