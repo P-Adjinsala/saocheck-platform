@@ -8,7 +8,7 @@ import type {
 } from "../../../services/editorial";
 import type { Evidence, OriginalPost, Source } from "../../../types/factCheck";
 import { htmlToText } from "../../../utils/html";
-import { createPublication, emptyBlock, hasAttachments, kindOf, type EditorBlock, type Publication, type PubStatus } from "./model";
+import { createPublication, emptyBlock, emptyCourse, hasAttachments, hasCourseContent, kindOf, type EditorBlock, type Publication, type PubStatus } from "./model";
 
 /*
  * Passage entre le modèle de l'éditeur (model.ts) et les réponses de l'API.
@@ -245,6 +245,9 @@ export function fromPublication(record: PublicationRecord): Publication {
     icon: record.icon ?? "fact_check",
     intro: text(record.content.intro),
     blocks: blocks.length ? blocks : [emptyBlock()],
+    course: record.content.course
+      ? { ...emptyCourse(), ...record.content.course, sheet: { ...emptyCourse().sheet, ...record.content.course.sheet } }
+      : emptyCourse(),
     body: text(record.content.body),
     attachments: record.content.attachments ?? [],
   };
@@ -266,7 +269,21 @@ export function toPublicationInput(pub: Publication): PublicationInput {
     },
     authorName: pub.author.trim() || null,
     content: {
-      ...(kind === "resource" ? { intro: pub.intro, blocks: pub.blocks } : { body: pub.body }),
+      ...(kind === "resource"
+        ? {
+            intro: pub.intro,
+            blocks: pub.blocks,
+            course: hasCourseContent(pub.course)
+              ? {
+                  ...pub.course,
+                  objectives: pub.course.objectives.map((item) => item.trim()).filter(Boolean),
+                  quiz: pub.course.quiz
+                    .map((q) => ({ ...q, question: q.question.trim(), options: q.options.map((o) => o.trim()), explanation: q.explanation.trim() }))
+                    .filter((q) => q.question || q.options.some(Boolean)),
+                }
+              : null,
+          }
+        : { body: pub.body }),
       ...(hasAttachments(pub.type) ? { attachments: pub.attachments } : {}),
     },
   };

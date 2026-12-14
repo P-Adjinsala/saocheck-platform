@@ -5,7 +5,7 @@ import {
   MEDIA_CATEGORIES,
   MEDIA_CATEGORY_LABELS,
   moduleCount,
-  readingMinutes,
+  courseDuration,
   useMediaResources,
   resourcePath,
   type MediaCategory,
@@ -88,7 +88,7 @@ function ResourceCard({ resource, tr }: { resource: MediaResource; tr: Tr }) {
               <circle cx="12" cy="13" r="8" />
               <path d="M12 9v4l2.5 2M9 3h6" />
             </MetaIcon>
-            {readingMinutes(resource)} {tr("portal.home.education.minutes", "min de lecture")}
+            {courseDuration(resource, (minutes) => `${minutes} ${tr("portal.home.education.minutes", "min de lecture")}`)}
           </span>
         </div>
       </div>

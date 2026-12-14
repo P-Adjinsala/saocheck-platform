@@ -33,6 +33,8 @@ class CamelModel(BaseModel):
 
 class EditorBlock(CamelModel):
     title: Line = ""
+    # Durée indicative d'un module de cours (« 45 à 60 minutes ») ; vide pour une leçon.
+    duration: Annotated[str, Field(max_length=60)] = ""
     paras: Html = ""
     highlight: Annotated[str, Field(max_length=2000)] = ""
     list_intro: Line = ""
@@ -57,11 +59,62 @@ class Attachment(CamelModel):
     format: Literal["pdf", "docx"]
 
 
+Text = Annotated[str, Field(max_length=2000)]
+
+
+class CourseSheet(CamelModel):
+    """Fiche pédagogique d'un cours EMI (la langue est celle de la publication)."""
+
+    domain: Line = ""
+    level: Line = ""
+    duration: Annotated[str, Field(max_length=60)] = ""
+    modality: Line = ""
+    audience: Line = ""
+    competence: Text = ""
+
+
+class QuizQuestion(CamelModel):
+    """Question à choix unique du quiz final ; `answer` est l'indice de la bonne réponse."""
+
+    question: Text
+    options: list[Line] = Field(min_length=2, max_length=6)
+    answer: Annotated[int, Field(ge=0, le=5)] = 0
+    explanation: Text = ""
+
+    @field_validator("answer")
+    @classmethod
+    def answer_exists(cls, value: int, info) -> int:
+        options = info.data.get("options") or []
+        if value >= len(options):
+            raise ValueError("La bonne réponse doit être l'une des propositions")
+        return value
+
+
+class CourseExtras(CamelModel):
+    """Parcours de formation : fiche, objectifs, évaluation finale, conclusion et guide du formateur."""
+
+    sheet: CourseSheet = CourseSheet()
+    objectives: list[Text] = Field(default=[], max_length=20)
+    quiz: list[QuizQuestion] = Field(default=[], max_length=30)
+    # Score minimal (en %) pour obtenir l'attestation de fin de formation.
+    pass_score: Annotated[int, Field(ge=50, le=100)] = 80
+    practical: Annotated[str, Field(max_length=100_000)] = ""
+    conclusion: Html = ""
+    trainer_guide: Annotated[str, Field(max_length=150_000)] = ""
+
+    @field_validator("practical", "conclusion", "trainer_guide")
+    @classmethod
+    def clean(cls, value: str) -> str:
+        return sanitize_html(value) or ""
+
+
 class PublicationContent(CamelModel):
     intro: Html = ""
     blocks: list[EditorBlock] = Field(default=[], max_length=30)
     body: Annotated[str, Field(max_length=300_000)] = ""
     attachments: list[Attachment] = Field(default=[], max_length=20)
+    # Cours EMI au format « parcours de formation » (absent pour les autres types et les anciens cours).
+    course: CourseExtras | None = None
 
     @field_validator("intro", "body")
     @classmethod
@@ -144,6 +197,8 @@ class PublicPublicationCard(CamelModel):
     # Cours : nombre de modules et de mots, pour les cartes du catalogue (la liste n'envoie pas le contenu).
     module_count: int = 0
     words: int = 0
+    # Cours : durée indicative de la fiche pédagogique (« 4 à 6 heures »), vide si elle n'est pas renseignée.
+    duration: str = ""
 
 
 class PublicPublication(PublicPublicationCard):

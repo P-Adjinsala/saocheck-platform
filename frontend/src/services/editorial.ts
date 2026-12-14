@@ -137,8 +137,21 @@ export const uploadDocument = (file: File) => {
   return api.post<Attachment>("/media/documents", data);
 };
 
+/** Parcours de formation d'un cours EMI (même forme que CourseExtras de l'API, en camelCase). */
+export type CourseExtrasData = {
+  sheet: { domain: string; level: string; duration: string; modality: string; audience: string; competence: string };
+  objectives: string[];
+  quiz: { question: string; options: string[]; answer: number; explanation: string }[];
+  passScore: number;
+  practical: string;
+  conclusion: string;
+  trainerGuide: string;
+};
+
 export type EditorBlockData = {
   title: string;
+  /** Durée indicative d'un module de parcours (« 45 à 60 minutes »). */
+  duration?: string;
   paras: string;
   highlight: string;
   listIntro: string;
@@ -162,7 +175,7 @@ export type PublicationRecord = {
   category: "comprendre" | "verifier" | "se-proteger" | null;
   icon: string | null;
   image: { url: string; alt: string; caption: string; credit: string } | null;
-  content: { intro?: string; blocks?: EditorBlockData[]; body?: string; attachments?: Attachment[] };
+  content: { intro?: string; blocks?: EditorBlockData[]; body?: string; attachments?: Attachment[]; course?: CourseExtrasData | null };
   authorId: string | null;
   authorName: string | null;
   views: number;

@@ -299,6 +299,7 @@ def list_public_publications(
         card = PublicPublicationCard.model_validate(item, from_attributes=True)
         if item.type == "cours":
             card.module_count, card.words = course_stats(item.content or {})
+            card.duration = ((item.content or {}).get("course") or {}).get("sheet", {}).get("duration", "")
         cards.append(card)
     return cards
 

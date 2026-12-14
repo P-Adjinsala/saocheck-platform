@@ -6,7 +6,8 @@
  *  - alignement du texte : has-text-align-left | center | right | justify ;
  *  - images : align-left | align-right | align-center | align-wide, et une taille « size- » suivie de 25, 33, 50, 66, 75 ou 100
  *    (jamais écrite en entier dans le code : Tailwind la prendrait pour sa classe « size-… », largeur et hauteur fixes) ;
- *  - citation mise en avant : is-pullquote.
+ *  - citation mise en avant : is-pullquote ;
+ *  - encadrés pédagogiques des cours EMI : is-case (étude de cas), is-example, is-exercise, is-tip (point important).
  * Sur téléphone, les images flottantes reprennent toute la largeur.
  */
 export const richTextStyles = [
@@ -19,6 +20,12 @@ export const richTextStyles = [
   "[&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_li>p]:mb-1",
   "[&_blockquote]:my-6 [&_blockquote]:border-l-4 [&_blockquote]:border-gray-300 [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-gray-700",
   "[&_blockquote.is-pullquote]:border-l-0 [&_blockquote.is-pullquote]:border-y-4 [&_blockquote.is-pullquote]:border-brand-red [&_blockquote.is-pullquote]:px-4 [&_blockquote.is-pullquote]:py-6 [&_blockquote.is-pullquote]:text-center [&_blockquote.is-pullquote]:font-display [&_blockquote.is-pullquote]:text-2xl [&_blockquote.is-pullquote]:font-bold [&_blockquote.is-pullquote]:not-italic [&_blockquote.is-pullquote]:text-gray-900",
+  // Encadrés pédagogiques (cours EMI)
+  "[&_blockquote.is-case]:not-italic [&_blockquote.is-case]:rounded-r-xl [&_blockquote.is-case]:py-4 [&_blockquote.is-case]:pr-5 [&_blockquote.is-case]:text-[0.9375rem] [&_blockquote.is-case]:text-gray-800 [&_blockquote.is-case]:bg-gray-50 [&_blockquote.is-case]:border-gray-900",
+  "[&_blockquote.is-example]:not-italic [&_blockquote.is-example]:rounded-r-xl [&_blockquote.is-example]:py-4 [&_blockquote.is-example]:pr-5 [&_blockquote.is-example]:text-[0.9375rem] [&_blockquote.is-example]:text-gray-800 [&_blockquote.is-example]:bg-white [&_blockquote.is-example]:border-gray-300 [&_blockquote.is-example]:ring-1 [&_blockquote.is-example]:ring-gray-200",
+  "[&_blockquote.is-exercise]:not-italic [&_blockquote.is-exercise]:rounded-r-xl [&_blockquote.is-exercise]:py-4 [&_blockquote.is-exercise]:pr-5 [&_blockquote.is-exercise]:text-[0.9375rem] [&_blockquote.is-exercise]:text-gray-800 [&_blockquote.is-exercise]:bg-brand-light/60 [&_blockquote.is-exercise]:border-brand-red",
+  "[&_blockquote.is-tip]:not-italic [&_blockquote.is-tip]:rounded-r-xl [&_blockquote.is-tip]:py-4 [&_blockquote.is-tip]:pr-5 [&_blockquote.is-tip]:text-[0.9375rem] [&_blockquote.is-tip]:bg-gray-900 [&_blockquote.is-tip]:border-brand-red [&_blockquote.is-tip]:text-white/90 [&_blockquote.is-tip_h4]:text-white [&_blockquote.is-tip_a]:text-white",
+  "[&_blockquote_h4]:mt-0 [&_blockquote_h4]:text-base",
   "[&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2",
   "[&_mark]:rounded [&_mark]:bg-brand-light [&_mark]:px-0.5 [&_mark]:text-gray-900",
   "[&_hr]:my-10 [&_hr]:border-gray-200",

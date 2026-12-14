@@ -10,6 +10,8 @@ import usePageTitle from "./usePageTitle";
 // Bloc de contenu éditorial réutilisable pour les pages de texte (mentions légales, confidentialité, presse…).
 export type ContentBlock = {
   title: string;
+  /** Durée indicative d'un module de parcours EMI (« 45 à 60 minutes »). */
+  duration?: string;
   paras?: string[];
   highlight?: string; // phrase mise en évidence
   list?: { intro?: string; items: string[] };

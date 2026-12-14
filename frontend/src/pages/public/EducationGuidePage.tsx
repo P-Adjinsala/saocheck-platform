@@ -17,6 +17,7 @@ import { useCourseProgress } from "../../data/courseProgress";
 import { educationContent } from "../../content/public/education";
 import RichText from "../../components/public/RichText";
 import CourseVisual from "../../components/public/CourseVisual";
+import CourseQuiz from "../../components/public/course/CourseQuiz";
 import {
   MEDIA_CATEGORY_LABELS,
   blockTexts,
@@ -64,6 +65,20 @@ const MEDIA_ICONS: Record<(typeof MEDIA_KINDS)[number], string> = {
   image: "fa-image",
 };
 const OVERVIEW_ID = "presentation";
+const EVALUATION_ID = "evaluation";
+const CONCLUSION_ID = "conclusion";
+const TRAINER_ID = "formateurs";
+
+/** Sections du parcours qui suivent les modules (évaluation, conclusion, guide du formateur), si le cours en a. */
+function extraSections(resource: MediaResource): string[] {
+  const course = resource.course;
+  if (!course) return [];
+  return [
+    ...((course.quiz?.length ?? 0) > 0 || course.practical ? [EVALUATION_ID] : []),
+    ...(course.conclusion ? [CONCLUSION_ID] : []),
+    ...(course.trainerGuide ? [TRAINER_ID] : []),
+  ];
+}
 
 function Chevron({ open }: { open: boolean }) {
   return (
@@ -116,11 +131,40 @@ function ProgressBar({ percent, dark = false }: { percent: number; dark?: boolea
   );
 }
 
-/* Contenu d'un module : paragraphes, mise en évidence, liste en lignes grises, sous-parties */
-function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: boolean }) {
+/* Encadré « À retenir » d'un module de parcours */
+function KeyPoint({ text }: { text: string }) {
+  const { parcours } = useLocalized(educationContent);
   return (
-    <div className={nested ? "mt-5" : ""}>
-      {nested && <p className="font-display text-base font-bold text-gray-900">{block.title}</p>}
+    <div className="mt-8 flex gap-4 rounded-xl bg-gray-900 p-5 text-white">
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-red">
+        <i className="fa-solid fa-lightbulb" />
+      </span>
+      <div>
+        <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-white/70">{parcours.keyPoint}</p>
+        <p className="mt-1 text-[0.9375rem] font-semibold leading-6">{text}</p>
+      </div>
+    </div>
+  );
+}
+
+/*
+ * Contenu d'un module : paragraphes, mise en évidence, liste en lignes grises, sous-parties.
+ * Dans un parcours, les sous-parties sont les leçons, numérotées (1.1, 1.2…), et la mise en évidence
+ * du module devient l'encadré « À retenir », placé après les leçons.
+ */
+function BlockBody({ block, nested = false, moduleNumber, label }: { block: ContentBlock; nested?: boolean; moduleNumber?: number; label?: string }) {
+  const lessonsFirst = !nested && Boolean(block.subs?.length);
+  return (
+    <div className={nested ? (label ? "mt-8 border-t border-gray-100 pt-6" : "mt-5") : ""}>
+      {nested &&
+        (label ? (
+          <h4 className="mb-3 flex items-baseline gap-3 font-display text-lg font-bold leading-7 text-gray-900">
+            <span className="shrink-0 text-brand-red">{label}</span>
+            {block.title}
+          </h4>
+        ) : (
+          <p className="font-display text-base font-bold text-gray-900">{block.title}</p>
+        ))}
 
       {block.html !== undefined ? (
         <RichText html={block.html} className="text-[0.9375rem] leading-7 text-gray-700 sm:text-justify sm:hyphens-auto" />
@@ -130,7 +174,7 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
         </p>
       ))}
 
-      {block.highlight && (
+      {block.highlight && !lessonsFirst && (
         <p className="mt-4 border-s-4 border-brand-red bg-gray-50 px-5 py-4 text-sm font-semibold leading-6 text-gray-900">{block.highlight}</p>
       )}
 
@@ -160,9 +204,11 @@ function BlockBody({ block, nested = false }: { block: ContentBlock; nested?: bo
         ))
       )}
 
-      {block.subs?.map((sub) => (
-        <BlockBody key={sub.title} block={sub} nested />
+      {block.subs?.map((sub, subIndex) => (
+        <BlockBody key={sub.title} block={sub} nested label={moduleNumber ? `${moduleNumber}.${subIndex + 1}` : undefined} />
       ))}
+
+      {block.highlight && lessonsFirst && <KeyPoint text={block.highlight} />}
     </div>
   );
 }
@@ -181,8 +227,9 @@ type ModuleProps = {
 /* Un module du cours (section Moodle) : en-tête repliable, leçon, achèvement */
 function CourseModule({ block, index, open, done, hasNext, onToggleOpen, onToggleDone, onNext }: ModuleProps) {
   const c = useLocalized(educationContent);
-  const { courses } = c;
+  const { courses, parcours } = c;
   const minutes = Math.max(1, Math.round(blockWords(block) / 200));
+  const lessonCount = block.subs?.length ?? 0;
   const media = blockMedia(block);
   const id = moduleId(index);
   const title = stripNumber(block.title);
@@ -210,9 +257,17 @@ function CourseModule({ block, index, open, done, hasNext, onToggleOpen, onToggl
             </span>
             <span className="mt-1 block font-display text-lg font-bold leading-6 text-gray-900 sm:text-xl">{title}</span>
             <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
-              <span>
-                {courses.lesson} · {c.shortTime(minutes)}
-              </span>
+              {block.duration ? (
+                <span>
+                  <i className="fa-regular fa-clock me-1" aria-hidden="true" />
+                  {block.duration}
+                  {lessonCount > 0 && ` · ${parcours.lessons(lessonCount)}`}
+                </span>
+              ) : (
+                <span>
+                  {courses.lesson} · {c.shortTime(minutes)}
+                </span>
+              )}
               {MEDIA_KINDS.filter((kind) => media[kind] > 0).map((kind) => (
                 <span key={kind} className="inline-flex items-center gap-1" title={courses.media[kind]}>
                   <i className={`fa-solid ${MEDIA_ICONS[kind]}`} aria-hidden="true" />
@@ -250,7 +305,7 @@ function CourseModule({ block, index, open, done, hasNext, onToggleOpen, onToggl
               </span>
             </p>
 
-            <BlockBody block={block} />
+            <BlockBody block={block} moduleNumber={lessonCount > 0 ? index + 1 : undefined} />
             {block.cta && (
               <Link
                 to={block.cta.to}
@@ -305,8 +360,14 @@ function CourseIndex({
   active: string;
   onGo: (id: string) => void;
 }) {
-  const { courses } = useLocalized(educationContent);
+  const { courses, parcours } = useLocalized(educationContent);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const extras = extraSections(resource);
+  const extraLabel: Record<string, [string, string]> = {
+    [EVALUATION_ID]: [parcours.evaluationTitle, "fa-list-check"],
+    [CONCLUSION_ID]: [parcours.conclusionTitle, "fa-flag-checkered"],
+    [TRAINER_ID]: [parcours.trainerTitle, "fa-person-chalkboard"],
+  };
 
   const item = (id: string, label: string, badge: ReactNode) => (
     <li key={id}>
@@ -365,6 +426,15 @@ function CourseIndex({
           {resource.blocks.map((block, index) =>
             item(moduleId(index), stripNumber(block.title), <ModuleBadge index={index} done={progress.isDone(index)} size="sm" />),
           )}
+          {extras.map((id) =>
+            item(
+              id,
+              extraLabel[id][0],
+              <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600">
+                <i className={`fa-solid ${extraLabel[id][1]} text-[0.6875rem]`} />
+              </span>,
+            ),
+          )}
         </ol>
       </div>
     </nav>
@@ -388,7 +458,8 @@ function InfoTile({ icon, label, value }: { icon: string; label: string; value: 
 export default function EducationGuidePage() {
   const { slug } = useParams<{ slug: string }>();
   const c = useLocalized(educationContent);
-  const { guide, courses } = c;
+  const { guide, courses, parcours } = c;
+  const [trainerOpen, setTrainerOpen] = useState(false);
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const mediaResources = useMediaResources();
   // Version de la base (modifiable dans le tableau de bord) ; celle du site en attendant la réponse de l'API.
@@ -409,10 +480,13 @@ export default function EducationGuidePage() {
     setActive(OVERVIEW_ID);
   }, [resource?.slug, firstTodo]);
 
+  // Sections après les modules (évaluation, conclusion, formateurs), en texte pour les dépendances de l'effet.
+  const extraIds = resource ? extraSections(resource).join(",") : "";
+
   // Sommaire : met en évidence la dernière section dont le haut a passé l'en-tête du site.
   useEffect(() => {
     if (!total) return;
-    const ids = [OVERVIEW_ID, ...Array.from({ length: total }, (_, index) => moduleId(index))];
+    const ids = [OVERVIEW_ID, ...Array.from({ length: total }, (_, index) => moduleId(index)), ...extraIds.split(",").filter(Boolean)];
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -431,7 +505,7 @@ export default function EducationGuidePage() {
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [resource?.slug, total]);
+  }, [resource?.slug, total, extraIds]);
 
   usePageTitle(resource?.title);
 
@@ -448,6 +522,9 @@ export default function EducationGuidePage() {
   }
 
   const minutes = readingMinutes(resource);
+  const course = resource.course;
+  const sheet = course?.sheet;
+  const quiz = course?.quiz ?? [];
   const index = Math.max(0, mediaResources.findIndex((item) => item.slug === resource.slug));
   const previous = mediaResources[(index - 1 + mediaResources.length) % mediaResources.length];
   const next = mediaResources[(index + 1) % mediaResources.length];
@@ -456,6 +533,7 @@ export default function EducationGuidePage() {
   const goTo = (id: string) => {
     const moduleIndex = resource.blocks.findIndex((_, i) => moduleId(i) === id);
     if (moduleIndex >= 0) setOpened((current) => new Set(current).add(moduleIndex));
+    if (id === TRAINER_ID) setTrainerOpen(true);
     setActive(id);
     // Laisse le module s'ouvrir avant de défiler jusqu'à lui.
     window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -503,8 +581,14 @@ export default function EducationGuidePage() {
                   </span>
                   <span className="inline-flex items-center gap-2">
                     <i className="fa-regular fa-clock" aria-hidden="true" />
-                    {c.shortTime(minutes)}
+                    {sheet?.duration || c.shortTime(minutes)}
                   </span>
+                  {sheet?.level && (
+                    <span className="inline-flex items-center gap-2">
+                      <i className="fa-solid fa-signal" aria-hidden="true" />
+                      {sheet.level}
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-2">
                     <i className="fa-solid fa-language" aria-hidden="true" />
                     {guide.languageName}
@@ -567,35 +651,125 @@ export default function EducationGuidePage() {
                   </div>
                 )}
 
-                <h3 className="mt-7 font-display text-base font-bold text-gray-900">{courses.objectivesTitle}</h3>
-                <ul className="mt-3 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-gray-700 sm:grid-cols-2">
-                  {resource.blocks.map((block, blockIndex) => (
-                    <li key={block.title}>
-                      <a
-                        href={`#${moduleId(blockIndex)}`}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goTo(moduleId(blockIndex));
-                        }}
-                        className="group flex items-start gap-3 transition-colors hover:text-gray-900"
-                      >
-                        <span className="mt-1 text-brand-red">
-                          <Check className="h-4 w-4" />
-                        </span>
-                        <span className="group-hover:underline">{stripNumber(block.title)}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+{course ? (
+                  <>
+                    {/* Fiche pédagogique */}
+                    <h3 className="mt-8 font-display text-base font-bold text-gray-900">{parcours.sheetTitle}</h3>
+                    <dl className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {sheet?.domain && <InfoTile icon="fa-folder-open" label={parcours.sheet.domain} value={sheet.domain} />}
+                      {sheet?.level && <InfoTile icon="fa-signal" label={parcours.sheet.level} value={sheet.level} />}
+                      {sheet?.duration && <InfoTile icon="fa-regular fa-clock" label={parcours.sheet.duration} value={sheet.duration} />}
+                      {sheet?.modality && <InfoTile icon="fa-person-chalkboard" label={parcours.sheet.modality} value={sheet.modality} />}
+                      <InfoTile icon="fa-language" label={parcours.sheet.language} value={guide.languageName} />
+                      {sheet?.audience && <InfoTile icon="fa-users" label={parcours.sheet.audience} value={sheet.audience} />}
+                    </dl>
+                    {sheet?.competence && (
+                      <div className="mt-4 rounded-lg border-s-4 border-brand-red bg-gray-50 p-5">
+                        <p className="text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-gray-500">{parcours.competenceTitle}</p>
+                        <p className="mt-2 text-[0.9375rem] font-semibold leading-7 text-gray-900">{sheet.competence}</p>
+                      </div>
+                    )}
 
-                <dl className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  <InfoTile icon="fa-folder-open" label={guide.rows.category} value={categoryLabels[resource.category]} />
-                  <InfoTile icon="fa-layer-group" label={guide.rows.parts} value={total} />
-                  <InfoTile icon="fa-regular fa-clock" label={guide.rows.reading} value={c.shortTime(minutes)} />
-                  <InfoTile icon="fa-person-chalkboard" label={courses.rows.format} value={courses.rows.formatValue} />
-                  <InfoTile icon="fa-users" label={courses.rows.level} value={courses.rows.levelValue} />
-                  <InfoTile icon="fa-language" label={guide.rows.language} value={guide.languageName} />
-                </dl>
+                    {/* Objectifs pédagogiques */}
+                    {(course.objectives?.length ?? 0) > 0 && (
+                      <>
+                        <h3 className="mt-8 font-display text-base font-bold text-gray-900">{courses.objectivesTitle}</h3>
+                        <p className="mt-2 text-sm text-gray-600">{parcours.objectivesIntro}</p>
+                        <ol className="mt-3 grid gap-2.5 text-[0.9375rem] text-gray-700 sm:grid-cols-2">
+                          {course.objectives!.map((objective, objectiveIndex) => (
+                            <li key={objective} className="flex items-start gap-3 rounded-lg bg-gray-50 px-4 py-3">
+                              <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[0.6875rem] font-bold text-white">
+                                {objectiveIndex + 1}
+                              </span>
+                              <span className="leading-6">{objective}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </>
+                    )}
+
+                    {/* Programme : modules, durées et leçons */}
+                    <h3 className="mt-8 font-display text-base font-bold text-gray-900">{parcours.programmeTitle}</h3>
+                    <ol className="mt-3 space-y-3">
+                      {resource.blocks.map((block, blockIndex) => (
+                        <li key={block.title} className="rounded-lg ring-1 ring-gray-200">
+                          <a
+                            href={`#${moduleId(blockIndex)}`}
+                            onClick={(event) => {
+                              event.preventDefault();
+                              goTo(moduleId(blockIndex));
+                            }}
+                            className="group flex items-start gap-4 p-4 transition hover:bg-gray-50"
+                          >
+                            <ModuleBadge index={blockIndex} done={progress.isDone(blockIndex)} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-display font-bold text-gray-900 group-hover:text-brand-red">
+                                {courses.moduleLabel(blockIndex + 1)} — {stripNumber(block.title)}
+                              </span>
+                              {(block.duration || block.subs?.length) && (
+                                <span className="mt-0.5 block text-xs text-gray-500">
+                                  {[block.duration, block.subs?.length ? parcours.lessons(block.subs.length) : ""].filter(Boolean).join(" · ")}
+                                </span>
+                              )}
+                              {block.subs && block.subs.length > 0 && (
+                                <span className="mt-2 flex flex-wrap gap-1.5">
+                                  {block.subs.map((sub, subIndex) => (
+                                    <span key={sub.title} className="rounded-full bg-gray-100 px-2.5 py-1 text-[0.6875rem] text-gray-600">
+                                      {parcours.lessonLabel(blockIndex + 1, subIndex + 1)} {sub.title}
+                                    </span>
+                                  ))}
+                                </span>
+                              )}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                      {quiz.length > 0 && (
+                        <li className="flex items-center gap-4 rounded-lg bg-gray-900 p-4 text-white">
+                          <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-red">
+                            <i className="fa-solid fa-award" />
+                          </span>
+                          <span className="text-sm">
+                            <span className="block font-display font-bold">{parcours.evaluationTitle}</span>
+                            <span className="text-white/75">{parcours.evaluationIntro(quiz.length, course.passScore ?? 80)}</span>
+                          </span>
+                        </li>
+                      )}
+                    </ol>
+                  </>
+                ) : (
+                  <>
+                <h3 className="mt-7 font-display text-base font-bold text-gray-900">{courses.objectivesTitle}</h3>
+                  <ul className="mt-3 grid gap-x-8 gap-y-2.5 text-[0.9375rem] text-gray-700 sm:grid-cols-2">
+                    {resource.blocks.map((block, blockIndex) => (
+                      <li key={block.title}>
+                        <a
+                          href={`#${moduleId(blockIndex)}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            goTo(moduleId(blockIndex));
+                          }}
+                          className="group flex items-start gap-3 transition-colors hover:text-gray-900"
+                        >
+                          <span className="mt-1 text-brand-red">
+                            <Check className="h-4 w-4" />
+                          </span>
+                          <span className="group-hover:underline">{stripNumber(block.title)}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+  
+                  <dl className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    <InfoTile icon="fa-folder-open" label={guide.rows.category} value={categoryLabels[resource.category]} />
+                    <InfoTile icon="fa-layer-group" label={guide.rows.parts} value={total} />
+                    <InfoTile icon="fa-regular fa-clock" label={guide.rows.reading} value={c.shortTime(minutes)} />
+                    <InfoTile icon="fa-person-chalkboard" label={courses.rows.format} value={courses.rows.formatValue} />
+                    <InfoTile icon="fa-users" label={courses.rows.level} value={courses.rows.levelValue} />
+                    <InfoTile icon="fa-language" label={guide.rows.language} value={guide.languageName} />
+                  </dl>
+  </>
+                )}
               </section>
 
               {/* Documents à télécharger (PDF, Word) joints au cours */}
@@ -615,6 +789,74 @@ export default function EducationGuidePage() {
                   onNext={() => goTo(moduleId(blockIndex + 1))}
                 />
               ))}
+
+              {/* Évaluation finale : quiz noté (attestation) puis évaluation pratique */}
+              {extraSections(resource).includes(EVALUATION_ID) && (
+                <section id={EVALUATION_ID} aria-labelledby={`${EVALUATION_ID}-titre`} className="scroll-mt-28 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+                  <p className="flex items-center gap-3">
+                    <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-red text-white shadow-md shadow-brand-red/25">
+                      <i className="fa-solid fa-list-check" />
+                    </span>
+                    <span id={`${EVALUATION_ID}-titre`} className="font-display text-xl font-bold text-gray-900">
+                      {parcours.evaluationTitle}
+                    </span>
+                  </p>
+                  {quiz.length > 0 && (
+                    <>
+                      <p className="mt-3 text-[0.9375rem] leading-7 text-gray-600">{parcours.evaluationIntro(quiz.length, course?.passScore ?? 80)}</p>
+                      <div className="mt-6">
+                        <CourseQuiz slug={resource.slug} title={resource.title} duration={sheet?.duration} quiz={quiz} passScore={course?.passScore ?? 80} />
+                      </div>
+                    </>
+                  )}
+                  {course?.practical && (
+                    <div className="mt-10 border-t border-gray-100 pt-8">
+                      <h3 className="font-display text-lg font-bold text-gray-900">{parcours.practicalTitle}</h3>
+                      <RichText html={course.practical} className="mt-4 text-[0.9375rem] leading-7 text-gray-700" />
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Conclusion */}
+              {course?.conclusion && (
+                <section id={CONCLUSION_ID} aria-labelledby={`${CONCLUSION_ID}-titre`} className="scroll-mt-28 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+                  <h2 id={`${CONCLUSION_ID}-titre`} className="font-display text-xl font-bold text-gray-900">
+                    {parcours.conclusionTitle}
+                  </h2>
+                  <RichText html={course.conclusion} className="mt-4 text-base leading-8 text-gray-700" />
+                </section>
+              )}
+
+              {/* Guide du formateur, replié par défaut */}
+              {course?.trainerGuide && (
+                <section id={TRAINER_ID} aria-labelledby={`${TRAINER_ID}-titre`} className="scroll-mt-28 rounded-lg border border-gray-200 bg-gray-50 shadow-sm">
+                  <h2 id={`${TRAINER_ID}-titre`}>
+                    <button
+                      type="button"
+                      aria-expanded={trainerOpen}
+                      aria-controls={`${TRAINER_ID}-contenu`}
+                      onClick={() => setTrainerOpen((value) => !value)}
+                      className="flex w-full items-center gap-4 p-5 text-start sm:p-6"
+                    >
+                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-900 text-white">
+                        <i className="fa-solid fa-person-chalkboard" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-display text-lg font-bold text-gray-900">{parcours.trainerTitle}</span>
+                        <span className="mt-0.5 block text-sm text-gray-500">{parcours.trainerIntro}</span>
+                      </span>
+                      <span className="hidden text-xs font-semibold text-gray-600 sm:inline">{trainerOpen ? parcours.hideTrainer : parcours.showTrainer}</span>
+                      <Chevron open={trainerOpen} />
+                    </button>
+                  </h2>
+                  {trainerOpen && (
+                    <div id={`${TRAINER_ID}-contenu`} className="border-t border-gray-200 bg-white px-5 pb-6 pt-5 sm:px-7">
+                      <RichText html={course.trainerGuide} className="text-[0.9375rem] leading-7 text-gray-700" />
+                    </div>
+                  )}
+                </section>
+              )}
 
               {/* Cours terminé */}
               {progress.status === "done" && (

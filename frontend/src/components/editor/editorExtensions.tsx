@@ -38,7 +38,13 @@ export const TextAlignClass = Extension.create({
   },
 });
 
-/** Citation mise en avant (grande citation centrée) : classe is-pullquote sur la citation. */
+/**
+ * Variantes de citation : citation mise en avant (is-pullquote, grande citation centrée) et encadrés
+ * pédagogiques des cours EMI (is-case : étude de cas, is-example : exemple, is-exercise : exercice,
+ * is-tip : point important). Une seule classe par citation, gardée telle quelle par l'API.
+ */
+export const QUOTE_VARIANTS = ["pullquote", "case", "example", "exercise", "tip"] as const;
+export type QuoteVariant = (typeof QUOTE_VARIANTS)[number];
 export const PullQuote = Extension.create({
   name: "pullQuote",
   addGlobalAttributes() {
@@ -48,8 +54,8 @@ export const PullQuote = Extension.create({
         attributes: {
           variant: {
             default: null,
-            parseHTML: (element) => (element.classList.contains("is-pullquote") ? "pullquote" : null),
-            renderHTML: (attributes) => (attributes.variant === "pullquote" ? { class: "is-pullquote" } : {}),
+            parseHTML: (element) => QUOTE_VARIANTS.find((variant) => element.classList.contains(`is-${variant}`)) ?? null,
+            renderHTML: (attributes) => (QUOTE_VARIANTS.includes(attributes.variant) ? { class: `is-${attributes.variant}` } : {}),
           },
         },
       },
