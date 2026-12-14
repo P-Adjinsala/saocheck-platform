@@ -41,6 +41,35 @@ function textToHtml(value: string | null): string {
 // Vérifications
 // ---------------------------------------------------------------------------
 
+/** Intertitres des anciennes parties imposées, dans la langue de l'article. */
+const LEGACY_HEADINGS = {
+  fr: { claim: "Ce qui est affirmé", context: "Contexte", process: "Comment nous avons vérifié", conclusion: "Conclusion" },
+  en: { claim: "What is claimed", context: "Context", process: "How we checked", conclusion: "Conclusion" },
+} as const;
+
+/** Vrai si le HTML contient du texte. */
+const hasText = (html: string | null | undefined) => htmlToText(html ?? "").trim().length > 0;
+
+/**
+ * Texte de la vérification (modèle libre).
+ * Une vérification écrite avec les anciennes parties imposées (démarche étape par étape, conclusion
+ * séparée) est regroupée en un seul texte, avec un intertitre par partie : l'éditeur la retrouve
+ * entière et la réorganise librement. Rien ne change tant qu'elle n'est pas enregistrée.
+ */
+export function freeText(record: Pick<FactCheckRecord, "lang" | "claim_statement" | "context" | "process" | "conclusion">): string {
+  const legacy = record.process.length > 0 || hasText(record.conclusion);
+  if (!legacy) return text(record.context);
+  const heading = LEGACY_HEADINGS[record.lang] ?? LEGACY_HEADINGS.fr;
+  const parts: string[] = [];
+  if (record.claim_statement?.trim()) parts.push(`<h2>${heading.claim}</h2><blockquote>${textToHtml(record.claim_statement)}</blockquote>`);
+  if (hasText(record.context)) parts.push(`<h2>${heading.context}</h2>${record.context}`);
+  if (record.process.length) {
+    parts.push(`<h2>${heading.process}</h2><ol>${record.process.map((step) => `<li><p>${escapeHtml(step)}</p></li>`).join("")}</ol>`);
+  }
+  if (hasText(record.conclusion)) parts.push(`<h2>${heading.conclusion}</h2>${record.conclusion}`);
+  return parts.join("");
+}
+
 export function fromFactCheckSummary(item: FactCheckSummary): Publication {
   return {
     ...createPublication("verification"),
@@ -79,8 +108,8 @@ export function fromFactCheck(record: FactCheckRecord): Publication {
       credit: text(record.image_credit),
     },
     claim: textToHtml(record.claim_statement),
-    context: text(record.context),
-    process: record.process.length ? record.process : [""],
+    context: freeText(record),
+    process: [],
     evidence: record.evidence.map((item) => ({
       ...item,
       image: item.image ?? "",
@@ -103,7 +132,7 @@ export function fromFactCheck(record: FactCheckRecord): Publication {
       response: text(record.contact?.response),
     },
     sources: record.sources.map((item) => ({ ...item, url: item.url ?? "", interest: item.interest ?? "" })),
-    conclusion: text(record.conclusion),
+    conclusion: "",
     verifiedBy: record.author?.full_name ?? text(credits.verifiedBy),
     editedBy: record.editor?.full_name ?? text(credits.editedBy),
     approvedBy: record.approver?.full_name ?? text(credits.approvedBy),

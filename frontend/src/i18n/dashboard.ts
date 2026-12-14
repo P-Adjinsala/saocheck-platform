@@ -1063,7 +1063,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "courseIntroHint": "Texte de la section « Présentation du cours » : à qui s'adresse le cours, ce qu'il apporte. Les titres des modules forment ensuite les objectifs d'apprentissage.",
         "modules": "Modules du cours",
         "modulesHint": "Chaque module devient une section repliable du cours, avec le bouton « Marquer comme terminé ». Rédigez en paragraphes et illustrez avec des images, tableaux, graphiques ou vidéos.",
-        "courseImageHint": "Image à la une du cours : cartes du catalogue, bandeau du cours, accueil. Sans image, le visuel reprend la couleur de la rubrique et l'icône."
+        "courseImageHint": "Image à la une du cours : cartes du catalogue, bandeau du cours, accueil. Sans image, le visuel reprend la couleur de la rubrique et l'icône.",
+        "factText": "Texte de la vérification",
+        "factTextHint": "Texte libre : organisez-le avec vos intertitres. Vérifiez qu'il couvre ce qui circule, le contexte, la démarche de vérification et la conclusion.",
+        "claimAndPost": "Affirmation et publication d'origine",
+        "claimOptionalHint": "Facultatif. L'affirmation courte sert à retrouver les rumeurs déjà vérifiées et aux moteurs de recherche ; elle n'est pas affichée en plus du texte."
       },
       "nav": {
         "process": "Démarche",
@@ -1173,7 +1177,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "blocks": "Au moins une partie complète",
         "body": "Corps de l'article",
         "factChecker": "Fact-checker renseigné",
-        "modules": "Au moins un module rédigé"
+        "modules": "Au moins un module rédigé",
+        "text": "Texte de la vérification"
       },
       "addCol": "+ colonne",
       "addRow": "+ ligne",
@@ -1257,7 +1262,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "modulePlaceholder": "Rédigez la leçon en paragraphes. La barre d'outils insère images, tableaux, graphiques et vidéos.",
         "moduleTitle": "Titre du module",
         "rubric": "Rubrique et icône",
-        "rubricField": "Rubrique de l'espace EMI"
+        "rubricField": "Rubrique de l'espace EMI",
+        "factText": "Texte de la vérification",
+        "factPlan": "Texte libre. Vérifiez qu'il couvre : ce qui circule, le contexte, la démarche de vérification et la conclusion.",
+        "insertPlan": "Insérer le plan type",
+        "factTextPlaceholder": "Rédigez la vérification, avec vos intertitres, images et vidéos…",
+        "claimShort": "Affirmation vérifiée (facultatif)",
+        "claimHint": "Sert à retrouver les rumeurs déjà vérifiées et aux moteurs de recherche."
       },
       "simpleMode": "Mode simple",
       "status": {
@@ -1316,6 +1327,12 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "invalidUrl": "Collez l'adresse d'une vidéo YouTube, Vimeo ou Dailymotion, ou d'un fichier .mp4.",
         "untitled": "Vidéo sans légende",
         "url": "Adresse de la vidéo"
+      },
+      "plan": {
+        "claim": "Ce qui circule",
+        "context": "Contexte",
+        "process": "Comment nous avons vérifié",
+        "conclusion": "Conclusion"
       }
     },
     "member": {
@@ -2742,7 +2759,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "courseIntroHint": "Text of the \"About this course\" section: who the course is for and what it offers. The module titles then form the learning objectives.",
         "modules": "Course modules",
         "modulesHint": "Each module becomes a collapsible section of the course, with a \"Mark as done\" button. Write in paragraphs and illustrate with images, tables, charts or videos.",
-        "courseImageHint": "The course's featured image: catalogue cards, course banner, home page. Without an image, the visual uses the section colour and the icon."
+        "courseImageHint": "The course's featured image: catalogue cards, course banner, home page. Without an image, the visual uses the section colour and the icon.",
+        "factText": "Fact-check text",
+        "factTextHint": "Free text: organise it with your own subheadings. Make sure it covers what is circulating, the context, how it was checked and the conclusion.",
+        "claimAndPost": "Claim and original post",
+        "claimOptionalHint": "Optional. The short claim is used to find rumours already checked, and by search engines; it is not shown on top of the text."
       },
       "nav": {
         "process": "Method",
@@ -2852,7 +2873,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "blocks": "At least one complete section",
         "body": "Article body",
         "factChecker": "Fact-checker filled in",
-        "modules": "At least one written module"
+        "modules": "At least one written module",
+        "text": "Fact-check text"
       },
       "addCol": "+ column",
       "addRow": "+ row",
@@ -2936,7 +2958,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "modulePlaceholder": "Write the lesson in paragraphs. The toolbar inserts images, tables, charts and videos.",
         "moduleTitle": "Module title",
         "rubric": "Section and icon",
-        "rubricField": "Media literacy section"
+        "rubricField": "Media literacy section",
+        "factText": "Fact-check text",
+        "factPlan": "Free text. Make sure it covers what is circulating, the context, how it was checked and the conclusion.",
+        "insertPlan": "Insert the standard outline",
+        "factTextPlaceholder": "Write the fact-check, with your subheadings, images and videos…",
+        "claimShort": "Claim checked (optional)",
+        "claimHint": "Used to find rumours already checked, and by search engines."
       },
       "simpleMode": "Simple mode",
       "status": {
@@ -2995,6 +3023,12 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "invalidUrl": "Paste the address of a YouTube, Vimeo or Dailymotion video, or of a .mp4 file.",
         "untitled": "Video without a caption",
         "url": "Video address"
+      },
+      "plan": {
+        "claim": "What is circulating",
+        "context": "Context",
+        "process": "How we checked",
+        "conclusion": "Conclusion"
       }
     },
     "member": {
@@ -4421,7 +4455,11 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "courseIntroHint": "نص قسم «تقديم الدورة»: لمن تتوجه الدورة وما الذي تقدمه. ثم تشكّل عناوين الوحدات أهداف التعلم.",
         "modules": "وحدات الدورة",
         "modulesHint": "تصبح كل وحدة قسمًا قابلًا للطي في الدورة، مع زر «وضع علامة مكتمل». اكتب فقرات ووضّحها بالصور أو الجداول أو الرسوم البيانية أو الفيديوهات.",
-        "courseImageHint": "الصورة البارزة للدورة: بطاقات الفهرس، وشريط الدورة، والصفحة الرئيسية. من دون صورة، يعتمد المرئي على لون القسم والأيقونة."
+        "courseImageHint": "الصورة البارزة للدورة: بطاقات الفهرس، وشريط الدورة، والصفحة الرئيسية. من دون صورة، يعتمد المرئي على لون القسم والأيقونة.",
+        "factText": "نص التحقق",
+        "factTextHint": "نص حر: نظّمه بعناوينك الفرعية. تأكد من أنه يغطي ما يتداول، والسياق، وطريقة التحقق، والخلاصة.",
+        "claimAndPost": "الادعاء والمنشور الأصلي",
+        "claimOptionalHint": "اختياري. يُستخدم الادعاء القصير للعثور على الشائعات التي سبق التحقق منها ومن قِبل محركات البحث، ولا يُعرض إضافةً إلى النص."
       },
       "nav": {
         "process": "المنهجية",
@@ -4531,7 +4569,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "blocks": "جزء مكتمل واحد على الأقل",
         "body": "متن المقال",
         "factChecker": "تم تحديد مدقق الحقائق",
-        "modules": "وحدة واحدة مكتوبة على الأقل"
+        "modules": "وحدة واحدة مكتوبة على الأقل",
+        "text": "نص التحقق"
       },
       "addCol": "+ عمود",
       "addRow": "+ صف",
@@ -4615,7 +4654,13 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "modulePlaceholder": "اكتب الدرس في فقرات. يُدرج شريط الأدوات الصور والجداول والرسوم البيانية والفيديوهات.",
         "moduleTitle": "عنوان الوحدة",
         "rubric": "القسم والأيقونة",
-        "rubricField": "قسم التربية على وسائل الإعلام"
+        "rubricField": "قسم التربية على وسائل الإعلام",
+        "factText": "نص التحقق",
+        "factPlan": "نص حر. تأكد من أنه يغطي: ما يتداول، والسياق، وطريقة التحقق، والخلاصة.",
+        "insertPlan": "إدراج المخطط النموذجي",
+        "factTextPlaceholder": "اكتب التحقق، مع عناوينك الفرعية وصورك ومقاطع الفيديو…",
+        "claimShort": "الادعاء الذي تم التحقق منه (اختياري)",
+        "claimHint": "يُستخدم للعثور على الشائعات التي سبق التحقق منها، ومن قِبل محركات البحث."
       },
       "simpleMode": "الوضع المبسّط",
       "status": {
@@ -4674,6 +4719,12 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "invalidUrl": "الصق عنوان فيديو على YouTube أو Vimeo أو Dailymotion، أو عنوان ملف ‎.mp4.",
         "untitled": "فيديو بلا وصف",
         "url": "عنوان الفيديو"
+      },
+      "plan": {
+        "claim": "ما يتداول",
+        "context": "السياق",
+        "process": "كيف تحققنا",
+        "conclusion": "الخلاصة"
       }
     },
     "member": {

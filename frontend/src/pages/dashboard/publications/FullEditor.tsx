@@ -127,13 +127,11 @@ export default function FullEditor({
       ? [
           { id: "essentiel", icon: "fa-pen-nib", label: tr("editor.s.essential", "L'essentiel") },
           { id: "verdict", icon: "fa-scale-balanced", label: tr("editor.s.verdict", "Verdict") },
-          { id: "affirmation", icon: "fa-quote-left", label: tr("editor.s.claim", "Ce qui est affirmé") },
-          { id: "contexte", icon: "fa-align-left", label: tr("editor.s.context", "Le contexte") },
-          { id: "demarche", icon: "fa-list-check", label: tr("editor.nav.process", "Démarche") },
+          { id: "contexte", icon: "fa-align-left", label: tr("editor.s.factText", "Texte de la vérification") },
+          { id: "affirmation", icon: "fa-quote-left", label: tr("editor.s.claimAndPost", "Affirmation et publication d'origine") },
           { id: "preuves", icon: "fa-images", label: tr("editor.nav.evidence", "Preuves") },
           { id: "reponse", icon: "fa-reply", label: tr("editor.s.contact", "Réponse de la personne concernée") },
           { id: "sources", icon: "fa-link", label: tr("editor.nav.sources", "Sources") },
-          { id: "conclusion", icon: "fa-flag-checkered", label: tr("editor.s.conclusion", "Conclusion") },
           { id: "image", icon: "fa-image", label: tr("editor.s.image", "Image principale") },
           { id: "equipe", icon: "fa-users", label: tr("editor.nav.team", "Équipe") },
           { id: "corrections", icon: "fa-pen-to-square", label: tr("editor.nav.corrections", "Corrections") },
@@ -507,12 +505,35 @@ export default function FullEditor({
                   </EditorSection>
 
                   <EditorSection
+                    id="contexte"
+                    icon="fa-align-left"
+                    title={tr("editor.s.factText", "Texte de la vérification")}
+                    hint={tr(
+                      "editor.s.factTextHint",
+                      "Texte libre : organisez-le avec vos intertitres. Vérifiez qu'il couvre ce qui circule, le contexte, la démarche de vérification et la conclusion.",
+                    )}
+                    done={sectionDone("contexte")}
+                    required
+                  >
+                    <RichTextEditor
+                      value={pub.context}
+                      onChange={(html) => patch({ context: html })}
+                      ariaLabel={tr("editor.s.factText", "Texte de la vérification")}
+                      minHeight={420}
+                      allowImages
+                      allowEmbeds
+                      invalid={showErrors && !pub.context}
+                    />
+                  </EditorSection>
+
+                  <EditorSection
                     id="affirmation"
                     icon="fa-quote-left"
-                    title={tr("editor.s.claim", "Ce qui est affirmé")}
-                    hint={tr("editor.s.claimHint", "L'affirmation exacte, telle qu'elle circule, puis la publication d'origine.")}
-                    done={sectionDone("affirmation")}
-                    required
+                    title={tr("editor.s.claimAndPost", "Affirmation et publication d'origine")}
+                    hint={tr(
+                      "editor.s.claimOptionalHint",
+                      "Facultatif. L'affirmation courte sert à retrouver les rumeurs déjà vérifiées et aux moteurs de recherche ; elle n'est pas affichée en plus du texte.",
+                    )}
                   >
                     <RichTextEditor
                       value={pub.claim}
@@ -521,7 +542,6 @@ export default function FullEditor({
                       minHeight={90}
                       ariaLabel={tr("editor.s.claim", "Ce qui est affirmé")}
                       placeholder={tr("editor.claimPlaceholder", "« Le pont de Kousseri serait fermé à toute circulation… »")}
-                      invalid={showErrors && !pub.claim}
                     />
                     <div className="rounded-lg bg-gray-50 p-4 ring-1 ring-gray-200">
                       <p className="text-sm font-bold text-gray-900">{tr("editor.originalPost", "Publication d'origine")}</p>
@@ -564,21 +584,6 @@ export default function FullEditor({
                         />
                       </div>
                     </div>
-                  </EditorSection>
-
-                  <EditorSection id="contexte" icon="fa-align-left" title={tr("editor.s.context", "Le contexte")} hint={tr("editor.s.contextHint", "D'où vient l'affirmation, qui la relaie, pourquoi elle circule.")} done={sectionDone("contexte")} required>
-                    <RichTextEditor value={pub.context} onChange={(html) => patch({ context: html })} ariaLabel={tr("editor.s.context", "Le contexte")} minHeight={200} invalid={showErrors && !pub.context} />
-                  </EditorSection>
-
-                  <EditorSection id="demarche" icon="fa-list-check" title={tr("editor.s.process", "Comment nous avons vérifié")} hint={tr("editor.s.processHint", "Chaque étape apparaît comme une carte numérotée.")} done={sectionDone("demarche")} required>
-                    <StringListEditor
-                      items={pub.process}
-                      onChange={(items) => patch({ process: items })}
-                      addLabel={tr("editor.addStep", "Ajouter une étape")}
-                      placeholder={tr("editor.stepPlaceholder", "Ex. : recherche inversée de l'image sur Google Lens et TinEye")}
-                      numbered
-                      multiline
-                    />
                   </EditorSection>
 
                   <EditorSection id="preuves" icon="fa-images" title={tr("editor.s.evidence", "Les preuves")} hint={tr("editor.s.evidenceHint", "Captures, documents ou photos qui appuient la conclusion.")}>
@@ -669,15 +674,6 @@ export default function FullEditor({
                     />
                   </EditorSection>
 
-                  <EditorSection id="conclusion" icon="fa-flag-checkered" title={tr("editor.s.conclusion", "Conclusion")} hint={tr("editor.s.conclusionHint", "Ce que montrent les preuves. Elle est reprise dans le bloc « En bref ».")} done={sectionDone("conclusion")} required>
-                    <RichTextEditor value={pub.conclusion} onChange={(html) => patch({ conclusion: html })} variant="compact" ariaLabel={tr("editor.s.conclusion", "Conclusion")} minHeight={120} invalid={showErrors && !pub.conclusion} />
-                    {verdict && (
-                      <p className="flex items-center gap-2 text-xs text-gray-500">
-                        {tr("editor.verdictReminder", "Verdict associé :")}
-                        <span className={`rounded-full px-2.5 py-0.5 font-bold ${verdict.className}`}>{verdict.label}</span>
-                      </p>
-                    )}
-                  </EditorSection>
 
                   <EditorSection id="image" icon="fa-image" title={tr("editor.s.image", "Image principale")} done={sectionDone("image") && Boolean(pub.image.url)}>
                     <ImageField value={pub.image} onChange={(image) => patch({ image })} />
@@ -940,7 +936,7 @@ export default function FullEditor({
                 <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-900 via-gray-800 to-gray-700 p-5 text-white shadow-lg">
                   <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full border border-white/10" />
                   <p className="relative text-[0.625rem] font-bold uppercase tracking-widest text-white/60">{tr("editor.inBrief", "En bref")}</p>
-                  <p className="relative mt-2 line-clamp-3 text-sm text-white/90">{htmlPreview(pub.claim) || tr("editor.claimMissing", "Affirmation à renseigner.")}</p>
+                  <p className="relative mt-2 line-clamp-3 text-sm text-white/90">{htmlPreview(pub.claim) || pub.summary.trim() || tr("editor.claimMissing", "Affirmation à renseigner.")}</p>
                   <div className="relative mt-3">
                     {verdict ? (
                       <span className={`inline-flex rounded-full px-4 py-1.5 text-sm font-bold shadow ${verdict.className}`}>{verdict.label}</span>

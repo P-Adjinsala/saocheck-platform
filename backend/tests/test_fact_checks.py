@@ -92,7 +92,36 @@ def test_publication_requires_a_complete_article(client):
     move(client, created["id"], editor, "approve")
     response = move(client, created["id"], chief, "publish")
     assert response.status_code == 422
-    assert "conclusion" in response.json()["detail"]["missing"]
+    assert "context" in response.json()["detail"]["missing"]
+
+
+def test_free_text_article_can_be_published(client):
+    """Modèle libre : un seul texte, sans affirmation, démarche ni conclusion séparées."""
+    factchecker, editor, chief = team(client)
+    free = {key: value for key, value in COMPLETE.items() if key not in {"claim_statement", "process", "conclusion"}}
+    free["context"] = "<h2>Ce qui circule</h2><p>Une rumeur.</p><h2>Conclusion</h2><p>C'est faux.</p>"
+    created = client.post(f"{API}/fact-checks", json=free, headers=factchecker).json()
+    move(client, created["id"], factchecker, "submit")
+    move(client, created["id"], editor, "approve")
+    published = move(client, created["id"], chief, "publish")
+    assert published.status_code == 200, published.json()
+
+    plan_only = client.post(
+        f"{API}/fact-checks",
+        json={**free, "title": "Plan type seul", "context": "<h2>Ce qui circule</h2><p></p><h2>Conclusion</h2>"},
+        headers=factchecker,
+    ).json()
+    move(client, plan_only["id"], factchecker, "submit")
+    move(client, plan_only["id"], editor, "approve")
+    refused = move(client, plan_only["id"], chief, "publish")
+    assert refused.status_code == 422
+    assert "context" in refused.json()["detail"]["missing"]
+
+    detail = client.get(f"{API}/public/fact-checks/{published.json()['slug']}").json()
+    assert detail["claim"] == ""
+    assert detail["process"] == []
+    assert detail["conclusion"] == ""
+    assert "Ce qui circule" in detail["context"]
 
 
 def test_published_article_is_public_in_portal_format(client):
