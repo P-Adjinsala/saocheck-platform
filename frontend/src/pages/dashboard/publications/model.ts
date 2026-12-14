@@ -54,6 +54,8 @@ export interface Publication {
   partial?: boolean;
   /** Nombre de mots calculé par l'API (lignes de liste). */
   words?: number;
+  /** Éléments obligatoires manquants selon l'API, pour la version enregistrée (vide : prête à publier). */
+  missing?: string[];
   authorId?: string | null;
   lang: "fr" | "en";
   slug: string;

@@ -12,7 +12,7 @@ import type { SourceType } from "../../../types/factCheck";
 import { needsChangeNote } from "./apiMapping";
 import { MEDIA_ICONS, checklist, emptyBlock, hasAttachments, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
 import AttachmentsField from "../../../components/editor/AttachmentsField";
-import { findBlockingProblem, isPublishing } from "./validation";
+import { findBlockingProblem, primaryButton } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 
 /*
@@ -61,6 +61,9 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
   const categoryLabels = useLocalized(MEDIA_CATEGORY_LABELS);
   const missing = useMemo(() => checklist(pub, tr).filter((c) => !c.ok), [pub, tr]);
   const isMissing = (key: string) => showErrors && missing.some((c) => c.key === key);
+  // « Publier » ne s'active que lorsque les éléments obligatoires sont remplis.
+  const primary = primaryButton(primaryAction, missing.length === 0);
+  const notReady = primary.blocked ? tr("editor.notReady", "Complétez les éléments obligatoires pour publier.") : undefined;
   const vocab = useEditorialVocabulary();
   const verdict = vocab.verdictsByKey[pub.verdict];
 
@@ -178,11 +181,10 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
           <button
             type="button"
             onClick={() => void save(primaryAction)}
-            disabled={saving}
+            disabled={saving || primary.blocked}
             aria-label={primaryAction.label}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-60 ${
-              isPublishing(primaryAction) ? "bg-brand-red shadow-brand-red/25" : "bg-gray-900"
-            }`}
+            title={notReady}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white transition ${saving ? "opacity-60" : ""} ${primary.className}`}
           >
             <i className={`fa-solid ${primaryAction.icon}`} aria-hidden="true" />
             <span className="hidden sm:inline">{primaryAction.label}</span>
@@ -417,10 +419,9 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     <button
                       type="button"
                       onClick={() => void save(primaryAction)}
-                      disabled={saving}
-                      className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-60 ${
-                        isPublishing(primaryAction) ? "bg-brand-red shadow-brand-red/25" : "bg-gray-900"
-                      }`}
+                      disabled={saving || primary.blocked}
+                      title={notReady}
+                      className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-white transition ${saving ? "opacity-60" : ""} ${primary.className}`}
                     >
                       <i className={`fa-solid ${primaryAction.icon} text-xs`} aria-hidden="true" />
                       {primaryAction.label}

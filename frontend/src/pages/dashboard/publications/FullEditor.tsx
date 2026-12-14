@@ -32,7 +32,7 @@ import {
 } from "./model";
 import AttachmentsField from "../../../components/editor/AttachmentsField";
 import { needsChangeNote } from "./apiMapping";
-import { findBlockingProblem, isPublishing } from "./validation";
+import { findBlockingProblem, primaryButton } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 import PortalIcon from "../../../components/ui/PortalIcon";
 
@@ -292,11 +292,9 @@ export default function FullEditor({
           <button
             type="button"
             onClick={() => void save(primaryAction)}
-            disabled={saving}
-            title={isPublishing(primaryAction) && !ready ? tr("editor.notReady", "Complétez les éléments obligatoires pour publier.") : ""}
-            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 disabled:opacity-60 ${
-              isPublishing(primaryAction) ? (ready ? "bg-brand-red shadow-brand-red/25" : "bg-brand-red/50") : "bg-gray-900"
-            }`}
+            disabled={saving || primaryButton(primaryAction, ready).blocked}
+            title={primaryButton(primaryAction, ready).blocked ? tr("editor.notReady", "Complétez les éléments obligatoires pour publier.") : undefined}
+            className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold text-white transition ${saving ? "opacity-60" : ""} ${primaryButton(primaryAction, ready).className}`}
           >
             <i className={`fa-solid ${primaryAction.icon} text-xs`} aria-hidden="true" />
             {primaryAction.label}
