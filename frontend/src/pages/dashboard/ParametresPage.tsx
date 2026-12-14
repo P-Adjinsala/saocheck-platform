@@ -68,9 +68,9 @@ const languages: { value: InterfaceLanguage; label: string; native: string; code
 /** Permissions affichées pour chaque rôle (clés `member.perm.*`). */
 const ROLE_PERMISSIONS: Record<UserRole, string[]> = {
   administrator: ["manageMembers", "configure", "sources", "publish"],
-  seniorFactChecker: ["investigate", "verdict", "validate", "corrections"],
-  mediaEditor: ["write", "education", "review"],
-  analyst: ["monitoring", "signals", "submit"],
+  seniorFactChecker: ["investigate", "verdict", "publish", "corrections"],
+  mediaEditor: ["write", "education", "publish"],
+  analyst: ["monitoring", "signals", "submit", "publish"],
 };
 
 const STATUS_TONE: Record<UserStatus, string> = {

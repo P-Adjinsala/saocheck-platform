@@ -65,7 +65,7 @@ export function RolesPanel() {
       <p className="text-sm text-gray-500">
         {tr(
           "administration.rolesIntro",
-          "Chaque vérification passe par trois personnes : le fact-checker la rédige, l'éditeur la relit, le rédacteur en chef la valide et la publie.",
+          "Pas de chaîne de validation : la personne qui rédige une publication l'enregistre en brouillon ou la publie directement. L'éditeur et le rédacteur en chef peuvent reprendre, publier et corriger les publications de toute l'équipe.",
         )}
       </p>
       <ul className="mt-5 grid gap-4 md:grid-cols-2">

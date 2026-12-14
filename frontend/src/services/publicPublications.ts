@@ -37,9 +37,17 @@ export interface PublicResourceBlock {
   subs?: PublicResourceBlock[];
 }
 
+/** Document téléchargeable d'un rapport ou d'un cours EMI. */
+export interface PublicAttachment {
+  url: string;
+  name: string;
+  size: number;
+  format: "pdf" | "docx";
+}
+
 export interface PublicPublication extends PublicPublicationCard {
   thematique?: string | null;
-  content: { body?: string; intro?: string; blocks?: PublicResourceBlock[] };
+  content: { body?: string; intro?: string; blocks?: PublicResourceBlock[]; attachments?: PublicAttachment[] };
   authorName?: string | null;
   updatedAt: string;
 }

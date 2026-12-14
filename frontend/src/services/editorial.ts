@@ -5,18 +5,20 @@ import { refreshTeamData } from "./team";
 /*
  * Contenus éditoriaux du tableau de bord.
  *
- * - Fact-checks (/fact-checks) : circuit brouillon → édition → validation du rédacteur en chef → publié,
+ * - Fact-checks (/fact-checks) : brouillon → publié (publication directe, sans validation),
  *   avec retrait éventuel ; noms en snake_case.
  * - Autres publications (/publications) : guides, cours, ressources, articles et rapports,
- *   circuit brouillon → relecture → publié → archivé ; noms en camelCase.
+ *   brouillon → publié → archivé (publication directe) ; noms en camelCase.
  */
 
 // ---------------------------------------------------------------------------
 // Fact-checks
 // ---------------------------------------------------------------------------
 
+/** « edition » et « chief_review » : étapes de l'ancien circuit de validation, gardées pour l'historique. */
 export type FactCheckStatus = "draft" | "edition" | "chief_review" | "published" | "unpublished";
-export type FactCheckAction = "submit" | "approve" | "publish" | "return" | "unpublish" | "republish";
+/** Publication directe : plus d'envoi en édition ni de validation par le rédacteur en chef. */
+export type FactCheckAction = "publish" | "unpublish" | "republish";
 
 type Person = { id: string; full_name: string };
 export type Credits = { verifiedBy?: string | null; editedBy?: string | null; approvedBy?: string | null };
@@ -121,7 +123,17 @@ export const factChecksApi = {
 // ---------------------------------------------------------------------------
 
 export type PublicationType = "cours" | "article" | "rapport";
-export type PublicationStatus = "draft" | "review" | "published" | "archived";
+export type PublicationStatus = "draft" | "published" | "archived";
+
+/** Document téléchargeable joint à un rapport ou à un cours EMI (POST /media/documents). */
+export type Attachment = { url: string; name: string; size: number; format: "pdf" | "docx" };
+
+/** Envoie un document PDF ou Word (.docx) ; l'API vérifie son contenu réel. */
+export const uploadDocument = (file: File) => {
+  const data = new FormData();
+  data.append("file", file);
+  return api.post<Attachment>("/media/documents", data);
+};
 
 export type EditorBlockData = {
   title: string;
@@ -148,7 +160,7 @@ export type PublicationRecord = {
   category: "comprendre" | "verifier" | "se-proteger" | null;
   icon: string | null;
   image: { url: string; alt: string; caption: string; credit: string } | null;
-  content: { intro?: string; blocks?: EditorBlockData[]; body?: string };
+  content: { intro?: string; blocks?: EditorBlockData[]; body?: string; attachments?: Attachment[] };
   authorId: string | null;
   authorName: string | null;
   views: number;

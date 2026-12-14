@@ -2,8 +2,9 @@
 Publications de l'équipe autres que les fact-checks : cours d'éducation aux médias (EMI),
 articles et rapports.
 
-Circuit : brouillon → relecture → publié → archivé (→ brouillon). Toute l'équipe rédige et envoie en
-relecture ; la publication et l'archivage sont réservés aux éditeurs, au rédacteur en chef et aux administrateurs.
+Circuit : brouillon → publié → archivé (→ brouillon), sans relecture obligatoire. Toute l'équipe rédige,
+enregistre un brouillon ou publie directement ; une publication en ligne se modifie, s'archive ou se remet
+en ligne par son auteur, un éditeur, le rédacteur en chef ou un administrateur.
 """
 
 from typing import Annotated, Any
@@ -34,15 +35,18 @@ router = APIRouter()
 public_router = APIRouter()
 
 PUBLISHERS = {"mediaEditor", "seniorFactChecker", "administrator"}
-# Passages autorisés et rôles requis (None : toute l'équipe).
-STATUS_CHANGES: dict[tuple[str, str], set[str] | None] = {
-    ("draft", "review"): None,
-    ("review", "draft"): None,
-    ("review", "published"): PUBLISHERS,
-    ("published", "archived"): PUBLISHERS,
-    ("archived", "draft"): PUBLISHERS,
-    ("archived", "published"): PUBLISHERS,
+# Passages autorisés. Pas de relecture obligatoire : la personne qui rédige enregistre un brouillon ou
+# publie directement. « team » : toute l'équipe ; « owner » : l'auteur ou un éditeur.
+STATUS_CHANGES: dict[tuple[str, str], str] = {
+    ("draft", "published"): "team",
+    ("published", "archived"): "owner",
+    ("archived", "draft"): "owner",
+    ("archived", "published"): "owner",
 }
+
+
+def _is_owner(user: Any, publication: Publication) -> bool:
+    return publication.author_id == user.id or user.role in PUBLISHERS
 
 
 def missing_for_publication(publication: Publication) -> list[str]:
@@ -190,9 +194,10 @@ def update_publication(
     publication_id: str, payload: PublicationFields, db: DbSession, user: CurrentUser
 ) -> PublicationOut:
     publication = _get_or_404(db, publication_id)
-    if publication.status in ("published", "archived") and user.role not in PUBLISHERS:
+    if publication.status in ("published", "archived") and not _is_owner(user, publication):
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Seul un éditeur peut modifier une publication en ligne"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Seul l'auteur ou un éditeur peut modifier une publication en ligne",
         )
     values = _values(payload)
     if "slug" in values:
@@ -236,9 +241,8 @@ def change_status(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Passage impossible de « {publication.status} » à « {payload.status} »",
         )
-    roles = STATUS_CHANGES[key]
-    if roles is not None and user.role not in roles:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Action réservée aux éditeurs")
+    if STATUS_CHANGES[key] == "owner" and not _is_owner(user, publication):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Action réservée à l'auteur ou aux éditeurs")
     if payload.status == "published":
         missing = missing_for_publication(publication)
         if missing:

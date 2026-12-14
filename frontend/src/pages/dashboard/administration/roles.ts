@@ -21,30 +21,30 @@ export function useRoleInfo(): Record<UserRole, RoleInfo> {
     analyst: {
       label: tr("administration.roles.analyst", "Analyste"),
       title: tr("member.roleTitle.analyst", "Fact-checker"),
-      description: tr("member.roleInfo.analyst", "Suit la veille, enquête et rédige les vérifications, puis les envoie à l'éditeur."),
+      description: tr("member.roleInfo.analyst", "Suit la veille, enquête, rédige les vérifications et les publie directement."),
       permissions: [
         ...common,
-        tr("member.perm.drafts", "Rédiger des vérifications et les envoyer en édition"),
+        tr("member.perm.drafts", "Rédiger des vérifications et les publier directement"),
         tr("member.perm.submit", "Soumettre des faits à vérifier"),
       ],
     },
     mediaEditor: {
       label: tr("administration.roles.mediaEditor", "Éditeur média"),
       title: tr("member.roleTitle.mediaEditor", "Éditeur"),
-      description: tr("member.roleInfo.mediaEditor", "Relit et améliore les vérifications, les transmet au rédacteur en chef et publie les cours EMI."),
+      description: tr("member.roleInfo.mediaEditor", "Rédige et publie les vérifications, les cours EMI, articles et rapports, et peut reprendre ceux de l'équipe."),
       permissions: [
         ...common,
-        tr("member.perm.edit", "Modifier les vérifications en édition, les renvoyer ou les transmettre"),
+        tr("member.perm.edit", "Reprendre, publier ou corriger les vérifications de l'équipe"),
         tr("member.perm.education", "Publier les cours EMI, articles et rapports"),
       ],
     },
     seniorFactChecker: {
       label: tr("administration.roles.seniorFactChecker", "Fact-checker senior"),
       title: tr("member.roleTitle.seniorFactChecker", "Rédacteur en chef"),
-      description: tr("member.roleInfo.seniorFactChecker", "Valide le verdict, publie les vérifications et publie les corrections."),
+      description: tr("member.roleInfo.seniorFactChecker", "Attribue le verdict, publie les vérifications et les corrections, et peut reprendre celles de l'équipe."),
       permissions: [
         ...common,
-        tr("member.perm.validate", "Valider et publier les vérifications"),
+        tr("member.perm.validate", "Publier et corriger les vérifications de toute l'équipe"),
         tr("member.perm.corrections", "Publier les corrections et retirer un article"),
         tr("member.perm.education", "Publier les cours EMI, articles et rapports"),
       ],

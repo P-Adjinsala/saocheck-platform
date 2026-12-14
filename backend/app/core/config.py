@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     MAX_UPLOAD_MB: int = Field(default=10, ge=1, le=100)
     # Fichier analysé par l'équipe (enregistrement audio, image, document).
     MAX_ANALYSIS_MB: int = Field(default=25, ge=1, le=200)
+    # Document téléchargeable joint à un rapport ou à un cours EMI (PDF ou Word).
+    MAX_DOCUMENT_MB: int = Field(default=20, ge=1, le=100)
 
     # Limite d'envois par adresse IP et par formulaire public.
     RATE_LIMIT_PER_MINUTE: int = Field(default=5, ge=1)

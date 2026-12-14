@@ -8,7 +8,9 @@ Enregistrement des fichiers envoyés : pièces jointes des soumissions du public
   sous le même chemin relatif : le reste du code ne voit pas la différence.
 """
 
+import io
 import uuid
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
@@ -47,6 +49,9 @@ def detect_type(head: bytes) -> tuple[str, str] | None:
         return "image/webp", ".webp"
     if head.startswith(b"%PDF-"):
         return "application/pdf", ".pdf"
+    if head.startswith(b"PK\x03\x04"):
+        # Archive ZIP : n'est acceptée que comme document Word, après vérification par is_word_document().
+        return DOCX_TYPE, ".docx"
     if head[:4] == b"RIFF" and head[8:12] == b"WAVE":
         return "audio/wav", ".wav"
     if head.startswith(b"OggS"):
@@ -69,6 +74,26 @@ def detect_type(head: bytes) -> tuple[str, str] | None:
             return "audio/mp4", ".m4a"
         return "video/mp4", ".mp4"
     return None
+
+
+DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+# Partie principale d'un document Word ordinaire ; les documents avec macros (.docm) en ont une autre.
+DOCX_MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+
+
+def is_word_document(data: bytes) -> bool:
+    """Vrai pour un document Word (.docx) sans macros : archive lisible, partie principale attendue, pas de VBA."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            names = set(archive.namelist())
+            if "[Content_Types].xml" not in names or "word/document.xml" not in names:
+                return False
+            if any(name.lower().endswith("vbaproject.bin") for name in names):
+                return False
+            types = archive.read("[Content_Types].xml").decode("utf-8", "replace")
+    except (zipfile.BadZipFile, KeyError, ValueError, OSError):
+        return False
+    return DOCX_MAIN in types and "macroEnabled" not in types
 
 
 def upload_root() -> Path:

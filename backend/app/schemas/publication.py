@@ -19,7 +19,8 @@ from app.core.html import sanitize_html
 from app.schemas.fact_check import Slug
 
 PublicationType = Literal["cours", "article", "rapport"]
-PublicationStatus = Literal["draft", "review", "published", "archived"]
+# Plus de relecture obligatoire : brouillon → publié → archivé (les anciennes « review » sont redevenues brouillons).
+PublicationStatus = Literal["draft", "published", "archived"]
 MediaCategory = Literal["comprendre", "verifier", "se-proteger"]
 
 Html = Annotated[str, Field(max_length=100_000)]
@@ -47,10 +48,20 @@ class EditorBlock(CamelModel):
         return sanitize_html(value) or ""
 
 
+class Attachment(CamelModel):
+    """Document téléchargeable (rapports et cours EMI), envoyé par POST /media/documents."""
+
+    url: Annotated[str, Field(max_length=1000, pattern=r"^https?://\S+/public/documents/[0-9a-f]{32}\.(pdf|docx)$")]
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    size: Annotated[int, Field(ge=0)] = 0
+    format: Literal["pdf", "docx"]
+
+
 class PublicationContent(CamelModel):
     intro: Html = ""
     blocks: list[EditorBlock] = Field(default=[], max_length=30)
     body: Annotated[str, Field(max_length=300_000)] = ""
+    attachments: list[Attachment] = Field(default=[], max_length=20)
 
     @field_validator("intro", "body")
     @classmethod

@@ -39,27 +39,16 @@ def test_guide_workflow_and_public_reading(client):
     assert guide["authorName"] == "Test User"
     assert guide["missingForPublication"] == []
 
-    # Brouillons invisibles ; le rédacteur envoie en relecture mais ne publie pas.
+    # Brouillons invisibles ; plus de relecture : le rédacteur publie directement.
     assert client.get(f"{API}/public/publications").json() == []
     assert (
-        client.post(
-            f"{API}/publications/{guide['id']}/status", json={"status": "published"}, headers=writer
-        ).status_code
-        == 409
-    )
-    assert (
         client.post(f"{API}/publications/{guide['id']}/status", json={"status": "review"}, headers=writer).status_code
-        == 200
-    )
-    assert (
-        client.post(
-            f"{API}/publications/{guide['id']}/status", json={"status": "published"}, headers=writer
-        ).status_code
-        == 403
+        == 422
     )
     published = client.post(
-        f"{API}/publications/{guide['id']}/status", json={"status": "published"}, headers=editor
+        f"{API}/publications/{guide['id']}/status", json={"status": "published"}, headers=writer
     ).json()
+    assert published["status"] == "published"
     assert published["publishedAt"] is not None
 
     cards = client.get(f"{API}/public/publications", params={"category": "verifier"}).json()
@@ -69,13 +58,14 @@ def test_guide_workflow_and_public_reading(client):
     client.get(f"{API}/public/publications/{guide['slug']}")
     assert client.get(f"{API}/publications/{guide['id']}", headers=editor).json()["views"] == 2
 
-    # En ligne : seul un éditeur modifie, et l'adresse ne change plus.
+    # En ligne : l'auteur ou un éditeur modifie (pas un autre membre), et l'adresse ne change plus.
+    create_user("other@example.com")
+    other = auth_headers(client, "other@example.com")
+    summary = {"summary": "Nouveau résumé assez long pour les cartes."}
+    assert client.patch(f"{API}/publications/{guide['id']}", json=summary, headers=other).status_code == 403
+    assert client.patch(f"{API}/publications/{guide['id']}", json=summary, headers=writer).status_code == 200
     assert (
-        client.patch(
-            f"{API}/publications/{guide['id']}",
-            json={"summary": "Nouveau résumé assez long pour les cartes."},
-            headers=writer,
-        ).status_code
+        client.post(f"{API}/publications/{guide['id']}/status", json={"status": "archived"}, headers=other).status_code
         == 403
     )
     assert (
@@ -99,7 +89,6 @@ def test_incomplete_article_cannot_be_published(client):
         headers=chief,
     ).json()
     assert set(article["missingForPublication"]) == {"summary", "body"}
-    client.post(f"{API}/publications/{article['id']}/status", json={"status": "review"}, headers=chief)
     refused = client.post(f"{API}/publications/{article['id']}/status", json={"status": "published"}, headers=chief)
     assert refused.status_code == 422
     assert set(refused.json()["detail"]["missing"]) == {"summary", "body"}
@@ -144,3 +133,30 @@ def test_author_name_sent_by_the_form_is_accepted(client):
     empty = client.post(f"{API}/publications", json=other_guide, headers=writer)
     assert empty.status_code == 201, empty.text
     assert empty.json()["authorName"] == "Test User"
+
+
+def test_report_and_course_carry_downloadable_documents(client):
+    create_user("writer@example.com")
+    writer = auth_headers(client, "writer@example.com")
+    pdf = client.post(
+        f"{API}/media/documents", headers=writer, files={"file": ("Rapport 2026.pdf", b"%PDF-1.7\n" + b"0" * 64)}
+    ).json()
+    assert pdf["format"] == "pdf" and pdf["name"] == "Rapport 2026"
+    report = client.post(
+        f"{API}/publications",
+        json={"type": "rapport", "title": "Rapport annuel 2026", "content": {"attachments": [pdf]}},
+        headers=writer,
+    )
+    assert report.status_code == 201, report.text
+    assert report.json()["content"]["attachments"][0]["url"] == pdf["url"]
+
+    # Seules les adresses de documents enregistrés par la plateforme sont acceptées.
+    outside = {**pdf, "url": "https://example.org/malware.pdf"}
+    assert (
+        client.post(
+            f"{API}/publications",
+            json={"type": "cours", "title": "Cours avec un lien externe", "content": {"attachments": [outside]}},
+            headers=writer,
+        ).status_code
+        == 422
+    )

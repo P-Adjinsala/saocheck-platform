@@ -2,7 +2,7 @@ import { htmlToText, countWords } from "../../../components/editor/RichTextEdito
 import type { ImageValue } from "../../../components/editor/EditorFields";
 import type { Correction, Evidence, OriginalPost, Source } from "../../../types/factCheck";
 import type { MediaCategory } from "../../../data/mediaResources";
-import type { FactCheckStatus } from "../../../services/editorial";
+import type { Attachment, FactCheckStatus } from "../../../services/editorial";
 
 /* ================================================================== */
 /* Modèle d'une publication dans l'espace d'édition                    */
@@ -16,11 +16,15 @@ import type { FactCheckStatus } from "../../../services/editorial";
 /* ================================================================== */
 
 export type PubType = "verification" | "article" | "cours" | "rapport";
-export type PubStatus = "draft" | "review" | "published" | "archived";
+/** Pas de relecture obligatoire : brouillon, puis publication directe. */
+export type PubStatus = "draft" | "published" | "archived";
 export type Kind = "factcheck" | "resource" | "article";
 
 export const TYPE_ORDER: PubType[] = ["verification", "article", "cours", "rapport"];
-export const STATUS_ORDER: PubStatus[] = ["draft", "review", "published", "archived"];
+export const STATUS_ORDER: PubStatus[] = ["draft", "published", "archived"];
+
+/** Types qui proposent des documents à télécharger (PDF, Word). */
+export const hasAttachments = (type: PubType) => type === "rapport" || type === "cours";
 
 export const kindOf = (type: PubType): Kind =>
   type === "verification" ? "factcheck" : type === "cours" ? "resource" : "article";
@@ -92,6 +96,9 @@ export interface Publication {
 
   /* Article / rapport */
   body: string; // HTML
+
+  /* Rapport et cours EMI : documents téléchargeables par les visiteurs */
+  attachments: Attachment[];
 }
 
 export const MEDIA_ICONS = [
@@ -165,6 +172,7 @@ export function createPublication(type: PubType, author = ""): Publication {
     intro: "",
     blocks: [emptyBlock()],
     body: "",
+    attachments: [],
   };
 }
 
