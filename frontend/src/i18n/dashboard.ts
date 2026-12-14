@@ -993,7 +993,15 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "invalid": "Certaines informations ne sont pas valides. Vérifiez les champs saisis.",
         "network": "Le serveur est injoignable. Vérifiez votre connexion."
       },
-      "noteLabel": "Raison (visible par l'équipe dans l'historique)"
+      "noteLabel": "Raison (visible par l'équipe dans l'historique)",
+      "chooseType": "Que voulez-vous publier ?",
+      "chooseTypeHint": "L'espace de rédaction s'adapte au type choisi.",
+      "newHint": {
+        "verification": "Un texte libre, le verdict, les sources et l'affirmation vérifiée.",
+        "article": "Un texte avec intertitres, images, tableaux, graphiques et vidéos.",
+        "cours": "Une présentation, puis des modules, avec une rubrique et une icône.",
+        "rapport": "Un document long : texte, images, tableaux et graphiques."
+      }
     },
     "editor": {
       "toolbar": "Mise en forme",
@@ -2689,7 +2697,15 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "invalid": "Some information is not valid. Check the fields you entered.",
         "network": "The server cannot be reached. Check your connection."
       },
-      "noteLabel": "Reason (visible to the team in the history)"
+      "noteLabel": "Reason (visible to the team in the history)",
+      "chooseType": "What do you want to publish?",
+      "chooseTypeHint": "The writing space adapts to the type you choose.",
+      "newHint": {
+        "verification": "Free text, the verdict, sources and the claim checked.",
+        "article": "Text with subheadings, images, tables, charts and videos.",
+        "cours": "An introduction, then modules, with a section and an icon.",
+        "rapport": "A long document: text, images, tables and charts."
+      }
     },
     "editor": {
       "toolbar": "Formatting",
@@ -4385,7 +4401,15 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "invalid": "بعض المعلومات غير صالحة. تحقق من الحقول المدخلة.",
         "network": "تعذّر الوصول إلى الخادم. تحقق من اتصالك."
       },
-      "noteLabel": "السبب (مرئي للفريق في السجل)"
+      "noteLabel": "السبب (مرئي للفريق في السجل)",
+      "chooseType": "ماذا تريد أن تنشر؟",
+      "chooseTypeHint": "تتكيّف مساحة التحرير مع النوع الذي تختاره.",
+      "newHint": {
+        "verification": "نص حر، والحكم، والمصادر، والادعاء الذي تم التحقق منه.",
+        "article": "نص بعناوين فرعية وصور وجداول ورسوم بيانية ومقاطع فيديو.",
+        "cours": "تقديم، ثم وحدات، مع قسم وأيقونة.",
+        "rapport": "وثيقة طويلة: نص وصور وجداول ورسوم بيانية."
+      }
     },
     "editor": {
       "toolbar": "التنسيق",
