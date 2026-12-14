@@ -19,7 +19,6 @@ import { useLanguage } from "../../../context/LanguageContext";
 import type { SourceType } from "../../../types/factCheck";
 import {
   MEDIA_ICONS,
-  TYPE_ORDER,
   checklist,
   emptyBlock,
   kindOf,
@@ -347,32 +346,6 @@ export default function FullEditor({
                 done={sectionDone("essentiel")}
                 required
               >
-                {isNew && (
-                  <div>
-                    <p className="text-sm font-semibold text-gray-700">{tr("editor.type", "Type de contenu")}</p>
-                    <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                      {TYPE_ORDER.map((ty) => {
-                        const active = pub.type === ty;
-                        return (
-                          <button
-                            key={ty}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            onClick={() => patch({ type: ty })}
-                            className={`flex flex-col items-center gap-1.5 rounded-lg px-2 py-3 text-xs font-bold transition duration-300 hover:-translate-y-0.5 ${
-                              active ? "bg-gray-900 text-white shadow-md" : "bg-gray-50 text-gray-600 ring-1 ring-gray-200 hover:text-brand-red"
-                            }`}
-                          >
-                            <i className={`fa-solid ${TYPE_META[ty].icon} text-base ${active ? "text-red-300" : ""}`} aria-hidden="true" />
-                            {typeLabel(ty)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
                 <Field
                   label={`${tr("editor.titleField", "Titre")} *`}
                   counter={`${pub.title.length}/140`}

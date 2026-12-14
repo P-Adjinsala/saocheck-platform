@@ -65,6 +65,30 @@ function Chip({ className, children }: { className: string; children: ReactNode 
 /* Page                                                                */
 /* ================================================================== */
 
+/** Types proposés par « Nouvelle publication », avec la structure de rédaction de chacun. */
+const NEW_TYPES: { type: PubType; hintKey: string; hint: string }[] = [
+  {
+    type: "verification",
+    hintKey: "publications.newHint.verification",
+    hint: "Un texte libre, le verdict, les sources et l'affirmation vérifiée.",
+  },
+  {
+    type: "article",
+    hintKey: "publications.newHint.article",
+    hint: "Un texte avec intertitres, images, tableaux, graphiques et vidéos.",
+  },
+  {
+    type: "cours",
+    hintKey: "publications.newHint.cours",
+    hint: "Une présentation, puis des modules, avec une rubrique et une icône.",
+  },
+  {
+    type: "rapport",
+    hintKey: "publications.newHint.rapport",
+    hint: "Un document long : texte, images, tableaux et graphiques.",
+  },
+];
+
 export default function PublicationsPage() {
   const { t, language } = useLanguage();
 
@@ -136,6 +160,7 @@ export default function PublicationsPage() {
   const [sort, setSort] = useState<SortKey>("recent");
   const [view, setView] = useState<View>("grid");
   const [editing, setEditing] = useState<{ pub: Publication; isNew: boolean } | null>(null);
+  const [choosingType, setChoosingType] = useState(false);
   const [toConfirm, setToConfirm] = useState<Publication | null>(null);
   const [noteFor, setNoteFor] = useState<{ pub: Publication; action: WorkflowAction } | null>(null);
   const [note, setNote] = useState("");
@@ -222,6 +247,15 @@ export default function PublicationsPage() {
   const reviewQueue = items.filter((p) => p.status === "review").sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
   const hasFilters = query !== "" || typeFilter !== "all" || statusFilter !== "all";
 
+  useEffect(() => {
+    if (!choosingType) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setChoosingType(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [choosingType]);
+
   /* ---------- Actions ---------- */
   const upsert = (saved: Publication) =>
     setItems((prev) => (prev.some((x) => x.id === saved.id) ? prev.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...prev]));
@@ -231,8 +265,16 @@ export default function PublicationsPage() {
     return p.partial ? fromFactCheck(await factChecksApi.get(p.id)) : p;
   }
 
+  /** « Nouvelle publication » : le rédacteur choisit d'abord le type, l'espace de rédaction suit sa structure. */
   function openNew() {
-    setEditing({ pub: { ...createPublication("verification", user?.full_name ?? ""), verifiedBy: user?.full_name ?? "" }, isNew: true });
+    setChoosingType(true);
+  }
+
+  function startNew(type: PubType) {
+    const author = user?.full_name ?? "";
+    const pub = createPublication(type, author);
+    setChoosingType(false);
+    setEditing({ pub: type === "verification" ? { ...pub, verifiedBy: author } : pub, isNew: true });
   }
 
   async function openEdit(p: Publication) {
@@ -857,6 +899,58 @@ export default function PublicationsPage() {
           )}
         </div>
       </div>
+
+      {/* ============================ Choix du type de publication ============================ */}
+      {choosingType && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 p-4 backdrop-blur-[2px]" onClick={() => setChoosingType(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-type-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 id="new-type-title" className="font-display text-xl font-bold text-gray-900">
+                  {tr("publications.chooseType", "Que voulez-vous publier ?")}
+                </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  {tr("publications.chooseTypeHint", "L'espace de rédaction s'adapte au type choisi.")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setChoosingType(false)}
+                aria-label={t("common.cancel")}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-900"
+              >
+                <i className="fa-solid fa-xmark" aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {NEW_TYPES.map((option, index) => (
+                <li key={option.type}>
+                  <button
+                    type="button"
+                    autoFocus={index === 0}
+                    onClick={() => startNew(option.type)}
+                    className="group flex h-full w-full items-start gap-4 rounded-xl bg-gray-50 p-4 text-left ring-1 ring-gray-200 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-lg hover:ring-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/40"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-gray-700 shadow-sm ring-1 ring-gray-200 transition group-hover:bg-brand-red group-hover:text-white group-hover:ring-brand-red">
+                      <i className={`fa-solid ${TYPE_STYLE[option.type].icon}`} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-display text-base font-bold text-gray-900">{typeLabel(option.type)}</span>
+                      <span className="mt-1 block text-sm leading-6 text-gray-500">{tr(option.hintKey, option.hint)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       {/* ============================ Espace d'édition ============================ */}
       {editing && (

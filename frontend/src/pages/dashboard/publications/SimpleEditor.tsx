@@ -10,7 +10,7 @@ import { useLocalized } from "../../../i18n/localized";
 import { htmlToText } from "../../../utils/html";
 import type { SourceType } from "../../../types/factCheck";
 import { needsChangeNote } from "./apiMapping";
-import { MEDIA_ICONS, TYPE_ORDER, checklist, emptyBlock, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
+import { MEDIA_ICONS, checklist, emptyBlock, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
 import { findBlockingProblem, isPublishing } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 
@@ -372,25 +372,10 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                   <dt className="text-gray-500">{tr("editor.simple.status", "Statut")}</dt>
                   <dd className="text-right font-semibold text-gray-900">{statusLabel}</dd>
                 </div>
-                {isNew && (
-                  <div className="flex items-center justify-between gap-3">
-                    <dt className="text-gray-500">{tr("editor.type", "Type")}</dt>
-                    <dd>
-                      <select
-                        value={pub.type}
-                        onChange={(e) => patch({ type: e.target.value as PubType })}
-                        aria-label={tr("editor.type", "Type")}
-                        className="rounded-lg border-0 bg-gray-100 py-1 pl-2 pr-7 text-sm font-semibold text-gray-900 outline-none focus:ring-2 focus:ring-brand-red/20"
-                      >
-                        {TYPE_ORDER.map((ty) => (
-                          <option key={ty} value={ty}>
-                            {typeLabel(ty)}
-                          </option>
-                        ))}
-                      </select>
-                    </dd>
-                  </div>
-                )}
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-gray-500">{tr("editor.type", "Type")}</dt>
+                  <dd className="text-right font-semibold text-gray-900">{typeLabel(pub.type)}</dd>
+                </div>
                 <div className="flex items-center justify-between gap-3">
                   <dt className="text-gray-500">{tr("editor.simple.lang", "Langue")}</dt>
                   <dd>
