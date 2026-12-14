@@ -250,16 +250,29 @@ export default function RichTextEditor({
   }
 
   const quote = editor.isActive("blockquote");
-  const pullquote = editor.isActive("blockquote", { variant: "pullquote" });
+  const quoteVariant: string | null = quote ? (editor.getAttributes("blockquote").variant ?? null) : null;
+  const pullquote = quoteVariant === "pullquote";
+  const callout = quote && quoteVariant !== null && quoteVariant !== "pullquote" ? quoteVariant : "";
   function toggleQuote(variant: "quote" | "pullquote") {
     if (!editor) return;
-    if (quote && (variant === "pullquote") === pullquote) {
+    if (quote && (variant === "pullquote" ? pullquote : quoteVariant === null)) {
       editor.chain().focus().lift("blockquote").run();
       return;
     }
     const chain = editor.chain().focus();
     if (!quote) chain.wrapIn("blockquote");
     chain.updateAttributes("blockquote", { variant: variant === "pullquote" ? "pullquote" : null }).run();
+  }
+  /** Encadré pédagogique (cours EMI) : étude de cas, exemple, exercice ou point important. */
+  function setCallout(variant: string) {
+    if (!editor) return;
+    if (!variant) {
+      if (callout) editor.chain().focus().lift("blockquote").run();
+      return;
+    }
+    const chain = editor.chain().focus();
+    if (!quote) chain.wrapIn("blockquote");
+    chain.updateAttributes("blockquote", { variant }).run();
   }
 
   const inTable = full && editor.isActive("table");
@@ -324,8 +337,21 @@ export default function RichTextEditor({
         <Btn label={tr("editor.numbers", "Liste numérotée")} icon="fa-list-ol" on={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()} />
         {full && (
           <>
-            <Btn label={tr("editor.quote", "Citation")} icon="fa-quote-left" on={quote && !pullquote} onClick={() => toggleQuote("quote")} />
+            <Btn label={tr("editor.quote", "Citation")} icon="fa-quote-left" on={quote && quoteVariant === null} onClick={() => toggleQuote("quote")} />
             <Btn label={tr("editor.pullquote", "Citation mise en avant")} icon="fa-quote-right" on={pullquote} onClick={() => toggleQuote("pullquote")} />
+            <select
+              value={callout}
+              onChange={(event) => setCallout(event.target.value)}
+              aria-label={tr("editor.callout", "Encadré pédagogique")}
+              title={tr("editor.callout", "Encadré pédagogique")}
+              className="rounded-md border border-transparent bg-transparent px-1.5 py-1 text-xs font-semibold text-gray-600 outline-none hover:bg-white focus:ring-2 focus:ring-brand-red/20"
+            >
+              <option value="">{tr("editor.calloutNone", "Encadré…")}</option>
+              <option value="case">{tr("editor.calloutCase", "Étude de cas")}</option>
+              <option value="example">{tr("editor.calloutExample", "Exemple")}</option>
+              <option value="exercise">{tr("editor.calloutExercise", "Exercice")}</option>
+              <option value="tip">{tr("editor.calloutTip", "Point important")}</option>
+            </select>
           </>
         )}
         <Sep />

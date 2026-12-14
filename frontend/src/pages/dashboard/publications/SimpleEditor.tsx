@@ -41,7 +41,7 @@ interface SimpleEditorProps {
 }
 
 /** Parties de l'éditeur complet absentes d'ici. */
-const FULL_ONLY = new Set(["affirmation", "preuves", "reponse", "equipe"]);
+const FULL_ONLY = new Set(["affirmation", "preuves", "reponse", "equipe", "evaluation", "fiche", "conclusion", "formateur"]);
 
 export default function SimpleEditor({ initial, initialDirty = false, isNew, primaryAction, canSave, onSave, onClose, onSwitchMode }: SimpleEditorProps) {
   const tr = useTr();
@@ -311,6 +311,26 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     >
                       <i className="fa-solid fa-plus" aria-hidden="true" />
                       {tr("editor.addModule", "Ajouter un module")}
+                    </button>
+                    {/* Le parcours complet (fiche, leçons, quiz, conclusion, guide du formateur) se rédige dans l'éditeur complet. */}
+                    <button
+                      type="button"
+                      onClick={() => onSwitchMode(pub, dirty)}
+                      className="flex w-full items-center gap-4 rounded-xl bg-gray-900 p-4 text-left text-white transition hover:-translate-y-0.5 hover:shadow-lg"
+                    >
+                      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-red">
+                        <i className="fa-solid fa-graduation-cap" />
+                      </span>
+                      <span className="flex-1 text-sm">
+                        <span className="block font-bold">{tr("editor.course.fullTitle", "Parcours de formation")}</span>
+                        <span className="text-white/75">
+                          {tr(
+                            "editor.course.fullHint",
+                            "Fiche pédagogique, durées, leçons, quiz noté, évaluation pratique, conclusion et guide du formateur : ouvrez l'éditeur complet.",
+                          )}
+                        </span>
+                      </span>
+                      <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true" />
                     </button>
                   </section>
                 </>

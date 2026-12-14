@@ -16,6 +16,7 @@ import {
   RESOURCE_TYPES,
   usePublishedPublication,
   usePublishedPublications,
+  type CourseExtras,
   type PublicAttachment,
   type PublicPublication,
   type PublicPublicationCard,
@@ -51,6 +52,10 @@ export type MediaResource = CourseText & {
   lang?: string;
   /** Documents à télécharger (PDF, Word) joints au cours dans le tableau de bord. */
   attachments?: PublicAttachment[];
+  /** Parcours de formation : fiche pédagogique, objectifs, quiz, évaluation pratique, conclusion, guide du formateur. */
+  course?: CourseExtras;
+  /** Durée indicative de la fiche pédagogique (cartes du catalogue). */
+  duration?: string;
 };
 
 /* Textes des cours, par langue (data/courses) : rédaction en paragraphes, avec tableaux, photos, graphiques et vidéo. */
@@ -87,6 +92,7 @@ function toBlock(block: PublicResourceBlock): ContentBlock {
   const items = (block.listItems ?? []).map((item) => item.trim()).filter(Boolean);
   return {
     title: block.title?.trim() ?? "",
+    duration: block.duration?.trim() || undefined,
     // Texte riche affiché tel quel (images, tableaux, graphiques, vidéos) ; paras sert au comptage des mots.
     html: block.paras?.trim() || undefined,
     afterHtml: block.after?.trim() || undefined,
@@ -123,6 +129,8 @@ function toMediaResource(publication: PublicPublicationCard | PublicPublication)
     words: publication.words,
     lang: publication.lang,
     attachments: content?.attachments ?? [],
+    course: content?.course ?? undefined,
+    duration: content?.course?.sheet?.duration?.trim() || publication.duration?.trim() || undefined,
   };
 }
 
@@ -165,7 +173,9 @@ export function useCourse(slug: string | undefined) {
     // Traduction du site : l'image et les documents à télécharger restent ceux choisis par l'équipe.
     if (fromApi)
       resource = own && fromApi.lang !== language ? { ...own, image: fromApi.image ?? own.image, attachments: fromApi.attachments } : fromApi;
-    else if (!notFound) resource = own; // l'API n'a pas encore répondu, ou elle est injoignable
+    // L'API n'a pas encore répondu, ou elle est injoignable : texte du site. Dans la langue de la base (le français),
+    // on attend sa réponse plutôt que d'afficher brièvement l'ancienne version courte du cours.
+    else if (!notFound && (query.error || language !== "fr")) resource = own;
     const loading = !resource && !notFound && !query.error && query.data === undefined && Boolean(slug);
     return { resource, loading };
   }, [query.data, query.error, own, language, slug]);
@@ -177,6 +187,11 @@ export function blockTexts(block: ContentBlock): string[] {
   return rich
     ? [block.title, htmlToText(block.html ?? ""), block.highlight ?? "", htmlToText(block.afterHtml ?? "")]
     : [block.title, ...(block.paras ?? []), block.highlight ?? "", ...(block.after ?? [])];
+}
+
+/** Durée affichée d'un cours : celle de sa fiche pédagogique (« 4 à 6 heures »), sinon le temps de lecture estimé. */
+export function courseDuration(resource: MediaResource, readingLabel: (minutes: number) => string): string {
+  return resource.duration || resource.course?.sheet?.duration?.trim() || readingLabel(readingMinutes(resource));
 }
 
 // Temps de lecture estimé (environ 200 mots par minute), au minimum 1 minute.

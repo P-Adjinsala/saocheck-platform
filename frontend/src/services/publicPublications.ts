@@ -23,10 +23,14 @@ export interface PublicPublicationCard {
   /** Cours : nombre de modules et de mots (cartes du catalogue). */
   moduleCount?: number;
   words?: number;
+  /** Cours : durée indicative de la fiche pédagogique (« 4 à 6 heures »). */
+  duration?: string;
 }
 
 export interface PublicResourceBlock {
   title?: string;
+  /** Durée indicative d'un module de parcours (« 45 à 60 minutes »). */
+  duration?: string;
   paras?: string;
   highlight?: string;
   listIntro?: string;
@@ -45,9 +49,28 @@ export interface PublicAttachment {
   format: "pdf" | "docx";
 }
 
+/** Question du quiz final d'un cours : `answer` est l'indice de la bonne proposition. */
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  answer: number;
+  explanation?: string;
+}
+
+/** Cours EMI au format « parcours de formation » (fiche pédagogique, évaluation, guide du formateur). */
+export interface CourseExtras {
+  sheet?: { domain?: string; level?: string; duration?: string; modality?: string; audience?: string; competence?: string };
+  objectives?: string[];
+  quiz?: QuizQuestion[];
+  passScore?: number;
+  practical?: string;
+  conclusion?: string;
+  trainerGuide?: string;
+}
+
 export interface PublicPublication extends PublicPublicationCard {
   thematique?: string | null;
-  content: { body?: string; intro?: string; blocks?: PublicResourceBlock[]; attachments?: PublicAttachment[] };
+  content: { body?: string; intro?: string; blocks?: PublicResourceBlock[]; attachments?: PublicAttachment[]; course?: CourseExtras | null };
   authorName?: string | null;
   updatedAt: string;
 }

@@ -22,6 +22,7 @@ import {
   checklist,
   emptyBlock,
   hasAttachments,
+  hasCourseContent,
   kindOf,
   readingMinutes,
   slugify,
@@ -31,6 +32,7 @@ import {
   type PubType,
 } from "./model";
 import AttachmentsField from "../../../components/editor/AttachmentsField";
+import { ObjectivesField, QuizEditor, SheetFields } from "./CourseFields";
 import { needsChangeNote } from "./apiMapping";
 import { findBlockingProblem, primaryButton } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
@@ -105,6 +107,12 @@ export default function FullEditor({
     return related.length > 0 && related.every((c) => c.ok);
   };
 
+  // Mise à jour fonctionnelle : plusieurs champs du parcours peuvent changer avant le rendu suivant.
+  const patchCourse = (values: Partial<Publication["course"]>) => {
+    setPub((current) => ({ ...current, course: { ...current.course, ...values } }));
+    setDirty(true);
+  };
+
   function patch(values: Partial<Publication>) {
     setPub((current) => {
       const next = { ...current, ...values };
@@ -143,7 +151,11 @@ export default function FullEditor({
             { id: "presentation", icon: "fa-palette", label: tr("editor.s.presentation", "Rubrique et icône") },
             { id: "image", icon: "fa-image", label: tr("editor.s.image", "Image principale") },
             { id: "introduction", icon: "fa-align-left", label: tr("editor.s.intro", "Introduction") },
+            { id: "fiche", icon: "fa-id-card", label: tr("editor.s.sheet", "Fiche pédagogique") },
             { id: "parties", icon: "fa-layer-group", label: tr("editor.s.modules", "Modules du cours") },
+            { id: "evaluation", icon: "fa-list-check", label: tr("editor.s.evaluation", "Évaluation finale") },
+            { id: "conclusion", icon: "fa-flag-checkered", label: tr("editor.s.conclusion", "Conclusion") },
+            { id: "formateur", icon: "fa-person-chalkboard", label: tr("editor.s.trainer", "Guide du formateur") },
             { id: "documents", icon: "fa-file-arrow-down", label: tr("editor.nav.documents", "Documents") },
           ]
         : [
@@ -795,6 +807,18 @@ export default function FullEditor({
                     <RichTextEditor value={pub.intro} onChange={(html) => patch({ intro: html })} allowImages ariaLabel={tr("editor.s.intro", "Introduction")} invalid={showErrors && !pub.intro} />
                   </EditorSection>
 
+                  <EditorSection
+                    id="fiche"
+                    icon="fa-id-card"
+                    title={tr("editor.s.sheet", "Fiche pédagogique")}
+                    hint={tr("editor.s.sheetHint", "Affichée dans la présentation du cours : domaine, niveau, durée, modalité, public, compétence visée et objectifs.")}
+                    done={hasCourseContent(pub.course)}
+                  >
+                    <div className="space-y-4">
+                      <SheetFields course={pub.course} patch={patchCourse} />
+                      <ObjectivesField course={pub.course} patch={patchCourse} />
+                    </div>
+                  </EditorSection>
                   <EditorSection id="parties" icon="fa-layer-group" title={tr("editor.s.modules", "Modules du cours")} hint={tr("editor.s.modulesHint", "Chaque module devient une section repliable du cours, avec le bouton « Marquer comme terminé ». Rédigez en paragraphes et illustrez avec des images, tableaux, graphiques ou vidéos.")} done={sectionDone("parties")} required>
                     <Repeater
                       items={pub.blocks}
@@ -804,6 +828,32 @@ export default function FullEditor({
                       addLabel={tr("editor.addModule", "Ajouter un module")}
                       render={(block, update) => <BlockFields block={block} update={update} allowSubs />}
                     />
+                  </EditorSection>
+                  <EditorSection
+                    id="evaluation"
+                    icon="fa-list-check"
+                    title={tr("editor.s.evaluation", "Évaluation finale")}
+                    hint={tr("editor.s.evaluationHint", "Quiz noté (avec attestation au-dessus du score minimal), puis mise en situation et travaux pratiques.")}
+                    done={pub.course.quiz.length > 0}
+                  >
+                    <QuizEditor course={pub.course} patch={patchCourse}>
+                      <div className="pt-2">
+                        <p className="mb-2 text-sm font-semibold text-gray-700">{tr("editor.course.practical", "Évaluation pratique et travaux pratiques")}</p>
+                        <RichTextEditor value={pub.course.practical} onChange={(html) => patchCourse({ practical: html })} allowImages allowEmbeds ariaLabel={tr("editor.course.practical", "Évaluation pratique et travaux pratiques")} minHeight={180} />
+                      </div>
+                    </QuizEditor>
+                  </EditorSection>
+                  <EditorSection id="conclusion" icon="fa-flag-checkered" title={tr("editor.s.conclusion", "Conclusion")} done={Boolean(pub.course.conclusion)}>
+                    <RichTextEditor value={pub.course.conclusion} onChange={(html) => patchCourse({ conclusion: html })} allowImages ariaLabel={tr("editor.s.conclusion", "Conclusion")} minHeight={140} />
+                  </EditorSection>
+                  <EditorSection
+                    id="formateur"
+                    icon="fa-person-chalkboard"
+                    title={tr("editor.s.trainer", "Guide du formateur")}
+                    hint={tr("editor.s.trainerHint", "Section repliable « Pour les formateurs » en bas du cours : méthodes d'animation, déroulé, corrigés, grille d'évaluation.")}
+                    done={Boolean(pub.course.trainerGuide)}
+                  >
+                    <RichTextEditor value={pub.course.trainerGuide} onChange={(html) => patchCourse({ trainerGuide: html })} allowImages allowEmbeds ariaLabel={tr("editor.s.trainer", "Guide du formateur")} minHeight={200} />
                   </EditorSection>
                   <EditorSection id="documents" icon="fa-file-arrow-down" title={tr("editor.s.documents", "Documents à télécharger")} hint={tr("editor.s.documentsHint", "Version PDF ou Word, annexes, fiches pratiques : les visiteurs les téléchargent depuis la page.")} done={pub.attachments.length > 0}>
                     <AttachmentsField value={pub.attachments} onChange={(attachments) => patch({ attachments })} />
@@ -996,9 +1046,20 @@ function BlockFields({ block, update, allowSubs = false }: { block: EditorBlock;
 
   return (
     <>
-      <Field label={allowSubs ? tr("editor.moduleTitle", "Titre du module") : tr("editor.partTitle", "Titre de la sous-partie")}>
-        <input value={block.title} onChange={(e) => update({ title: e.target.value })} className={`${inputCls} font-semibold`} />
-      </Field>
+      {allowSubs ? (
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]">
+          <Field label={tr("editor.moduleTitle", "Titre du module")}>
+            <input value={block.title} onChange={(e) => update({ title: e.target.value })} className={`${inputCls} font-semibold`} />
+          </Field>
+          <Field label={tr("editor.course.moduleDuration", "Durée indicative")}>
+            <input value={block.duration ?? ""} onChange={(e) => update({ duration: e.target.value })} maxLength={60} placeholder={tr("editor.course.moduleDurationPh", "45 à 60 minutes")} className={inputCls} />
+          </Field>
+        </div>
+      ) : (
+        <Field label={tr("editor.lessonTitle", "Titre de la leçon")}>
+          <input value={block.title} onChange={(e) => update({ title: e.target.value })} className={`${inputCls} font-semibold`} />
+        </Field>
+      )}
       <div>
         <p className="mb-1 text-sm font-semibold text-gray-700">{tr("editor.moduleContent", "Contenu de la leçon")}</p>
         <p className="mb-2 text-xs text-gray-500">
@@ -1017,7 +1078,14 @@ function BlockFields({ block, update, allowSubs = false }: { block: EditorBlock;
           minHeight={allowSubs ? 240 : 140}
         />
       </div>
-      <Field label={tr("editor.highlight", "Phrase mise en évidence (facultatif)")} hint={tr("editor.highlightHint2", "Affichée dans un encadré, avec un liseré rouge : l'idée à retenir du module.")}>
+      <Field
+        label={allowSubs ? tr("editor.keyPoint", "À retenir (facultatif)") : tr("editor.highlight", "Phrase mise en évidence (facultatif)")}
+        hint={
+          allowSubs
+            ? tr("editor.keyPointHint", "Encadré « À retenir » affiché à la fin du module, après les leçons.")
+            : tr("editor.highlightHint2", "Affichée dans un encadré, avec un liseré rouge : l'idée à retenir du module.")
+        }
+      >
         <input value={block.highlight} onChange={(e) => update({ highlight: e.target.value })} className={inputCls} />
       </Field>
 
@@ -1054,13 +1122,16 @@ function BlockFields({ block, update, allowSubs = false }: { block: EditorBlock;
 
       {allowSubs && (
         <div className="rounded-lg bg-white/60 p-4 border border-dashed border-gray-300">
-          <p className="mb-3 text-sm font-bold text-gray-900">{tr("editor.subParts", "Sous-parties")}</p>
+          <p className="text-sm font-bold text-gray-900">{tr("editor.lessons", "Leçons du module")}</p>
+          <p className="mb-3 mt-0.5 text-xs text-gray-500">
+            {tr("editor.lessonsHint", "Chaque leçon est numérotée sur le site (1.1, 1.2…). Utilisez le menu « Encadré » pour les études de cas, exemples et exercices.")}
+          </p>
           <Repeater
             items={block.subs}
             onChange={(subs) => update({ subs })}
             create={emptyBlock}
             itemTitle={(sub) => sub.title}
-            addLabel={tr("editor.addSubPart", "Ajouter une sous-partie")}
+            addLabel={tr("editor.addLesson", "Ajouter une leçon")}
             render={(sub, updateSub) => <BlockFields block={sub} update={updateSub} />}
           />
         </div>

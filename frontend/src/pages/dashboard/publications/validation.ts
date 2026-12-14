@@ -64,6 +64,17 @@ export function findBlockingProblem(pub: Publication, action: WorkflowAction | n
       return { section: "sources", message: tr("editor.err.sourceLabel", "Chaque source doit avoir un intitulé.") };
     }
   }
+  if (kind === "resource") {
+    const broken = pub.course.quiz.findIndex(
+      (q) => (q.question.trim() || q.options.some((o) => o.trim())) && (!q.question.trim() || q.options.some((o) => !o.trim()) || q.answer >= q.options.length),
+    );
+    if (broken >= 0) {
+      return {
+        section: "evaluation",
+        message: tr("editor.err.quiz", "Question {n} du quiz : remplissez la question et toutes ses propositions.").replace("{n}", String(broken + 1)),
+      };
+    }
+  }
   if (needsChangeNote(pub) && (pub.change.reason.trim().length < 5 || pub.change.text.trim().length < 5)) {
     return {
       section: "corrections",

@@ -9,7 +9,7 @@ import {
   MEDIA_CATEGORIES,
   MEDIA_CATEGORY_LABELS,
   moduleCount,
-  readingMinutes,
+  courseDuration,
   resourcePath,
   useMediaResources,
   type MediaCategory,
@@ -87,7 +87,7 @@ function CourseCard({ resource, number }: { resource: MediaResource; number: num
           </span>
           <span className="inline-flex items-center gap-1.5">
             <i className="fa-regular fa-clock" aria-hidden="true" />
-            {c.shortTime(readingMinutes(resource))}
+            {courseDuration(resource, c.shortTime)}
           </span>
         </span>
         <span className="mt-auto block pt-5">
@@ -199,7 +199,7 @@ export default function EducationPage() {
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/20 pt-4 text-xs text-white/75">
                   <span>{c.practicalGuide}</span>
                   <span>{c.courses.modules(moduleCount(current))}</span>
-                  <span>{c.readingTime(readingMinutes(current))}</span>
+                  <span>{courseDuration(current, c.readingTime)}</span>
                   <Link
                     to={resourcePath(current.slug)}
                     className="ml-auto inline-flex rounded-full bg-white px-5 py-2 text-xs font-semibold text-brand-red transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
@@ -266,7 +266,7 @@ export default function EducationPage() {
                         {resource.title}
                       </span>
                       <span className="mt-1 block text-[0.6875rem] text-gray-500">
-                        {categoryLabels[resource.category]} · {c.shortTime(readingMinutes(resource))}
+                        {categoryLabels[resource.category]} · {courseDuration(resource, c.shortTime)}
                       </span>
                     </span>
                   </Link>
@@ -298,7 +298,7 @@ export default function EducationPage() {
                         {resource.title}
                       </span>
                       <span className="mt-1.5 block text-[0.6875rem] text-gray-500">
-                        {categoryLabels[resource.category]} · {c.shortTime(readingMinutes(resource))}
+                        {categoryLabels[resource.category]} · {courseDuration(resource, c.shortTime)}
                       </span>
                     </Link>
                   </li>

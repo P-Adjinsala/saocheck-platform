@@ -14,7 +14,7 @@ from app.models.public_inputs import (
     SubmissionFile,
     TopicSuggestion,
 )
-from app.models.publication import Publication
+from app.models.publication import Publication, PublicationBackup
 from app.models.reference_claim import ReferenceClaim
 from app.models.settings import AppSetting, WatchKeyword
 from app.models.source import Source, SourceEvent
@@ -39,6 +39,7 @@ __all__ = [
     "NewsletterSubscriber",
     "PasswordToken",
     "Publication",
+    "PublicationBackup",
     "PublicSubmission",
     "ReferenceClaim",
     "Source",

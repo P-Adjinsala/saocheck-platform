@@ -99,3 +99,58 @@ def import_emi_courses(db: Session, base_url: str | None = None) -> list[str]:
         created.append(course["slug"])
     db.flush()
     return created
+
+
+def _with_photos(value, url) -> object:
+    """Remplace les marques « {{media:nom}} » dans toutes les chaînes d'un contenu (dictionnaires et listes)."""
+    if isinstance(value, str):
+        return MARK.sub(lambda match: url(match.group(1)), value)
+    if isinstance(value, list):
+        return [_with_photos(item, url) for item in value]
+    if isinstance(value, dict):
+        return {key: _with_photos(item, url) for key, item in value.items()}
+    return value
+
+
+def upgrade_emi_parcours(db: Session, base_url: str | None = None) -> list[str]:
+    """
+    Passe les cours d'exemple au format « parcours de formation » (app/data/emi_parcours.json, construit par
+    scripts/build_emi_parcours.py) : fiche pédagogique, objectifs, modules et leçons, quiz, évaluation pratique,
+    conclusion et guide du formateur.
+
+    Seuls les cours déjà en base sont mis à jour ; leur image, rubrique, icône, statut et documents joints sont
+    conservés. Renvoie les adresses mises à jour.
+    """
+    data = json.loads((DATA / "emi_parcours.json").read_text(encoding="utf-8"))
+    base = (base_url or media_base_url()).rstrip("/")
+    files: dict[str, str] = {}
+
+    def url(name: str) -> str:
+        if name not in files:
+            files[name] = store_photo(db, name)
+        return f"{base}/public/media/{files[name]}"
+
+    updated = []
+    for course in data["courses"]:
+        publication = db.scalar(
+            select(Publication).where(Publication.slug == course["slug"], Publication.type == "cours")
+        )
+        if publication is None:
+            continue
+        content = PublicationContent.model_validate(
+            _with_photos(
+                {
+                    "intro": course["intro"],
+                    "blocks": course["blocks"],
+                    "course": course["course"],
+                    "attachments": (publication.content or {}).get("attachments", []),
+                },
+                url,
+            )
+        )
+        publication.title = course["title"]
+        publication.summary = course["summary"]
+        publication.content = content.model_dump(mode="json")
+        updated.append(course["slug"])
+    db.flush()
+    return updated

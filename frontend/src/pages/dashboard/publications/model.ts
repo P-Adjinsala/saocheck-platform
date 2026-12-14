@@ -2,7 +2,7 @@ import { htmlToText, countWords } from "../../../components/editor/RichTextEdito
 import type { ImageValue } from "../../../components/editor/EditorFields";
 import type { Correction, Evidence, OriginalPost, Source } from "../../../types/factCheck";
 import type { MediaCategory } from "../../../data/mediaResources";
-import type { Attachment, FactCheckStatus } from "../../../services/editorial";
+import type { Attachment, CourseExtrasData, FactCheckStatus } from "../../../services/editorial";
 
 /* ================================================================== */
 /* Modèle d'une publication dans l'espace d'édition                    */
@@ -32,6 +32,8 @@ export const kindOf = (type: PubType): Kind =>
 /** Module d'un cours : mêmes champs que ContentBlock, textes longs en HTML. */
 export interface EditorBlock {
   title: string;
+  /** Durée indicative d'un module de parcours (« 45 à 60 minutes ») ; vide pour une leçon. */
+  duration?: string;
   paras: string; // HTML (paragraphes avant la liste)
   highlight: string;
   listIntro: string;
@@ -95,6 +97,8 @@ export interface Publication {
   icon: string;
   intro: string; // HTML
   blocks: EditorBlock[];
+  /** Parcours de formation : fiche pédagogique, objectifs, quiz, évaluation pratique, conclusion, guide du formateur. */
+  course: CourseExtrasData;
 
   /* Article / rapport */
   body: string; // HTML
@@ -129,6 +133,29 @@ export const emptyBlock = (): EditorBlock => ({
   ctaTo: "",
   subs: [],
 });
+
+export const emptyCourse = (): CourseExtrasData => ({
+  sheet: { domain: "Éducation aux médias et à l'information", level: "", duration: "", modality: "", audience: "", competence: "" },
+  objectives: [],
+  quiz: [],
+  passScore: 80,
+  practical: "",
+  conclusion: "",
+  trainerGuide: "",
+});
+
+export const emptyQuestion = (): CourseExtrasData["quiz"][number] => ({ question: "", options: ["", ""], answer: 0, explanation: "" });
+
+/** Vrai si le parcours contient autre chose que les valeurs par défaut (sinon il n'est pas enregistré). */
+export function hasCourseContent(course: CourseExtrasData): boolean {
+  const { sheet } = course;
+  return Boolean(
+    sheet.level.trim() || sheet.duration.trim() || sheet.modality.trim() || sheet.audience.trim() || sheet.competence.trim() ||
+      course.objectives.some((item) => item.trim()) ||
+      course.quiz.length ||
+      course.practical || course.conclusion || course.trainerGuide,
+  );
+}
 
 export function slugify(text: string): string {
   return text
@@ -173,6 +200,7 @@ export function createPublication(type: PubType, author = ""): Publication {
     icon: "fact_check",
     intro: "",
     blocks: [emptyBlock()],
+    course: emptyCourse(),
     body: "",
     attachments: [],
   };

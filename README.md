@@ -81,7 +81,7 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 | Module | Ce que fait la plateforme | État |
 | --- | --- | :---: |
 | **Portail public** | Vérifications avec recherche et filtres, fiche détaillée, corrections publiques, activités, partenaires, données structurées ClaimReview, vraie page 404, partage (Open Graph), plan du site | ✅ |
-| **Éducation aux médias** | 8 cours rédigés en modules (images, graphiques, vidéos), progression gardée sur l'appareil, FR / EN / AR | ✅ |
+| **Éducation aux médias** | 8 parcours de formation (fiche pédagogique, objectifs, modules et leçons, études de cas, quiz noté avec attestation PDF, évaluation pratique, guide du formateur), progression gardée sur l'appareil, FR / EN / AR | ✅ |
 | **Formulaires du public** | Soumettre une information (avec fichiers), signaler une erreur, proposer un sujet, contact, newsletter | ✅ |
 | **Comptes et rôles** | Fact-checker, éditeur, rédacteur en chef, administrateur ; inscription soumise à validation, invitation par lien | ✅ |
 | **Tableau de bord** | Indicateurs sur 24 h, 7 ou 30 jours : contenus collectés, signaux à vérifier, alertes, certitude de l'IA, rapports récents | ✅ |
@@ -497,6 +497,7 @@ saocheck-platform/
 │   │   ├── api/endpoints/   # 18 modules de routes
 │   │   ├── core/            # configuration, sécurité, limites, chiffrement
 │   │   ├── models/ schemas/ services/
+│   │   ├── data/            # cours EMI : sources Markdown (emi_parcours/) et JSON importé par les migrations
 │   │   └── main.py
 │   ├── alembic/versions/    # 0001 → 0009
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
