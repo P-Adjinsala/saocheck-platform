@@ -24,60 +24,39 @@ export type WorkflowAction = {
 type Tr = (key: string, fallback: string) => string;
 
 const EDITORS: UserRole[] = ["mediaEditor", "seniorFactChecker", "administrator"];
-const CHIEFS: UserRole[] = ["seniorFactChecker", "administrator"];
+
+/*
+ * Pas de chaîne de validation : la personne qui rédige enregistre un brouillon ou publie directement.
+ * Une publication se reprend, se publie, se retire ou se remet en ligne par son auteur ou un éditeur
+ * (éditeur, rédacteur en chef, administrateur). Pour les cours, articles et rapports, un brouillon
+ * peut être publié par toute l'équipe.
+ */
+const isOwner = (pub: Publication, user: User) => !pub.id || pub.authorId === user.id || EDITORS.includes(user.role);
 
 export function workflowActions(pub: Publication, user: User | null, tr: Tr): WorkflowAction[] {
   if (!user) return [];
-  const role = user.role;
-  const isEditor = EDITORS.includes(role);
-  const isChief = CHIEFS.includes(role);
+  const owner = isOwner(pub, user);
+  const publish = (id: string): WorkflowAction => ({ id, primary: true, icon: "fa-globe", label: tr("publications.actions.publish", "Publier") });
 
   if (kindOf(pub.type) === "factcheck") {
-    const isAuthor = !pub.id || pub.authorId === user.id;
+    if (!owner) return [];
     switch (pub.stage ?? "draft") {
-      case "draft":
-        return isAuthor || isEditor
-          ? [{ id: "submit", factCheck: "submit", primary: true, icon: "fa-paper-plane", label: tr("publications.actions.toEdition", "Envoyer en édition") }]
-          : [];
-      case "edition":
-        return isEditor
-          ? [
-              { id: "approve", factCheck: "approve", primary: true, icon: "fa-user-check", label: tr("publications.actions.toChief", "Transmettre au rédacteur en chef") },
-              { id: "return", factCheck: "return", noteRequired: true, icon: "fa-rotate-left", label: tr("publications.actions.backToAuthor", "Renvoyer au fact-checker") },
-            ]
-          : [];
-      case "chief_review":
-        return isChief
-          ? [
-              { id: "publish", factCheck: "publish", primary: true, icon: "fa-globe", label: tr("publications.actions.publish", "Publier") },
-              { id: "return", factCheck: "return", noteRequired: true, icon: "fa-rotate-left", label: tr("publications.actions.backToEdition", "Renvoyer en édition") },
-            ]
-          : [];
       case "published":
-        return isChief
-          ? [{ id: "unpublish", factCheck: "unpublish", noteRequired: true, icon: "fa-eye-slash", label: tr("publications.actions.unpublish", "Retirer du portail") }]
-          : [];
+        return [{ id: "unpublish", factCheck: "unpublish", noteRequired: true, icon: "fa-eye-slash", label: tr("publications.actions.unpublish", "Retirer du portail") }];
       case "unpublished":
-        return isChief
-          ? [{ id: "republish", factCheck: "republish", primary: true, icon: "fa-globe", label: tr("publications.actions.republish", "Remettre en ligne") }]
-          : [];
+        return [{ id: "republish", factCheck: "republish", primary: true, icon: "fa-globe", label: tr("publications.actions.republish", "Remettre en ligne") }];
+      default:
+        return [{ ...publish("publish"), factCheck: "publish" }];
     }
   }
 
   switch (pub.status) {
     case "draft":
-      return [{ id: "review", status: "review", primary: true, icon: "fa-paper-plane", label: tr("publications.actions.toReview", "Envoyer en relecture") }];
-    case "review":
-      return [
-        ...(isEditor
-          ? [{ id: "published", status: "published" as const, primary: true, icon: "fa-globe", label: tr("publications.actions.publish", "Publier") }]
-          : []),
-        { id: "draft", status: "draft", icon: "fa-rotate-left", label: tr("publications.actions.backToDraft", "Renvoyer en brouillon") },
-      ];
+      return [{ ...publish("published"), status: "published" }];
     case "published":
-      return isEditor ? [{ id: "archived", status: "archived", icon: "fa-box-archive", label: tr("publications.actions.archive", "Archiver") }] : [];
+      return owner ? [{ id: "archived", status: "archived", icon: "fa-box-archive", label: tr("publications.actions.archive", "Archiver") }] : [];
     case "archived":
-      return isEditor
+      return owner
         ? [
             { id: "published", status: "published", primary: true, icon: "fa-globe", label: tr("publications.actions.republish", "Remettre en ligne") },
             { id: "draft", status: "draft", icon: "fa-pen-ruler", label: tr("publications.actions.restore", "Repasser en brouillon") },
@@ -93,20 +72,11 @@ export function canDelete(pub: Publication, user: User | null): boolean {
   return kindOf(pub.type) === "factcheck" ? user.role === "administrator" : EDITORS.includes(user.role);
 }
 
-/** Modifier une publication en ligne est réservé aux éditeurs (au rédacteur en chef pour les vérifications). */
+/** Modifier : l'auteur ou un éditeur ; un brouillon de cours, d'article ou de rapport, toute l'équipe. */
 export function canEdit(pub: Publication, user: User | null): boolean {
   if (!user) return false;
-  if (kindOf(pub.type) === "factcheck") {
-    switch (pub.stage ?? "draft") {
-      case "draft":
-        return !pub.id || pub.authorId === user.id || EDITORS.includes(user.role);
-      case "edition":
-        return EDITORS.includes(user.role);
-      default:
-        return CHIEFS.includes(user.role);
-    }
-  }
-  return pub.status === "draft" || pub.status === "review" || EDITORS.includes(user.role);
+  if (kindOf(pub.type) !== "factcheck" && pub.status === "draft") return true;
+  return isOwner(pub, user);
 }
 
 /** Enregistrement réussi suivi d'une action refusée : l'éditeur reprend la version enregistrée. */

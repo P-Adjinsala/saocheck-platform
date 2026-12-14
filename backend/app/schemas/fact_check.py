@@ -147,7 +147,7 @@ class FactCheckUpdate(FactCheckFields):
 
 
 class TransitionAction(BaseModel):
-    action: Literal["submit", "approve", "publish", "return", "unpublish", "republish"]
+    action: Literal["publish", "unpublish", "republish"]
     note: Annotated[str, Field(max_length=2000)] | None = None
 
 

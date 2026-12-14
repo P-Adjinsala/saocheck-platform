@@ -8,7 +8,7 @@ import type {
 } from "../../../services/editorial";
 import type { Evidence, OriginalPost, Source } from "../../../types/factCheck";
 import { htmlToText } from "../../../utils/html";
-import { createPublication, emptyBlock, kindOf, type EditorBlock, type Publication, type PubStatus } from "./model";
+import { createPublication, emptyBlock, hasAttachments, kindOf, type EditorBlock, type Publication, type PubStatus } from "./model";
 
 /*
  * Passage entre le modèle de l'éditeur (model.ts) et les réponses de l'API.
@@ -18,8 +18,9 @@ import { createPublication, emptyBlock, kindOf, type EditorBlock, type Publicati
 /** Étape affichée dans la liste pour chaque étape du circuit des vérifications. */
 const FACT_CHECK_DISPLAY_STATUS: Record<FactCheckStatus, PubStatus> = {
   draft: "draft",
-  edition: "review",
-  chief_review: "review",
+  // Ancien circuit de validation : ces étapes n'existent plus (migration 0010).
+  edition: "draft",
+  chief_review: "draft",
   published: "published",
   unpublished: "archived",
 };
@@ -243,6 +244,7 @@ export function fromPublication(record: PublicationRecord): Publication {
     intro: text(record.content.intro),
     blocks: blocks.length ? blocks : [emptyBlock()],
     body: text(record.content.body),
+    attachments: record.content.attachments ?? [],
   };
 }
 
@@ -261,7 +263,10 @@ export function toPublicationInput(pub: Publication): PublicationInput {
       credit: (pub.image.credit ?? "").trim(),
     },
     authorName: pub.author.trim() || null,
-    content: kind === "resource" ? { intro: pub.intro, blocks: pub.blocks } : { body: pub.body },
+    content: {
+      ...(kind === "resource" ? { intro: pub.intro, blocks: pub.blocks } : { body: pub.body }),
+      ...(hasAttachments(pub.type) ? { attachments: pub.attachments } : {}),
+    },
   };
   if (kind === "resource") {
     input.category = pub.category;

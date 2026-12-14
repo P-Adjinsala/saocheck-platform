@@ -413,7 +413,7 @@ docker compose up --build          # les migrations s'appliquent au démarrage d
 | `STORAGE_BACKEND` | `disk` (dossier `UPLOAD_DIR`) ou `database` (hébergeurs sans disque persistant) |
 | `COLLECT_TOKEN` | Jeton de la collecte planifiée (même valeur que le secret GitHub `SAOCHECK_COLLECT_TOKEN`) |
 | `CFA_SANDBOX_*` | Sandbox IA de Code for Africa (clé d'équipe dans le `.env` du serveur, jamais dans le dépôt) |
-| `UPLOAD_DIR`, `MAX_UPLOAD_MB`, `MAX_ANALYSIS_MB` | Stockage et taille des fichiers |
+| `UPLOAD_DIR`, `MAX_UPLOAD_MB`, `MAX_ANALYSIS_MB`, `MAX_DOCUMENT_MB` | Stockage et taille des fichiers |
 | `SMTP_*`, `NOTIFY_EMAILS` | Envoi d'e-mails (désactivé si vide) |
 | `AI_EMBEDDING_MODEL`, `AI_MODELS_DIR`, `AI_MATCH_MIN`, `AI_MATCH_STRONG` | Modèle de phrases, classifieurs et seuils de similarité |
 

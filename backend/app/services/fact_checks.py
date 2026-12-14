@@ -2,11 +2,15 @@
 Règles métier des fact-checks : circuit éditorial, droits, complétude avant publication,
 adresses (slugs) et présentation publique.
 
+Pas de chaîne de validation : la personne qui rédige enregistre un brouillon ou publie directement.
 Correspondance entre les rôles du cahier (section 44) et ceux de la plateforme :
-- Fact-checker / contributeur  → analyst            : crée ses brouillons et les envoie en édition ;
-- Éditeur                      → mediaEditor        : relit et modifie en édition, transmet ou renvoie ;
-- Rédacteur en chef            → seniorFactChecker  : valide, publie, corrige un article publié ;
+- Fact-checker / contributeur  → analyst            : rédige, publie et corrige ses propres articles ;
+- Éditeur                      → mediaEditor        : en plus, peut reprendre, publier et corriger ceux des autres ;
+- Rédacteur en chef            → seniorFactChecker  : comme l'éditeur ;
 - Administrateur               → administrator      : tous les droits.
+
+Les anciennes étapes « edition » et « chief_review » ne sont plus utilisées (migration 0010) ; elles restent
+connues pour l'historique des articles.
 """
 
 import re
@@ -26,14 +30,13 @@ CHIEF = "seniorFactChecker"
 EDITOR = "mediaEditor"
 FACT_CHECKER = "analyst"
 
-# Qui peut modifier le contenu d'un article, selon son étape.
+# Qui peut modifier le contenu d'un article, selon son étape (en plus de son auteur).
 EDIT_ROLES: dict[str, set[str]] = {
-    "draft": {EDITOR, CHIEF, ADMIN},  # + l'auteur du brouillon
-    "edition": {EDITOR, CHIEF, ADMIN},
-    "chief_review": {CHIEF, ADMIN},
-    "published": {CHIEF, ADMIN},  # avec une note de correction ou de mise à jour
-    "unpublished": {CHIEF, ADMIN},
+    "draft": {EDITOR, CHIEF, ADMIN},
+    "published": {EDITOR, CHIEF, ADMIN},  # avec une note de correction ou de mise à jour
+    "unpublished": {EDITOR, CHIEF, ADMIN},
 }
+EDITORS = frozenset({EDITOR, CHIEF, ADMIN})
 
 
 @dataclass(frozen=True)
@@ -45,15 +48,13 @@ class Transition:
     note_required: bool = False
 
 
-# Circuit (sections 20 et 45) : chaque étape peut renvoyer l'article à la précédente.
+# Brouillon → publié, puis retrait (avec une note) et remise en ligne. L'auteur peut toujours agir sur son article.
 TRANSITIONS: dict[tuple[str, str], Transition] = {
-    ("draft", "submit"): Transition("draft", "edition", frozenset({EDITOR, CHIEF, ADMIN}), author_allowed=True),
-    ("edition", "approve"): Transition("edition", "chief_review", frozenset({EDITOR, CHIEF, ADMIN})),
-    ("edition", "return"): Transition("edition", "draft", frozenset({EDITOR, CHIEF, ADMIN}), note_required=True),
-    ("chief_review", "publish"): Transition("chief_review", "published", frozenset({CHIEF, ADMIN})),
-    ("chief_review", "return"): Transition("chief_review", "edition", frozenset({CHIEF, ADMIN}), note_required=True),
-    ("published", "unpublish"): Transition("published", "unpublished", frozenset({CHIEF, ADMIN}), note_required=True),
-    ("unpublished", "republish"): Transition("unpublished", "published", frozenset({CHIEF, ADMIN})),
+    ("draft", "publish"): Transition("draft", "published", EDITORS, author_allowed=True),
+    ("published", "unpublish"): Transition(
+        "published", "unpublished", EDITORS, author_allowed=True, note_required=True
+    ),
+    ("unpublished", "republish"): Transition("unpublished", "published", EDITORS, author_allowed=True),
 }
 
 # Champs comparés et conservés dans l'historique d'une correction (section 28 : ancienne et nouvelle version).
@@ -82,7 +83,7 @@ CONTENT_FIELDS = (
 
 
 def can_edit(user: User, fact_check: FactCheck) -> bool:
-    if fact_check.status == "draft" and fact_check.author_id == user.id:
+    if fact_check.status in EDIT_ROLES and fact_check.author_id == user.id:
         return True
     return user.role in EDIT_ROLES.get(fact_check.status, set())
 

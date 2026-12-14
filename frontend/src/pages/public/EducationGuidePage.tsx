@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import DownloadList from "../../components/public/DownloadList";
 import { MEDIA_TONE } from "../../components/public/mediaTone";
 import NotFoundState from "../../components/public/NotFoundState";
 import PublicLayout from "../../components/public/PublicLayout";
@@ -596,6 +597,9 @@ export default function EducationGuidePage() {
                   <InfoTile icon="fa-language" label={guide.rows.language} value={guide.languageName} />
                 </dl>
               </section>
+
+              {/* Documents à télécharger (PDF, Word) joints au cours */}
+              <DownloadList items={resource.attachments} className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-7" />
 
               {/* Modules */}
               {resource.blocks.map((block, blockIndex) => (

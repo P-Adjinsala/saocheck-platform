@@ -21,6 +21,7 @@ import {
   MEDIA_ICONS,
   checklist,
   emptyBlock,
+  hasAttachments,
   kindOf,
   readingMinutes,
   slugify,
@@ -29,6 +30,7 @@ import {
   type Publication,
   type PubType,
 } from "./model";
+import AttachmentsField from "../../../components/editor/AttachmentsField";
 import { needsChangeNote } from "./apiMapping";
 import { findBlockingProblem, isPublishing } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
@@ -142,11 +144,13 @@ export default function FullEditor({
             { id: "image", icon: "fa-image", label: tr("editor.s.image", "Image principale") },
             { id: "introduction", icon: "fa-align-left", label: tr("editor.s.intro", "Introduction") },
             { id: "parties", icon: "fa-layer-group", label: tr("editor.s.modules", "Modules du cours") },
+            { id: "documents", icon: "fa-file-arrow-down", label: tr("editor.nav.documents", "Documents") },
           ]
         : [
             { id: "essentiel", icon: "fa-pen-nib", label: tr("editor.s.essential", "L'essentiel") },
             { id: "image", icon: "fa-image", label: tr("editor.s.image", "Image principale") },
             { id: "corps", icon: "fa-file-lines", label: tr("editor.s.body", "Corps du texte") },
+            ...(hasAttachments(pub.type) ? [{ id: "documents", icon: "fa-file-arrow-down", label: tr("editor.nav.documents", "Documents") }] : []),
           ];
 
   /* ---------- Sommaire actif au défilement ---------- */
@@ -803,6 +807,9 @@ export default function FullEditor({
                       render={(block, update) => <BlockFields block={block} update={update} allowSubs />}
                     />
                   </EditorSection>
+                  <EditorSection id="documents" icon="fa-file-arrow-down" title={tr("editor.s.documents", "Documents à télécharger")} hint={tr("editor.s.documentsHint", "Version PDF ou Word, annexes, fiches pratiques : les visiteurs les téléchargent depuis la page.")} done={pub.attachments.length > 0}>
+                    <AttachmentsField value={pub.attachments} onChange={(attachments) => patch({ attachments })} />
+                  </EditorSection>
                 </>
               )}
 
@@ -815,6 +822,11 @@ export default function FullEditor({
                   <EditorSection id="corps" icon="fa-file-lines" title={tr("editor.s.body", "Corps du texte")} hint={tr("editor.s.bodyHint", "Utilisez les titres de section pour structurer le texte.")} done={sectionDone("corps")} required>
                     <RichTextEditor value={pub.body} onChange={(html) => patch({ body: html })} allowImages allowEmbeds ariaLabel={tr("editor.s.body", "Corps du texte")} minHeight={420} invalid={showErrors && !pub.body} />
                   </EditorSection>
+                  {hasAttachments(pub.type) && (
+                    <EditorSection id="documents" icon="fa-file-arrow-down" title={tr("editor.s.documents", "Documents à télécharger")} hint={tr("editor.s.documentsHint", "Version PDF ou Word, annexes, fiches pratiques : les visiteurs les téléchargent depuis la page.")} done={pub.attachments.length > 0}>
+                    <AttachmentsField value={pub.attachments} onChange={(attachments) => patch({ attachments })} />
+                  </EditorSection>
+                  )}
                 </>
               )}
             </div>

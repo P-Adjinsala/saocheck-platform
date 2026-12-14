@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import NotFoundState from "../../components/public/NotFoundState";
 import PublicLayout from "../../components/public/PublicLayout";
 import { articlePath, publishedArticlesContent } from "../../components/public/PublishedArticles";
+import DownloadList from "../../components/public/DownloadList";
 import ReadingProgress from "../../components/public/ReadingProgress";
 import RichText from "../../components/public/RichText";
 import { ArrowUpRightIcon } from "../../components/public/ui";
@@ -86,6 +87,9 @@ export default function PublicationPage() {
               </header>
 
               {publication.content.body && <RichText html={publication.content.body} className="mt-10 border-t border-gray-100 pt-8" />}
+
+              {/* Documents à télécharger (rapports) */}
+              {publication.type === "rapport" && <DownloadList items={publication.content.attachments} className="mt-10 border-t border-gray-100 pt-8" />}
 
               {/* Auteur, en fin d'article */}
               {publication.authorName && (

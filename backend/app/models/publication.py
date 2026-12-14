@@ -20,7 +20,7 @@ class Publication(Base):
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     # cours | article | rapport (les anciens « guide » et « ressource » sont devenus des cours)
     type: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
-    # draft | review | published | archived
+    # draft | published | archived (publication directe, sans relecture obligatoire)
     status: Mapped[str] = mapped_column(String(20), default="draft", server_default="draft", nullable=False, index=True)
     lang: Mapped[str] = mapped_column(String(2), default="fr", server_default="fr", nullable=False, index=True)
     slug: Mapped[str] = mapped_column(String(200), nullable=False, unique=True)
@@ -34,7 +34,7 @@ class Publication(Base):
     icon: Mapped[str | None] = mapped_column(String(40), nullable=True)
     # {"url", "alt", "caption", "credit"}
     image: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
-    # {"intro": html, "blocks": [...], "body": html}
+    # {"intro": html, "blocks": [...], "body": html, "attachments": [{"url", "name", "size", "format"}]}
     content: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict, server_default="{}")
 
     author_id: Mapped[str | None] = mapped_column(

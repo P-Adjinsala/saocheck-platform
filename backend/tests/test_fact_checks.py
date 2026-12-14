@@ -40,16 +40,17 @@ def move(client, fact_check_id, headers, action, note=None):
 
 
 def publish_new(client, factchecker, editor, chief, **overrides):
+    """Publication directe par la personne qui rédige (plus de chaîne de validation)."""
     created = client.post(f"{API}/fact-checks", json={**COMPLETE, **overrides}, headers=factchecker).json()
-    assert move(client, created["id"], factchecker, "submit").status_code == 200
-    assert move(client, created["id"], editor, "approve").status_code == 200
-    response = move(client, created["id"], chief, "publish")
+    response = move(client, created["id"], factchecker, "publish")
     assert response.status_code == 200, response.text
     return response.json()
 
 
-def test_full_editorial_workflow(client):
+def test_direct_publication_workflow(client):
     factchecker, editor, chief = team(client)
+    create_user("other@example.com", role="analyst")
+    other = auth_headers(client, "other@example.com")
 
     draft = client.post(f"{API}/fact-checks", json={"title": "Brouillon sur la taxe"}, headers=factchecker)
     assert draft.status_code == 201
@@ -58,38 +59,43 @@ def test_full_editorial_workflow(client):
     assert fact_check["slug"] == "brouillon-sur-la-taxe"
     assert "verdict" in fact_check["missing_for_publication"]
 
-    # Le fact-checker ne peut ni approuver ni publier.
-    assert move(client, fact_check["id"], factchecker, "publish").status_code == 403
-    assert move(client, fact_check["id"], factchecker, "submit").status_code == 200
-    # En édition, le fact-checker ne modifie plus ; l'éditeur, si.
-    assert (
-        client.patch(f"{API}/fact-checks/{fact_check['id']}", json={"excerpt": "x"}, headers=factchecker).status_code
-        == 403
-    )
-    assert client.patch(f"{API}/fact-checks/{fact_check['id']}", json=COMPLETE, headers=editor).status_code == 200
+    # L'ancien circuit n'existe plus.
+    for action in ("submit", "approve", "return"):
+        assert move(client, fact_check["id"], factchecker, action).status_code == 422
+    # Incomplet : la publication est refusée, l'article reste un brouillon.
+    assert move(client, fact_check["id"], factchecker, "publish").status_code == 422
 
-    # Retour à l'étape précédente : une note est exigée.
-    assert move(client, fact_check["id"], editor, "return").status_code == 422
-    assert move(client, fact_check["id"], editor, "return", "Sources à préciser").json()["status"] == "draft"
-    assert move(client, fact_check["id"], factchecker, "submit").status_code == 200
-    approved = move(client, fact_check["id"], editor, "approve").json()
-    assert approved["status"] == "chief_review"
-    assert approved["editor"]["full_name"] == "Test User"
+    # Un autre fact-checker ne touche pas au brouillon ; un éditeur peut le reprendre.
+    url = f"{API}/fact-checks/{fact_check['id']}"
+    assert client.patch(url, json={"excerpt": "x"}, headers=other).status_code == 403
+    assert move(client, fact_check["id"], other, "publish").status_code == 403
+    assert client.patch(url, json=COMPLETE, headers=factchecker).status_code == 200
 
-    assert move(client, fact_check["id"], editor, "publish").status_code == 403
-    published = move(client, fact_check["id"], chief, "publish").json()
+    published = move(client, fact_check["id"], factchecker, "publish").json()
     assert published["status"] == "published"
     assert published["published_at"] is not None
 
+    # Retrait (avec une note) et remise en ligne par l'auteur.
+    assert move(client, fact_check["id"], factchecker, "unpublish").status_code == 422
+    assert move(client, fact_check["id"], factchecker, "unpublish", "Vérification en cours").json()["status"] == (
+        "unpublished"
+    )
+    assert move(client, fact_check["id"], other, "republish").status_code == 403
+    assert move(client, fact_check["id"], factchecker, "republish").json()["status"] == "published"
+
     events = client.get(f"{API}/fact-checks/{fact_check['id']}/events", headers=chief).json()
-    assert [event["action"] for event in events] == ["create", "submit", "return", "submit", "approve", "publish"]
+    assert [event["action"] for event in events] == ["create", "publish", "unpublish", "republish"]
+
+
+def test_editor_publishes_a_colleague_draft(client):
+    factchecker, editor, _ = team(client)
+    created = client.post(f"{API}/fact-checks", json=COMPLETE, headers=factchecker).json()
+    assert move(client, created["id"], editor, "publish").json()["status"] == "published"
 
 
 def test_publication_requires_a_complete_article(client):
-    factchecker, editor, chief = team(client)
+    factchecker, _, chief = team(client)
     created = client.post(f"{API}/fact-checks", json={"title": "Article incomplet"}, headers=factchecker).json()
-    move(client, created["id"], factchecker, "submit")
-    move(client, created["id"], editor, "approve")
     response = move(client, created["id"], chief, "publish")
     assert response.status_code == 422
     assert "context" in response.json()["detail"]["missing"]
@@ -97,13 +103,11 @@ def test_publication_requires_a_complete_article(client):
 
 def test_free_text_article_can_be_published(client):
     """Modèle libre : un seul texte, sans affirmation, démarche ni conclusion séparées."""
-    factchecker, editor, chief = team(client)
+    factchecker, _, _ = team(client)
     free = {key: value for key, value in COMPLETE.items() if key not in {"claim_statement", "process", "conclusion"}}
     free["context"] = "<h2>Ce qui circule</h2><p>Une rumeur.</p><h2>Conclusion</h2><p>C'est faux.</p>"
     created = client.post(f"{API}/fact-checks", json=free, headers=factchecker).json()
-    move(client, created["id"], factchecker, "submit")
-    move(client, created["id"], editor, "approve")
-    published = move(client, created["id"], chief, "publish")
+    published = move(client, created["id"], factchecker, "publish")
     assert published.status_code == 200, published.json()
 
     plan_only = client.post(
@@ -111,9 +115,7 @@ def test_free_text_article_can_be_published(client):
         json={**free, "title": "Plan type seul", "context": "<h2>Ce qui circule</h2><p></p><h2>Conclusion</h2>"},
         headers=factchecker,
     ).json()
-    move(client, plan_only["id"], factchecker, "submit")
-    move(client, plan_only["id"], editor, "approve")
-    refused = move(client, plan_only["id"], chief, "publish")
+    refused = move(client, plan_only["id"], factchecker, "publish")
     assert refused.status_code == 422
     assert "context" in refused.json()["detail"]["missing"]
 
@@ -138,7 +140,7 @@ def test_published_article_is_public_in_portal_format(client):
     assert detail["claim"] == COMPLETE["claim_statement"]
     assert detail["originalPost"]["archiveUrl"] == "https://archive.org/x"
     assert detail["sources"][0]["label"] == "Journal officiel"
-    assert detail["verifiedBy"] == detail["editedBy"] == detail["approvedBy"] == "Test User"
+    assert detail["verifiedBy"] == detail["approvedBy"] == "Test User"
     assert detail["corrections"] == []
 
     assert client.get(f"{API}/public/fact-checks/verdict-counts").json() == {"faux": 1}
@@ -162,15 +164,16 @@ def test_published_changes_become_public_corrections(client):
     assert client.patch(url, json={"conclusion": "Nouvelle conclusion."}, headers=chief).status_code == 422
     change = {"kind": "mise-a-jour", "reason": "Nouveau vote", "text": "Le verdict a été revu."}
     assert client.patch(url, json={"verdict": "trompeur", "change": change}, headers=chief).status_code == 422
-    # L'éditeur ne peut pas modifier un article publié.
+    # Un fact-checker qui n'en est pas l'auteur ne peut pas modifier un article publié.
+    create_user("other@example.com", role="analyst")
+    other = auth_headers(client, "other@example.com")
     correction = {
         "kind": "correction",
         "reason": "Erreur de date",
         "text": "Une date était erronée ; elle a été corrigée.",
     }
     assert (
-        client.patch(url, json={"context": "Contexte corrigé.", "change": correction}, headers=editor).status_code
-        == 403
+        client.patch(url, json={"context": "Contexte corrigé.", "change": correction}, headers=other).status_code == 403
     )
 
     updated = client.patch(url, json={"context": "Contexte corrigé.", "change": correction}, headers=chief).json()

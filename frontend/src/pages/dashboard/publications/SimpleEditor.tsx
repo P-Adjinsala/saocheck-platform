@@ -10,7 +10,8 @@ import { useLocalized } from "../../../i18n/localized";
 import { htmlToText } from "../../../utils/html";
 import type { SourceType } from "../../../types/factCheck";
 import { needsChangeNote } from "./apiMapping";
-import { MEDIA_ICONS, checklist, emptyBlock, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
+import { MEDIA_ICONS, checklist, emptyBlock, hasAttachments, kindOf, slugify, type EditorBlock, type Publication, type PubType } from "./model";
+import AttachmentsField from "../../../components/editor/AttachmentsField";
 import { findBlockingProblem, isPublishing } from "./validation";
 import { SavedButActionFailed, type WorkflowAction } from "./workflow";
 
@@ -90,13 +91,12 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
       rapport: tr("editor.newType.rapport", "Nouveau rapport"),
     })[type];
 
-  const stage = isFactCheck ? (pub.stage ?? "draft") : pub.status;
+  // Les étapes de l'ancien circuit de validation s'affichent comme des brouillons.
+  const rawStage = isFactCheck ? (pub.stage ?? "draft") : pub.status;
+  const stage = rawStage === "edition" || rawStage === "chief_review" ? "draft" : rawStage;
   const statusLabel = (
     {
       draft: tr("editor.status.draft", "Brouillon"),
-      edition: tr("editor.status.edition", "En relecture (éditeur)"),
-      review: tr("editor.status.review", "En relecture"),
-      chief_review: tr("editor.status.chief", "En validation (rédacteur en chef)"),
       published: tr("editor.status.published", "Publié"),
       unpublished: tr("editor.status.unpublished", "Retiré du portail"),
       archived: tr("editor.status.archived", "Archivé"),
@@ -326,6 +326,12 @@ export default function SimpleEditor({ initial, initialDirty = false, isNew, pri
                     invalid={isMissing("body")}
                   />
                 </div>
+              )}
+
+              {hasAttachments(pub.type) && (
+                <Part section="documents" label={tr("editor.s.documents", "Documents à télécharger")}>
+                  <AttachmentsField value={pub.attachments} onChange={(attachments) => patch({ attachments })} />
+                </Part>
               )}
 
               {/* Un article déjà publié ne se modifie qu'avec une note visible des lecteurs. */}

@@ -55,6 +55,6 @@ ArticleLanguage = Literal["fr", "en"]
 SourceType = Literal["primaire", "secondaire", "expert"]
 CorrectionKind = Literal["correction", "mise-a-jour"]
 
-# Circuit éditorial (cahier, sections 20 et 45) :
-# brouillon → édition → rédaction en chef → publication, avec retour possible à l'étape précédente.
+# Circuit éditorial : brouillon → publié (→ retiré → remis en ligne), sans validation intermédiaire.
+# « edition » et « chief_review » sont les étapes de l'ancien circuit, gardées pour l'historique (migration 0010).
 FactCheckStatus = Literal["draft", "edition", "chief_review", "published", "unpublished"]

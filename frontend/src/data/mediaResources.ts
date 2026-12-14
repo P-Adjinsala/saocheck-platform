@@ -16,6 +16,7 @@ import {
   RESOURCE_TYPES,
   usePublishedPublication,
   usePublishedPublications,
+  type PublicAttachment,
   type PublicPublication,
   type PublicPublicationCard,
   type PublicResourceBlock,
@@ -48,6 +49,8 @@ export type MediaResource = CourseText & {
   words?: number;
   /** Langue de la version enregistrée dans la base. */
   lang?: string;
+  /** Documents à télécharger (PDF, Word) joints au cours dans le tableau de bord. */
+  attachments?: PublicAttachment[];
 };
 
 /* Textes des cours, par langue (data/courses) : rédaction en paragraphes, avec tableaux, photos, graphiques et vidéo. */
@@ -119,6 +122,7 @@ function toMediaResource(publication: PublicPublicationCard | PublicPublication)
     moduleCount: publication.moduleCount,
     words: publication.words,
     lang: publication.lang,
+    attachments: content?.attachments ?? [],
   };
 }
 
@@ -158,7 +162,9 @@ export function useCourse(slug: string | undefined) {
     const fromApi = query.data && RESOURCE_TYPES.includes(query.data.type) ? toMediaResource(query.data) : undefined;
     const notFound = query.error instanceof ApiError && query.error.status === 404;
     let resource: MediaResource | undefined;
-    if (fromApi) resource = own && fromApi.lang !== language ? { ...own, image: fromApi.image ?? own.image } : fromApi;
+    // Traduction du site : l'image et les documents à télécharger restent ceux choisis par l'équipe.
+    if (fromApi)
+      resource = own && fromApi.lang !== language ? { ...own, image: fromApi.image ?? own.image, attachments: fromApi.attachments } : fromApi;
     else if (!notFound) resource = own; // l'API n'a pas encore répondu, ou elle est injoignable
     const loading = !resource && !notFound && !query.error && query.data === undefined && Boolean(slug);
     return { resource, loading };

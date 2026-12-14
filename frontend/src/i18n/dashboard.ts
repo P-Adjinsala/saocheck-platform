@@ -693,7 +693,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "pauseKeyword": "Suspendre",
       "resendInvitation": "Renvoyer l'invitation",
       "resumeKeyword": "Reprendre",
-      "rolesIntro": "Chaque vérification passe par trois personnes : le fact-checker la rédige, l'éditeur la relit, le rédacteur en chef la valide et la publie.",
+      "rolesIntro": "Pas de chaîne de validation : la personne qui rédige une publication l'enregistre en brouillon ou la publie directement. L'éditeur et le rédacteur en chef peuvent reprendre, publier et corriger les publications de toute l'équipe.",
       "settingsSaved": "Réglages enregistrés.",
       "you": "Vous"
     },
@@ -941,7 +941,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "copySuffix": "copie",
       "kicker": "Contenus éditoriaux",
       "title": "Publications",
-      "subtitle": "Rédigez, relisez et publiez les vérifications, articles, rapports et cours EMI du portail public.",
+      "subtitle": "Rédigez et publiez directement les vérifications, articles, rapports et cours EMI du portail public.",
       "new": "Nouvelle publication",
       "pipeline": "Circuit éditorial",
       "featured": "À la une",
@@ -1001,7 +1001,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "article": "Un texte avec intertitres, images, tableaux, graphiques et vidéos.",
         "cours": "Une présentation, puis des modules, avec une rubrique et une icône.",
         "rapport": "Un document long : texte, images, tableaux et graphiques."
-      }
+      },
+      "draftQueue": "Brouillons en cours",
+      "draftEmpty": "Aucun brouillon en attente."
     },
     "editor": {
       "toolbar": "Mise en forme",
@@ -1075,14 +1077,17 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "factText": "Texte de la vérification",
         "factTextHint": "Texte libre : organisez-le avec vos intertitres. Vérifiez qu'il couvre ce qui circule, le contexte, la démarche de vérification et la conclusion.",
         "claimAndPost": "Affirmation et publication d'origine",
-        "claimOptionalHint": "Facultatif. L'affirmation courte sert à retrouver les rumeurs déjà vérifiées et aux moteurs de recherche ; elle n'est pas affichée en plus du texte."
+        "claimOptionalHint": "Facultatif. L'affirmation courte sert à retrouver les rumeurs déjà vérifiées et aux moteurs de recherche ; elle n'est pas affichée en plus du texte.",
+        "documents": "Documents à télécharger",
+        "documentsHint": "Version PDF ou Word, annexes, fiches pratiques : les visiteurs les téléchargent depuis la page."
       },
       "nav": {
         "process": "Démarche",
         "evidence": "Preuves",
         "sources": "Sources",
         "team": "Équipe",
-        "corrections": "Corrections"
+        "corrections": "Corrections",
+        "documents": "Documents"
       },
       "title": "Espace d'édition",
       "back": "Retour aux publications",
@@ -1341,6 +1346,18 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "context": "Contexte",
         "process": "Comment nous avons vérifié",
         "conclusion": "Conclusion"
+      },
+      "docs": {
+        "tooMany": "20 documents au maximum.",
+        "invalid": "Documents PDF ou Word (.docx) de 20 Mo maximum.",
+        "failed": "L'envoi du document a échoué. Réessayez.",
+        "untitled": "Document",
+        "title": "Titre affiché aux visiteurs",
+        "open": "Télécharger pour vérifier",
+        "remove": "Retirer le document",
+        "uploading": "Envoi en cours…",
+        "add": "Ajouter des documents",
+        "hint": "PDF ou Word (.docx), 20 Mo maximum par fichier. Glissez-déposez ou cliquez."
       }
     },
     "member": {
@@ -1357,7 +1374,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "publish": "Publier sur le portail public",
         "investigate": "Utiliser l'atelier d'investigation",
         "verdict": "Attribuer un verdict",
-        "validate": "Valider et publier les vérifications",
+        "validate": "Publier et corriger les vérifications de toute l'équipe",
         "corrections": "Publier les corrections",
         "write": "Rédiger et modifier les publications",
         "education": "Publier les cours EMI, articles et rapports",
@@ -1365,8 +1382,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "monitoring": "Consulter la veille et les alertes",
         "signals": "Qualifier les signaux",
         "submit": "Soumettre des faits à vérifier",
-        "drafts": "Rédiger des vérifications et les envoyer en édition",
-        "edit": "Modifier les vérifications en édition, les renvoyer ou les transmettre",
+        "drafts": "Rédiger des vérifications et les publier directement",
+        "edit": "Reprendre, publier ou corriger les vérifications de l'équipe",
         "everything": "Toutes les actions des autres rôles"
       },
       "weak": "Faible",
@@ -1428,9 +1445,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "nextPassword": "Le compte est actif immédiatement. Demandez à la personne de changer son mot de passe à la première connexion.",
       "roleInfo": {
         "administrator": "Tous les droits, plus les membres, les sources de veille et les réglages.",
-        "analyst": "Suit la veille, enquête et rédige les vérifications, puis les envoie à l'éditeur.",
-        "mediaEditor": "Relit et améliore les vérifications, les transmet au rédacteur en chef et publie les cours EMI.",
-        "seniorFactChecker": "Valide le verdict, publie les vérifications et publie les corrections."
+        "analyst": "Suit la veille, enquête, rédige les vérifications et les publie directement.",
+        "mediaEditor": "Rédige et publie les vérifications, les cours EMI, articles et rapports, et peut reprendre ceux de l'équipe.",
+        "seniorFactChecker": "Attribue le verdict, publie les vérifications et les corrections, et peut reprendre celles de l'équipe."
       },
       "roleTitle": {
         "administrator": "Administrateur",
@@ -2397,7 +2414,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "pauseKeyword": "Pause",
       "resendInvitation": "Resend invitation",
       "resumeKeyword": "Resume",
-      "rolesIntro": "Each fact-check goes through three people: the fact-checker writes it, the editor reviews it, and the editor-in-chief approves and publishes it.",
+      "rolesIntro": "No approval chain: whoever writes a publication saves it as a draft or publishes it directly. Editors and the editor-in-chief can take over, publish and correct the whole team's publications.",
       "settingsSaved": "Settings saved.",
       "you": "You"
     },
@@ -2645,7 +2662,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "copySuffix": "copy",
       "kicker": "Editorial content",
       "title": "Publications",
-      "subtitle": "Write, review and publish the fact-checks, articles, reports and media literacy courses of the public portal.",
+      "subtitle": "Write and publish directly the fact-checks, articles, reports and media literacy courses of the public portal.",
       "new": "New publication",
       "pipeline": "Editorial workflow",
       "featured": "Featured",
@@ -2705,7 +2722,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "article": "Text with subheadings, images, tables, charts and videos.",
         "cours": "An introduction, then modules, with a section and an icon.",
         "rapport": "A long document: text, images, tables and charts."
-      }
+      },
+      "draftQueue": "Drafts in progress",
+      "draftEmpty": "No pending drafts."
     },
     "editor": {
       "toolbar": "Formatting",
@@ -2779,14 +2798,17 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "factText": "Fact-check text",
         "factTextHint": "Free text: organise it with your own subheadings. Make sure it covers what is circulating, the context, how it was checked and the conclusion.",
         "claimAndPost": "Claim and original post",
-        "claimOptionalHint": "Optional. The short claim is used to find rumours already checked, and by search engines; it is not shown on top of the text."
+        "claimOptionalHint": "Optional. The short claim is used to find rumours already checked, and by search engines; it is not shown on top of the text.",
+        "documents": "Downloadable documents",
+        "documentsHint": "PDF or Word version, appendices, practical sheets: visitors download them from the page."
       },
       "nav": {
         "process": "Method",
         "evidence": "Evidence",
         "sources": "Sources",
         "team": "Team",
-        "corrections": "Corrections"
+        "corrections": "Corrections",
+        "documents": "Documents"
       },
       "title": "Editing workspace",
       "back": "Back to publications",
@@ -3045,6 +3067,18 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "context": "Context",
         "process": "How we checked",
         "conclusion": "Conclusion"
+      },
+      "docs": {
+        "tooMany": "20 documents at most.",
+        "invalid": "PDF or Word (.docx) documents of up to 20 MB.",
+        "failed": "The document upload failed. Please try again.",
+        "untitled": "Document",
+        "title": "Title shown to visitors",
+        "open": "Download to check",
+        "remove": "Remove the document",
+        "uploading": "Uploading…",
+        "add": "Add documents",
+        "hint": "PDF or Word (.docx), 20 MB maximum per file. Drag and drop or click."
       }
     },
     "member": {
@@ -3061,7 +3095,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "publish": "Publish on the public portal",
         "investigate": "Use the investigation workshop",
         "verdict": "Assign a verdict",
-        "validate": "Approve and publish fact-checks",
+        "validate": "Publish and correct the whole team's fact-checks",
         "corrections": "Publish corrections",
         "write": "Write and edit publications",
         "education": "Publish media literacy courses, articles and reports",
@@ -3069,8 +3103,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "monitoring": "View monitoring and alerts",
         "signals": "Qualify signals",
         "submit": "Submit claims to check",
-        "drafts": "Write fact-checks and send them for editing",
-        "edit": "Edit fact-checks under review, send them back or forward them",
+        "drafts": "Write fact-checks and publish them directly",
+        "edit": "Take over, publish or correct the team's fact-checks",
         "everything": "All actions of the other roles"
       },
       "weak": "Weak",
@@ -3132,9 +3166,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "nextPassword": "The account is active immediately. Ask the person to change their password at first login.",
       "roleInfo": {
         "administrator": "All rights, plus members, monitoring sources and settings.",
-        "analyst": "Follows monitoring, investigates and writes fact-checks, then sends them to the editor.",
-        "mediaEditor": "Reviews and improves fact-checks, forwards them to the editor-in-chief and publishes media literacy courses.",
-        "seniorFactChecker": "Approves the verdict, publishes fact-checks and publishes corrections."
+        "analyst": "Follows monitoring, investigates, writes fact-checks and publishes them directly.",
+        "mediaEditor": "Writes and publishes fact-checks, MIL courses, articles and reports, and can take over the team's work.",
+        "seniorFactChecker": "Sets the verdict, publishes fact-checks and corrections, and can take over the team's work."
       },
       "roleTitle": {
         "administrator": "Administrator",
@@ -4101,7 +4135,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "pauseKeyword": "إيقاف مؤقت",
       "resendInvitation": "إعادة إرسال الدعوة",
       "resumeKeyword": "استئناف",
-      "rolesIntro": "يمر كل تحقق عبر ثلاثة أشخاص: يكتبه مدقق الحقائق، ويراجعه المحرر، ويعتمده رئيس التحرير وينشره.",
+      "rolesIntro": "لا توجد سلسلة مصادقة: من يحرّر المنشور يحفظه كمسودة أو ينشره مباشرة. ويمكن للمحرر ورئيس التحرير تولّي منشورات الفريق كله ونشرها وتصحيحها.",
       "settingsSaved": "تم حفظ الإعدادات.",
       "you": "أنت"
     },
@@ -4349,7 +4383,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "copySuffix": "نسخة",
       "kicker": "المحتوى التحريري",
       "title": "المنشورات",
-      "subtitle": "حرّر وراجع وانشر تحققات البوابة العامة ومقالاتها وتقاريرها ودورات التربية على وسائل الإعلام.",
+      "subtitle": "حرّر وانشر مباشرة عمليات التحقق والمقالات والتقارير ودروس التربية الإعلامية في البوابة العامة.",
       "new": "منشور جديد",
       "pipeline": "المسار التحريري",
       "featured": "في الواجهة",
@@ -4409,7 +4443,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "article": "نص بعناوين فرعية وصور وجداول ورسوم بيانية ومقاطع فيديو.",
         "cours": "تقديم، ثم وحدات، مع قسم وأيقونة.",
         "rapport": "وثيقة طويلة: نص وصور وجداول ورسوم بيانية."
-      }
+      },
+      "draftQueue": "مسودات قيد العمل",
+      "draftEmpty": "لا توجد مسودات معلّقة."
     },
     "editor": {
       "toolbar": "التنسيق",
@@ -4483,14 +4519,17 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "factText": "نص التحقق",
         "factTextHint": "نص حر: نظّمه بعناوينك الفرعية. تأكد من أنه يغطي ما يتداول، والسياق، وطريقة التحقق، والخلاصة.",
         "claimAndPost": "الادعاء والمنشور الأصلي",
-        "claimOptionalHint": "اختياري. يُستخدم الادعاء القصير للعثور على الشائعات التي سبق التحقق منها ومن قِبل محركات البحث، ولا يُعرض إضافةً إلى النص."
+        "claimOptionalHint": "اختياري. يُستخدم الادعاء القصير للعثور على الشائعات التي سبق التحقق منها ومن قِبل محركات البحث، ولا يُعرض إضافةً إلى النص.",
+        "documents": "وثائق للتحميل",
+        "documentsHint": "نسخة PDF أو Word، ملاحق، بطاقات عملية: يحمّلها الزوار من الصفحة."
       },
       "nav": {
         "process": "المنهجية",
         "evidence": "الأدلة",
         "sources": "المصادر",
         "team": "الفريق",
-        "corrections": "التصحيحات"
+        "corrections": "التصحيحات",
+        "documents": "الوثائق"
       },
       "title": "مساحة التحرير",
       "back": "العودة إلى المنشورات",
@@ -4749,6 +4788,18 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "context": "السياق",
         "process": "كيف تحققنا",
         "conclusion": "الخلاصة"
+      },
+      "docs": {
+        "tooMany": "20 وثيقة كحد أقصى.",
+        "invalid": "وثائق PDF أو Word (.docx) بحجم أقصاه 20 ميغابايت.",
+        "failed": "فشل إرسال الوثيقة. أعد المحاولة.",
+        "untitled": "وثيقة",
+        "title": "العنوان المعروض للزوار",
+        "open": "تحميل للتحقق",
+        "remove": "إزالة الوثيقة",
+        "uploading": "جارٍ الإرسال…",
+        "add": "إضافة وثائق",
+        "hint": "PDF أو Word (.docx)، 20 ميغابايت كحد أقصى لكل ملف. اسحب وأفلت أو انقر."
       }
     },
     "member": {
@@ -4765,7 +4816,7 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "publish": "النشر على البوابة العامة",
         "investigate": "استخدام ورشة التحقيق",
         "verdict": "إصدار حكم",
-        "validate": "المصادقة على التحققات ونشرها",
+        "validate": "نشر عمليات التحقق للفريق كله وتصحيحها",
         "corrections": "نشر التصحيحات",
         "write": "كتابة المنشورات وتعديلها",
         "education": "نشر دورات التربية الإعلامية والمقالات والتقارير",
@@ -4773,8 +4824,8 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
         "monitoring": "الاطلاع على الرصد والتنبيهات",
         "signals": "تصنيف الإشارات",
         "submit": "إرسال معلومات للتحقق",
-        "drafts": "كتابة التحققات وإرسالها للتحرير",
-        "edit": "تعديل التحققات قيد التحرير أو إعادتها أو تمريرها",
+        "drafts": "تحرير عمليات التحقق ونشرها مباشرة",
+        "edit": "تولّي عمليات التحقق الخاصة بالفريق أو نشرها أو تصحيحها",
         "everything": "جميع إجراءات الأدوار الأخرى"
       },
       "weak": "ضعيفة",
@@ -4836,9 +4887,9 @@ export const dashboardTranslations: Record<"fr" | "en" | "ar", DashboardDictiona
       "nextPassword": "الحساب نشط فورًا. اطلب من الشخص تغيير كلمة مروره عند أول تسجيل دخول.",
       "roleInfo": {
         "administrator": "جميع الصلاحيات، إضافة إلى الأعضاء ومصادر المتابعة والإعدادات.",
-        "analyst": "يتابع الرصد ويحقق ويكتب التحققات ثم يرسلها إلى المحرر.",
-        "mediaEditor": "يراجع التحققات ويحسّنها ويمررها إلى رئيس التحرير، وينشر دورات التربية الإعلامية.",
-        "seniorFactChecker": "يعتمد الحكم وينشر التحققات والتصحيحات."
+        "analyst": "يتابع الرصد ويحقق ويحرر عمليات التحقق وينشرها مباشرة.",
+        "mediaEditor": "يحرر وينشر عمليات التحقق ودروس التربية الإعلامية والمقالات والتقارير، ويمكنه تولّي أعمال الفريق.",
+        "seniorFactChecker": "يحدد الحكم وينشر عمليات التحقق والتصحيحات، ويمكنه تولّي أعمال الفريق."
       },
       "roleTitle": {
         "administrator": "مسؤول",

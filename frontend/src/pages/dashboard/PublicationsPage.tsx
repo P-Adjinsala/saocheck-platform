@@ -37,7 +37,6 @@ const TYPE_STYLE: Record<PubType, { icon: string; cover: string; chip: string }>
 
 const STATUS_STYLE: Record<PubStatus, { icon: string; chip: string; dot: string; bar: string }> = {
   draft: { icon: "fa-pen-ruler", chip: "bg-gray-100 text-gray-700", dot: "bg-gray-400", bar: "bg-gray-400" },
-  review: { icon: "fa-user-pen", chip: "bg-amber-50 text-amber-700", dot: "bg-amber-500", bar: "bg-amber-500" },
   published: { icon: "fa-globe", chip: "bg-green-50 text-green-700", dot: "bg-green-500", bar: "bg-green-500" },
   archived: { icon: "fa-box-archive", chip: "bg-gray-100 text-gray-500", dot: "bg-gray-300", bar: "bg-gray-300" },
 };
@@ -109,7 +108,6 @@ export default function PublicationsPage() {
   const statusLabel = (status: PubStatus) =>
     ({
       draft: tr("publications.status.draft", "Brouillon"),
-      review: tr("publications.status.review", "En relecture"),
       published: tr("publications.status.published", "Publié"),
       archived: tr("publications.status.archived", "Archivé"),
     })[status];
@@ -244,7 +242,8 @@ export default function PublicationsPage() {
   const totalViews = items.reduce((sum, p) => sum + p.views, 0);
 
   const featured = [...items].filter((p) => p.status === "published").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-  const reviewQueue = items.filter((p) => p.status === "review").sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  // Brouillons en cours, les plus récents d'abord : on les reprend ou on les publie directement.
+  const draftQueue = items.filter((p) => p.status === "draft").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 5);
   const hasFilters = query !== "" || typeFilter !== "all" || statusFilter !== "all";
 
   useEffect(() => {
@@ -475,7 +474,7 @@ export default function PublicationsPage() {
               <p className="text-xs font-bold uppercase tracking-widest text-gray-500 max-sm:hidden">{tr("publications.kicker", "Contenus éditoriaux")}</p>
               <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-gray-900 md:text-4xl max-sm:sr-only">{tr("publications.title", "Publications")}</h1>
               <p className="mt-1.5 max-w-2xl text-sm text-gray-500">
-                {tr("publications.subtitle", "Rédigez, relisez et publiez les vérifications, articles, rapports et cours EMI du portail public.")}
+                {tr("publications.subtitle", "Rédigez et publiez directement les vérifications, articles, rapports et cours EMI du portail public.")}
               </p>
             </div>
             <button
@@ -491,7 +490,7 @@ export default function PublicationsPage() {
           </header>
 
           {/* ============================ Circuit éditorial ============================ */}
-          <section aria-label={tr("publications.pipeline", "Circuit éditorial")} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <section aria-label={tr("publications.pipeline", "Circuit éditorial")} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {STATUS_ORDER.map((s, i) => {
               const active = statusFilter === s;
               const count = countByStatus(s);
@@ -527,7 +526,7 @@ export default function PublicationsPage() {
             })}
           </section>
 
-          {/* ============================ À la une + file de relecture ============================ */}
+          {/* ============================ À la une + brouillons en cours ============================ */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             {featured ? (
               <article className={`relative overflow-hidden rounded-xl bg-gradient-to-br ${TYPE_STYLE[featured.type].cover} p-7 text-white shadow-lg sm:p-8`}>
@@ -575,17 +574,17 @@ export default function PublicationsPage() {
 
             <section className="flex flex-col rounded-xl bg-white p-6 ring-1 ring-gray-200">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-bold tracking-tight text-gray-900">{tr("publications.reviewQueue", "À relire")}</h2>
-                <Chip className="bg-amber-50 text-amber-700">{reviewQueue.length}</Chip>
+                <h2 className="font-display text-lg font-bold tracking-tight text-gray-900">{tr("publications.draftQueue", "Brouillons en cours")}</h2>
+                <Chip className="bg-gray-100 text-gray-700">{countByStatus("draft")}</Chip>
               </div>
-              {reviewQueue.length === 0 ? (
+              {draftQueue.length === 0 ? (
                 <p className="mt-6 flex flex-1 flex-col items-center justify-center gap-2 text-center text-sm text-gray-400">
                   <i className="fa-solid fa-mug-hot text-2xl text-gray-300" aria-hidden="true" />
-                  {tr("publications.reviewEmpty", "Rien à relire, tout est à jour.")}
+                  {tr("publications.draftEmpty", "Aucun brouillon en attente.")}
                 </p>
               ) : (
                 <ul className="mt-4 space-y-2">
-                  {reviewQueue.map((p) => (
+                  {draftQueue.map((p) => (
                     <li key={p.id} className="group flex items-center gap-3 rounded-lg p-2 transition hover:bg-gray-50">
                       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-sm text-white ${TYPE_STYLE[p.type].cover}`}>
                         <i className={`fa-solid ${TYPE_STYLE[p.type].icon}`} aria-hidden="true" />
@@ -821,7 +820,7 @@ export default function PublicationsPage() {
                           onClick={() => void runAction(p, nextOf(p)!)}
                           disabled={busy}
                           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition duration-300 hover:-translate-y-0.5 ${
-                            p.status === "review" || p.status === "draft"
+                            p.status === "draft"
                               ? "bg-brand-red text-white shadow-sm shadow-brand-red/25"
                               : "text-gray-600 ring-1 ring-gray-300 hover:bg-gray-900 hover:text-white hover:ring-gray-900"
                           }`}
