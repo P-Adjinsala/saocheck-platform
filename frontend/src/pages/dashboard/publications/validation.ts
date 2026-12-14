@@ -17,6 +17,17 @@ const isBadUrl = (value?: string) => Boolean(value && value.trim() && !URL_PATTE
 export const isPublishing = (action: WorkflowAction | null) =>
   action?.factCheck === "publish" || action?.factCheck === "republish" || action?.status === "published";
 
+/**
+ * Apparence du bouton principal. « Publier » (ou « Remettre en ligne ») reste gris foncé et inactif
+ * tant que les éléments obligatoires manquent ; il passe au rouge quand la publication est prête.
+ */
+export function primaryButton(action: WorkflowAction | null, ready: boolean): { blocked: boolean; className: string } {
+  if (!isPublishing(action)) return { blocked: false, className: "bg-gray-900 shadow-md hover:-translate-y-0.5" };
+  return ready
+    ? { blocked: false, className: "bg-brand-red shadow-md shadow-brand-red/25 hover:-translate-y-0.5" }
+    : { blocked: true, className: "cursor-not-allowed bg-gray-700 text-white/70 shadow-none" };
+}
+
 /** Problème qui empêche l'enregistrement ; `section` désigne la partie du formulaire concernée. */
 export interface BlockingProblem {
   section: string;

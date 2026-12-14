@@ -18,6 +18,7 @@ import {
   type PubType,
 } from "./publications/model";
 import { SavedButActionFailed, canDelete, canEdit, workflowActions, type WorkflowAction } from "./publications/workflow";
+import { isPublishing } from "./publications/validation";
 
 /* ================================================================== */
 /* Configuration                                                       */
@@ -183,6 +184,32 @@ export default function PublicationsPage() {
 
   const actionsOf = (p: Publication) => workflowActions(p, user, tr);
   const nextOf = (p: Publication): WorkflowAction | undefined => actionsOf(p)[0];
+  // « Publier » reste inactif tant que la version enregistrée n'a pas les éléments obligatoires.
+  const isBlocked = (p: Publication, action: WorkflowAction) => isPublishing(action) && (p.missing?.length ?? 0) > 0;
+
+  /** Bouton d'action rapide (liste, cartes, tableau) : rouge pour publier, gris foncé et inactif si incomplet. */
+  function quickAction(p: Publication, withIcon = false) {
+    const action = nextOf(p);
+    if (!action) return null;
+    const blocked = isBlocked(p, action);
+    const tone = blocked
+      ? "cursor-not-allowed bg-gray-700 text-white/70"
+      : isPublishing(action)
+        ? "bg-brand-red text-white shadow-sm shadow-brand-red/25 hover:-translate-y-0.5"
+        : "text-gray-600 ring-1 ring-gray-300 hover:bg-gray-900 hover:text-white hover:ring-gray-900";
+    return (
+      <button
+        type="button"
+        onClick={() => void runAction(p, action)}
+        disabled={busy || blocked}
+        title={blocked ? tr("editor.notReady", "Complétez les éléments obligatoires pour publier.") : undefined}
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-bold transition duration-300 ${withIcon ? "text-xs" : "text-[0.6875rem]"} ${tone}`}
+      >
+        {withIcon && <i className={`fa-solid ${action.icon} text-[0.625rem]`} aria-hidden="true" />}
+        {action.label}
+      </button>
+    );
+  }
 
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -423,7 +450,9 @@ export default function PublicationsPage() {
                 label: canEdit(p, user) ? tr("publications.actions.edit", "Modifier") : tr("publications.actions.open", "Ouvrir"),
                 run: () => void openEdit(p),
               },
-              ...actionsOf(p).map((action) => ({ icon: action.icon, label: action.label, run: () => void runAction(p, action) })),
+              ...actionsOf(p)
+                .filter((action) => !isBlocked(p, action))
+                .map((action) => ({ icon: action.icon, label: action.label, run: () => void runAction(p, action) })),
               { icon: "fa-copy", label: tr("publications.actions.duplicate", "Dupliquer"), run: () => void duplicate(p) },
             ].map((item) => (
               <button
@@ -595,16 +624,7 @@ export default function PublicationsPage() {
                           {p.author} · {fmtDate(p.updatedAt)}
                         </p>
                       </button>
-                      {nextOf(p) && (
-                        <button
-                          type="button"
-                          onClick={() => void runAction(p, nextOf(p)!)}
-                          disabled={busy}
-                          className="shrink-0 rounded-full bg-brand-red px-3 py-1.5 text-[0.6875rem] font-bold text-white shadow-sm transition duration-300 hover:-translate-y-0.5"
-                        >
-                          {nextOf(p)!.label}
-                        </button>
-                      )}
+                      {quickAction(p)}
                     </li>
                   ))}
                 </ul>
@@ -750,11 +770,11 @@ export default function PublicationsPage() {
               </div>
             </div>
           ) : view === "grid" ? (
-            <section className="grid gap-5 md:grid-cols-2 min-[1152px]:grid-cols-3">
+            <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filtered.map((p) => (
                 <article key={p.id} className="group flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
                   {/* Couverture */}
-                  <div className={`relative h-28 overflow-hidden bg-gradient-to-br ${TYPE_STYLE[p.type].cover}`}>
+                  <div className={`relative h-40 shrink-0 overflow-hidden bg-gradient-to-br ${TYPE_STYLE[p.type].cover}`}>
                     {/* Image à la une si elle existe, sous un voile pour garder les pastilles lisibles */}
                     {p.image.url ? (
                       <>
@@ -793,7 +813,7 @@ export default function PublicationsPage() {
                     <button type="button" onClick={() => openEdit(p)} className="mt-1.5 text-left">
                       <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-gray-900 transition group-hover:text-brand-red">{p.title}</h3>
                     </button>
-                    <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-gray-600">{p.summary}</p>
+                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-gray-600">{p.summary}</p>
 
                     <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-900 text-[0.625rem] font-bold text-white">{initials(p.author)}</span>
@@ -801,7 +821,7 @@ export default function PublicationsPage() {
                       <span className="shrink-0">{fmtDate(p.updatedAt)}</span>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-gray-100 pt-4">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4">
                       <span className="flex items-center gap-3 text-xs text-gray-400">
                         <span>
                           <i className="fa-regular fa-clock mr-1" aria-hidden="true" />
@@ -814,21 +834,7 @@ export default function PublicationsPage() {
                           </span>
                         )}
                       </span>
-                      {nextOf(p) && (
-                        <button
-                          type="button"
-                          onClick={() => void runAction(p, nextOf(p)!)}
-                          disabled={busy}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition duration-300 hover:-translate-y-0.5 ${
-                            p.status === "draft"
-                              ? "bg-brand-red text-white shadow-sm shadow-brand-red/25"
-                              : "text-gray-600 ring-1 ring-gray-300 hover:bg-gray-900 hover:text-white hover:ring-gray-900"
-                          }`}
-                        >
-                          <i className={`fa-solid ${nextOf(p)!.icon} text-[0.625rem]`} aria-hidden="true" />
-                          {nextOf(p)!.label}
-                        </button>
-                      )}
+                      {quickAction(p, true)}
                     </div>
                   </div>
                 </article>
@@ -877,16 +883,7 @@ export default function PublicationsPage() {
                       <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500">{fmtDate(p.updatedAt)}</td>
                       <td className="rounded-r-lg px-3 py-3">
                         <div className="flex items-center justify-end gap-2">
-                          {nextOf(p) && (
-                            <button
-                              type="button"
-                              onClick={() => void runAction(p, nextOf(p)!)}
-                              disabled={busy}
-                              className="rounded-full px-3 py-1.5 text-[0.6875rem] font-bold text-gray-600 ring-1 ring-gray-300 transition hover:bg-gray-900 hover:text-white hover:ring-gray-900"
-                            >
-                              {nextOf(p)!.label}
-                            </button>
-                          )}
+                          {quickAction(p)}
                           <ActionMenu p={p} />
                         </div>
                       </td>

@@ -39,6 +39,8 @@ export type FactCheckSummary = {
   word_count: number;
   published_at: string | null;
   updated_at: string;
+  /** Éléments obligatoires encore absents (vide quand l'article peut être publié). */
+  missing_for_publication?: string[];
 };
 
 export type FactCheckCorrection = {
