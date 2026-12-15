@@ -14,7 +14,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#tech-stack)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#tech-stack)
 [![AI](https://img.shields.io/badge/AI-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#automated-analysis)
-[![Tests](https://img.shields.io/badge/tests-122%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#quality-and-tests)
+[![Tests](https://img.shields.io/badge/tests-126%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#quality-and-tests)
 [![Languages](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#features)
 [![Licence](https://img.shields.io/badge/licence-to%20be%20decided-9ca3af?style=flat-square&labelColor=1f2937)](#licence)
 
@@ -33,7 +33,7 @@ It combines a **public portal** (fact-checks, media literacy, activities) with a
 **Live demo: [saocheck-demo.netlify.app](https://saocheck-demo.netlify.app)** (public portal; the dashboard is restricted to team accounts). The interface is available in French, English and Arabic.
 
 <p align="center">
-  <img src="docs/assets/en/stats.svg" alt="65 screens, 110 API operations, 27 tables, 122 automated tests, 450 reference claims, 3 languages" width="100%">
+  <img src="docs/assets/en/stats.svg" alt="65 screens, 110 API operations, 27 tables, 126 automated tests, 450 reference claims, 3 languages" width="100%">
 </p>
 
 > [!IMPORTANT]
@@ -307,7 +307,7 @@ Alembic migrations: `0001_initial` → `0002_public_inputs` → `0003_editorial_
 | **Security** | bcrypt, JWT tokens, rate limiting, Fernet encryption of source tokens, HTML sanitising (nh3), checks on the real content of files |
 | **AI** | sentence-transformers (`dangvantuan/sentence-camembert-base`), PyTorch CPU, scikit-learn, NumPy |
 | **Quality** | pytest on a real PostgreSQL database, Ruff, strict TypeScript compilation, Playwright browser runs |
-| **Deployment** | Netlify (site), Render (API), Neon (PostgreSQL), GitHub Actions (hourly collection); Docker for local development |
+| **Deployment** | Demo: Netlify (site), Render (API), Neon (PostgreSQL), GitHub Actions (hourly collection). Production: WenakLabs server with Docker Compose and nginx, at www.saocheck.org ([guide, in French](deployment/production/README.md)) |
 
 ---
 
@@ -458,7 +458,7 @@ Details are in `backend/README.md` (in French) and in the interactive documentat
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 122 tests on a dedicated PostgreSQL database (saocheck_test)
+pytest                     # 126 tests on a dedicated PostgreSQL database (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
@@ -479,6 +479,7 @@ The tests cover accounts and roles, the editorial workflow, public forms, media,
 ```text
 saocheck-platform/
 ├── .github/workflows/       # veille.yml: hourly collection
+├── deployment/production/   # production: Docker Compose, nginx, HTTPS, backups (see its README)
 ├── frontend/
 │   └── src/
 │       ├── components/      # ai, auth, editor, layout, public, ui
@@ -499,9 +500,9 @@ saocheck-platform/
 │   │   └── main.py
 │   ├── alembic/versions/    # 0001 → 0011
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
-│   │                        # train_ai_models, sandbox_ingest
+│   │                        # train_ai_models, sandbox_ingest, legacy_redirects, server_start.sh
 │   ├── saocheck-sandbox/    # access check for the Code for Africa AI Sandbox
-│   ├── tests/               # 19 files, 122 tests
+│   ├── tests/               # 20 files, 126 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures and screenshots for this README (English and Arabic figures: docs/assets/en, docs/assets/ar)

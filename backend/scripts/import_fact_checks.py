@@ -23,6 +23,7 @@ from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.core.editorial import ArticleLanguage, Thematique, Verdict
 from app.core.html import text_to_html
+from app.core.legacy import normalize_legacy_path
 from app.models.fact_check import FactCheck, FactCheckCorrection
 from app.schemas.fact_check import (
     ContactInfo,
@@ -96,7 +97,7 @@ def import_items(items: list[ImportedFactCheck], publish: bool = True) -> tuple[
             fact_check = FactCheck(
                 slug=item.slug,
                 lang=item.lang,
-                legacy_path=item.legacy_path,
+                legacy_path=normalize_legacy_path(item.legacy_path) if item.legacy_path else None,
                 status="published" if publish else "draft",
                 verdict=item.verdict,
                 thematique=item.thematique,

@@ -38,3 +38,8 @@ node_modules/
 *.pem
 *.key
 sandbox_check_report.json
+
+# Mise en production (deployment/production) : sauvegardes, journaux et copie de la base, jamais versionnés.
+deployment/production/backups/
+deployment/production/logs/
+deployment/production/*.dump
