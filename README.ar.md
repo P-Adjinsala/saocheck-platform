@@ -14,7 +14,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#التقنيات-المستخدمة)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#التقنيات-المستخدمة)
 [![AI](https://img.shields.io/badge/AI-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#التحليل-الآلي)
-[![Tests](https://img.shields.io/badge/tests-122%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#الجودة-والاختبارات)
+[![Tests](https://img.shields.io/badge/tests-126%20passing-3f8f5a?style=flat-square&labelColor=1f2937)](#الجودة-والاختبارات)
 [![Languages](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#الوظائف)
 
 </div>
@@ -36,7 +36,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/assets/ar/stats.svg" alt="65 شاشة، 110 عمليات API، 27 جدولًا، 122 اختبارًا آليًا، 450 ادعاءً مرجعيًا، 3 لغات" width="100%">
+  <img src="docs/assets/ar/stats.svg" alt="65 شاشة، 110 عمليات API، 27 جدولًا، 126 اختبارًا آليًا، 450 ادعاءً مرجعيًا، 3 لغات" width="100%">
 </p>
 
 <div dir="rtl">
@@ -339,7 +339,7 @@ erDiagram
 | **الأمان** | bcrypt، رموز JWT، تحديد عدد المحاولات، تشفير Fernet لرموز المصادر، تنقية HTML (nh3)، فحص المحتوى الفعلي للملفات |
 | **الذكاء الاصطناعي** | sentence-transformers (`dangvantuan/sentence-camembert-base`)، PyTorch CPU، scikit-learn، NumPy |
 | **الجودة** | pytest على قاعدة PostgreSQL حقيقية، Ruff، تجميع TypeScript صارم، مسارات متصفح بـ Playwright |
-| **النشر** | Netlify (الموقع)، Render (واجهة البرمجة)، Neon (PostgreSQL)، GitHub Actions (الجمع كل ساعة)؛ Docker للتطوير المحلي |
+| **النشر** | العرض التجريبي: Netlify (الموقع)، Render (واجهة البرمجة)، Neon (PostgreSQL)، GitHub Actions (الجمع كل ساعة). الإنتاج: خادم WenakLabs مع Docker Compose وnginx على العنوان www.saocheck.org ([الدليل بالفرنسية](deployment/production/README.md)) |
 
 ---
 
@@ -512,7 +512,7 @@ docker compose up --build          # migrations run when the API starts
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 122 tests on a dedicated PostgreSQL database (saocheck_test)
+pytest                     # 126 tests on a dedicated PostgreSQL database (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
@@ -537,6 +537,7 @@ npm run build
 ```text
 saocheck-platform/
 ├── .github/workflows/       # veille.yml: hourly collection
+├── deployment/production/   # production: Docker Compose, nginx, HTTPS, backups (see its README)
 ├── frontend/
 │   └── src/
 │       ├── components/      # ai, auth, editor, layout, public, ui
@@ -557,9 +558,9 @@ saocheck-platform/
 │   │   └── main.py
 │   ├── alembic/versions/    # 0001 → 0011
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
-│   │                        # train_ai_models, sandbox_ingest
+│   │                        # train_ai_models, sandbox_ingest, legacy_redirects, server_start.sh
 │   ├── saocheck-sandbox/    # access check for the Code for Africa AI Sandbox
-│   ├── tests/               # 19 files, 122 tests
+│   ├── tests/               # 20 files, 126 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures and screenshots (Arabic figures in docs/assets/ar)

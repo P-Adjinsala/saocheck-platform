@@ -22,6 +22,7 @@ from app.core.editorial import (
     Verdict,
 )
 from app.core.html import sanitize_html
+from app.core.legacy import normalize_legacy_path
 
 ShortText = Annotated[str, Field(min_length=1, max_length=500)]
 Slug = Annotated[str, Field(min_length=3, max_length=200, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
@@ -130,6 +131,14 @@ class FactCheckFields(BaseModel):
     credits: Credits | None = None
 
     # Le contexte et la conclusion viennent de l'éditeur riche : HTML nettoyé (liste blanche de balises).
+    @field_validator("legacy_path")
+    @classmethod
+    def _normalize_legacy_path(cls, value: str | None) -> str | None:
+        """Ancienne adresse WordPress, enregistrée sous une forme unique (voir app/core/legacy.py)."""
+        if value is None or not value.strip():
+            return None
+        return normalize_legacy_path(value)
+
     @field_validator("context", "conclusion")
     @classmethod
     def clean_html(cls, value: str | None) -> str | None:

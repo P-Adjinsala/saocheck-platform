@@ -6,12 +6,15 @@ Les réponses ont la forme du type `FactCheck` du portail (camelCase).
 
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Header, HTTPException, Query, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy import extract, func, or_, select, update
 
 from app.api.deps import DbSession, PageParams
 from app.core.editorial import ArticleLanguage, Thematique, Verdict
+from app.core.legacy import legacy_candidates
 from app.models.fact_check import FactCheck, FactCheckCorrection
 from app.schemas.fact_check import (
     PublicCorrectionEntry,
@@ -134,10 +137,33 @@ def list_corrections(db: DbSession, page: PageParams) -> list[PublicCorrectionEn
     ]
 
 
+def _legacy_slug(db: DbSession, path: str) -> str:
+    slug = db.scalar(select(FactCheck.slug).where(FactCheck.legacy_path.in_(legacy_candidates(path)), PUBLISHED))
+    if slug is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aucune redirection pour cette adresse")
+    return slug
+
+
 @router.get("/redirects", response_model=dict[str, str])
 def resolve_legacy_path(db: DbSession, path: Annotated[str, Query(min_length=1, max_length=500)]) -> dict[str, str]:
     """Nouvelle adresse d'un ancien article WordPress, pour une redirection 301 (cahier, section 40)."""
-    slug = db.scalar(select(FactCheck.slug).where(FactCheck.legacy_path == path, PUBLISHED))
-    if slug is None:
+    return {"slug": _legacy_slug(db, path)}
+
+
+@router.get("/legacy-redirect", include_in_schema=False)
+def legacy_redirect(
+    db: DbSession,
+    path: Annotated[str | None, Query(max_length=500)] = None,
+    x_legacy_path: Annotated[str | None, Header(max_length=500)] = None,
+) -> RedirectResponse:
+    """
+    Redirection 301 d'une ancienne adresse WordPress vers sa vérification.
+
+    Appelée par le serveur web (deployment/production/nginx.conf) pour toute adresse inconnue du site,
+    avec l'adresse demandée dans l'en-tête X-Legacy-Path ; une réponse 404 lui fait afficher la page « introuvable ».
+    """
+    requested = x_legacy_path or path
+    if not requested:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aucune redirection pour cette adresse")
-    return {"slug": slug}
+    slug = _legacy_slug(db, requested)
+    return RedirectResponse(f"/verifications/{quote(slug)}", status_code=status.HTTP_301_MOVED_PERMANENTLY)

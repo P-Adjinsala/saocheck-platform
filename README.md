@@ -14,7 +14,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-React%20%C2%B7%20TypeScript%20%C2%B7%20Tailwind-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![Backend](https://img.shields.io/badge/backend-FastAPI%20%C2%B7%20PostgreSQL-4b5563?style=flat-square&labelColor=1f2937)](#stack-technique)
 [![IA](https://img.shields.io/badge/IA-CamemBERT%20%C2%B7%20scikit--learn-4b5563?style=flat-square&labelColor=1f2937)](#analyse-automatique)
-[![Tests](https://img.shields.io/badge/tests-122%20r%C3%A9ussis-3f8f5a?style=flat-square&labelColor=1f2937)](#qualité-et-tests)
+[![Tests](https://img.shields.io/badge/tests-126%20r%C3%A9ussis-3f8f5a?style=flat-square&labelColor=1f2937)](#qualité-et-tests)
 [![Langues](https://img.shields.io/badge/langues-FR%20%C2%B7%20EN%20%C2%B7%20AR-4b5563?style=flat-square&labelColor=1f2937)](#fonctionnalités)
 [![Licence](https://img.shields.io/badge/licence-%C3%A0%20d%C3%A9finir-9ca3af?style=flat-square&labelColor=1f2937)](#licence)
 
@@ -33,7 +33,7 @@ Elle réunit un **portail public** (vérifications, éducation aux médias, acti
 **Démo en ligne : [saocheck-demo.netlify.app](https://saocheck-demo.netlify.app)** (portail public ; le tableau de bord est réservé aux comptes de l'équipe).
 
 <p align="center">
-  <img src="docs/assets/stats.svg" alt="65 écrans, 110 opérations d'API, 27 tables, 122 tests automatisés, 450 claims de référence, 3 langues" width="100%">
+  <img src="docs/assets/stats.svg" alt="65 écrans, 110 opérations d'API, 27 tables, 126 tests automatisés, 450 claims de référence, 3 langues" width="100%">
 </p>
 
 > [!IMPORTANT]
@@ -307,7 +307,7 @@ Migrations Alembic : `0001_initial` → `0002_public_inputs` → `0003_editorial
 | **Sécurité** | bcrypt, jetons JWT, limitation des tentatives, chiffrement Fernet des jetons de sources, nettoyage HTML (nh3), contrôle du contenu réel des fichiers |
 | **IA** | sentence-transformers (`dangvantuan/sentence-camembert-base`), PyTorch CPU, scikit-learn, NumPy |
 | **Qualité** | pytest sur une vraie base PostgreSQL, Ruff, compilation TypeScript stricte, parcours navigateur Playwright |
-| **Déploiement** | Netlify (site), Render (API), Neon (PostgreSQL), GitHub Actions (collecte horaire) ; Docker pour le développement local |
+| **Déploiement** | Démo : Netlify (site), Render (API), Neon (PostgreSQL), GitHub Actions (collecte horaire). Production : serveur de WenakLabs avec Docker Compose et nginx, à l'adresse www.saocheck.org ([guide](deployment/production/README.md)) |
 
 ---
 
@@ -458,7 +458,7 @@ Le détail est dans `backend/README.md` et dans la documentation interactive `/d
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                     # 122 tests sur une base PostgreSQL dédiée (saocheck_test)
+pytest                     # 126 tests sur une base PostgreSQL dédiée (saocheck_test)
 ruff check app scripts tests
 
 cd ../frontend
@@ -479,6 +479,7 @@ Les tests couvrent les comptes et rôles, le circuit éditorial, les formulaires
 ```text
 saocheck-platform/
 ├── .github/workflows/       # veille.yml : collecte horaire
+├── deployment/production/   # mise en production : Docker Compose, nginx, HTTPS, sauvegardes (voir son README)
 ├── frontend/
 │   └── src/
 │       ├── components/      # ai, auth, editor, layout, public, ui
@@ -500,9 +501,9 @@ saocheck-platform/
 │   │   └── main.py
 │   ├── alembic/versions/    # 0001 → 0011
 │   ├── scripts/             # create_admin, add_press_sources, import_fact_checks, import_reference_claims,
-│   │                        # train_ai_models, sandbox_ingest
+│   │                        # train_ai_models, sandbox_ingest, legacy_redirects, server_start.sh
 │   ├── saocheck-sandbox/    # vérification de l'accès à la Sandbox IA de Code for Africa
-│   ├── tests/               # 19 fichiers, 122 tests
+│   ├── tests/               # 20 fichiers, 126 tests
 │   ├── requirements.txt  requirements-ai.txt  requirements-dev.txt
 │   └── docker-compose.yml
 └── docs/assets/             # figures et captures de ce README (figures en anglais et en arabe : docs/assets/en, docs/assets/ar)
